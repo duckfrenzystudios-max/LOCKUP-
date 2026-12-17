@@ -1,0 +1,947 @@
+LOCKUP: game design doc
+ Dec 17, 2026 · Duck Frenzy
+
+
+
+Orders to the build AI
+You are the lead developer of LOCKUP. Build it in phases, starting with Phase 1 only, and
+stop at the end of each phase for the studio owner’s written permission before starting
+the next.
+
+Hard rules
+
+ 1. Phase gating. Only Phase 1 is approved. At the end of every phase, deliver a playable
+    file, a test report and the phase checklist, then stop and ask: “Phase N is done. Do I
+    have permission to start Phase N+1?” Without an explicit yes, do not start the next
+    phase, do not prebuild its features and do not add stubs for it beyond what the
+    current phase lists.
+ 2. Playable every phase. Every phase ends with a game that boots, runs and can be
+    played start to finish for what exists so far. Never hand over a broken build.
+ 3. Test your own work. Run headless tests (boot, every menu, every mission so far, a 10-
+    minute free-roam soak) before saying a phase is done. Fix your own bugs; do not hand
+    them to the owner.
+ 4. Ask only on big design calls. Decide small things yourself and list them in the phase
+    report. Ask before changing the story, the map layout, the controls scheme or
+    anything in this doc’s pillars.
+ 5. Keep it teen-safe. Fighting is cartoon-style: no blood, no gore, no deaths shown.
+    Fights end in knockouts with stars and a groan. No guns for the player.
+ 6. Same tech as DRIFTSTAR. One HTML file, three.js r128 from cdnjs, all art and audio
+    made in code. No image, model or sound files.
+ 7. Performance first. If a feature drops a low-end Chromebook below 30 fps, cut it back
+    before moving on.
+ 8. Owner speaks briefly. The owner writes short messages. Keep replies short, lead
+    with what changed, and send the playable file every time.
+
+
+
+
+                                                                                             1 / 22
+Game overview
+LOCKUP is a third-person prison brawler and escape game set on Greystone Island, built
+for teens playing on school Chromebooks and iPads.
+
+Pitch: You’re a getaway driver framed for a heist. Locked up on Greystone, you fight your
+way up the pecking order, build a crew, uncover the warden’s secret mine and pull off the
+biggest breakout the island has ever seen.
+
+Audience: ages 12–18. Sessions of 10–30 minutes (a class break, after school). Players
+want to fight, cause chaos, show friends something funny and feel clever.
+
+Four pillars (every feature must serve at least one)
+
+ 1. Fighting is fun. Punchy, quick, slapstick brawls with knockouts, throws and objects to
+    grab.
+ 2. The prison is alive. Guards patrol, inmates follow routines, gangs feud. Things happen
+    without you.
+ 3. Every escape is a plan. Steal, craft, trade and sneak to set up something big.
+ 4. Chaos is rewarded. Food fights, riots, laundry-cart rides. Breaking the rules should
+    feel great.
+
+Look: the same bold, colourful low-poly style as DRIFTSTAR. Chunky characters with big
+heads and hands, orange jumpsuits, a grey stone prison under a stormy sky, warm lights
+inside.
+
+Platforms and controls
+
+
+ Device                            Controls                                 Target
+
+ Chromebook (4 GB RAM,             WASD + mouse, or keys only (arrow        30 fps on low
+ Celeron-class)                    keys + J/K/L)                            quality
+
+ iPad (Safari)                     Left virtual stick, big action buttons   60 fps on
+                                   on the right                             medium
+
+ Desktop                           Keyboard + mouse, or gamepad             60 fps on high
+
+ Phone                             Same as iPad, scaled UI                  30 fps
+
+
+The camera is a third-person chase cam that auto-follows. Mouse-look is optional, so
+touch and trackpad players never fight the camera.
+
+
+
+
+                                                                                             2 / 22
+Story and lore
+Greystone Island Penitentiary, called “the Stone” by inmates, was built in 1891 on top of an
+abandoned iron mine, and Warden Harlan Voss secretly runs that mine again with inmates
+who vanish from the records.
+
+The island. A grey granite rock in a cold northern sea, one hour by ferry from the mainland
+city of Port Halden. Storms roll in most nights. A lighthouse on the north cliff has not
+worked in 20 years.
+
+The prison. Built by the Greystone Iron Company after the mine “ran dry”. The company
+still runs the prison for the state. Officially the shafts were sealed in 1952.
+
+The secret. Shaft Seven hides a rich silver seam. Voss puts inmates on a “Night Shift” to
+mine it, marks them as released or transferred, and sells the silver through his fixer, Cole
+Mercer.
+
+You. The best getaway driver in Port Halden, known for drifting through traffic. Mercer
+hired you for a job, then pinned the whole heist on you so the crew he really works for
+walked free. You arrive on Greystone with a 15-year sentence and nothing else. (This links
+to DRIFTSTAR: the player’s driving past is the studio’s shared universe.)
+
+Story in one paragraph. You survive your first days, learn the routine, and earn respect
+with your fists. An old-timer named Pops tells you the shafts were never sealed. You build
+a crew, steal the old mine maps and start a riot that gets you thrown into maximum
+security. There you see the Night Shift with your own eyes. You record Voss and Mercer
+making a deal, then blow Shaft Seven so the warden’s tower collapses into the sea while
+you zipline to a waiting boat. The evidence goes public; Voss and Mercer are arrested and
+your name is cleared.
+
+Tone. Like a heist movie with a sense of humour. Tense moments, big set pieces, plenty of
+funny lines and slapstick. Nobody dies on screen.
+
+
+Characters
+The cast is 17 named characters plus generic inmates and guards; every named character
+has one clear look, one catchphrase and one job in the story.
+
+
+
+
+                                                                                               3 / 22
+Name            Role            Look                       Job in the game
+
+You (player)    Framed          Customisable face, hair,   Hero; the player names
+                getaway         tattoos, jumpsuit          them
+                driver
+
+Milo            Cellmate, 19    Skinny, huge glasses,      Tutorial buddy; suspected
+                                nervous                    snitch; turns out loyal
+
+Pops            Inmate for 40   White beard, cardigan      Mentor; knows the mine;
+                years           over jumpsuit              hands out side jobs
+
+Warden Harlan   Villain         Grey suit, silver          Runs the Night Shift; final
+Voss                            cufflinks, calm smile      target
+
+Cole Mercer     Voss’s fixer    Leather coat, gold watch   Framed you; mission 11
+                                                           target
+
+Captain Ana     Head guard      Tall, sharp uniform        Strict but honest; becomes
+Reyes                                                      an ally; runs the boat in the
+                                                           finale
+
+Mama Kettle     Kettle Boys     Chef hat, ladle            Kitchen gang; contraband
+                boss                                       and food fights
+
+King Dez        Yard Kings      Gold chain made of         Gym gang; fight
+                boss            bottle caps                tournaments
+
+The             The Ledger      Tiny, glasses on a chain   Old-timer gang; forgery,
+Accountant      boss                                       maps, secrets
+
+Big Tobias      Crew muscle     Enormous, gentle voice     Recruit in mission 7; can lift
+                                                           doors and carry you
+
+Quill           Crew forger     Ink-stained fingers        Makes fake passes and IDs
+
+Sparrow         Crew lockpick   Small, fast, hoodie        Picks locks; crawls vents
+                                                           with you
+
+Officer Brick   Guard           Square head, slow          Comic relief; easy to fool
+
+Officer Pratt   Guard           Sunglasses indoors         Takes bribes
+
+Sergeant Hale   Dog handler     Whistle, cap               Patrols with Biscuit the
+                                                           guard dog
+
+
+
+
+                                                                                            4 / 22
+ Name              Role                Look                          Job in the game
+
+ Nurse Okafor      Infirmary           Scrubs, kind                  Heals you; hides Sparrow
+
+ Nibbles           Pet rat             Grey with a white ear         Optional companion; finds
+                                                                     hidden items
+
+
+Generic cast. 8 inmate body types with mix-and-match heads, hair, tattoos and gang
+colours. 3 guard types: patrol (baton), tower (spotlight), riot (shield). All built from code
+shapes.
+
+
+Map: Greystone Island
+The island is a 500 m × 500 m square (0.25 km²) with the walled prison in the middle, wild
+coast around it for free roam, and a separate mine level underneath.
+
+Scale and walking. Player walks at 4 m/s, runs at 7 m/s and sprints at 9 m/s (stamina-
+limited). Neighbouring zones inside the walls are 40–90 m apart (6–13 s running). The
+longest walk inside the walls, docks to warden tower, is about 360 m (about 50 s). Nothing
+important should be more than 60 s away once you know the shortcuts.
+
+Layout (metres; origin = south-west corner; north is up)
+
+
+ Zone                     Centre (x,    Size (m)         Opens         What’s there
+                          z)
+
+ Supply docks             330, 40       60 × 40          Mission       Supply boat, cranes,
+                                                         12            crates, patrol boat
+
+ Intake                   250, 90       40 × 30          Mission 1     Arrival hall, lockers, photo
+                                                                       wall
+
+ Laundry                  170, 110      40 × 30          Mission       Washers, rideable carts,
+                                                         5             truck bay
+
+ Workshop                 330, 120      40 × 30          Mission       Tools to steal, licence-
+                                                         5             plate press
+
+ Mess hall and            170, 170      50 × 35          Mission       Gang tables, food-fight
+ kitchen                                                 2             trays, Kettle Boys
+
+ Library                  250, 175      30 × 25          Mission       Pops, the Ledger, hidden
+                                                         6             shelf door
+
+
+
+                                                                                                  5 / 22
+ Zone                  Centre (x,     Size (m)        Opens      What’s there
+                       z)
+
+ A Block               330, 180       50 × 30         Mission    Your first cell, two tiers,
+                                                      2          shower room
+
+ The yard              250, 240       70 × 60         Mission    Gym, basketball, fight
+                                                      3          ring, flagpole
+
+ B Block               170, 245       40 × 50         Mission    Medium security, three
+                                                      8          tiers, vent maze
+
+ Infirmary             330, 250       30 × 25         Mission    Nurse Okafor, Sparrow’s
+                                                      7          hiding spot
+
+ Guard barracks        250, 320       40 × 30         Mission    Armory cage, keycards,
+                                                      9          CCTV room
+
+ C Block, “the Pit”    150, 330       40 × 40         Mission    Max security, solitary,
+                                                      9          floor hatch to mine
+
+ Chapel                340, 320       30 × 30         Mission    Organ, basement with
+                                                      8          old mine records
+
+ Warden tower          230, 400       30 × 30, 5      Mission    Voss’s office, vents, the
+                                      floors          11         ledger safe
+
+ Lighthouse            380, 440       15 × 15, 4      Mission    Zipline anchor to the
+                                      floors          12         docks
+
+ Outer coast           ring outside   about 60 m      Sandbox    Cliffs, cove beach, pine
+                       walls          wide                       grove, shipwreck, sea
+                                                                 caves
+
+ Old quarry            70, 400        60 × 50         Sandbox    Mine entrance, rusted rail
+                                                                 carts
+
+ The mine              under yard     4 tunnels +     Mission    Drills, rail carts, silver
+ (underground          to tower       Shaft Seven     10         seam, flooded tunnel
+ level)
+
+
+Prison wall. Runs from x 130 to 370 and z 60 to 370, with 4 guard towers at the corners,
+one gate on the south side and one service gate to the docks.
+
+Rules so the map is fun to cross, not empty
+
+
+
+
+                                                                                               6 / 22
+ • Something to do every 25–30 m: a stash spot, a guard to sneak past, an NPC with a
+    line, a breakable object, a shortcut.
+ • Big landmarks visible from anywhere: the warden tower, the lighthouse, the yard
+    flagpole, and a water tower at (200, 280). Players navigate by looking, not by the
+    minimap.
+ • Shortcuts unlock over time: vents between blocks, laundry-cart rides down the
+    service ramp, ladders to rooftops, a secret tunnel from the library to the chapel.
+ • Indoor rooms are compact (no long empty corridors). Every corridor longer than 20 m
+    gets a turn, a window or an event.
+ • Areas close by story progress using locked gates, not invisible walls. A locked gate
+    always says how it opens (keycard, mission, time of day).
+ • The minimap shows the current objective, gang territory colours and the schedule
+    clock.
+
+
+Core mechanics
+The game runs on five systems: the daily schedule, Heat, reputation, items and crafting,
+and money; every mission uses at least two of them.
+
+Daily schedule. One in-game day lasts 12 real minutes. The schedule bell and a clock in the
+HUD tell you what’s next.
+
+
+ Time           Event                                       Where you must be
+
+ 06:00          Roll call                                   Your block
+
+ 06:30          Breakfast                                   Mess hall
+
+ 08:00          Work shift (laundry, kitchen or workshop)   Your job
+
+ 12:00          Lunch                                       Mess hall
+
+ 13:00          Yard time                                   The yard
+
+ 16:00          Free time                                   Anywhere unlocked
+
+ 18:00          Dinner                                      Mess hall
+
+ 20:00          Roll call, then lockdown                    Your cell
+
+ 22:00–06:00    Night (sneaking, the Night Shift)           Your cell, officially
+
+
+
+
+                                                                                           7 / 22
+Players can sleep to skip to morning. Missions can pause the clock.
+
+Heat (guard suspicion). A 5-star meter like a wanted level.
+
+ • Raised by: being out of place, being seen with contraband, fighting in sight of a guard,
+    trespassing, a failed lockpick.
+ • 1–2 stars: guards stare and follow you. 3 stars: frisk on sight. 4 stars: guards chase you.
+    5 stars: lockdown and solitary.
+ • Drops by staying where you should be, changing clothes, hiding in a cell, or bribing
+    Officer Pratt.
+ • Getting caught is never game over. You lose contraband, spend a short scene in
+    solitary and wake up the next morning.
+
+Guard vision. Guards see in a cone (25 m, 70°), drawn on the minimap and as a faint light
+on the floor. Darkness, smoke and crowds shorten it. Noise (running, fights, breaking
+things) draws guards to the spot.
+
+Reputation. Each gang (Kettle Boys, Yard Kings, the Ledger) has a reputation bar from
+Enemy to Family. High reputation unlocks gang shops, backup in fights and gang-only
+areas. Fighting a gang’s members lowers it; doing their jobs raises it.
+
+Items and inventory. 6 pocket slots plus 1 hidden slot (the sock) that survives frisks. A cell
+stash under the bunk holds 12 items. Items are shown on the character (a mop in hand, a
+pillow on the back).
+
+Crafting. Combine 2–3 items at your cell, the workshop or a gang hideout. Recipes appear
+when you first hold the parts, so players discover them by playing. About 30 recipes, for
+example:
+
+
+
+
+                                                                                            8 / 22
+ Recipe                            Makes            Use
+
+ Spoon + tape                      Digging tool     Dig through weak walls and vent grilles
+
+ Sock + soap bar                   Sock sap         Strong melee weapon (knockout in 2 hits)
+
+ Sheet + sheet + rope              Bedsheet rope    Climb down walls
+
+ Wire + gum                        Lockpick         Open basic locks (mini-game)
+
+ Pillow + jumpsuit + mop head      Bed dummy        Fools the night head count
+
+ Lighter + newspaper               Smoke bomb       Blinds guards for 8 s
+
+ Guard uniform pieces x3           Disguise         Walk past guards until Heat hits 2 stars
+
+
+Money. Cash comes from work shifts, gang jobs, fight bets, card games and selling
+contraband. Spend it at the commissary (food, cosmetics), gang shops (tools) or on
+bribes. Prices are low enough that a 20-minute session always buys something.
+
+
+Fighting system
+Fighting is the heart of LOCKUP: easy to start with one button, deep enough to master,
+and always slapstick, never bloody.
+
+Controls
+
+
+ Action         Keyboard          Touch             What it does
+
+ Punch          J or left click   Big red button    Tap for a 3-hit combo; the 3rd hit knocks
+                                                    back
+
+ Heavy          Hold J            Hold red button   Charged haymaker, breaks blocks
+
+ Block          K or right        Shield button     Blocks frontal hits; tap just before a hit to
+                click                               parry
+
+ Grab           L                 Hand button       Grab, then throw, slam, or shove into walls
+                                                    and tables
+
+ Dodge          Space             Swipe on stick    Quick roll with short invincibility
+                                  side
+
+
+
+
+                                                                                                    9 / 22
+ Action       Keyboard           Touch               What it does
+
+ Pick up /    E                  Context button      Pick up chairs, trays, mops; use doors and
+ use                                                 items
+
+ Taunt        T                  Small emoji         Raises gang reputation if you win after it
+                                 button
+
+
+How a fight feels
+
+ • Hit-stop and screen shake on every landed hit (the DRIFTSTAR crash feel), plus a
+   cartoon “POW” star burst.
+ • Ragdoll knockouts. At 0 health a character flops comically, sees stars for 8 seconds,
+   then gets up groggy. Nobody dies.
+ • Health refills slowly out of combat and fully after sleeping or visiting Nurse Okafor.
+ • Combo meter. Chaining hits without getting hit builds a meter. Full meter unlocks a
+   finisher (a spin-throw, a tray slam, a belly flop).
+ • Environment hits. Throwing someone into a table, wall or laundry cart does extra
+   damage and makes great noise.
+ • Crowds. Inmates form a circle and cheer during fights. Each gang member nearby
+   may jump in for their side.
+
+Improvised weapons (all cartoon-safe)
+
+
+ Weapon                     Hits to KO     Special
+
+ Lunch tray                 4              Flings food, sets off food fights
+
+ Mop                        5              Long reach; sweeps legs
+
+ Chair                      3              Breaks after 3 hits
+
+ Pillow                     10             Hilarious, nearly harmless; feathers everywhere
+
+ Sock sap (crafted)         2              Best weapon; guards confiscate it on frisk
+
+ Rubber chicken (secret)    6              Squeaks every hit
+
+ Basketball                 4 (thrown)     Bounces; can hit two people
+
+
+Enemies
+
+ • Inmates: brawler, fast jabber, big tank, gang boss (each boss has a unique move).
+
+
+                                                                                                  10 / 22
+ • Guards: baton guard (blocks a lot), riot guard (shield, must be grabbed from behind),
+     dog handler (Biscuit tackles you). Beating a guard gives +2 Heat stars, so it’s a choice,
+     not a default.
+ • Fight difficulty follows the player’s chosen difficulty: Rookie, Amateur, Pro, Elite or
+     Driftstar (same names as DRIFTSTAR).
+
+Fight modes
+
+ • Yard tournaments (brackets of 8, betting on yourself).
+ • Gang turf wars in the yard.
+ • Mess hall food fights (everyone throws food; the last one not covered wins).
+ • Riots (mission 9, then repeatable in sandbox).
+
+
+The 12 story missions
+The story is 12 missions of 10–25 minutes each (about 4 hours total); each one teaches one
+new mechanic and ends with a set piece.
+
+
+ #       Mission        What happens                Teaches                 Unlocks
+
+ 1       The Ferry      Arrive in chains in a       Moving, camera,         Intake, A Block
+                        storm. An inmate starts     punch, dodge
+                        a brawl on deck and you
+                        fight through the
+                        guards’ chaos to the
+                        intake hall.
+
+ 2       Lights Out     First night with Milo.      Schedule, stashing,     Mess hall
+                        Hide a note under the       night
+                        bunk before the guard’s
+                        flashlight sweeps the
+                        cell.
+
+ 3       Roll Call      Grab a key off the guard    Heat, guard vision,     The yard
+                        desk during roll call and   sneaking
+                        slip back into line
+                        unseen.
+
+
+
+
+                                                                                              11 / 22
+#   Mission       What happens                 Teaches                 Unlocks
+
+4   Wrong         You sit at the Yard          Block, grab, throw,     Gang reputation
+    Table         Kings’ table. Win a mess     weapons
+                  hall brawl that turns into
+                  the first food fight.
+
+5   Spoon to      The Kettle Boys want         Stealing, crafting,     Laundry,
+    Sap           proof. Steal a spoon,        frisks                  workshop
+                  tape and soap from
+                  three places and craft in
+                  your cell before the cell
+                  check.
+
+6   The Old       Pops sends you on a          Trading, money,         Library, Pops’
+    Man           trading chain                reputation              side jobs
+                  (cigarettes, a comic, a
+                  fake pass) to earn his
+                  trust. He tells you the
+                  mine was never sealed.
+
+7   King of the   A night fight                Combos, finishers,      Infirmary,
+    Yard          tournament with paid-        betting                 Sparrow and
+                  off guards. Beat 3                                   Quill join
+                  rounds and King Dez to
+                  recruit Big Tobias.
+
+8   Blueprints    Sneak into the chapel        Lockpicking, vents,     B Block vents,
+                  basement during              timed stealth           chapel
+                  service and copy the old
+                  mine maps before the
+                  sermon ends (a 4-
+                  minute timer).
+
+9   Riot          Your crew starts a riot to   Crowd fights,           C Block, barracks
+                  steal a keycard. Fight       keycards, escape-the-
+                  across the yard, free        chase
+                  gang leaders, survive
+                  riot guards. You get
+                  blamed and dragged to
+                  C Block.
+
+
+
+
+                                                                                         12 / 22
+ #     Mission        What happens                 Teaches                 Unlocks
+
+ 10    The Night      At 3 a.m. guards march       Darkness, sound, rail   The mine
+       Shift          you into the mine. Work      carts
+                      a drill, hide in the dark,
+                      reach Shaft Seven and
+                      find the missing
+                      inmates’ names.
+
+ 11    The Fixer      Mercer visits. Escape C      Climbing, disguises,    Warden tower
+                      Block with Sparrow,          evidence
+                      climb the warden
+                      tower’s vents and
+                      record his deal with
+                      Voss.
+
+ 12    Greystone      The finale (below).          Everything at once      Ending, sandbox
+       Falls
+
+
+
+Finale: Greystone Falls
+The finale is a 15-minute chain of set pieces with checkpoints between each one.
+
+ 1. Lights out. Tobias and Quill kill the generator. The whole prison goes dark and every
+    cell door opens at once.
+ 2. The uprising. Hundreds of inmates pour into the yard. You lead them past riot guards
+    with smoke bombs and thrown chairs.
+ 3. Shaft Seven blows. You and Sparrow light the old dynamite deep in the mine. You run
+    up the shaft on a rail cart while it collapses behind you.
+ 4. The falling tower. The ground under the warden tower gives way. You climb its tilting
+    floors to the top while it sinks, grab Voss’s ledger from the safe and face him in a short
+    fight on the sliding office floor.
+ 5. Leap of faith. You jump from the top of the tower onto the lighthouse zipline and ride
+    it across the storm while searchlights sweep.
+ 6. Off the Stone. Reyes has the supply boat running. A full-speed boat chase through
+    the rocks, dodging patrol boats and a spotlight helicopter, with nitro boosts from the
+    engine (a DRIFTSTAR nod).
+ 7. Final shot. Dawn. The tower lies in the sea, the ledger is on every news channel, and
+    Voss is led away in handcuffs on the dock.
+
+
+
+
+                                                                                             13 / 22
+Endings. The ending changes based on how many crew members you kept loyal (3
+versions): escape alone, escape with the crew, or the full takedown where Milo and Pops
+get out too. The full takedown unlocks the gold jumpsuit.
+
+
+Sandbox mode and side content
+Sandbox mode opens the whole island with no story, so players can mess around, fight
+and run their own escapes; it unlocks after mission 4 and fully after the finale.
+
+Sandbox mode
+
+ • Free roam: every unlocked zone, the full schedule, all gangs active.
+ • Chaos toggles: riot anytime, food fight now, guards asleep, low gravity, big heads,
+   everyone has pillows, infinite money.
+ • Escape challenges: 8 timed escapes using different routes (laundry truck, vent maze,
+   bedsheet rope, mine tunnel, lighthouse zipline, supply boat, disguise walk-out,
+   catapult from the yard) with bronze, silver and gold times.
+ • Prison boss: after the finale, you can become “top dog” of the Stone by beating all
+   three gang bosses.
+
+Side content (repeatable, about 40 activities)
+
+
+ Type              Examples                                      Reward
+
+ Favours           Deliver a love letter, find Pops’s glasses,   Cash, reputation
+                   return a library book
+
+ Contraband        Smuggle items past checkpoints within a       Cash, gang items
+ runs              time limit
+
+ Yard games        Basketball 1v1, push-up contest, pull-up      Stamina and strength
+                   race                                          upgrades
+
+ Card games        Prison poker, a simple trick-taking game      Cash
+
+ Fight ladder      20 ranked fighters across the yard            Titles, cosmetics
+
+ Stealth jobs      Steal a guard’s lunch, swap the warden’s      Cash, laughs
+                   coffee for salt water
+
+ Collectibles      50 hidden “Greystone Postcards”, 12 old       Lore, the secret rubber
+                   miner’s tags in the mine                      chicken
+
+
+
+
+                                                                                           14 / 22
+ Type              Examples                                      Reward
+
+ Daily job         One new job each real-world day from Pops     Bonus cash
+
+
+Progression
+
+ • Player stats: Strength, Speed, Stamina, Smarts (faster crafting and lockpicks). Raised
+   by yard games, fights and jobs.
+ • Cell upgrades: posters, a radio, a rug, a better stash, a pet cage for Nibbles.
+ • Cosmetics: jumpsuits (colours, patches), shoes, hats, tattoos, fighting styles, taunts.
+
+
+Extras that only improve the game
+These add flavour and replay value without changing the premise; build them in the
+phases listed in the build plan, not earlier.
+
+ • Nibbles the rat. A pet rat you befriend with cheese. It sniffs out hidden items, carries
+   small things through vents and squeaks when a guard is near.
+ • Prison radio. A cell radio with 3 stations: drum and bass (the DRIFTSTAR sound), lo-fi,
+   and “Greystone FM” where a DJ inmate jokes about what you did today (“Somebody
+   started a food fight again...”).
+ • Laundry cart racing. Ride carts down the service ramp, with drift and boost like
+   DRIFTSTAR. Time-trial board in sandbox.
+ • Nicknames. Inmates give you a nickname based on how you play (“Knuckles” if you
+   fight a lot, “Ghost” if you never get caught, “Chef” if you start food fights).
+ • Newspaper headlines. After big events, the morning paper on the mess hall table
+   shows a funny headline about you.
+ • Photo mode. Pause anytime, move the camera, add a filter and stickers, save a
+   screenshot to share.
+ • Weather. Storms, rain on the yard, fog that shortens guard vision, rare sunny days
+   with a mood boost.
+ • Guard personalities. Brick sleeps on night shift, Pratt takes bribes, Hale’s dog can be
+   won over with treats.
+ • DRIFTSTAR tie-ins. A DRIFTSTAR poster in your cell, a car magazine collectible, and
+   the boat chase uses DRIFTSTAR’s drift and nitro feel.
+ • Prison tattoos. Earn tattoo designs for achievements and show them off on your
+   character.
+
+
+
+                                                                                          15 / 22
+ • Cell decorating. Posters, rugs, lights, a fish tank, all bought with commissary cash.
+ • Funny ragdoll replays. After a big knockout, a 2-second slow-motion replay plays
+    automatically (skippable).
+
+
+Features players are proven to love
+These are patterns that keep players coming back in hit games for this audience; LOCKUP
+uses each one on purpose.
+
+
+ Pattern                       How LOCKUP uses it
+
+ Instant action                The first fight starts within 30 seconds of pressing
+                               Play (the ferry brawl).
+
+ Short sessions, clear goals   Every mission and side job fits in 10–25 minutes,
+                               with the next goal always on screen.
+
+ Slapstick physics             Ragdoll knockouts, flying food, pillow feathers.
+                               Funny moments players want to show friends.
+
+ Emergent chaos                Gangs, guards and fights collide on their own, so
+                               every session tells a different story.
+
+ Steady progression            Stats, cosmetics, cell upgrades and nicknames
+                               grow every session.
+
+ Secrets and collectibles      Hidden postcards, a secret weapon, secret rooms,
+                               an Easter egg in every zone.
+
+ Many ways to win              4 escape routes in the finale and 8 escape
+                               challenges. Fight, sneak or talk your way through.
+
+ Daily reason to return        A new job from Pops every day and a daily food
+                               fight event at dinner.
+
+ Shareable moments             Photo mode, knockout replays, funny newspaper
+                               headlines.
+
+ Fair failure                  Getting caught costs a little and never ends the
+                               game. Retry is instant.
+
+ Personal identity             Name, look, nickname, tattoos and a decorated cell
+                               make the character feel like the player’s own.
+
+
+
+
+                                                                                           16 / 22
+Tech rules: performance, loading, bug-proofing
+The game must hold 30 fps on a 4 GB Chromebook and load in under 5 seconds; these
+rules make that possible and keep bugs down.
+
+Performance
+
+ • One HTML file, three.js r128 from cdnjs, everything procedural. Total file under 1.5 MB.
+ • Merge static geometry per zone into a few meshes (vertex colours, no textures).
+   Target under 150 draw calls on screen.
+ • Instancing for repeated objects: bunks, tables, bars, fences, crates, rocks, trees,
+   inmates’ bodies.
+ • Zones as chunks. Each zone is its own group. Only the current zone and its
+   neighbours render; interiors are hidden until a door opens. The mine is a separate level
+   loaded on demand.
+ • NPC level of detail. Within 30 m: full animation and AI every frame. 30–80 m: simple
+   animation, AI every 4th frame. Beyond 80 m: hidden; position follows the schedule on
+   a timetable instead of walking. Maximum 40 fully active NPCs.
+ • Character animation in code with simple jointed bodies (no skinned meshes). Shared
+   animation clips across all characters.
+ • Quality tiers (low, medium, high, auto) that change render scale, shadow size, view
+   distance, particles and NPC count. Auto mode drops a tier if frame rate stays under
+   target.
+ • Object pooling for particles, food, feathers, sparks and thrown items. No allocations
+   in the main loop.
+ • Fixed-timestep simulation at 60 Hz, decoupled from rendering, like DRIFTSTAR.
+Loading
+
+ • Build the yard and A Block first and show the title screen while the rest builds in small
+   slices across frames (no frozen page).
+ • A visible loading bar with a fun tip; a clear message if three.js fails to load.
+ • Interiors build on first entry and are kept afterwards.
+Bug-proofing and easier development
+
+ • No physics engine. Characters are capsules colliding against a grid of boxes (walls,
+   tables). Simple, predictable and fast.
+ • Grid navigation. A 1 m walk grid per zone with A* pathfinding; doors are grid links that
+   open or close.
+
+
+                                                                                          17 / 22
+ • Data-driven missions. Each mission is a list of steps (go here, get item, talk, fight,
+    survive) in a data table, run by one mission engine. New missions are data, not new
+    code.
+ • One game state object holds everything saved. Save files have a version number and
+    a migration step.
+ • Event bus. Systems talk through events ( fightStarted , itemStolen ,
+    heatChanged ), so features plug in without touching each other.
+ • Stuck recovery. If the player is stuck or falls out of the world, teleport them to the
+    nearest safe point after 3 seconds. Same for NPCs.
+ • Debug panel (hidden key combo): skip to any mission, give items, set time, show nav
+    grid and vision cones, free camera.
+ • Headless test harness (Playwright with a fake three.js, like DRIFTSTAR) that boots
+    the game, plays every mission with a bot and runs a 10-minute chaos soak. It must
+    pass before any phase is handed over.
+ • Touch and audio quirks. Unlock audio on first tap (iPad), never rely on vibration on
+    iPhone, and handle tab switching (pause on blur).
+
+
+Build phases
+LOCKUP is built in 10 phases. Only Phase 1 is approved now; every later phase needs the
+owner’s explicit permission before any work starts on it.
+
+At the end of every phase: send the playable file, a test report (what was tested, what
+passed), the list of small decisions you made, and known issues. Then ask: “Phase N is
+done. Do I have permission to start Phase N+1?” Wait for a yes.
+
+ 1. Phase 1: Feel and foundation (APPROVED, START HERE)
+     ◦ Goal: running, punching and moving feel great in one small test yard.
+     ◦ Build: the engine (renderer, quality tiers, fixed-timestep loop, input for keyboard,
+        touch and gamepad), the chase camera, the player character with a jointed body
+        and code animations (idle, walk, run, sprint, punch combo, heavy, block, dodge,
+        grab, throw, knockout ragdoll, get up), a 60 m × 60 m test yard with walls, a table
+        and a chair, 3 dummy inmates who fight back with basic AI, hit-stop, screen shake,
+        POW effects, sound effects for hits, the debug panel, the test harness, a title
+        screen and a loading bar.
+     ◦ Done when: fighting 3 inmates is fun for 5 minutes, holds 30 fps on low quality,
+        works with keyboard and touch, and the harness passes.
+
+
+
+                                                                                            18 / 22
+    ◦ Not in this phase: the island map, missions, items, guards, story.
+2. Phase 2: Greystone Island (locked)
+    ◦ Goal: the full 500 m × 500 m island, walkable.
+    ◦ Build: all zones in greybox-plus (blocky but coloured), the prison wall, doors and
+      gates, interiors for A Block, mess hall, yard and library, zone chunk loading, the
+      navigation grid, the minimap, landmarks, weather and day-night lighting.
+    ◦ Done when: you can walk everywhere, nothing is boring for more than 30 m, and
+      frame rate holds across the whole island.
+3. Phase 3: The living prison (locked)
+    ◦ Goal: the prison runs itself.
+    ◦ Build: the daily schedule and clock, inmate routines, guard patrols with vision
+      cones, Heat, frisks, solitary, getting caught, NPC level of detail, the 3 gangs and
+      reputation.
+    ◦ Done when: you can watch a full day and everyone goes where they should, and
+      sneaking feels tense.
+4. Phase 4: Full fighting (locked)
+    ◦ Goal: combat at its full depth.
+    ◦ Build: all weapons, the combo meter and finishers, environment hits, crowd
+      circles, gang backup, guard enemy types, Biscuit the dog, yard tournaments, food
+      fights, the 5 difficulty levels.
+    ◦ Done when: a yard tournament and a food fight are both a blast.
+5. Phase 5: Items, crafting and money (locked)
+    ◦ Goal: the planning toolkit.
+    ◦ Build: inventory, the sock slot, the cell stash, all 30 recipes, lockpick and digging
+      mini-games, disguises, the commissary, gang shops, bribes, work shifts, saving
+      and loading.
+    ◦ Done when: a player can plan and pull off a small heist inside the prison using their
+      own ideas.
+6. Phase 6: Story part 1, missions 1–6 (locked)
+    ◦ Goal: the opening hour.
+    ◦ Build: the mission engine, cutscene system (in-engine camera shots and text
+      dialogue), missions 1–6, all characters introduced so far, the intake area, the ferry.
+    ◦ Done when: a new player finishes missions 1–6 without help and learns every
+      mechanic along the way.
+
+
+
+                                                                                              19 / 22
+ 7. Phase 7: Story part 2, missions 7–11 (locked)
+     ◦ Goal: the escalation.
+     ◦ Build: the fight tournament, chapel basement, the riot, C Block, the mine level, rail
+       carts, the warden tower, missions 7–11.
+     ◦ Done when: all of missions 1–11 play through in the harness and by hand.
+ 8. Phase 8: The finale (locked)
+     ◦ Goal: Greystone Falls.
+     ◦ Build: the generator blackout, the uprising, Shaft Seven collapse, the sinking
+       tower, the zipline, the boat chase, the 3 endings and the credits.
+     ◦ Done when: the finale plays start to finish at 30 fps on low and feels like the best
+       15 minutes in the game.
+ 9. Phase 9: Sandbox and side content (locked)
+     ◦ Goal: reasons to keep playing.
+     ◦ Build: sandbox mode and chaos toggles, the 8 escape challenges, side activities,
+       collectibles, the daily job, progression, cosmetics, cell decorating, the extras list
+       (Nibbles, radio, nicknames, headlines, photo mode, cart racing).
+     ◦ Done when: there is at least 3 hours of content beyond the story.
+10. Phase 10: Polish and launch (locked)
+     ◦ Goal: ship it.
+     ◦ Build: music (an aggressive LOCKUP theme plus zone tracks), full sound pass, UI
+       polish, accessibility (subtitles, colour-blind safe markers, remappable keys), a
+       performance pass on real Chromebooks and iPads, a bug bash, the tutorial review,
+       version 1.0.
+     ◦ Done when: the full test harness passes, no known crash bugs remain, and the
+       owner approves release.
+
+
+Master checklist
+Everything in LOCKUP, grouped and tagged with the phase that builds it; tick items off as
+they ship.
+
+Map and world
+
+   Test yard (P1)
+   500 m × 500 m island, wall, gates, 4 guard towers (P2)
+   15 prison zones, outer coast, old quarry (P2)
+
+
+
+                                                                                               20 / 22
+   Landmarks and water tower (P2)
+   Weather and day-night lighting (P2)
+   Mine level and Shaft Seven (P7)
+   Shortcuts: vents, carts, ladders, library tunnel (P2–P7)
+
+Mechanics
+
+   Movement, sprint, stamina, chase camera (P1)
+   Daily schedule and clock (P3)
+   Heat, guard vision, frisks, solitary (P3)
+   Gang reputation (P3)
+   Inventory, sock slot, cell stash (P5)
+   30 crafting recipes, lockpick and dig mini-games, disguises (P5)
+   Money, commissary, gang shops, bribes, work shifts (P5)
+   Save and load with versioning (P5)
+
+Fighting
+
+   Punch combo, heavy, block, parry, grab, throw, dodge, ragdoll KO (P1)
+   7 improvised weapons, combo meter, finishers, environment hits (P4)
+   Enemy types and guards, Biscuit the dog (P4)
+   Tournaments, turf wars, food fights, riots (P4–P7)
+   5 difficulty levels (P4)
+
+Characters
+
+   Player with customisation (P1 body, P9 cosmetics)
+   16 named characters (P6–P8)
+   Generic inmates and 3 guard types (P3)
+
+Missions
+
+   Mission engine and cutscenes (P6)
+   Missions 1–6 (P6)
+   Missions 7–11 (P7)
+   Finale and 3 endings (P8)
+
+Sandbox and extras
+
+   Sandbox mode, chaos toggles, 8 escape challenges (P9)
+
+
+
+                                                                           21 / 22
+   About 40 side activities, 62 collectibles, daily job (P9)
+   Stats, cosmetics, cell decorating, nicknames, tattoos (P9)
+   Nibbles, radio, headlines, photo mode, cart racing, KO replays (P9)
+
+Tech and polish
+
+   Quality tiers, chunk loading, NPC level of detail, pooling (P1–P3)
+   Debug panel and test harness (P1, grows every phase)
+   Music, full sound, UI polish, accessibility (P10)
+   Device testing on Chromebook and iPad, version 1.0 (P10)
+
+
+
+
+                                                                         22 / 22
+

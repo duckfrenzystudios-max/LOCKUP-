@@ -1,0 +1,15 @@
+{
+  "name": "lockup-tests",
+  "version": "1.0.0",
+  "description": "Headless test harness for LOCKUP",
+  "scripts": {
+    "test": "node run-tests.cjs",
+    "test:soak-realtime": "REALTIME_SOAK=1 node run-tests.cjs real-time"
+  },
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "three": "0.128.0"
+  },
+  "private": true
+}
