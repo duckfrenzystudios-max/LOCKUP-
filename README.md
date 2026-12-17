@@ -24,6 +24,7 @@ Open `index.html` in Chrome, Edge or Safari (needs internet the first time for t
 
 ## Docs
 - `docs/LOCKUP_game_design_doc.pdf` — the GDD (source of truth); `docs/LOCKUP_GDD.txt` — text copy.
+- `docs/reference/DRIFTSTAR_index.html` — DRIFTSTAR source, kept as the tech/feel reference.
 - `docs/PHASE1_REPORT.md` — Phase 1 checklist, test report, decisions and known issues.
 
 ## Tests

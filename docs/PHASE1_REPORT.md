@@ -57,4 +57,4 @@
 - **Safari edge swipe:** iPhone Safari's back-navigation swipe from the screen edge can't be blocked by a web page. Adding the game to the Home Screen avoids it. Pull-to-refresh, pinch and double-tap zoom are blocked.
 - **Camera clipping:** the camera can clip into an inmate standing right behind the player.
 - **No real-device fps yet:** frame rates on real Chromebooks and iPads still need checking. The headless numbers above are software rendering.
-- **No DRIFTSTAR reference:** the DRIFTSTAR file wasn't attached, so look and feel follow the GDD's descriptions only.
+- **DRIFTSTAR reference:** it arrived after Phase 1 was built. It is saved in `docs/reference/` and will guide look and feel from Phase 2 on.
