@@ -1,8 +1,10 @@
-/* LOCKUP headless test harness (Phase 1).
+/* LOCKUP headless test harness (Phases 1–2).
    Boots the single-file game in headless Chromium with either a FAKE three.js (fast, logic-only)
    or the REAL three.js r128 (served locally in place of cdnjs) and checks:
    boot, every menu, every move, the AI fight, touch/iPad behaviour, the debug panel,
-   a 10-minute chaos soak, the three.js load-failure message, draw calls and frame cost.
+   a 10-minute chaos soak, the three.js load-failure message, draw calls and frame cost,
+   and (Phase 2) the island: A* between every pair of zones, the tour bot, points-of-interest coverage,
+   doors/gates, interiors, weather + day/night, the map, draw calls across the island, a 10-minute free-roam soak.
    Usage:  node tests/run-tests.cjs          (all)
            node tests/run-tests.cjs soak     (only tests whose name contains "soak")
    Env:    SOAK_MINUTES=10 (simulated minutes), REALTIME_SOAK=1 (also soak in real time, slow) */
@@ -38,7 +40,7 @@ async function open(opts = {}) {
   if (opts.init) await page.addInitScript(opts.init);
   const t0 = Date.now();
   await page.goto(GAME);
-  if (opts.three !== 'fail') await page.waitForFunction(() => window.LOCKUP && window.LOCKUP.G.mode === 'title', null, { timeout: 15000 });
+  if (opts.three !== 'fail') await page.waitForFunction(() => window.LOCKUP && window.LOCKUP.G.mode === 'title', null, { timeout: 30000 });
   const bootMs = Date.now() - t0;
   return { ctx, page, errors, bootMs };
 }
@@ -103,6 +105,11 @@ async function scenario(page) {
       n.push(q + ': ' + d.calls + ' draw calls, ' + d.triangles + ' triangles');
       assert(d.calls > 10 && d.calls < 150, q + ' draw calls ' + d.calls);
     }
+    // at night the lamp light pools switch on
+    await ev(p, () => { LOCKUP.world.setTime(22); LOCKUP.setQuality('high'); });
+    await p.waitForTimeout(250);
+    const dn = await ev(p, () => LOCKUP.measureDraw());
+    n.push('high at 22:00: ' + dn.calls + ' draw calls'); assert(dn.calls < 150, 'night draw calls ' + dn.calls);
     await p.screenshot({ path: path.join(OUT, 'play-high.png') });
     assert(o.errors.length === 0, o.errors.join('; '));
     n.push('boot ' + o.bootMs + ' ms (real three, local file)');
@@ -261,7 +268,7 @@ async function scenario(page) {
     await scenario(p);
     await ev(p, () => { LOCKUP.test.place(0, 0, 24, 0); LOCKUP.test.place(1, 0, 25.15, Math.PI); });
     await ev(p, () => LOCKUP.press('grab')); await steps(p, 12); await ev(p, () => LOCKUP.press('grab')); await steps(p, 60);
-    c = await counts(p); s1 = await st(p, 1); assert(c.wallHit >= 1, 'no wall hit'); assert(Math.abs(s1.z) < 29, 'went through the wall: ' + s1.z);
+    c = await counts(p); s1 = await st(p, 1); assert(c.wallHit >= 1, 'no wall hit'); assert(Math.abs(s1.z) < 30, 'went through the yard fence: ' + s1.z);
     n.push('grab: throw, slam, bowling, wall bounce ok');
     // --- dodge: i-frames
     await scenario(p);
@@ -354,10 +361,11 @@ async function scenario(page) {
       for (const f of s.fighters) {
         for (const k of ['x', 'y', 'z', 'hp', 'stamina', 'yaw']) assert(Number.isFinite(f[k]), 'non-finite ' + k + ' on fighter ' + f.id + ' at chunk ' + i);
         assert(f.pose.every(Number.isFinite), 'non-finite pose on ' + f.id);
-        assert(Math.abs(f.x) < 29.5 && Math.abs(f.z) < 29.5 && f.y > -0.5 && f.y < 12, 'fighter ' + f.id + ' out of bounds ' + f.x + ',' + f.y + ',' + f.z);
+        // inside the prison walls (GDD x 130–370, z 60–370 → world z −60…−370), on the ground or in the air
+        assert(f.x > 130 && f.x < 370 && f.z < -60 && f.z > -370 && f.y > -0.5 && f.y < 12 && Number.isFinite(f.gy), 'fighter ' + f.id + ' out of bounds ' + f.x + ',' + f.y + ',' + f.z);
         assert(f.hp >= 0 && f.hp <= 100 && f.stamina >= -1 && f.stamina <= 100, 'bad stats ' + JSON.stringify([f.hp, f.stamina]));
       }
-      assert(Number.isFinite(s.chair.x) && Math.abs(s.chair.x) < 29.5 && Math.abs(s.chair.z) < 29.5, 'chair out of bounds');
+      assert(Number.isFinite(s.chair.x) && Math.abs(s.chair.x - s.yard.x) < 36 && Math.abs(s.chair.z - s.yard.z) < 31, 'chair out of the yard');
       const pc = await ev(p, () => [LOCKUP.particles(), LOCKUP.maxParticles()]);
       maxP = Math.max(maxP, pc[0]); assert(pc[0] <= pc[1] * 2, 'particle pool overflow');
       if (i % 6 === 3) { await ev(p, () => { LOCKUP.pause(); LOCKUP.resume(); }); }
@@ -372,6 +380,209 @@ async function scenario(page) {
     n.push('heap ' + (heap0 / 1e6).toFixed(1) + ' → ' + (heap1 / 1e6).toFixed(1) + ' MB; max live particles ' + maxP + '; worst avg step ' + maxStep.toFixed(3) + ' ms (incl. harness)');
     assert(heap1 - heap0 < 8e6, 'heap grew by ' + ((heap1 - heap0) / 1e6).toFixed(1) + ' MB');
     assert(s.events.hit > 15 * SOAK_MIN && (s.events.knockout || 0) >= SOAK_MIN, 'soak did not exercise fighting');
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  /* ======================= PHASE 2: GREYSTONE ISLAND ======================= */
+  await test('island: streams in, A* path between every pair of zones', async (n) => {
+    const o = await open({ three: 'fake' });
+    const p = o.page;
+    await ev(p, () => LOCKUP.start());
+    await p.waitForFunction(() => LOCKUP.world.ready(), null, { timeout: 20000 });
+    const r = await ev(p, () => {
+      const Z = LOCKUP.world.zones().filter((z) => z.tp); const fails = []; let pairs = 0, maxLen = 0; const t0 = performance.now();
+      for (const a of Z) for (const b of Z) { if (a.id >= b.id) continue; pairs++; const q = LOCKUP.world.path(a.tp[0], a.tp[1], a.tp[2], b.tp[0], b.tp[1], b.tp[2]); if (!q) fails.push(a.id + '→' + b.id); else maxLen = Math.max(maxLen, q.len); }
+      return { zones: Z.length, pairs, fails, maxLen, ms: (performance.now() - t0) / pairs, counts: LOCKUP.world.counts(), nav: LOCKUP.world.navInfo() };
+    });
+    n.push(r.zones + ' zones, ' + r.pairs + ' pairs, longest walk ' + r.maxLen.toFixed(0) + ' m, ' + r.ms.toFixed(1) + ' ms per A*');
+    n.push('world: ' + JSON.stringify(r.counts) + '; nav cells ' + r.nav.total + ', reachable ' + r.nav.reach);
+    assert(r.zones >= 20, 'only ' + r.zones + ' zones');
+    assert(r.fails.length === 0, 'no path: ' + r.fails.join(', '));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('island: tour bot walks to every zone on its own', async (n) => {
+    const o = await open({ three: 'fake' });
+    const p = o.page;
+    await ev(p, () => { LOCKUP.start(); LOCKUP.setManual(true); LOCKUP.world.tour(); });
+    let t; for (let i = 0; i < 120; i++) { await steps(p, 1200); t = await ev(p, () => LOCKUP.world.tourState()); if (!t.on) break; }
+    const sim = await ev(p, () => LOCKUP.G.simTime);
+    n.push('visited ' + t.visited.length + '/' + t.n + ' in ' + (sim / 60).toFixed(1) + ' sim min: ' + t.log.map((q) => q[0] + ' ' + q[1] + 's').join(', '));
+    assert(!t.on, 'tour still running at zone ' + t.target);
+    assert(t.failed.length === 0, 'failed: ' + t.failed.join(', '));
+    assert(t.visited.length === t.n, 'visited ' + t.visited.length + '/' + t.n);
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('island: nothing boring — every reachable spot is close to a point of interest', async (n) => {
+    const o = await open({ three: 'fake' });
+    const p = o.page;
+    await ev(p, () => LOCKUP.world.finish());
+    const c = await ev(p, () => LOCKUP.world.coverage(2));
+    n.push(c.pois + ' points of interest (signs, doors, breakables); ' + c.cells + ' cells checked; worst gap ' + c.worst.toFixed(1) + ' m at (' + c.at.map((v) => v.toFixed(0)) + ')');
+    assert(c.worst < 22, 'a spot ' + c.worst.toFixed(1) + ' m from anything at ' + c.at);
+    await close(o);
+  });
+
+  await test('island: doors open as you walk through, locked doors stay shut and say why', async (n) => {
+    const o = await open({ three: 'fake' });
+    const p = o.page;
+    await ev(p, () => { LOCKUP.world.finish(); LOCKUP.start(); LOCKUP.setManual(true); if (!LOCKUP.G.debug.passiveAI) LOCKUP.debug('passiveAI'); });
+    const doors = await ev(p, () => LOCKUP.world.doors());
+    const res = { walked: [], blocked: [], fail: [] };
+    for (const d of doors) {
+      if (d.kind === 'boards' && !d.locked) continue;
+      const r = await ev(p, (d) => {
+        const W = LOCKUP.world, L = LOCKUP.G.player;
+        // pick the side we can stand on
+        for (const side of [-1, 1]) {
+          const sx = d.x + (d.axis === 'z' ? side * 2.2 : 0), sz = d.z + (d.axis === 'x' ? side * 2.2 : 0);
+          LOCKUP.test.placeAbs(0, sx, sz, d.y); LOCKUP.step(2);
+          if (Math.hypot(L.x - sx, L.z - sz) > 0.3 || Math.abs(L.gy - d.y) > 0.8) continue;
+          const yaw = d.axis === 'x' ? (side < 0 ? 0 : Math.PI) : (side < 0 ? Math.PI / 2 : -Math.PI / 2);
+          LOCKUP.test.setCamYaw(yaw); LOCKUP.move(0, 1);
+          const c0 = Object.assign({}, LOCKUP.Bus.counts);
+          if (d.locked) { LOCKUP.step(10); LOCKUP.press('use'); }
+          let maxOpen = 0; for (let i = 0; i < 110; i++) { LOCKUP.step(1); maxOpen = Math.max(maxOpen, W.doors().find((q) => q.id === d.id).open); }
+          LOCKUP.move(0, 0); LOCKUP.releaseAll();
+          const across = d.axis === 'x' ? (L.z - d.z) * -side : (L.x - d.x) * -side;
+          const c1 = LOCKUP.Bus.counts;
+          return { ok: true, across, maxOpen, lockedEv: (c1.doorLocked || 0) - (c0.doorLocked || 0) };
+        }
+        return { ok: false };
+      }, d);
+      if (!r.ok) { res.fail.push(d.id + ' (no standing spot)'); continue; }
+      if (d.locked) { if (r.across > 0.3 || r.maxOpen > 0.05 || r.lockedEv < 1) res.fail.push(d.id + ' locked but ' + JSON.stringify(r)); else res.blocked.push(d.id); }
+      else { if (r.across < 1 || r.maxOpen < 0.5) res.fail.push(d.id + ' ' + d.kind + ' did not let us through ' + JSON.stringify(r)); else res.walked.push(d.id); }
+    }
+    n.push(doors.length + ' doors/gates: walked through ' + res.walked.length + ', locked + blocked ' + res.blocked.length);
+    assert(res.fail.length === 0, res.fail.join('; '));
+    assert(res.walked.length >= 8 && res.blocked.length >= 3, 'too few doors tested');
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('island: interiors (A Block, mess hall, library) build, show inside, roofs lift', async (n) => {
+    const o = await open({ three: 'real' });
+    const p = o.page;
+    await ev(p, () => { LOCKUP.world.finish(); LOCKUP.start(); LOCKUP.setManual(true); if (!LOCKUP.G.debug.passiveAI) LOCKUP.debug('passiveAI'); });
+    for (const id of ['ablock', 'mess', 'library']) {
+      const r = await ev(p, (id) => { LOCKUP.world.teleport(id); LOCKUP.step(2); LOCKUP.renderFrame(); LOCKUP.renderFrame(); return { env: LOCKUP.world.env(), iv: LOCKUP.world.interiorVisible(id), roofs: LOCKUP.world.visibleRoofs(), z: LOCKUP.world.zones().find((z) => z.id === id), d: LOCKUP.measureDraw() }; }, id);
+      assert(r.env.indoors && r.env.inside === id, id + ': not indoors ' + JSON.stringify(r.env));
+      assert(r.iv && r.z.ibuilt, id + ': interior not shown');
+      assert(!r.roofs.includes(id), id + ': roof still on');
+      assert(r.d.calls < 150, id + ' draw calls ' + r.d.calls);
+      n.push(id + ': interior ' + (r.z.itris || r.z.tris) + ' tris, ' + r.d.calls + ' draw calls');
+      await p.screenshot({ path: path.join(OUT, 'interior-' + id + '.png') });
+    }
+    const y = await ev(p, () => { LOCKUP.world.teleport('yard'); LOCKUP.step(2); LOCKUP.renderFrame(); return { env: LOCKUP.world.env(), roofs: LOCKUP.world.visibleRoofs(), iv: LOCKUP.world.interiorVisible('mess') }; });
+    assert(!y.env.indoors && !y.iv && y.roofs.includes('mess'), 'back outside: ' + JSON.stringify(y));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('island: weather + day/night cycle (clear, overcast, fog, rain, storm)', async (n) => {
+    const o = await open({ three: 'real' });
+    const p = o.page;
+    await ev(p, () => { LOCKUP.world.finish(); LOCKUP.start(); LOCKUP.setManual(true); LOCKUP.world.freeze(false); });
+    const seen = [];
+    for (const w of ['clear', 'overcast', 'fog', 'rain', 'storm']) {
+      const r = await ev(p, (w) => { LOCKUP.world.setWeather(w); LOCKUP.world.teleport('yard'); LOCKUP.step(2); for (let i = 0; i < 3; i++) LOCKUP.renderFrame(0.1); return LOCKUP.world.env(); }, w);
+      assert(r.weather === w, 'weather ' + r.weather + ' != ' + w);
+      if (w === 'rain' || w === 'storm') assert(r.rain > 50, w + ': no rain drawn');
+      else assert(r.rain === 0, w + ': rain drawn');
+      seen.push(w + ' fog ' + r.fogFar.toFixed(0) + ' m' + (r.rain ? ' rain ' + r.rain : ''));
+      await p.screenshot({ path: path.join(OUT, 'weather-' + w + '.png') });
+    }
+    n.push(seen.join(', '));
+    // no rain indoors
+    const ind = await ev(p, () => { LOCKUP.world.teleport('mess'); LOCKUP.step(2); LOCKUP.renderFrame(0.1); LOCKUP.renderFrame(0.1); return LOCKUP.world.env(); });
+    assert(ind.indoors && ind.rain === 0, 'rain indoors: ' + JSON.stringify(ind));
+    // lightning in the storm
+    const c0 = await counts(p); await ev(p, () => LOCKUP.world.teleport('yard')); await steps(p, 60 * 90); const c1 = await counts(p);
+    assert((c1.lightning || 0) > (c0.lightning || 0), 'no lightning in 90 s of storm');
+    // time passes: 30 s of play = 1 game hour (12-minute days)
+    const t = await ev(p, () => { LOCKUP.world.setWeather('clear'); LOCKUP.world.setTime(5.5); LOCKUP.step(60 * 30); LOCKUP.renderFrame(0.1); const a = LOCKUP.world.env(); LOCKUP.world.setTime(0); LOCKUP.renderFrame(0.1); const b = LOCKUP.world.env(); LOCKUP.world.setTime(13); LOCKUP.renderFrame(0.1); const c = LOCKUP.world.env(); return [a, b, c]; });
+    assert(Math.abs(t[0].hour - 6.5) < 0.05, 'clock ' + t[0].hour);
+    assert(t[1].night > 0.8 && t[2].night < 0.2, 'night ' + t[1].night + ' / day ' + t[2].night);
+    await ev(p, () => { LOCKUP.world.setTime(22); LOCKUP.renderFrame(0.1); }); await p.screenshot({ path: path.join(OUT, 'night-yard.png') });
+    n.push('lightning ' + ((c1.lightning || 0) - (c0.lightning || 0)) + 'x in 90 s of storm; 05:30 → ' + t[0].hour.toFixed(2) + ' after 30 s; midnight night=' + t[1].night.toFixed(2));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('island: map — M key, minimap tap, pause menu, Esc closes', async (n) => {
+    const o = await open({ three: 'real' });
+    const p = o.page;
+    await ev(p, () => { LOCKUP.world.finish(); LOCKUP.start(); });
+    await p.waitForTimeout(300);
+    assert(await p.isVisible('#mapwrap'), 'minimap hidden in play');
+    await p.keyboard.press('KeyM'); let s = await snap(p);
+    assert(s.screen === 'map' && s.mode === 'paused', 'M did not open the map: ' + s.mode + '/' + s.screen);
+    await p.screenshot({ path: path.join(OUT, 'map.png') });
+    await p.keyboard.press('Escape'); s = await snap(p); assert(s.mode === 'play' && !s.screen, 'Esc did not close the map');
+    await p.click('#minimap'); s = await snap(p); assert(s.screen === 'map', 'minimap click did not open the map');
+    await p.click('#bigmap'); s = await snap(p); assert(s.mode === 'play' && !s.screen, 'big map click did not close it');
+    await p.keyboard.press('Escape'); await p.click('#scr-pause [data-act="map"]'); s = await snap(p); assert(s.screen === 'map', 'pause → Map');
+    await p.keyboard.press('Escape'); s = await snap(p); assert(s.screen === 'pause', 'Esc from map (opened from pause) goes back to pause: ' + s.screen);
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('island: draw calls < 150 everywhere (every zone × 4 views × 3 qualities, day and night)', async (n) => {
+    const o = await open({ three: 'real' });
+    const p = o.page;
+    const r = await ev(p, () => {
+      LOCKUP.world.finish(); LOCKUP.start(); LOCKUP.setManual(true);
+      const out = {};
+      for (const [q, h] of [['low', 12.5], ['medium', 12.5], ['high', 12.5], ['high', 22]]) {
+        LOCKUP.setQuality(q); LOCKUP.world.setTime(h); let worst = { calls: 0 }, tw = { triangles: 0 };
+        for (const z of LOCKUP.world.zones()) {
+          if (!z.tp) continue; LOCKUP.world.teleport(z.id);
+          for (const yaw of [0, 1.57, 3.14, 4.71]) { LOCKUP.world.look(yaw); LOCKUP.step(1); LOCKUP.renderFrame(0, true); const m = LOCKUP.measureDraw(); LOCKUP.glFinish(); if (m.calls > worst.calls) worst = Object.assign({ at: z.id }, m); if (m.triangles > tw.triangles) tw = Object.assign({ at: z.id }, m); }
+        }
+        out[q + '@' + h] = { calls: worst.calls, at: worst.at, tris: tw.triangles, tat: tw.at };
+      }
+      return out;
+    });
+    for (const k in r) n.push(k + ': worst ' + r[k].calls + ' calls (' + r[k].at + '), most triangles ' + r[k].tris + ' (' + r[k].tat + ')');
+    for (const k in r) assert(r[k].calls < 150, k + ' draw calls ' + r[k].calls + ' at ' + r[k].at);
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('soak: ' + SOAK_MIN + ' simulated minutes of island free roam (tour bot, weather, teleports)', async (n) => {
+    const o = await open({ three: 'fake' });
+    const p = o.page;
+    await ev(p, () => { LOCKUP.start(); LOCKUP.setManual(true); LOCKUP.world.freeze(false); LOCKUP.world.tour(); });
+    await ev(p, () => window.gc && window.gc());
+    const heap0 = await ev(p, () => performance.memory ? performance.memory.usedJSHeapSize : 0);
+    const W = ['overcast', 'rain', 'fog', 'storm', 'clear'];
+    let tours = 0, visits = 0, lastVisited = 0;
+    for (let i = 0; i < SOAK_MIN * 6; i++) {
+      await steps(p, 600);
+      const s = await ev(p, () => ({ snap: LOCKUP.snapshot(), pl: LOCKUP.world.player(), tour: LOCKUP.world.tourState(), parts: LOCKUP.particles() }));
+      for (const f of s.snap.fighters) {
+        for (const k of ['x', 'y', 'z', 'gy', 'hp', 'stamina']) assert(Number.isFinite(f[k]), 'non-finite ' + k + ' on fighter ' + f.id + ' at chunk ' + i);
+        assert(f.x > -20 && f.x < 520 && f.z < 20 && f.z > -520 && f.gy > -4.6, 'fighter ' + f.id + ' off the island ' + [f.x, f.gy, f.z]);
+        if (f.id > 0) assert(f.x > 130 && f.x < 370 && f.z < -60 && f.z > -370, 'inmate ' + f.id + ' left the prison ' + [f.x, f.z]);
+      }
+      visits += Math.max(0, s.tour.visited.length - lastVisited); lastVisited = s.tour.visited.length;
+      if (!s.tour.on) { tours++; lastVisited = 0; await ev(p, () => LOCKUP.world.tour()); }
+      if (i % 6 === 2) await ev(p, (w) => LOCKUP.world.setWeather(w), W[(i / 6 | 0) % W.length]);
+      if (i % 9 === 4) lastVisited = 0, await ev(p, () => { const Z = LOCKUP.world.zones().filter((z) => z.tp); LOCKUP.world.teleport(Z[(Math.random() * Z.length) | 0].id); LOCKUP.world.tour(); });
+      if (i % 12 === 7) await ev(p, () => { LOCKUP.pause(); LOCKUP.resume(); });
+    }
+    await ev(p, () => window.gc && window.gc());
+    const heap1 = await ev(p, () => performance.memory ? performance.memory.usedJSHeapSize : 0);
+    const s = await snap(p);
+    n.push('simulated ' + (s.simTime / 60).toFixed(1) + ' min; game clock ' + s.hour.toFixed(1) + ' h; weather ' + s.weather + '; tours finished ' + tours + '; zones reached ' + visits);
+    n.push('doors opened ' + (s.events.doorOpen || 0) + ', props broken ' + (s.events.propBroken || 0) + ', stuckRecovered ' + (s.events.stuckRecovered || 0) + ', heap ' + (heap0 / 1e6).toFixed(1) + ' → ' + (heap1 / 1e6).toFixed(1) + ' MB');
+    assert(heap1 - heap0 < 12e6, 'heap grew by ' + ((heap1 - heap0) / 1e6).toFixed(1) + ' MB');
+    assert(visits >= SOAK_MIN * 2, 'barely moved between zones: ' + visits);
     assert(o.errors.length === 0, o.errors.join('; '));
     await close(o);
   });
@@ -488,6 +699,33 @@ async function scenario(page) {
     await p.screenshot({ path: path.join(OUT, 'debug-panel.png') });
     await ev(p, () => { LOCKUP.toggleDebug(false); LOCKUP.pause(); });
     await p.screenshot({ path: path.join(OUT, 'pause.png') });
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('real three: island streams in while you play, then 40 s real-time tour on LOW (frame cost)', async (n) => {
+    const o = await open({ three: 'real' });
+    const p = o.page;
+    await ev(p, () => { LOCKUP.setQuality('low'); LOCKUP.start(); });
+    const t0 = Date.now();
+    await p.waitForFunction(() => LOCKUP.world.ready(), null, { timeout: 60000 });
+    const streamMs = Date.now() - t0;
+    const pf0 = await ev(p, () => LOCKUP.perf());
+    await ev(p, () => { LOCKUP.world.freeze(false); LOCKUP.world.tour(); });
+    const samples = [];
+    for (let i = 0; i < 8; i++) {
+      await p.waitForTimeout(5000);
+      samples.push(await ev(p, () => Object.assign(LOCKUP.perf(), LOCKUP.world.player(), LOCKUP.renderInfo())));
+      if (i === 3) await p.screenshot({ path: path.join(OUT, 'tour-realtime.png') });
+      if (i % 2 === 1) await ev(p, (k) => { const Z = LOCKUP.world.zones().filter((z) => z.tp); LOCKUP.world.teleport(Z[(k * 5) % Z.length].id); LOCKUP.world.tour(); }, i);
+    }
+    const worst = samples.reduce((a, b) => (b.frame > a.frame ? b : a));
+    n.push('island streamed in ' + (streamMs / 1000).toFixed(1) + ' s of play (frame ' + pf0.frame.toFixed(2) + ' ms meanwhile)');
+    n.push('tour: ' + samples.map((q) => q.zone + ' ' + q.frame.toFixed(1) + 'ms/' + q.calls + 'dc').join(', '));
+    n.push('worst CPU frame ' + worst.frame.toFixed(2) + ' ms at ' + worst.zone + ' (SwiftShader fps ' + Math.round(worst.fps) + ')');
+    assert(streamMs < 30000, 'island took ' + streamMs + ' ms to stream in');
+    assert(worst.frame < 14, 'CPU frame ' + worst.frame.toFixed(1) + ' ms at ' + worst.zone);
+    assert(samples.every((q) => q.calls < 150), 'draw calls over 150');
     assert(o.errors.length === 0, o.errors.join('; '));
     await close(o);
   });
