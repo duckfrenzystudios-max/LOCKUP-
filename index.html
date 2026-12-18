@@ -140,6 +140,7 @@ button.irow.off{opacity:.45}button.irow.craft.ok{background:#2a4a33;border-color
 .mbtn.off{opacity:.45}
 #dealbtns .mbtn{margin-bottom:8px}
 @media (max-height:480px){body.touchui #mapwrap{display:grid;grid-template-columns:auto 76px;grid-template-areas:'c m' 's m';justify-items:end;align-items:start;right:calc(var(--btn)*.81 + var(--sar) + 8px)}body.touchui #minimap{width:76px;height:76px;grid-area:m}body.touchui #clock{grid-area:c}body.touchui #sched{grid-area:s}body.touchui #sched{max-width:190px}}
+#obj{position:absolute;left:calc(12px + var(--sal,0px));top:calc(86px + var(--sat));max-width:min(340px,44vw);background:rgba(10,12,16,.76);border:2px solid #0b0d11;border-left:4px solid #ffd23a;border-radius:9px;padding:6px 10px;color:#fff;font:700 clamp(11px,1.9vmin,14px)/1.35 system-ui,sans-serif;text-shadow:0 1px 0 #000}#objhead{font:900 .76em/1.2 system-ui,sans-serif;color:#ffd23a;letter-spacing:.06em;margin-bottom:2px}.otime{color:#ff8a6a;font-weight:900;white-space:nowrap}#ohint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(112px + var(--sab));max-width:min(620px,80vw);background:rgba(10,12,16,.8);border:2px solid #ffd23a;border-radius:10px;padding:5px 14px;color:#fff;font:700 clamp(12px,2vmin,15px)/1.4 system-ui,sans-serif;text-align:center}#ohint b{color:#ffd23a}#cut{position:absolute;inset:0;z-index:5}#cut .bar{position:absolute;left:0;right:0;height:11vh;background:#000}#cut .bar.t{top:0}#cut .bar.b{bottom:0}#cutbox{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(11vh + 14px);width:min(760px,88vw);background:rgba(8,10,14,.88);border:2px solid #2b2f38;border-radius:12px;padding:10px 16px 16px;color:#fff;font:600 clamp(14px,2.4vmin,19px)/1.45 system-ui,sans-serif;pointer-events:auto;cursor:pointer}#cutbox.card{bottom:auto;top:50%;transform:translate(-50%,-50%);text-align:center;background:rgba(0,0,0,.62);border-color:#ffd23a;font-size:clamp(16px,3vmin,24px)}#cutbox b{color:#ffd23a}#cutwho{font:900 .8em/1.2 system-ui,sans-serif;color:#ffd23a;margin-bottom:3px;letter-spacing:.04em}#cutwho i{color:#aab3c2;font-weight:700;font-style:normal}#cutnext{position:absolute;right:12px;bottom:3px;font:700 11px system-ui,sans-serif;color:#8a93a3}#cutnext b{color:#ffd23a}#cutskip{position:absolute;right:calc(14px + var(--sar));top:calc(11vh + 10px);background:rgba(20,24,30,.88);color:#fff;border:2px solid #556;border-radius:10px;padding:8px 14px;font:800 14px system-ui,sans-serif;cursor:pointer;pointer-events:auto}#cutflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.mbtn.locked{opacity:.6}
 #tb-inv{width:calc(var(--btn)*.66);height:calc(var(--btn)*.66);right:calc(var(--btn)*.15 + var(--sar));bottom:calc(var(--btn)*4.05 + var(--sab));background:rgba(38,44,55,.85);font-size:calc(var(--btn)*.32)}
 #tb-taunt.ready{background:#ffb020;box-shadow:0 0 16px rgba(255,200,40,.95);animation:coglow .6s ease-in-out infinite alternate}
 #bars .lbl{font-size:11px;font-weight:900;letter-spacing:.12em;color:#fff;text-shadow:0 2px 0 #000;margin:0 0 3px}
@@ -261,6 +262,9 @@ body.touchui #readbox{bottom:auto;top:calc(150px + var(--sat))}
   <div id="heat" style="opacity:0"></div>
   <div id="fade"></div>
   <div id="scene" class="hidden"></div>
+  <div id="obj" class="hidden"><div id="objhead"></div><div id="objtxt"></div></div>
+  <div id="ohint" class="hidden"></div>
+  <div id="cut" class="hidden"><div class="bar t"></div><div class="bar b"></div><div id="cutflash"></div><div id="cutbox"><div id="cutwho"></div><div id="cuttxt"></div><div id="cutnext"></div></div><button id="cutskip">⏭ Skip</button></div>
   <div id="tpanel" class="hidden"><div class="tbox">
     <h2>🏆 YARD TOURNAMENT</h2>
     <div id="tbracket"></div>
@@ -296,6 +300,7 @@ body.touchui #readbox{bottom:auto;top:calc(150px + var(--sat))}
     <div class="menu-col">
       <button class="mbtn hidden" data-act="continue">Continue</button>
       <button class="mbtn" data-act="play">New game</button>
+      <button class="mbtn alt" data-act="sandbox">Sandbox</button>
       <button class="mbtn alt" data-act="settings">Settings</button>
       <button class="mbtn alt" data-act="controls">Controls</button>
     </div>
@@ -307,6 +312,7 @@ body.touchui #readbox{bottom:auto;top:calc(150px + var(--sat))}
       <h2>PAUSED</h2>
       <div class="menu-col">
         <button class="mbtn" data-act="resume">Resume</button>
+        <button class="mbtn alt hidden" data-act="skipcut">⏭ Skip cutscene</button>
         <button class="mbtn alt" data-act="map">Map</button>
         <button class="mbtn alt" data-act="save">Save game</button>
         <button class="mbtn alt" data-act="restart">Back to the yard</button>
@@ -413,6 +419,13 @@ body.touchui #readbox{bottom:auto;top:calc(150px + var(--sat))}
     <button data-dbg="morning">Skip to 06:00</button>
     <button data-dbg="caught">Get caught</button>
     <button data-dbg="combo">Fill combo meter</button>
+    <button data-dbg="mission:1">Story: M1 Ferry</button>
+    <button data-dbg="mission:2">Story: M2 Lights Out</button>
+    <button data-dbg="mission:3">Story: M3 Roll Call</button>
+    <button data-dbg="mission:4">Story: M4 Wrong Table</button>
+    <button data-dbg="mission:5">Story: M5 Spoon to Sap</button>
+    <button data-dbg="mission:6">Story: M6 The Old Man</button>
+    <button data-dbg="storyAuto">Story autoplay</button>
     <button data-dbg="weapon">Give weapon (cycle)</button>
     <button data-dbg="tourney">Yard tournament / win match</button>
     <button data-dbg="foodfight">Start a food fight</button>
@@ -465,7 +478,7 @@ if (typeof THREE === 'undefined' || window.__threeFailed) {
    LOCKUP — Phase 2: Greystone Island
    One file. three.js r128. All art and audio generated in code.
    ===================================================================== */
-const VERSION = '0.5.0 · Phase 5';
+const VERSION = '0.6.0 · Phase 6';
 const STEP = 1 / 60;
 const TAU = Math.PI * 2;
 const $ = (id) => document.getElementById(id);
@@ -1347,6 +1360,7 @@ function guardTower(B, x, z, h, col) { // tall concrete gun tower with a lit cab
 
 function fillABlock(B) {
   const T1 = 3.3, CW = 3.2, X0 = -19;
+  B.solid(1.4, 0.95, 0.8, 0x4a4f57, { x: -19.5, y: 0.475, z: 4.5 }, 'desk'); B.box(1.5, 0.05, 0.9, 0x2b2d33, { x: -19.5, y: 0.97, z: 4.5 }); // the roll-call desk (Mission 3)
   B.box(49, 0.04, 29, 0x8f8a80, { y: 0.02 });
   B.box(49, 6.9, 0.06, 0xb7b0a2, { y: 3.6, z: -14.72 }).box(13.2, 6.9, 0.06, 0xb7b0a2, { x: -17.9, y: 3.6, z: 14.72 }).box(34.8, 6.9, 0.06, 0xb7b0a2, { x: 7.1, y: 3.6, z: 14.72 }).box(1.0, 5.15, 0.06, 0xb7b0a2, { x: -10.8, y: 4.475, z: 14.72 });
   // vestibule
@@ -1655,22 +1669,24 @@ function zoneDefs() {
   /* ---------------- SOUTH STRIP: Laundry · Intake · [Sally Port] · Barracks · Workshop ---------------- */
   add({ id: 'laundry', name: 'Laundry', gx: 182, gz: 131, w: 36, d: 30, kind: 'bld', opens: 'Mission 5', map: '#8ab8c8', tp: [6, -19],
     build(B) {
-      B.shell({ x0: -18, x1: 18, z0: -15, z1: 15, H: 7, wall: 0x8f989d, roof: 0x3a3f46, win: { rows: [2.6], every: 4, col: WARM, lit: 0.6, bars: true },
+      B.shell({ x0: -18, x1: 18, z0: -15, z1: 15, H: 7, wall: 0x8f989d, roof: 0x3a3f46, interior: true, win: { rows: [2.6], every: 4, col: WARM, lit: 0.6, bars: true },
         doors: [{ side: 'n', at: 6, w: 2.6, h: 3, kind: 'double', locked: OPENS('Mission 5') }] });
       for (const x of [-9, 0, 9]) B.cyl(0.6, 0.6, 2.4, 8, 0x8b939e, { x, y: 8.2, z: 4 });
       B.cyl(0.5, 0.6, 5, 8, 0x5a5048, { x: -12, y: 9.5, z: 8 });
       B.sign(-4, -16.2, Math.PI, 'LAUNDRY', 'Orange is the new orange.', { color: 0x2b6b8a });
       for (let i = 0; i < 3; i++) B.solid(1.2, 1, 0.8, 0x3d6fb8, { x: -14 + i * 1.6, y: 0.5, z: -17 }, 'cart');
       B.prop('bin', 15, -17.5);
-    } });
+    },
+    interior(B) { fillLaundry(B); } });
   add({ id: 'intake', name: 'Intake', gx: 223, gz: 131, w: 38, d: 30, kind: 'bld', opens: 'Mission 1', map: '#9a9a8a', tp: [0, -19],
     build(B) {
-      B.shell({ x0: -19, x1: 19, z0: -15, z1: 15, H: 7, wall: 0x9d968a, roof: 0x3a3f48, win: { rows: [2.6], every: 4, col: COOL, bars: true, lit: 0.5 },
+      B.shell({ x0: -19, x1: 19, z0: -15, z1: 15, H: 7, wall: 0x9d968a, roof: 0x3a3f48, interior: true, win: { rows: [2.6], every: 4, col: COOL, bars: true, lit: 0.5 },
         doors: [{ side: 'n', at: 4, w: 3, h: 3, kind: 'double', locked: OPENS('Mission 1') }] });
       B.box(8, 0.3, 3, 0x3a3f48, { x: 4, y: 3.6, z: -16.5 });
       B.sign(-6, -16.2, Math.PI, 'INTAKE', 'Welcome to Greystone.\nPlease leave your freedom at the desk.', { color: 0x8a3a2b });
       B.prop('crate', -16, -17.5);
-    } });
+    },
+    interior(B) { fillIntake(B); } });
   add({ id: 'barracks', name: 'Guard Barracks', gx: 277, gz: 131, w: 38, d: 30, kind: 'bld', opens: 'Mission 9', map: '#6a7a5a', tp: [0, -19],
     build(B) {
       B.shell({ x0: -19, x1: 19, z0: -15, z1: 15, H: 7, wall: 0x667060, roof: 0x3a3f48, win: { rows: [2.6], every: 4, col: COOL, bars: true, lit: 0.8 },
@@ -1681,13 +1697,14 @@ function zoneDefs() {
     } });
   add({ id: 'workshop', name: 'Workshop', gx: 318, gz: 131, w: 36, d: 30, kind: 'bld', opens: 'Mission 5', map: '#a8784a', tp: [-6, -19],
     build(B) {
-      B.shell({ x0: -18, x1: 18, z0: -15, z1: 15, H: 8, wall: 0x7e5646, roof: 0x3a3f48, win: { rows: [2.8], every: 4, col: WARM, lit: 0.6 },
+      B.shell({ x0: -18, x1: 18, z0: -15, z1: 15, H: 8, wall: 0x7e5646, roof: 0x3a3f48, interior: true, win: { rows: [2.8], every: 4, col: WARM, lit: 0.6 },
         doors: [{ side: 'n', at: -6, w: 2.6, h: 3, locked: OPENS('Mission 5') }] });
       for (let i = 0; i < 4; i++) B.box(9.2, 0.3, 4, 0x4a5058, { x: -13.5 + i * 9, y: 9.1, z: 0, rz: 0.45 }).glow(0.1, 1.6, 26, [0.75, 0.82, 0.9], { x: -9.8 + i * 9, y: 9.1, z: 0 });
       B.cyl(0.7, 0.7, 7, 8, 0x5a3e30, { x: 12, y: 11.5, z: 9 });
       B.sign(4, -16.2, Math.PI, 'WORKSHOP', 'Licence plates made with love.\nAnd a very big press.', { color: 0x8a5a2b });
       for (let i = 0; i < 3; i++) B.prop('crate', 10 + i * 1.3, -17.5);
-    } });
+    },
+    interior(B) { fillWorkshop(B); } });
 
   /* ---------------- NORTH COURTYARD: chapel, water tower, C Block compound ---------------- */
   add({ id: 'chapel', name: 'Chapel', gx: 264, gz: 290, w: 18, d: 30, kind: 'bld', opens: 'Mission 8', map: '#c8b890', tp: [0, 17.5],
@@ -1727,6 +1744,7 @@ function zoneDefs() {
   /* ---------------- OUTSIDE THE WALLS ---------------- */
   add({ id: 'docks', name: 'Supply Docks', gx: 250, gz: 46, w: 60, d: 40, kind: 'outdoor', opens: 'Mission 12', map: '#6a8aa0', tp: [-8, 10],
     build(B) {
+      ferryColliders(B); // the island ferry docks on the west side of pier 1 (Phase 6)
       for (const p of [[-12, -4, 17, 38], [10, 14, 17, 34]]) {
         B.floor(p[0], p[1], p[2], p[3], 0);
         const w = p[1] - p[0], L = p[3] - p[2], mx = (p[0] + p[1]) / 2, mz = (p[2] + p[3]) / 2;
@@ -2234,6 +2252,7 @@ function setWeather(w, instant) {
   Bus.emit('weatherChanged', { w });
 }
 function rollWeather() {
+  if (Story.cur && Story.cur.weather) return; // the story sets the sky
   const night = Env.hour < 6 || Env.hour > 20;
   const table = night ? [['clear', 1], ['overcast', 2], ['fog', 1.5], ['rain', 2], ['storm', 3]] : [['clear', 3], ['overcast', 3.5], ['fog', 1.2], ['rain', 1.8], ['storm', 0.6]];
   let s = 0; for (const t of table) s += t[1];
@@ -2492,7 +2511,7 @@ const Minimap = {
       g.beginPath(); g.moveTo(dx, dy); g.arc(dx, dy, R, a - 0.61, a + 0.61); g.closePath(); g.fill();
       g.fillStyle = '#5a8cff'; g.strokeStyle = '#111'; g.lineWidth = 1.5; g.beginPath(); g.arc(dx, dy, 3.5, 0, TAU); g.fill(); g.stroke();
     }
-    { const per = Prison.period, o = per && !Prison.inPlace ? objectivePoint(per.where) : null; // where you should be
+    { const per = Prison.period, o = Story.on && Story.mark ? Story.mark : per && !Prison.inPlace ? objectivePoint(per.where) : null; // where you should be (the story marker first)
       if (o) { let dx = (o[0] - p.x) * sc, dy = (o[1] - p.z) * sc; const L = Math.hypot(dx, dy), m = S / 2 - 12; if (L > m) { dx *= m / L; dy *= m / L; } g.fillStyle = '#7bd88f'; g.strokeStyle = '#111'; g.lineWidth = 2; g.beginPath(); g.arc(S / 2 + dx, S / 2 + dy, 5, 0, TAU); g.fill(); g.stroke(); } }
     // camera view wedge + player arrow
     const cy = G.cam.yaw;
@@ -2516,7 +2535,7 @@ const Minimap = {
       g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.8)'; g.strokeText(label, x, y + 4); g.fillStyle = (z.interior || z.kind === 'room' && !z.lockedRoom || z.id === 'yard') ? '#ffe14d' : '#fff'; g.fillText(label, x, y + 4);
     }
     for (const n of Crowd.guards) { if (n.off || n.inside) continue; g.fillStyle = '#5a8cff'; g.strokeStyle = '#111'; g.lineWidth = 1.5; g.beginPath(); g.arc(n.x * k, (ISL + n.z) * k, 4, 0, TAU); g.fill(); g.stroke(); }
-    { const per = Prison.period, o = per ? objectivePoint(per.where) : null; if (o) { g.strokeStyle = '#7bd88f'; g.lineWidth = 3; g.beginPath(); g.arc(o[0] * k, (ISL + o[1]) * k, 9, 0, TAU); g.stroke(); } }
+    { const per = Prison.period, o = Story.on && Story.mark ? Story.mark : per ? objectivePoint(per.where) : null; if (o) { g.strokeStyle = Story.on && Story.mark ? '#ffd23a' : '#7bd88f'; g.lineWidth = 3; g.beginPath(); g.arc(o[0] * k, (ISL + o[1]) * k, 9, 0, TAU); g.stroke(); } }
     { const per = Prison.period || periodAt(Env.hour), nx = nextPeriodOf(Env.hour), PW = S * 0.42, x0 = S - PW - 8, fs = Math.max(10, Math.round(S / 46));
       g.fillStyle = 'rgba(10,12,16,.8)'; g.fillRect(x0, 8, PW, fs * 9.2);
       g.textAlign = 'left'; g.font = '900 ' + fs + 'px system-ui'; g.fillStyle = '#ffe14d';
@@ -3103,7 +3122,7 @@ function fighterStep(f, dt) {
           f.lie = Math.abs(s - Math.PI / 2) < Math.abs(s + Math.PI / 2) ? Math.PI / 2 : -Math.PI / 2;
           for (let i = 0; i < NP; i++) f.poseVel[i] += (vrand() * 2 - 1) * 5;
           Bus.emit('land', { f, x: f.x, z: f.z, hard: false });
-          if (f.hp <= 0) { f.setState('ko'); f.koTime = f.isPlayer ? PLAYER_KO_TIME : KO_TIME; Bus.emit('koLanded', { v: f }); }
+          if (f.hp <= 0) { f.setState('ko'); f.koTime = f.isPlayer ? PLAYER_KO_TIME : KO_TIME; Bus.emit('koLanded', { v: f }); if (f.storyFoe) storyKOHook(f); }
           else f.setState('down');
         }
       }
@@ -3506,7 +3525,7 @@ function goHome(f, I, dt) {
 }
 function tokenManager(dt) {
   const p = G.player;
-  if (Tourney.on || FF.on) return;
+  if (Tourney.on || FF.on || Story.foes) return;
   if (G.token && (!G.token.standing || G.token.ai.mode === 'circle' && G.token.ai.cool > 0)) G.token = null;
   for (const f of G.inmates) if (G.token !== f) f.ai.wait += dt;
   if (!G.token && p.standing && G.mode === 'play' && !G.debug.passiveAI && !G.scene && inYard(p, 4)) {
@@ -3531,10 +3550,11 @@ function aiUpdate(f, dt) {
   if (f.state === 'held') { I.mash = rng() < 0.06; return; }
   if (FF.on && f.ff) { ffFighterAI(f, I, dt); return; }
   if (Tourney.on && tourneyAI(f, I, dt)) return;
+  if (f.storyFoe && storyFoeAI(f, I, dt)) return;
   I.faceX = ux; I.faceZ = uz;
   if (G.debug.passiveAI) { if (G.token === f) G.token = null; if (!brawlerHome(f)[3] && f.standing) { I.faceX = I.faceZ = 0; goHome(f, I, dt); } return; }
   if (f.state === 'hold') { if (f.t > 0.5) { if (rng() < 0.5) I.grab = true; else I.punch = true; } return; }
-  if (!Tourney.on && (!inYard(p, 4) || !inYard(f, 6) || G.scene || !brawlerHome(f)[3])) { if (G.token === f) G.token = null; ai.mode = 'circle'; I.faceX = I.faceZ = 0; goHome(f, I, dt); return; }
+  if (!Tourney.on && !f.storyFoe && (!inYard(p, 4) || !inYard(f, 6) || G.scene || !brawlerHome(f)[3])) { if (G.token === f) G.token = null; ai.mode = 'circle'; I.faceX = I.faceZ = 0; goHome(f, I, dt); return; }
   if (!p.standing || p.state === 'held' && p.heldBy !== f) {
     if (G.token === f) G.token = null;
     ai.mode = 'circle';
@@ -3572,7 +3592,7 @@ function aiUpdate(f, dt) {
         if (d > want + 0.6) { mx += ux; mz += uz; } else if (d < want - 0.6) { mx -= ux; mz -= uz; }
         mx += -uz * ai.strafe * 0.7; mz += ux * ai.strafe * 0.7;
         for (const o of G.inmates) { if (o === f) continue; const ox = f.x - o.x, oz = f.z - o.z, od = Math.hypot(ox, oz); if (od < 2.2 && od > 0.01) { mx += ox / od * 0.8; mz += oz / od * 0.8; } }
-        const Y = world.zoneById.yard, lx = f.x - Y.cx, lz = f.z - Y.cz;
+        const Y = f.storyFoe ? { cx: f.x, cz: f.z } : world.zoneById.yard, lx = f.x - Y.cx, lz = f.z - Y.cz;
         if (Math.abs(lx) > 31) mx -= Math.sign(lx) * 0.8;
         if (Math.abs(lz) > 26) mz -= Math.sign(lz) * 0.8;
         if (ai.t > ai.switchT) { ai.strafe *= -1; ai.t = 0; ai.switchT = rnd(1.4, 3.4); }
@@ -3894,6 +3914,7 @@ function pollPad() {
 function updateCamera(dt, alpha) {
   const C = G.cam, p = G.player;
   if (G.debug.freeCam) { freeCam(dt); return; }
+  if (Cut.on && cutCamera(dt)) return;
   const px = lerp(p.px, p.x, alpha), py = lerp(p.py, p.y, alpha), pz = lerp(p.pz, p.z, alpha);
   // manual input
   const sens = 0.0035 * G.settings.sens;
@@ -4399,7 +4420,8 @@ function applySetting(k) {
 function showScreen(name) {
   for (const s of ['title', 'pause', 'settings', 'controls', 'map', 'inv', 'deal']) $('scr-' + s).classList.toggle('hidden', s !== name);
   G.screen = name;
-  if (name === 'title') p5TitleRefresh();
+  if (name === 'title') { p5TitleRefresh(); p6TitleRefresh(); }
+  if (name === 'pause') p6PauseRefresh();
   refreshUIVisibility();
   if (name) {
     if (name === 'settings') refreshSettings();
@@ -4412,12 +4434,14 @@ function menuBack() { if (G.screen === 'inv' || G.screen === 'deal') { p5CloseUI
 function menuAction(act) {
   Audio.unlock(); Audio.click();
   switch (act) {
-    case 'play': startGame(); break;
+    case 'play': storyNewGame(); break;
+    case 'sandbox': p6Sandbox(); break;
+    case 'skipcut': p6MenuAction('skipcut'); break;
     case 'settings': openSub('settings'); break;
     case 'controls': openSub('controls'); break;
     case 'back': menuBack(); break;
     case 'resume': resumeGame(); break;
-    case 'restart': resetYard(); resumeGame(); banner('THE YARD', 'Fresh yard, fresh fights'); Audio.bell(); break;
+    case 'restart': if (p6MenuAction('restart')) break; resetYard(); resumeGame(); banner('THE YARD', 'Fresh yard, fresh fights'); Audio.bell(); break;
     case 'map': openMap(); break;
     case 'closemap': closeMap(); break;
     case 'quit': toTitle(); break;
@@ -4453,7 +4477,7 @@ function menuPad(edges) {
 function setupMenus() {
   document.querySelectorAll('#menus .mbtn').forEach((b) => b.addEventListener('click', () => menuAction(b.dataset.act)));
   buildSettingsRows();
-  $('verfoot').textContent = 'v' + VERSION + ' · Phase 5 test build · ' + (isTouchDevice() ? 'touch' : 'keyboard') + ' detected';
+  $('verfoot').textContent = 'v' + VERSION + ' · Phase 6 test build · ' + (isTouchDevice() ? 'touch' : 'keyboard') + ' detected';
   $('minimap').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (G.mode === 'play' && !G.screen) openMap(); });
   $('bigmap').addEventListener('pointerdown', (e) => { e.preventDefault(); closeMap(); });
   window.addEventListener('resize', () => { if (G.screen === 'map') Minimap.drawFull(); });
@@ -4553,7 +4577,7 @@ const Debug = {
       case 'freezeTime': Env.frozen = !Env.frozen; break;
       case 'weather': setWeather(WORDER[(WORDER.indexOf(Env.weather) + 1) % WORDER.length], true); break;
       case 'buildAll': finishWorld(); toast('Whole island built'); break;
-      default: if (k.startsWith('tp:')) teleportTo(k.slice(3));
+      default: if (k.startsWith('mission:')) p6DebugMission(+k.slice(8)); else if (k === 'storyAuto') { Story.auto = !Story.auto; Auto.path = null; if (Story.auto && !Story.on) p6DebugMission(1); } else if (k.startsWith('tp:')) teleportTo(k.slice(3));
     }
     this.refresh();
     Bus.emit('debugAction', { k });
@@ -4603,7 +4627,7 @@ const Debug = {
     s += 'time ' + clockText() + ' ' + Env.weather + (Env.frozen ? ' (frozen)' : '') + '  island ' + (world.ready ? 'ready' : 'building ' + Stream.done + '/' + Stream.total) + '\n';
     if (Tour.on) s += 'tour → ' + (Tour.list[Tour.i] || {}).id + '  visited ' + Tour.visited.length + '/' + Tour.list.length + '\n';
     if (Prison.period) s += 'period ' + Prison.period.id + '  heat ' + G.heat.toFixed(2) + (Prison.offense ? ' (' + Prison.offense.id + ')' : '') + '  day ' + G.day + (G.scene ? '  scene ' + G.scene.type : '') + '\n  npcs full ' + Crowd.counts.full + ' simple ' + Crowd.counts.simple + ' hidden ' + Crowd.counts.hidden + '  pathQ ' + Crowd.pathQ.length + '  paths ' + Prison.stats.paths + '\n  rep K ' + G.rep.kettle + ' Y ' + G.rep.kings + ' L ' + G.rep.ledger + '\n';
-    s += p4DebugInfo(); s += p5DebugInfo();
+    s += p4DebugInfo(); s += p5DebugInfo(); s += p6DebugInfo();
     for (const f of G.inmates) s += (f.name.split(' ')[1] || f.name) + ' ' + f.state + ' hp ' + f.hp.toFixed(0) + ' ai ' + f.ai.mode + (G.token === f ? ' *' : '') + '\n';
     s += 'input ' + G.lastInput + '  touch ' + (G.touchActive ? 'yes' : 'no');
     $('dbginfo').textContent = s;
@@ -4623,6 +4647,7 @@ function simStep() {
   const p = G.player;
   if (G.debug.freeCam) clearIntent(p.intent);
   else if (Tour.on) tourIntent(p, p.intent, dt);
+  else if (Story.auto && Story.on) storyAutoIntent(p, p.intent, dt);
   else if (G.debug.bot) { botIntent(p, p.intent, dt); botUnstick(p, p.intent, dt); }
   else sampleInput(p.intent);
   if (Input.virt.dodgeDir && p.intent.dodge) { // swipe dodge direction (stick space → world)
@@ -4646,7 +4671,7 @@ function simStep() {
   chairStep(G.chair, dt);
   doorStep(dt); propStep(dt); envStep(dt);
   prisonStep(dt); towerStep(dt);
-  p4Step(dt); p5Step(dt);
+  p4Step(dt); p5Step(dt); p6Step(dt);
   Particles.update(dt);
   stuckRecovery(dt);
   Perf.step = lerp(Perf.step, performance.now() - t0, 0.05);
@@ -4728,7 +4753,7 @@ function render(rdt, alpha) {
   if (G.mode === 'play' || G.mode === 'paused') updateCamera(G.mode === 'play' ? rdt : 0, alpha);
   else { titleCamera(rdt); G.simTime += rdt; for (const f of G.fighters) animate(f, Math.min(rdt, 0.05)); }
   envApply(rdt);
-  zoneVisibility(); doorRender(); rainRender(rdt); crowdRender(alpha); p4Render(alpha);
+  zoneVisibility(); doorRender(); rainRender(rdt); crowdRender(alpha); p4Render(alpha); p6Render(rdt);
   { const C = Env.cur || WEATHER.clear, edge = Math.min(pp0().x, 500 - pp0().x, -pp0().z, 500 + pp0().z); Audio.bedTick(rdt, G.mode === 'play' ? C.rain * (G.indoors ? 0.35 : 1) : 0, G.mode === 'play' ? clamp((90 - edge) / 90, 0, 1) * (G.indoors ? 0.3 : 1) * (0.6 + C.wind * 0.6) : 0); }
   world.sky.position.copy(camera.position);
   world.clouds.rotation.y += rdt * 0.004;
@@ -4889,7 +4914,7 @@ function crowdInit() {
     const x = t[0], z = -t[1], base = Math.atan2(250 - x, -216 - z);
     return { x, z, y: i === 6 ? 15 : 18, base, phase: i * 1.7, sx: x, sz: z, sy: 0, sees: false, sus: 0 };
   });
-  p5CrowdInit();
+  p5CrowdInit(); p6CrowdInit();
   crowdApplyQuality();
   rng = mulberry32(20261217);
 }
@@ -4897,6 +4922,7 @@ function crowdApplyQuality() { Crowd.cap = (QUALITY[G.quality] && QUALITY[G.qual
 
 /* goals per period */
 function inmateGoal(n, pid) {
+  if (n.actorGoal) return n.actorGoal; if (n.actor) return actorGoal(n, pid); // the story cast (Phase 6)
   if (n.dealer) return n.shopGoal;
   const S = Prison.spots, c = n.cell;
   switch (pid) {
@@ -4921,6 +4947,7 @@ function inmateGoal(n, pid) {
 }
 function guardOnDuty(g, pid) { if (g.riot) return Prison.alarm; return lockPeriod(pid) ? !!g.route.n : !!g.route.d; }
 function guardGoal(g, pid) {
+  if (g.actorGoal) return g.actorGoal;
   if (g.riot) return null;
   if (g.brick) { const r = g.route; return { p: [r.post[0], -r.post[1], 0, r.post[2], 'post'], act: 'post', key: 'post' }; }
   if (!guardOnDuty(g, pid)) return { p: Prison.spots.barracks, act: 'inside', key: 'off' };
@@ -5006,6 +5033,7 @@ function playerOffense() {
 }
 function inPlaceFor(where, zn) {
   const p = G.player;
+  if (storyZoneLocked(where === 'job' ? (P5.job === 'library' ? 'library' : 'mess') : where)) return true; // the story hasn't opened it yet
   if (P5.wear === 'whites' && zn === 'mess' && where !== 'cell') return true;
   switch (where) {
     case 'cell': return inOwnCell(p);
@@ -5029,7 +5057,7 @@ function objectivePoint(where) { // the spot you should head for (world coords)
 }
 
 /* ---------- Heat ---------- */
-function heatOff() { return !Prison.on || G.debug.noHeat || Tour.on || Tourney.on || G.mode !== 'play'; }
+function heatOff() { return !Prison.on || G.debug.noHeat || Story.noHeat || Cut.on || Tour.on || Tourney.on || G.mode !== 'play'; }
 function addHeat(v, cap, why) {
   if (heatOff()) return;
   const o = G.heat; cap = cap == null ? 5 : cap;
@@ -5068,6 +5096,7 @@ function startFrisk(g) {
 }
 function getCaught(by) {
   if (G.scene && G.scene.type !== 'frisk') return;
+  if (Story.cur && !Story.failing) { if (G.scene) G.scene = null; Prison.stats.caught++; Bus.emit('caught', { by: by ? by.id : null, story: Story.cur.n }); storyFail('Busted by the guards'); return; } // a mission retries instead of the Pit
   G.scene = { type: 'caught', t: 0, by };
   Audio.whistle(); banner('BUSTED!', 'Off to the Pit');
   Prison.stats.caught++; Bus.emit('caught', { by: by ? by.id : null });
@@ -5271,7 +5300,7 @@ function npcStep(n, dt, think, thinkDt) {
   if (n.foe && npcMelee(n, dt)) return;
   if (n.ring) { ringStep(n, dt); return; }
   if (n.kind === 'guard') return guardStep(n, dt, think, thinkDt);
-  if (think && n.lod === 0 && n.emoteT < 0 && n.atGoal && G.rep) emoteNear(n);
+  if (think && n.lod === 0 && n.emoteT < 0 && n.atGoal && G.rep && n.gang) emoteNear(n);
   inmateMove(n, dt);
 }
 function inmateMove(n, dt) {
@@ -5421,9 +5450,12 @@ function crowdBuildMeshes() {
     arm: new MB().box(0.21, 0.34, 0.21, W, { y: -0.15 }).box(0.18, 0.28, 0.18, W, { y: -0.44 }).sphere(0.15, 6, 4, 0xb0b0b0, { y: -0.64 }),
     leg: new MB().box(0.25, 0.44, 0.27, W, { y: -0.21 }).box(0.23, 0.36, 0.25, W, { y: -0.6 }).box(0.26, 0.13, 0.4, 0x2a2a2a, { y: -0.84, z: 0.06 }),
     baton: new MB().cyl(0.04, 0.04, 0.6, 6, 0x1a1c20, { y: -0.68, z: 0.22, rx: Math.PI / 2 }),
-    shield: new MB().box(0.75, 1.05, 0.06, 0x8fb0c8, { y: -0.35, z: 0.32 }).box(0.6, 0.1, 0.07, 0x222831, { y: -0.05, z: 0.33 })
+    shield: new MB().box(0.75, 1.05, 0.06, 0x8fb0c8, { y: -0.35, z: 0.32 }).box(0.6, 0.1, 0.07, 0x222831, { y: -0.05, z: 0.33 }),
+    hair: new MB().box(0.58, 0.14, 0.54, W, { y: 0.56 }).box(0.58, 0.3, 0.1, W, { y: 0.42, z: -0.24 }).box(0.08, 0.2, 0.4, W, { x: 0.28, y: 0.46, z: -0.04 }).box(0.08, 0.2, 0.4, W, { x: -0.28, y: 0.46, z: -0.04 }),
+    glasses: new MB().box(0.2, 0.15, 0.03, W, { x: 0.13, y: 0.31, z: 0.27 }).box(0.2, 0.15, 0.03, W, { x: -0.13, y: 0.31, z: 0.27 }).box(0.08, 0.03, 0.03, W, { y: 0.34, z: 0.27 }).box(0.56, 0.03, 0.03, W, { y: 0.34, z: 0.25 }),
+    beard: new MB().box(0.5, 0.26, 0.1, W, { y: 0.06, z: 0.24 }).box(0.3, 0.12, 0.1, W, { y: -0.08, z: 0.22 }).box(0.08, 0.2, 0.3, W, { x: 0.25, y: 0.14, z: 0.14 }).box(0.08, 0.2, 0.3, W, { x: -0.25, y: 0.14, z: 0.14 })
   };
-  const per = { body: 1, head: 1, cap: 1, arm: 2, leg: 2, baton: 1, shield: 1 };
+  const per = { body: 1, head: 1, cap: 1, arm: 2, leg: 2, baton: 1, shield: 1, hair: 1, glasses: 1, beard: 1 };
   const c = new THREE.Color();
   for (const k in geo) {
     const n = cap * per[k];
@@ -5431,7 +5463,7 @@ function crowdBuildMeshes() {
     im.frustumCulled = false; im.castShadow = false; im.receiveShadow = false;
     for (let i = 0; i < n; i++) {
       const npc = Crowd.list[Math.floor(i / per[k])];
-      const col = k === 'head' ? npc.skin : k === 'cap' ? (npc.capCol || (npc.gang ? GANGS[npc.gang].col : 0x1d2a48)) : k === 'baton' || k === 'shield' ? 0xffffff : npc.suit;
+      const col = k === 'hair' ? (npc.hair || 0x2a1a12) : k === 'glasses' ? (npc.glassCol || 0x15181f) : k === 'beard' ? (npc.beard || 0xeeeeea) : k === 'head' ? npc.skin : k === 'cap' ? (npc.capCol || (npc.gang ? GANGS[npc.gang].col : 0x1d2a48)) : k === 'baton' || k === 'shield' ? 0xffffff : npc.suit;
       c.setHex(col); im.setColorAt(i, c);
     }
     if (im.instanceColor) im.instanceColor.needsUpdate = true;
@@ -5480,7 +5512,7 @@ function crowdRender(alpha) {
     let vis = !n.off && !n.inside && n.lod < 2 && Math.hypot(x - cx, z - cz) < far;
     if (vis && !chVis && Math.abs(x - 250) < 80 && Math.abs(z + 203) < 47) vis = false; // inside the cellhouse, roof on
     const guard = n.kind === 'guard';
-    if (!vis) { for (const k of ['body', 'head', 'cap', 'baton', 'shield']) P(k, i, CM.zero); for (const k of ['arm', 'leg']) { P(k, i * 2, CM.zero); P(k, i * 2 + 1, CM.zero); } continue; }
+    if (!vis) { for (const k of ['body', 'head', 'cap', 'baton', 'shield', 'hair', 'glasses', 'beard']) P(k, i, CM.zero); for (const k of ['arm', 'leg']) { P(k, i * 2, CM.zero); P(k, i * 2 + 1, CM.zero); } continue; }
     // pose
     const act = n.downT > 0 ? 'down' : n.ff ? (n.ff.out ? 'covered' : 'ffstand') : n.foe ? 'fight' : n.ring && n.ringAt ? 'cheer' : n.atGoal && n.goal ? n.goal.act : n.walkAmt > 0.05 ? 'walk' : 'idle';
     const simple = n.lod === 1;
@@ -5525,8 +5557,10 @@ function crowdRender(alpha) {
     part('leg', i * 2, 0.15, 0.9, 0, legL, 0); part('leg', i * 2 + 1, -0.15, 0.9, 0, legR, 0);
     if (guard && !n.riot) part('baton', i, -ax, 1.48, 0, armR, -spreadR); else P('baton', i, CM.zero);
     if (n.riot) part('shield', i, ax, 1.48, 0, -1.2, 0.1); else P('shield', i, CM.zero);
+    if (n.noCap) P('cap', i, CM.zero); if (n.noCap && n.hair) part('hair', i, 0, 1.58, 0, 0, 0); else P('hair', i, CM.zero);
+    if (n.glasses) part('glasses', i, 0, 1.58, 0, 0, 0); else P('glasses', i, CM.zero); if (n.beard) part('beard', i, 0, 1.58, 0, 0, 0); else P('beard', i, CM.zero);
   }
-  for (const k of ['body', 'head', 'cap', 'arm', 'leg', 'baton', 'shield']) { const im = CP[k].mesh; im.visible = used[k]; if (used[k]) im.instanceMatrix.needsUpdate = true; }
+  for (const k of ['body', 'head', 'cap', 'arm', 'leg', 'baton', 'shield', 'hair', 'glasses', 'beard']) { const im = CP[k].mesh; im.visible = used[k]; if (used[k]) im.instanceMatrix.needsUpdate = true; }
   // vision cones: faint by day, torch-bright at night, red when they know
   {
     const im = CP.cone.mesh; let any = false;
@@ -6933,7 +6967,7 @@ const DEALERS = {
 };
 
 /* ---------- state ---------- */
-const SAVE_KEY = 'lockup.save', SAVE_V = 1;
+const SAVE_KEY = 'lockup.save', SAVE_V = 2;
 const P5 = {
   pockets: [], sock: [], sockN: 1, stash: [], known: {}, wear: null, band: null, job: 'kitchen',
   work: { day: -1, loops: 0, carry: null, shelf: -1, t: 0 }, dig: 0, broken: false, dummy: false, rope: false,
@@ -7129,10 +7163,12 @@ function p5Near(f, bd) {
   // people: gang bosses, Officer Pratt
   for (const n of Crowd.dealers || []) if (!n.off && n.lod === 0) { const d = near([n.x, n.z], 2.0); if (d < 9) cand(d, 'trade with ' + n.boss, { t: 'dealer', n }); }
   const pr = Crowd.pratt; if (pr && !pr.off && pr.lod === 0 && !pr.inside && pr.downT <= 0) { const d = near([pr.x, pr.z], 2.0); if (d < 9 && pr.mode !== 'chase') cand(d, 'talk to Officer Pratt 😎', { t: 'pratt' }); }
+  p6Near(f, cand, near);
   return best;
 }
 function p5Use(it) {
   const p = G.player;
+  if (it.t === 'p6') return p6Use(it);
   switch (it.t) {
     case 'ground': { const i = P5.ground.indexOf(it.g); if (i >= 0) { P5.ground.splice(i, 1); const w = p5Give(it.g.s); Audio.pickup(); toast(IT(it.g.s.id).icon + ' ' + IT(it.g.s.id).name + (w === 'floor' ? '' : ' → ' + w)); } return true; }
     case 'cont': {
@@ -7364,6 +7400,7 @@ function p5Changing() { // a change of clothes where nobody's looking cools you 
 function p5Dress() {
   const p = G.player; if (!p || !p.rig) return;
   const base = Object.assign({}, LOOKS[0]); if (P5.band != null) base.band = P5.band;
+  if (Story.flags.greys) Object.assign(base, { suit: 0x8a8f96, band: null, num: '' }); // arrival greys (Mission 1)
   if (P5.wear === 'disguise') Object.assign(base, { suit: 0x2b3f6b, band: null, hat: 0x1d2a48, num: '' });
   if (P5.wear === 'whites') Object.assign(base, { suit: 0xf2f2ee, band: null, chef: true });
   const key = JSON.stringify(base); if (p.lookKey === key) return; p.lookKey = key;
@@ -7468,6 +7505,7 @@ function p5Want(g) {
 }
 function p5Dealer(n) {
   const g = n.dealer, lv = repLevel(G.rep[g]);
+  if (Story.on && Story.done < 4 && !(Story.cur && Story.cur.n >= 4)) { floatText(n.x, 2.6, n.z, '🤨', GANGS[g].css); toast(n.boss + ': "I don\'t know you, fish. Nobody trades with a nobody." (gangs trade with you after Mission 4)'); Bus.emit('dealerRefused', { g }); return; }
   if (lv === 'Enemy' || lv === 'Unfriendly') { floatText(n.x, 2.6, n.z, '😠', GANGS[g].css); toast(n.boss + ': "I don\'t deal with ' + (lv === 'Enemy' ? 'enemies' : 'people I don\'t like') + '." (raise your rep with ' + GANGS[g].name + ')'); return; }
   floatText(n.x, 2.6, n.z, DEALERS[g].line[Math.floor(rng() * 3)], GANGS[g].css);
   p5OpenInv({ kind: 'shop', shop: g, n });
@@ -7679,7 +7717,7 @@ function p5SaveData() {
   for (const c of P5.conts) conts[c.id] = { s: c.stock.slice(), o: c.open ? 1 : 0 };
   return {
     day: G.day, hour: Env.hour, caps: G.caps, rep: Object.assign({}, G.rep), heat: Math.min(G.heat, 2), stats: Object.assign({}, G.stats), tdone: Tourney.doneDay || 0,
-    pos: [p.x, p.z, p.gy, p.yaw], hp: p.hp,
+    pos: [p.x, p.z, p.gy, p.yaw], hp: p.hp, story: storySaveData(),
     inv: { pockets: P5.pockets, sock: P5.sock, sockN: P5.sockN, stash: P5.stash, known: Object.keys(P5.known), wear: P5.wear, worn: P5.worn || null, band: P5.band, job: P5.job,
       work: P5.work, dig: P5.dig, dummy: P5.dummy, rope: P5.rope, picked: Doors.list.filter((d) => d.picked).map((d) => d.id), conts, ground: P5.ground.map((g) => [g.s, g.x, g.z, g.y]),
       want: P5.want, wantDay: P5.wantDay, morningDay: P5.morningDay, sap: !!(p.weapon && p.weapon === P5.sapW), stats: P5.stats }
@@ -7700,14 +7738,15 @@ function migrateSave(o) { // older save shapes → the current one
     if (!d.inv) d.inv = { pockets: (Array.isArray(d.items) ? d.items : []).slice(0, 6).map((id) => (typeof id === 'string' ? { id, u: null } : null)) };
     delete d.items; o = { v: 1, t: o.t || 0, data: d, migrated: 0 };
   }
+  if (o.v === 1) o = { v: 2, t: o.t || 0, data: Object.assign({}, o.data || {}, { story: { on: false, done: 0, cur: 0 } }), migrated: o.migrated != null ? o.migrated : 1 }; // v1 (Phase 5) → v2: no story yet, so it's a sandbox save
   if (o.v !== SAVE_V) return null; // a save from a newer build: leave it alone
   return o;
 }
 function p5ReadSave() { try { const raw = localStorage.getItem(SAVE_KEY); return raw ? migrateSave(JSON.parse(raw)) : null; } catch (e) { return null; } }
 function p5Load() {
   const o = p5ReadSave(); if (!o) { toast('No saved game found'); return false; }
-  startGame(); p5Apply(o.data || {});
-  banner('WELCOME BACK', 'Day ' + G.day + ' · ' + hhmm(Env.hour)); Bus.emit('loaded', { day: G.day });
+  startGame(); p5Apply(o.data || {}); storyApplySave((o.data || {}).story);
+  banner('WELCOME BACK', Story.cur ? 'Mission ' + Story.cur.n + ': ' + Story.cur.name : 'Day ' + G.day + ' · ' + hhmm(Env.hour)); Bus.emit('loaded', { day: G.day });
   return true;
 }
 function p5Apply(d) {
@@ -7774,7 +7813,7 @@ function p5Step(dt) {
   P5.slowT = (P5.slowT || 0) - dt;
   if (P5.slowT <= 0) {
     P5.slowT = 0.5;
-    for (const n of Crowd.dealers || []) { const off = !dealerOpen(n.dealer) || Prison.alarm || !Prison.on; if (n.off !== off) { n.off = off; if (!off) { n.goal = n.shopGoal; n.gkey = 'shop'; crowdWarp(n); n.downT = 0; n.foe = null; } } }
+    for (const n of Crowd.dealers || []) { const off = !n.actorGoal && (!dealerOpen(n.dealer) || Prison.alarm || !Prison.on); if (n.off !== off) { n.off = off; if (!off) { n.goal = n.actorGoal || n.shopGoal; n.gkey = n.goal.key; crowdWarp(n); n.downT = 0; n.foe = null; } } }
     const b = Crowd.brick; if (b && p5BrickDozing() && b.lod === 0 && !b.off && Math.hypot(b.x - p.x, b.z - p.z) < 16 && rng() < 0.35) floatText(b.x, 2.5, b.z, 'z z Z', '#9fdcff');
   }
 }
@@ -7932,6 +7971,900 @@ const P5API = {
 };
 
 /* =====================================================================
+   PHASE 6 — STORY PART 1: the mission engine (data-driven steps), cutscenes
+   (in-engine camera shots + text dialogue), the named cast, story locks,
+   missions 1–6, the ferry and the intake hall
+   ===================================================================== */
+const STORY_PROGRESS = 'lockup.progress';
+const Story = {
+  on: false, done: 0, cur: null, si: 0, st: null, flags: {}, cp: null, failing: null, timer: null, mark: null, obj: '', hint: '', avail: 0,
+  auto: false, noHeat: false, met: {}, wokeT: 0, ffEnd: null, foes: null, chainT: -1, startT: 0, log: [], fails: 0, lastHint: '', talkTo: null
+};
+/* ---------- the cast (crowd NPCs: cheap instanced bodies + a few accessory parts) ---------- */
+const CAST = {
+  milo: { name: 'Milo', role: 'your cellmate', look: { suit: 0xff8a2a, skin: 0xf0c8a0, hair: 0x4a3020, build: 0.84, glasses: 1, noCap: 1 }, line: '"I\'m not a snitch! I just… notice things."' },
+  pops: { name: 'Pops', role: 'forty years on the Stone', look: { suit: 0x8a5a3a, skin: 0xd8a880, hair: 0xeeeeea, build: 1.04, beard: 0xeeeeea, noCap: 1 }, line: '"The rock talks, kid. You just have to be quiet enough to hear it."' },
+  voss: { name: 'Warden Voss', role: 'the Warden', look: { suit: 0x6b6f78, skin: 0xf0c8a0, hair: 0x9a9a9a, build: 1.06, noCap: 1 }, line: '"Behave, and you\'ll never know I\'m here."' },
+  reyes: { name: 'Captain Reyes', role: 'head guard', line: '"Rules are rules, D-7. Even for me."' },
+  brick: { name: 'Officer Brick', role: 'guard', line: '"Zzz… huh? I\'m awake! I was resting my eyes."' },
+  pratt: { name: 'Officer Pratt', role: 'guard', line: '"Sunglasses indoors? It\'s a lifestyle."' },
+  hale: { name: 'Sergeant Hale', role: 'dog handler', line: '"Biscuit doesn\'t bite. Much."' },
+  kettle: { name: 'Mama Kettle', role: 'Kettle Boys', line: '"Nobody eats in my kitchen without paying respect."' },
+  kings: { name: 'King Dez', role: 'Yard Kings', line: '"The yard is my house. You\'re a guest."' },
+  ledger: { name: 'The Accountant', role: 'The Ledger', line: '"Everything has a price. Most things have two."' }
+};
+function castNpc(id) {
+  if (id === 'reyes') return Crowd.reyes; if (id === 'brick') return Crowd.brick; if (id === 'pratt') return Crowd.pratt;
+  if (id === 'hale') return Crowd.guards.find((g) => g.route && g.route.name === 'Dog patrol') || null;
+  if (id === 'kettle' || id === 'kings' || id === 'ledger') return (Crowd.dealers || []).find((n) => n.dealer === id) || null;
+  return Crowd.cast ? Crowd.cast[id] : null;
+}
+function p6CrowdInit() { // called from crowdInit, right after p5CrowdInit (before the instanced meshes are built)
+  Crowd.cast = {};
+  ['milo', 'pops', 'voss'].forEach((id, i) => {
+    const n = mkNPC(Object.assign({ id: 400 + i, kind: 'inmate', gang: null, gi: 0, actor: id, cell: null, spdW: id === 'voss' ? 1.6 : 2.4 }, CAST[id].look));
+    Crowd.list.push(n); Crowd.cast[id] = n;
+  });
+  const r = Crowd.guards.find((g) => g.route && g.route.name === 'Broadway checkpoint');
+  if (r) { r.reyes = true; r.build = 1.18; r.capCol = 0x7a1f1f; r.skin = 0xb07850; Crowd.reyes = r; }
+  if (Crowd.pratt) Crowd.pratt.glasses = 1;
+  const led = (Crowd.dealers || []).find((n) => n.dealer === 'ledger'); if (led) { led.glasses = 1; led.glassCol = 0xc9b25a; }
+}
+function actorGoal(n, pid) { // where the cast spend their day when no mission is moving them
+  if (n.actorGoal) return n.actorGoal;
+  const c = Prison.myCell, S = Prison.spots, W = world.zoneById;
+  if (n.actor === 'voss') { const z = W.warden; return { p: [z.cx, z.cz + 4, z.y || 0, 0, 'inside'], act: 'inside', key: 'office' }; }
+  if (n.actor === 'pops') {
+    if (lockPeriod(pid)) return { p: [S.library[0][0], S.library[0][1], 0, 0, 'inside'], act: 'inside', key: 'off' };
+    const s = S.library[3 % S.library.length]; return { p: [s[0], s[1], 0, s[3], 'stand'], act: 'chat', key: 'lib' };
+  }
+  if (n.actor === 'milo' && c) {
+    const mat = [c.in[0] + (c.bunk[0] > c.in[0] ? -0.75 : 0.75), c.in[1] - 0.3 * c.side, 0.05, c.bunk[3], 'sleep'];
+    switch (pid) {
+      case 'night': return { p: mat, act: 'sleep', walk: c.in, key: 'mat' };
+      case 'lockin': return { p: [c.in[0] - 0.6, c.in[1], 0, c.bunk[3], 'idle'], act: 'idle', key: 'cell' };
+      case 'rollAM': case 'rollPM': return { p: [c.roll[0] + 1.1, c.roll[1], 0, c.roll[3], 'stand'], act: 'stand', key: 'roll' };
+      case 'breakfast': case 'lunch': case 'dinner': { const s = S.seats.ledger[5]; return { p: s, act: 'eat', key: 'seat' }; }
+      case 'work': { const s = S.kitchen[3]; return { p: s, act: 'work', key: 'job' }; }
+      case 'yard': { const s = S.yard.ledger[2]; return { p: s, act: s[4], key: 'yard' }; }
+    }
+    const s = S.common[1]; return { p: s, act: 'chat', key: 'common' };
+  }
+  return { p: [n.x, n.z, n.gy, n.yaw, 'idle'], act: 'idle', key: 'here' };
+}
+function castPlace(id, x, z, yaw, act) { // put a cast member somewhere right now (and keep them there)
+  const n = castNpc(id); if (!n) return null;
+  const goal = { p: [x, z, groundAt(x, z, 2), yaw || 0, act || 'stand'], act: act || 'stand', key: 'story' + x.toFixed(1) + z.toFixed(1) };
+  n.actorGoal = goal; n.goal = goal; n.gkey = goal.key; n.off = false; n.inside = false; n.downT = 0; n.lie = 0;
+  n.x = n.px = x; n.z = n.pz = z; n.gy = n.pgy = goal.p[2]; n.yaw = n.pyaw = yaw || 0; n.atGoal = true; n.snap = 1; n.path = null; n.lod = 0;
+  if (n.kind === 'guard') { n.mode = 'patrol'; n.knows = false; n.sus = 0; n.hold = true; }
+  return n;
+}
+function castWalk(id, x, z, yaw, act) { // send a cast member walking somewhere
+  const n = castNpc(id); if (!n) return null;
+  const goal = { p: [x, z, groundAt(x, z, n.gy + 1), yaw || 0, act || 'stand'], act: act || 'stand', key: 'story' + x.toFixed(1) + z.toFixed(1) };
+  n.actorGoal = goal; n.inside = false; n.off = false; if (n.kind === 'guard') n.hold = false;
+  setGoal(n, goal); n.atGoal = false; n.path = null; requestPath(n);
+  return n;
+}
+function castFree(id) { const n = castNpc(id); if (!n) return; n.actorGoal = null; if (n.kind === 'guard') n.hold = false; const g = n.kind === 'inmate' ? inmateGoal(n, periodAt(Env.hour).id) : guardGoal(n, periodAt(Env.hour).id); if (g) setGoal(n, g); }
+function castFreeAll() { for (const id of ['milo', 'pops', 'voss', 'reyes', 'brick', 'pratt', 'kettle', 'kings', 'ledger']) { const n = castNpc(id); if (n && (n.actorGoal || n.hold)) castFree(id); } }
+
+/* ---------- cutscenes: camera shots + text lines; E / Space / tap = next line, ⏭ or pause menu = skip ---------- */
+const Cut = { on: false, list: null, i: 0, t: 0, end: null, cam: null, shot: null, last: 0, pressT: 0, played: 0 };
+const v3 = (a) => (typeof a === 'function' ? a() : a);
+function cutStart(shots, end) {
+  const p = G.player;
+  if (p.weapon) dropWeapon(p); if (p.carry) dropCarry(p); if (p.holdTarget) releaseHold(p);
+  Cut.on = true; Cut.list = shots; Cut.i = -1; Cut.end = end || null; Cut.played++;
+  G.scene = { type: 'cut', t: 0 }; P5.mg = null; P5.act = null;
+  $('cut').classList.remove('hidden'); cutNext();
+  Bus.emit('cutStart', { n: shots.length });
+}
+function cutShotSpan(s) { return s.dur != null ? s.dur : s.say ? clamp(1.6 + s.say.length * 0.045, 2.4, 7) : 2.2; }
+function cutNext() {
+  Cut.i++; Cut.t = 0;
+  if (Cut.i >= Cut.list.length) { cutEnd(); return; }
+  const s = Cut.list[Cut.i]; Cut.shot = s;
+  if (s.fn) s.fn();
+  const cam = v3(s.cam), at = v3(s.at);
+  Cut.cam = { a: cam, b: v3(s.cam2) || cam, la: at, lb: v3(s.at2) || at, dur: cutShotSpan(s) };
+  if (s.flash) { Cut.flash = 1; Audio.click(); }
+  let who = s.who ? (CAST[s.who] ? CAST[s.who].name : s.who) : '';
+  if (CAST[s.who] && !Story.met[s.who]) { Story.met[s.who] = 1; who += ' <i>· ' + CAST[s.who].role + '</i>'; }
+  $('cutwho').innerHTML = who; $('cutwho').classList.toggle('hidden', !who);
+  $('cuttxt').innerHTML = s.say || ''; $('cutbox').classList.toggle('hidden', !s.say && !s.card);
+  $('cutbox').classList.toggle('card', !!s.card);
+  if (s.card) { $('cutwho').classList.add('hidden'); $('cuttxt').innerHTML = s.card; }
+  if (s.sfx && Audio[s.sfx]) Audio[s.sfx]();
+  $('cutnext').innerHTML = s.noskip ? '' : '▶ ' + ctl('use') + (ctlMode() === 'touch' ? '' : ' / tap');
+}
+function cutSkip() {
+  if (!Cut.on) return;
+  for (let i = Cut.i + 1; i < Cut.list.length; i++) if (Cut.list[i].fn) Cut.list[i].fn(); // keep the story state right
+  Cut.i = Cut.list.length; cutEnd(true);
+}
+function cutEnd(skipped) {
+  Cut.on = false; Cut.cam = null; Cut.shot = null; G.scene = null; fade(0); $('cut').classList.add('hidden');
+  const p = G.player; G.cam.tx = p.x; G.cam.tz = p.z; G.cam.ty = p.gy + 1.45; G.cam.yaw = p.yaw; G.cam.pitch = 0.34; G.cam.manualT = 0;
+  zoneVisibility();
+  Bus.emit('cutEnd', { skipped: !!skipped });
+  const e = Cut.end; Cut.end = null; if (e) e();
+}
+function cutStep(dt) { // sim step (manual-stepped tests run cutscenes too)
+  if (!Cut.on) return;
+  Cut.t += dt; G.scene.t += dt;
+  const s = Cut.shot; if (!s) return;
+  const I = G.sceneIn || {}, press = !!(I.use || I.punch || I.dodge);
+  if (press && !Cut.prev && Cut.t > 0.35 && !s.noskip) { Cut.prev = press; cutNext(); return; }
+  Cut.prev = press;
+  if (Story.auto && Cut.t > 0.5 && !s.noskip) { cutNext(); return; }
+  if (Cut.t >= Cut.cam.dur) cutNext();
+}
+function cutCamera(dt) { // render-time camera for the current shot
+  const C = Cut.cam; if (!C) return false;
+  const k = sstep(0, 1, clamp(Cut.t / C.dur, 0, 1));
+  const x = lerp(C.a[0], C.b[0], k), y = lerp(C.a[1], C.b[1], k), z = lerp(C.a[2], C.b[2], k);
+  const lx = lerp(C.la[0], C.lb[0], k), ly = lerp(C.la[1], C.lb[1], k), lz = lerp(C.la[2], C.lb[2], k);
+  camera.position.set(x, y, z); camera.lookAt(lx, ly, lz);
+  G.cam.x = x; G.cam.y = y; G.cam.z = z;
+  if (Cut.flash > 0) { Cut.flash = Math.max(0, Cut.flash - dt * 2.5); $('cutflash').style.opacity = Cut.flash; }
+  return true;
+}
+// shot helpers: a camera looking at a cast member / the player from a side
+function shotOn(getPos, dist, h, side, say, who, o) {
+  const at = () => { const q = getPos(); return [q[0], q[1] + 1.5, q[2]]; };
+  const cam = () => { const q = getPos(), a = (q[3] || 0) + (side || 0.5); return [q[0] + Math.sin(a) * (dist || 3), q[1] + (h || 1.7), q[2] + Math.cos(a) * (dist || 3)]; };
+  return Object.assign({ cam, at, say, who }, o || {});
+}
+const posOf = (id) => () => { if (id === 'you') { const p = G.player; return [p.x, p.gy, p.z, p.yaw]; } const n = castNpc(id); return n ? [n.x, n.gy, n.z, n.yaw] : [0, 0, 0, 0]; };
+const facing = (id, oid) => { const a = posOf(id)(), b = posOf(oid)(); return Math.atan2(b[0] - a[0], b[2] - a[2]); };
+
+/* ---------- which input to show in hints ---------- */
+function ctlMode() { return G.touchActive ? 'touch' : Input.pad && Input.pad.active ? 'pad' : 'kb'; }
+const CTL = {
+  move: { kb: 'WASD', touch: 'drag on the left', pad: 'left stick' }, look: { kb: 'mouse / arrow keys', touch: 'drag on the right', pad: 'right stick' },
+  punch: { kb: 'J', touch: '👊', pad: 'X / □' }, heavy: { kb: 'hold J', touch: 'hold 👊', pad: 'hold X / □' }, block: { kb: 'K', touch: '🛡️', pad: 'RB' },
+  grab: { kb: 'L', touch: '✋', pad: 'Y / △' }, dodge: { kb: 'Space', touch: '💨', pad: 'A / ✕' }, use: { kb: 'E', touch: 'Use', pad: 'B / ○' },
+  sprint: { kb: 'Shift', touch: '»', pad: 'LB' }, inv: { kb: 'I', touch: '🎒', pad: 'D-pad ↓' }, map: { kb: 'M', touch: 'the minimap', pad: 'Back' }
+};
+function ctl(k) { const c = CTL[k]; return c ? '<b>' + c[ctlMode()] + '</b>' : k; }
+function hintText(h) { return h ? h.replace(/\{(\w+)\}/g, (m, k) => ctl(k)) : ''; }
+
+/* ---------- story locks: areas open as the story goes ---------- */
+const STORY_LOCKS = [ // door label → the mission that opens it once it's done (story mode only; 0 = open from the start)
+  ['Intake', 0, 'Intake'], ['Mess Hall', 2, 'the Mess Hall'], ['Main Cellhouse', 3, 'the grounds'], ['Mess Hall courtyard door', 3, 'the Yard'],
+  ['Laundry', 5, 'the Laundry'], ['Workshop', 5, 'the Workshop'], ['Library', 5, 'the Library']
+];
+function storyReached(n) { return Story.done >= n || !!(Story.cur && Story.cur.n >= n); }
+function storyApplyLocks() {
+  for (const d of Doors.list) if (d.baseLocked === undefined) d.baseLocked = d.locked;
+  for (const L of STORY_LOCKS) for (const d of Doors.list) {
+    if (d.label !== L[0] || d.cell) continue;
+    if (!Story.on) { d.locked = d.baseLocked; continue; }
+    const builtLocked = L[0] === 'Intake' || L[0] === 'Laundry' || L[0] === 'Workshop'; // locked in the sandbox build until the story opens them
+    d.locked = Story.done >= L[1] ? (builtLocked ? null : d.baseLocked) : '🔒 ' + L[2] + ' opens after Mission ' + L[1] + ': ' + MISSIONS[L[1] - 1].name;
+    if (d.locked) d.hold = false;
+  }
+}
+function storyZoneLocked(zid) { // the schedule never asks you to be somewhere the story hasn't opened yet
+  if (!Story.on) return false;
+  const need = { mess: 2, yard: 3, library: 5, laundry: 5, workshop: 5 }[zid];
+  return need ? Story.done < need : false;
+}
+
+/* ---------- objective HUD + world marker ---------- */
+let MarkM = null;
+function storyMarkerBuild() {
+  const mb = new MB();
+  mb.box(0.5, 0.5, 0.5, 0xffd23a, { y: 0, rx: Math.PI / 4, rz: Math.PI / 4 }).cyl(0.05, 0.05, 2.2, 6, 0xffd23a, { y: -1.6 });
+  MarkM = new THREE.Mesh(mb.build(), MAT.solid); MarkM.visible = false; MarkM.castShadow = false; scene.add(MarkM);
+}
+function storyHUD() {
+  const box = $('obj'); if (!box) return;
+  const show = Story.on && G.mode === 'play' && !Cut.on && (!!Story.obj || !!Story.availObj);
+  box.classList.toggle('hidden', !show);
+  if (show) {
+    const M = Story.cur;
+    const head = M ? 'MISSION ' + M.n + ' · ' + M.name.toUpperCase() : Story.done >= MISSIONS.length ? 'STORY · MORE SOON' : 'NEXT · MISSION ' + (Story.done + 1);
+    const tm = Story.timer ? ' <span class="otime">⏱ ' + Math.max(0, Math.ceil(Story.timer.left)) + 's</span>' : '';
+    setText('objhead', head); $('objtxt').innerHTML = (M ? Story.obj : Story.availObj) + tm;
+  }
+  const h = $('ohint'); const ht = show && Story.hint ? hintText(Story.hint) : '';
+  if (h) { h.classList.toggle('hidden', !ht); if (ht !== Story.lastHint) { Story.lastHint = ht; h.innerHTML = ht; } }
+  const m = Story.on && !Cut.on && G.mode !== 'title' ? Story.mark : null;
+  if (MarkM) { MarkM.visible = !!m; if (m) { const y = (m[2] != null ? m[2] : groundAt(m[0], m[1], G.player.gy + 2)) + 2.9 + Math.sin(G.simTime * 3) * 0.15; MarkM.position.set(m[0], y, m[1]); MarkM.rotation.y = G.simTime * 1.6; } }
+}
+
+/* ---------- the mission engine: a mission is a list of steps; one engine runs them all ----------
+   step: { type: 'cut'|'go'|'talk'|'fight'|'cond'|'wait', text, hint, at (point or fn), r, cp (checkpoint),
+           limit (s, timer), fail() → message, enter(), exit(), done(), auto(p, I, dt), noHeat, hold (clock) } */
+function storyLoadProgress() { try { const o = JSON.parse(localStorage.getItem(STORY_PROGRESS) || '{}'); return { done: clamp(+o.done || 0, 0, MISSIONS.length), sandbox: !!o.sandbox }; } catch (e) { return { done: 0, sandbox: false }; } }
+function storySaveProgress() { const o = storyLoadProgress(); try { localStorage.setItem(STORY_PROGRESS, JSON.stringify({ done: Math.max(o.done, Story.done), sandbox: o.sandbox || Story.done >= 4 })); } catch (e) { /* storage blocked */ } }
+function sandboxUnlocked() { const o = storyLoadProgress(); return o.sandbox || o.done >= 4; }
+function storyNewGame() { // title → New game: the story from the ferry
+  startGame(); Story.on = true; Story.done = 0; Story.flags = {}; Story.cur = null; Story.log = []; Story.met = {};
+  storyApplyLocks(); p5Dress();
+  missionStart(1);
+}
+function storyReset() { // any startGame(): back to the sandbox until the story says otherwise
+  if (Cut.on) { Cut.on = false; Cut.end = null; Cut.cam = null; const e = $('cut'); if (e) e.classList.add('hidden'); }
+  storyFoesRelease(true);
+  Story.on = false; Story.cur = null; Story.st = null; Story.done = 0; Story.flags = {}; Story.failing = null; Story.timer = null; Story.mark = null; Story.obj = ''; Story.availObj = ''; Story.hint = '';
+  Story.noHeat = false; G.clockHold = false; Story.chainT = -1;
+  if (Crowd.list.length) castFreeAll();
+  storyApplyLocks();
+}
+function missionStart(n, quiet) {
+  const M = MISSIONS[n - 1]; if (!M) return false;
+  if (Cut.on) cutSkip();
+  storyFoesRelease(true); castFreeAll();
+  Story.on = true; Story.cur = M; Story.si = -1; Story.st = null; Story.failing = null; Story.timer = null; Story.fails = 0; Story.startT = G.playTime;
+  Story.flags.m = {}; G.heat = 0; Story.chainT = -1;
+  storyApplyLocks();
+  if (M.setup) M.setup();
+  if (!quiet) { banner('MISSION ' + n + ' · ' + M.name.toUpperCase(), M.blurb || ''); Audio.bell(); }
+  Bus.emit('missionStart', { n });
+  stepNext();
+  return true;
+}
+function stepNext() {
+  const M = Story.cur; if (!M) return;
+  const s0 = Story.st; if (s0 && s0.exit) s0.exit();
+  Story.si++;
+  if (Story.si >= M.steps.length) { missionComplete(); return; }
+  stepEnter();
+}
+function stepEnter() {
+  const M = Story.cur, s = M.steps[Story.si];
+  Story.st = s; s.t = 0; s.ok = false; s.m = {}; Story.timer = s.limit ? { left: s.limit } : Story.timer && s.keepTimer ? Story.timer : null;
+  Story.obj = s.text ? (typeof s.text === 'function' ? s.text() : s.text) : Story.obj; Story.hint = s.hint || '';
+  Story.noHeat = s.noHeat != null ? s.noHeat : M.noHeat != null ? M.noHeat : true;
+  G.clockHold = s.hold != null ? s.hold : !!M.hold;
+  if (s.cp) storyCheckpoint();
+  if (s.enter) s.enter(s);
+  if (s.type === 'cut') { const shots = typeof s.shots === 'function' ? s.shots() : s.shots; cutStart(shots, () => { s.ok = true; }); }
+  if (s.type === 'fight' && s.foes) storyFoesSpawn(s.foes, s);
+  Bus.emit('missionStep', { n: M.n, i: Story.si, type: s.type, text: Story.obj });
+}
+function stepAt(s) { const a = s.at; return a ? (typeof a === 'function' ? a() : a) : null; }
+function stepDone(s) {
+  const p = G.player;
+  if (s.done) return s.done(s);
+  switch (s.type) {
+    case 'cut': return s.ok;
+    case 'go': { const a = stepAt(s); return !!a && Math.hypot(p.x - a[0], p.z - a[1]) < (s.r || 2) && (a[2] == null || Math.abs(p.gy - a[2]) < 1.6); }
+    case 'talk': return s.ok;
+    case 'fight': return !!(Story.foes && Story.foes.every((f) => f.storyKO)) && s.t > 0.3;
+    case 'wait': return s.t >= (s.dur || 1);
+  }
+  return s.ok;
+}
+function storyStep(dt) {
+  cutStep(dt);
+  if (!Story.on || G.mode !== 'play') return;
+  if (Story.failing) { // fade → back to the checkpoint
+    const F = Story.failing; F.t += dt;
+    if (F.t > 1.4) fade(Math.min(1, (F.t - 1.4) / 0.5));
+    if (F.t > 2.2) storyRestore();
+    return;
+  }
+  const M = Story.cur;
+  if (!M) { storyIdle(dt); return; }
+  if (Cut.on || G.scene) { Story.mark = null; return; }
+  const s = Story.st; if (!s) return;
+  s.t += dt;
+  if (Story.timer) { Story.timer.left -= dt; if (Story.timer.left <= 0) { if (s.timeOk) { Story.timer = null; stepNext(); return; } storyFail(s.timeUp || M.timeUp || 'Out of time'); return; } }
+  const p = G.player;
+  if (s.type === 'fight' && p.state === 'ko' && p.t > 1.2) { storyFail('You got knocked out'); return; }
+  const fm = (s.fail && s.fail(s)) || (M.fail && M.fail(s)); if (fm) { storyFail(fm); return; }
+  if (s.tick) s.tick(s, dt);
+  if (Story.st !== s || !Story.cur) return;
+  Story.mark = s.mark === false ? null : s.mark ? v3(s.mark) : stepAt(s);
+  if (stepDone(s)) stepNext();
+}
+function missionComplete() {
+  const M = Story.cur; storyFoesRelease(false);
+  Story.done = Math.max(Story.done, M.n); Story.cur = null; Story.st = null; Story.timer = null; Story.mark = null; Story.obj = ''; Story.hint = ''; Story.noHeat = false; G.clockHold = false;
+  Story.log.push({ n: M.n, t: Math.round(G.playTime - Story.startT), fails: Story.fails });
+  storySaveProgress(); storyApplyLocks();
+  const un = M.unlocks ? '🔓 ' + M.unlocks : '';
+  banner('MISSION COMPLETE', M.name + (un ? ' · ' + un : '')); Audio.cheer();
+  if (M.n === 4) setTimeout(() => toast('🏖️ Sandbox mode unlocked on the title screen'), 2600);
+  Bus.emit('missionDone', { n: M.n, fails: Story.fails, t: Math.round(G.playTime - Story.startT) });
+  if (M.after) M.after();
+  if (Story.done < MISSIONS.length) p5Save(true);
+  const nx = MISSIONS[M.n];
+  if (nx && nx.chain) Story.chainT = 2.5; // the next mission follows straight on
+}
+function storyIdle(dt) { // between missions: the next one waits at its start marker
+  if (Story.chainT > 0) { Story.chainT -= dt; if (Story.chainT <= 0 && !Cut.on && !G.scene) missionStart(Story.done + 1); return; }
+  const nx = MISSIONS[Story.done];
+  if (!nx) { Story.mark = null; Story.availObj = 'That\'s the story so far. Explore the Stone: more missions soon'; Story.hint = ''; return; }
+  Story.mark = Cut.on ? null : v3(nx.start.at);
+  Story.availObj = nx.start.text; Story.hint = nx.start.hint || '';
+  G.clockHold = false; Story.noHeat = false;
+}
+/* ---------- checkpoints + fail / retry ---------- */
+const dupSlots = (a) => a.map((s) => (s ? { id: s.id, u: s.u } : null));
+function storyCheckpoint() {
+  const p = G.player;
+  Story.cp = { si: Story.si, x: p.x, z: p.z, gy: p.gy, yaw: p.yaw, hour: Env.hour, day: G.day, caps: G.caps, rep: Object.assign({}, G.rep),
+    pockets: dupSlots(P5.pockets), sock: dupSlots(P5.sock), stash: dupSlots(P5.stash), known: Object.assign({}, P5.known), wear: P5.wear, flags: JSON.stringify(Story.flags), timer: Story.timer ? Story.timer.left : null };
+}
+function storyFail(msg) {
+  if (Story.failing || !Story.cur) return;
+  Story.failing = { t: 0, msg }; Story.fails++;
+  if (Cut.on) { Cut.on = false; Cut.end = null; Cut.cam = null; $('cut').classList.add('hidden'); }
+  if (G.scene && G.scene.type !== 'caught') G.scene = null;
+  banner('MISSION FAILED', msg + ' · back to the last checkpoint'); Audio.whistle();
+  Bus.emit('missionFail', { n: Story.cur.n, msg, i: Story.si });
+}
+function storyRestore() {
+  const C = Story.cp, p = G.player, M = Story.cur;
+  Story.failing = null; G.scene = null; G.heat = 0; if (Prison.alarm) endAlarm();
+  storyFoesRelease(true);
+  if (P5.mg) P5.mg = null; P5.act = null; if (p.weapon) dropWeapon(p); if (p.carry) dropCarry(p); if (p.holdTarget) releaseHold(p);
+  if (C) {
+    P5.pockets = dupSlots(C.pockets); P5.sock = dupSlots(C.sock); P5.stash = dupSlots(C.stash); P5.known = Object.assign({}, C.known); P5.wear = C.wear; p5Dress(); P5.dirty = true;
+    G.caps = C.caps; G.rep = Object.assign({}, C.rep); Story.flags = JSON.parse(C.flags);
+    const sameHour = Math.abs(Env.hour - C.hour) < 0.01; Env.hour = C.hour; G.day = C.day; if (!sameHour) { Prison.period = periodAt(Env.hour); crowdRegoal(true); }
+    storyPut(C.x, C.z, C.yaw, C.gy);
+    Story.si = C.si - 1;
+  } else Story.si = -1;
+  p.hp = p.maxHp; p.stamina = 100; if (!p.standing) p.setState('move');
+  for (const g of Crowd.guards) { g.mode = 'patrol'; g.knows = false; g.sus = 0; }
+  Story.st = null; fade(0);
+  Bus.emit('missionRetry', { n: M.n, i: C ? C.si : 0 });
+  stepNext();
+  if (C && C.timer != null) Story.timer = { left: C.timer };
+}
+function storyPut(x, z, yaw, gy) { // move the player (no zone tp needed)
+  const p = G.player;
+  if (p.heldBy) { p.heldBy.holdTarget = null; p.heldBy = null; } if (p.holdTarget) releaseHold(p);
+  p.x = p.px = x; p.z = p.pz = z; p.y = p.py = 0; p.vx = p.vy = p.vz = 0; p.fall = 0;
+  p.gy = p.pgy = groundAt(x, z, gy != null ? gy + 0.6 : 2); if (yaw != null) p.yaw = p.pyaw = yaw;
+  if (p.standing) p.setState('move');
+  const C = G.cam; C.tx = x; C.tz = z; C.ty = p.gy + 1.45; if (yaw != null) C.yaw = yaw; C.manualT = 0;
+  zoneVisibility();
+}
+/* ---------- story fights: the three yard brawlers stand in for whoever the story needs ---------- */
+function storyFoesSpawn(spec, s) {
+  storyFoesRelease(true);
+  Story.foes = [];
+  spec.forEach((o, k) => {
+    const f = G.inmates[o.i != null ? o.i : k]; if (!f) return;
+    f.storyFoe = o.wait ? 'wait' : 'fight'; f.storyKO = false; f.storyOpt = o;
+    if (o.look) { reskin(f, Object.assign({}, LOOKS[1 + G.inmates.indexOf(f)], o.look)); f.storySkin = true; }
+    f.x = f.px = o.x; f.z = f.pz = o.z; f.y = f.py = 0; f.vx = f.vy = f.vz = 0; f.fall = 0; f.gy = f.pgy = groundAt(o.x, o.z, (o.y || 0) + 1);
+    f.yaw = f.pyaw = o.yaw || 0; f.weapon = null; f.carry = null; f.holdTarget = null; f.heldBy = null;
+    f.maxHp = o.hp || 60; f.hp = f.maxHp; f.setState('move');
+    if (o.ko) { f.storyKO = true; f.hp = 0; f.setState('ko'); f.koTime = 1e9; f.lie = -Math.PI / 2; } f.ai.mode = 'circle'; f.ai.t = 0; f.ai.cool = o.cool || 1.2; f.ai.path = null;
+    if (!o.wait) Story.foes.push(f);
+  });
+  G.token = null;
+}
+function storyFoesWake(list) { for (const f of G.inmates) if (f.storyFoe === 'wait' && (!list || list.indexOf(G.inmates.indexOf(f)) >= 0)) { f.storyFoe = 'fight'; Story.foes.push(f); } }
+function storyFoesRelease(now) {
+  for (const f of G.inmates) {
+    if (!f.storyFoe) continue;
+    f.storyFoe = null; f.storyKO = false;
+    if (f.storySkin) { reskin(f, LOOKS[1 + G.inmates.indexOf(f)]); f.storySkin = false; }
+    if (now || !f.standing) { f.reset(); }
+  }
+  Story.foes = null; G.token = null;
+}
+function storyFoeAI(f, I, dt) { // returns true when handled (else the normal fight AI runs, outside the yard too)
+  const p = G.player;
+  if (f.storyKO || f.storyFoe === 'wait' || !Story.cur || Story.failing || Cut.on) {
+    I.faceX = p.x - f.x; I.faceZ = p.z - f.z;
+    if (f.storyFoe === 'wait' && f.state === 'move' && rng() < 0.004) I.taunt = true;
+    return true;
+  }
+  if (!p.standing) return false;
+  if (!G.token || G.token.storyFoe !== 'fight' || G.token.storyKO || !G.token.standing) {
+    let best = null, bw = -1; for (const o of Story.foes || []) if (!o.storyKO && o.standing && o.ai.cool <= 0) { const w = o.ai.wait + rng(); if (w > bw) { bw = w; best = o; } }
+    if (best) { G.token = best; best.ai.wait = 0; best.ai.mode = 'circle'; }
+  }
+  return false;
+}
+function storyKOHook(f) { if (f.storyFoe) { f.storyKO = true; f.koTime = 1e9; Bus.emit('storyKO', { i: G.inmates.indexOf(f) }); } }
+
+/* ---------- interacting: talk to the cast, start missions ---------- */
+function p6Near(f, cand, near) {
+  if (!Story.on || Story.failing || Cut.on) return;
+  const s = Story.st, M = Story.cur;
+  if (M && s && s.type === 'talk') {
+    const n = castNpc(s.who); const pt = n ? [n.x, n.z] : stepAt(s);
+    if (pt) { const d = near(pt, s.r || 2.2); if (d < 9) cand(d - 0.6, s.label || 'talk to ' + CAST[s.who].name, { t: 'p6', a: 'talk' }); }
+  }
+  if (!M && Story.chainT <= 0) {
+    const nx = MISSIONS[Story.done];
+    if (nx) { const a = v3(nx.start.at); const d = near(a, nx.start.r || 2.2); if (d < 9) cand(d - 0.5, '▶ start Mission ' + nx.n + ': ' + nx.name, { t: 'p6', a: 'start', n: nx.n }); }
+  }
+  if (M) p6NearExtra(f, cand, near);
+  if (!M || (s && s.chat)) for (const id of ['milo', 'pops', 'voss']) { // small talk with the cast
+    const n = castNpc(id); if (!n || n.off || n.inside || n.lod > 0 || n.act === 'sleep' && n.atGoal) continue;
+    const d = near([n.x, n.z], 1.8); if (d < 9) cand(d + 0.1, 'talk to ' + CAST[id].name, { t: 'p6', a: 'chat', id });
+  }
+}
+const CHAT = {
+  milo: ['"Breathe in, breathe out. That\'s what my counsellor said. I\'m breathing a lot in here."', '"Pops says the island hums at night. I think that\'s just my stomach."', '"Brick snores in three keys. I\'ve counted."', '"If anyone asks, I was never here. Wait, I live here."'],
+  pops: ['"Forty years, kid. The Stone\'s got more holes than they put on the map."', '"Patience beats muscle. Most days."', '"Read something. The library\'s the only door here that always opens."'],
+  voss: ['"Settling in, D-7? Wonderful. My door is always open. Yours isn\'t."', '"Order is a kindness. Remember that."']
+};
+function p6Use(it) {
+  const s = Story.st;
+  if (it.a === 'talk' && s && s.type === 'talk') {
+    if (s.need && !s.need()) { toast(s.needMsg || 'You don\'t have what they want yet'); Bus.emit('talkNeed', { who: s.who }); return true; }
+    if (s.give) s.give();
+    Bus.emit('talk', { who: s.who, i: Story.si });
+    const lines = typeof s.lines === 'function' ? s.lines() : s.lines;
+    if (lines && lines.length) cutStart(lines, () => { s.ok = true; }); else s.ok = true;
+    return true;
+  }
+  if (it.a === 'start') { missionStart(it.n); return true; }
+  if (it.a === 'key') { if (!has('supply_key')) { p5Give('supply_key'); Audio.pickup(); Bus.emit('storyItem', { id: 'supply_key' }); } return true; }
+  if (it.a === 'chat') { const L = CHAT[it.id], n = castNpc(it.id); if (n) { n.yaw = Math.atan2(G.player.x - n.x, G.player.z - n.z); floatText(n.x, n.gy - refGround(n.x, n.z) + 2.6, n.z, CAST[it.id].name, '#ffd23a'); } toast(CAST[it.id].name + ': ' + L[(Story.chatI = (Story.chatI || 0) + 1) % L.length]); Bus.emit('chat', { who: it.id }); return true; }
+  return false;
+}
+
+/* ---------- autopilot: plays the current step (tests + the debug panel) ---------- */
+const Auto = { path: null, pi: 0, to: null, t: 0, useT: 0, stuck: 0, lx: 0, lz: 0 };
+function autoGo(p, I, x, z, gy, r) { // walk the nav path to (x, z); true when there
+  const d0 = Math.hypot(x - p.x, z - p.z); if (d0 < (r || 0.8)) { Auto.path = null; return true; }
+  Auto.t -= STEP;
+  const moved = !Auto.to || Math.abs(Auto.to[0] - x) + Math.abs(Auto.to[1] - z) > 0.4;
+  if (!Auto.path || moved || Auto.t <= 0) { Auto.path = navPath(p.x, p.z, p.gy, x, z, gy != null ? gy : null, 120000); Auto.pi = 1; Auto.to = [x, z]; Auto.t = Auto.path ? 5 : 1; }
+  let tx = x, tz = z;
+  if (Auto.path && Auto.path.length > 1) { let w = Auto.path[Math.min(Auto.pi, Auto.path.length - 1)]; while (Auto.pi < Auto.path.length - 1 && Math.hypot(w[0] - p.x, w[1] - p.z) < 0.9) { Auto.pi++; w = Auto.path[Auto.pi]; } if (Auto.pi < Auto.path.length - 1 || d0 > 1.5) { tx = w[0]; tz = w[1]; } }
+  const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz) || 1;
+  I.mx = dx / d; I.mz = dz / d; I.mag = 1; I.sprint = d0 > 8 && p.stamina > 30;
+  return false;
+}
+function autoUse(I) { Auto.useT -= STEP; if (Auto.useT <= 0) { I.use = true; Auto.useT = 0.45; } }
+function storyAutoIntent(p, I, dt) {
+  clearIntent(I);
+  if (P5.mg && !MG.auto) { MG.auto = 'win'; Auto.mg = true; }
+  if (!P5.mg && Auto.mg) { MG.auto = null; Auto.mg = false; }
+  if (Cut.on || Story.failing || G.scene || P5.mg || P5.act) return;
+  const s = Story.st;
+  if (!Story.cur) { // walk to the next start marker and start it
+    const nx = MISSIONS[Story.done]; if (!nx || Story.chainT > 0) return;
+    const a = v3(nx.start.at); if (autoGo(p, I, a[0], a[1], a[2], 1.4)) autoUse(I); return;
+  }
+  if (!s) return;
+  if (s.auto && s.auto(p, I, dt, s)) { botUnstick(p, I, dt); return; }
+  if (s.type === 'fight') { botIntent(p, I, dt); return; }
+  const a = stepAt(s); if (!a) return;
+  if (s.type === 'talk') { const n = castNpc(s.who), q = n ? [n.x, n.z, n.gy] : a; if (autoGo(p, I, q[0], q[1], q[2], 1.3)) autoUse(I); botUnstick(p, I, dt); return; }
+  autoGo(p, I, a[0], a[1], a[2], Math.max(0.5, (s.r || 2) * 0.5)); botUnstick(p, I, dt);
+}
+
+/* ---------- story items ---------- */
+defItem('note', 'Folded note', '✉️', 0, 'c', '"Ask for Pops. Library. Burn this." (You can\'t burn it. Hide it.)');
+defItem('supply_key', 'Supply key', '🔑', 6, 'c', 'Lifted off Officer Pratt\'s desk at roll call. Mama Kettle wants it.');
+defItem('comic', 'Comic book', '📕', 4, '', '"Captain Gravel #12". Mint condition. Mostly.');
+defItem('fake_pass', 'Fake pass', '🎟️', 12, 'c', 'The Accountant\'s finest forgery. For Pops.');
+
+/* ---------- the ferry (one dynamic mesh: it sails in during Mission 1, then stays at the pier) ---------- */
+const FERRY = { x: 232, z: -13.5, mesh: null, anim: null };
+function ferryBuild() {
+  const mb = new MB(), hull = 0x2b3f6b, white = 0xe8e8e0;
+  mb.box(9, 2.6, 21, hull, { y: -0.9 }).box(6.4, 2.6, 3.2, hull, { y: -0.9, z: -11.3 }).box(3.6, 2.6, 1.6, hull, { y: -0.9, z: -13.2 });
+  mb.box(9.06, 0.35, 21.06, 0xd8262b, { y: -0.2 }).box(8.6, 0.12, 22.4, 0x7a6a58, { y: 0.44, z: -0.4 });
+  mb.box(6, 2.6, 6, white, { y: 1.8, z: 7 }).box(6.3, 0.25, 6.3, 0x3a3f48, { y: 3.2, z: 7 }).box(4, 1.2, 3, white, { y: 3.9, z: 7.6 });
+  for (const x of [-2, 0, 2]) mb.box(1.2, 0.7, 0.06, 0x1d2a48, { x, y: 2.3, z: 3.97 });
+  mb.box(3.6, 0.6, 0.06, 0x1d2a48, { y: 4.1, z: 6.07 });
+  mb.cyl(0.55, 0.65, 2.2, 8, 0x2b2d33, { y: 4.4, z: 9.2 }).box(1.4, 0.35, 0.06, 0xffd34d, { y: 4.9, z: 8.62 });
+  for (const s of [-1, 1]) { mb.box(0.08, 0.9, 22, 0xb8bec8, { x: s * 4.35, y: 1.0, z: -0.5 }); mb.box(0.12, 0.08, 22, 0xd8dde3, { x: s * 4.35, y: 1.45, z: -0.5 }); }
+  mb.box(8.6, 0.08, 0.12, 0xd8dde3, { y: 1.45, z: -11.4 }).box(8.6, 0.9, 0.08, 0xb8bec8, { y: 1.0, z: -11.4 });
+  mb.cyl(0.3, 0.3, 0.6, 8, 0xff7a1a, { x: -3.4, y: 2.1, z: 4.4, rx: Math.PI / 2 }).cyl(0.3, 0.3, 0.6, 8, 0xff7a1a, { x: 3.4, y: 2.1, z: 4.4, rx: Math.PI / 2 });
+  for (let i = 0; i < 4; i++) mb.box(0.9, 0.5, 0.9, [0x8a6a2b, 0x2b6b8a, 0x8a6a2b, 0x5a4a3a][i], { x: -3 + (i % 2) * 0.95, y: 0.75, z: -8 + Math.floor(i / 2) * 0.95 });
+  mb.box(1.8, 0.45, 0.6, 0x5a4a3a, { x: 3.2, y: 0.72, z: -4 }).box(1.8, 0.45, 0.6, 0x5a4a3a, { x: 3.2, y: 0.72, z: 1 });
+  mb.box(2.6, 0.08, 2.2, 0x8a8f96, { x: 5.4, y: 0.32, z: -1.5, rz: -0.15 }); // gangway (east side)
+  const m = new THREE.Mesh(mb.build(), MAT.solid); m.castShadow = true; m.receiveShadow = true; m.position.set(FERRY.x, 0, FERRY.z); scene.add(m); FERRY.mesh = m;
+}
+function ferryAnim(dt) {
+  const m = FERRY.mesh; if (!m) return;
+  const A = FERRY.anim, t = G.simTime;
+  if (A) { A.t += dt; const k = sstep(0, 1, Math.min(1, A.t / A.dur)); m.position.set(lerp(A.a[0], A.b[0], k), Math.sin(t * 1.1) * 0.35 - 0.1, lerp(A.a[1], A.b[1], k)); m.rotation.z = Math.sin(t * 0.9) * 0.06; m.rotation.x = Math.sin(t * 0.7) * 0.03; if (A.t >= A.dur && A.stop) FERRY.anim = null; }
+  else { m.position.set(FERRY.x, Math.sin(t * 0.8) * 0.04, FERRY.z); m.rotation.z = Math.sin(t * 0.6) * 0.006; m.rotation.x = 0; }
+}
+function ferryColliders(B) { // inside the Supply Docks zone build (local coords: x − 250, z + 46)
+  B.floor(-22.3, -13.7, 21.3, 43.8, 0.5).floor(-14.2, -11.8, 29.6, 32.4, 0.26);
+  for (const c of [[-22.6, -22.2, 21, 44, 1.6], [-13.8, -13.4, 21, 29.5, 1.6], [-13.8, -13.4, 32.5, 44, 1.6], [-22.6, -13.4, 20.9, 21.3, 1.6], [-22.6, -13.4, 43.7, 44.1, 1.6], [-21, -15, 37.5, 43.5, 3.4], [-21.6, -19.6, 34, 36, 1.3]]) B.col(c[0], c[1], c[2], c[3], c[4], null, 'rail');
+}
+/* ---------- intake hall interior (Reyes' desk, the photo wall, lockers, the jumpsuit counter) ---------- */
+function fillIntake(B) {
+  B.box(37.4, 0.04, 29.4, 0x8a8a80, { y: 0.02 }); for (let x = -18; x <= 18; x += 2) B.box(0.05, 0.005, 29.4, 0x7a7a70, { x, y: 0.045 });
+  B.box(4, 0.004, 22, 0x6a2a2a, { x: 4, y: 0.05, z: 2 }); // the red line you walk
+  // Captain Reyes' desk
+  B.solid(4, 0.95, 1.1, 0x4a4f57, { x: 4, y: 0.475, z: -6 }, 'desk'); B.box(4.2, 0.08, 1.3, 0x2b2d33, { x: 4, y: 0.99, z: -6 });
+  B.box(0.55, 0.4, 0.45, 0x2a2d33, { x: 5.2, y: 1.25, z: -5.7 }); B.glow(0.45, 0.3, 0.02, COOL, { x: 5.2, y: 1.26, z: -5.94 });
+  B.box(0.6, 0.04, 0.4, 0xf2f2ee, { x: 3.2, y: 1.05, z: -6.1 }); B.cyl(0.05, 0.05, 0.2, 6, 0x2b2d33, { x: 2.6, y: 1.1, z: -6 });
+  B.sign(4, -7.2, 0, 'PROCESSING', 'Stand on the line.\nEmpty your pockets.\nDon\'t make jokes.', { color: 0x8a3a2b });
+  // photo wall + height chart + camera on a tripod
+  B.box(5, 3.2, 0.06, 0xd8d8d0, { x: -12, y: 1.9, z: -14.6 });
+  for (let i = 0; i <= 6; i++) B.box(5, 0.03, 0.02, 0x2b2d33, { x: -12, y: 1.4 + i * 0.15, z: -14.55 });
+  B.box(1.2, 0.3, 0.02, 0x2b2d33, { x: -12, y: 2.6, z: -14.55 }); B.box(0.9, 0.18, 0.02, 0xf2f2ee, { x: -12, y: 2.6, z: -14.53 });
+  for (const s of [-1, 1]) B.cyl(0.02, 0.02, 1.5, 4, 0x2b2d33, { x: -12 + s * 0.25, y: 0.75, z: -9.2, rz: s * 0.15 }); B.cyl(0.02, 0.02, 1.5, 4, 0x2b2d33, { x: -12, y: 0.75, z: -8.9, rx: 0.15 });
+  B.box(0.35, 0.28, 0.4, 0x2a2d33, { x: -12, y: 1.6, z: -9.2 }); B.cyl(0.09, 0.09, 0.2, 8, 0x15181f, { x: -12, y: 1.6, z: -9.45, rx: Math.PI / 2 }); B.glow(0.3, 0.3, 0.3, [1, 1, 0.9], { x: -13.4, y: 2.6, z: -10 });
+  // lockers (your old life goes in a box) and benches
+  for (let i = 0; i < 8; i++) { const z = -10 + i * 1.0; B.solid(0.6, 2.0, 0.95, i % 2 ? 0x5a6a5a : 0x4a5a4a, { x: 17.9, y: 1, z }, 'locker'); B.box(0.02, 0.5, 0.5, 0x3a4a3a, { x: 17.58, y: 1.6, z }); }
+  for (const z of [3, 7]) B.solid(6, 0.45, 0.6, 0x6b4a32, { x: 8, y: 0.225, z }, 'bench');
+  // jumpsuit counter
+  B.solid(6, 1.0, 1.0, 0x6b4a32, { x: -12, y: 0.5, z: 6 }, 'counter'); B.box(6.2, 0.06, 1.2, 0x8a6a4a, { x: -12, y: 1.03, z: 6 });
+  for (let i = 0; i < 5; i++) B.box(0.8, 0.18, 0.55, 0xff7a1a, { x: -14.2 + i * 1.1, y: 1.15, z: 6 });
+  B.solid(6, 2.4, 0.5, 0x4a4f57, { x: -12, y: 1.2, z: 9 }, 'shelf'); for (let i = 0; i < 10; i++) B.box(0.8, 0.2, 0.45, i % 3 ? 0xff7a1a : 0xf2f2ee, { x: -14.4 + (i % 5) * 1.2, y: 0.8 + Math.floor(i / 5) * 0.8, z: 8.9 });
+  B.sign(-12, 4.4, Math.PI, 'ISSUE', 'One jumpsuit. One sock.\nOne chance.', { color: 0xa85a2a });
+  // holding bench + a door to "the rest of your life"
+  B.solid(0.6, 0.45, 8, 0x6b4a32, { x: -17.6, y: 0.225, z: -3 }, 'bench');
+  B.glow(10, 0.12, 0.4, COOL, { x: -6, y: 6.6, z: -4 }).glow(10, 0.12, 0.4, COOL, { x: 8, y: 6.6, z: 4 });
+  B.pool(10, [0.18, 0.2, 0.24], 0, 0);
+}
+/* laundry + workshop: they open after Mission 5 */
+function fillLaundry(B) {
+  B.box(35.4, 0.04, 29.4, 0x7a8a90, { y: 0.02 });
+  for (let i = 0; i < 6; i++) { const x = -14 + i * 3.2; B.solid(1.4, 1.5, 1.2, 0xd8dde3, { x, y: 0.75, z: -12.8 }, 'washer'); B.cyl(0.42, 0.42, 0.06, 12, 0x2b3f6b, { x, y: 0.85, z: -12.18, rx: Math.PI / 2 }); B.cyl(0.32, 0.32, 0.07, 12, 0x8ab8c8, { x, y: 0.85, z: -12.16, rx: Math.PI / 2 }); }
+  for (const z of [-3, 3]) { B.solid(10, 0.9, 1.6, 0xb8bec8, { x: -4, y: 0.45, z }, 'table'); for (let i = 0; i < 5; i++) B.box(0.8, 0.15, 0.6, i % 2 ? 0xff7a1a : 0xf2f2ee, { x: -8 + i * 2, y: 0.98, z }); }
+  for (let i = 0; i < 3; i++) B.solid(1.2, 1, 0.8, 0x3d6fb8, { x: 10 + i * 1.8, y: 0.5, z: 8 }, 'cart');
+  B.cyl(0.08, 0.08, 14, 5, 0x8b939e, { x: 4, y: 3.2, z: 10, rz: Math.PI / 2 }); for (let i = 0; i < 6; i++) B.box(0.9, 1.2, 0.05, [0xff7a1a, 0xf2f2ee, 0x8ab8c8][i % 3], { x: -1.5 + i * 1.6, y: 2.5, z: 10 });
+  B.glow(12, 0.12, 0.4, WARM, { x: 0, y: 6.6, z: -6 }).glow(12, 0.12, 0.4, WARM, { x: 0, y: 6.6, z: 6 }); B.pool(10, [0.2, 0.16, 0.1], 0, 0);
+}
+function fillWorkshop(B) {
+  B.box(35.4, 0.04, 29.4, 0x6a6058, { y: 0.02 });
+  for (let i = 0; i < 4; i++) { const x = -12 + i * 7; B.solid(5, 0.95, 1.4, 0x6b4a32, { x, y: 0.475, z: -8 }, 'bench'); B.box(0.5, 0.3, 0.3, 0x8b939e, { x: x - 1.5, y: 1.1, z: -8 }); B.box(0.5, 0.06, 0.3, 0xffd34d, { x: x + 1, y: 0.98, z: -8.2 }); }
+  B.solid(3, 3.2, 2.4, 0x4a4f57, { x: 10, y: 1.6, z: 6 }, 'press'); B.box(2.6, 0.4, 2, 0xd9a21c, { x: 10, y: 2.4, z: 6 }); B.box(1.4, 0.04, 0.6, 0xf2f2ee, { x: 10, y: 1.05, z: 4.6 });
+  for (let i = 0; i < 6; i++) B.box(0.6, 0.02, 0.3, 0xf2f2ee, { x: -6 + i * 0.7, y: 0.98, z: 4 }); B.solid(5, 0.95, 1.2, 0x5a4a3a, { x: -4, y: 0.475, z: 4 }, 'table');
+  B.solid(1.6, 2.2, 0.6, 0x3a3f48, { x: -16.8, y: 1.1, z: 2 }, 'shelf'); for (let k = 0; k < 4; k++) B.box(0.35, 0.3, 0.35, [0x8b939e, 0xb8bec8, 0xd8262b, 0xffd34d][k], { x: -16.8, y: 0.5 + k * 0.5, z: 1.7 });
+  B.glow(12, 0.12, 0.4, [0.75, 0.82, 0.9], { x: 0, y: 7.6, z: -6 }).glow(12, 0.12, 0.4, [0.75, 0.82, 0.9], { x: 0, y: 7.6, z: 6 }); B.pool(10, [0.18, 0.18, 0.2], 0, 0);
+}
+
+/* ---------- shot helpers ---------- */
+const P3 = (x, y, z) => [x, y, z];
+const atC = (id, dy) => () => { const q = posOf(id)(); return [q[0], q[1] + (dy != null ? dy : 1.5), q[2]]; };
+const camC = (id, dist, h, side) => () => { const q = posOf(id)(); const a = q[3] + (side || 0); return [q[0] + Math.sin(a) * dist, q[1] + h, q[2] + Math.cos(a) * dist]; };
+const say = (who, txt, cam, at, o) => Object.assign({ who, say: txt, cam, at: at || atC(who === 'you' ? 'you' : who) }, o || {});
+const twoShot = (a, b, d) => () => { const p = posOf(a)(), q = posOf(b)(); const mx = (p[0] + q[0]) / 2, mz = (p[2] + q[2]) / 2, dx = q[0] - p[0], dz = q[2] - p[2], L = Math.hypot(dx, dz) || 1; return [mx - dz / L * (d || 3.6), p[1] + 1.9, mz + dx / L * (d || 3.6)]; };
+const midAt = (a, b) => () => { const p = posOf(a)(), q = posOf(b)(); return [(p[0] + q[0]) / 2, p[1] + 1.3, (p[2] + q[2]) / 2]; };
+function faceEach(a, b) { const n = a === 'you' ? G.player : castNpc(a), m = b === 'you' ? G.player : castNpc(b); if (!n || !m) return; const y = Math.atan2(m.x - n.x, m.z - n.z); n.yaw = n.pyaw = y; if (n.actorGoal) n.actorGoal.p[3] = y; }
+function setHour(h) { Env.hour = h; Prison.period = periodAt(h); crowdRegoal(true); }
+const has = (id) => p5Has(id) > 0, hasAny = (id) => p5Has(id) + P5.stash.filter((s) => s && s.id === id).length > 0;
+function stockSet(id, items) { const c = P5.conts.find((q) => q.id === id); if (c) { c.stock = items.slice(); c.open = false; } }
+function autoTake(p, I, cid, want) { // autopilot: walk to a container and lift what the step wants
+  const c = P5.conts.find((q) => q.id === cid); if (!c) return false;
+  if (autoGo(p, I, c.x, c.z, c.y, 1.2)) { for (const id of want) { const i = c.stock.indexOf(id); if (i >= 0 && !has(id)) { c.stock.splice(i, 1); p5Give(id); Bus.emit('searched', { id: c.id, n: c.stock.length, auto: 1 }); } } }
+  return true;
+}
+
+/* ---------- MISSIONS 1–6 ---------- */
+const CELL = () => Prison.myCell;
+const MISSIONS = [
+  { n: 1, name: 'The Ferry', blurb: 'Greystone Island · one hour from the mainland', hold: true, weather: true, unlocks: 'Intake · A Block', chain: false,
+    start: { at: [232, -6], text: 'Board the ferry' },
+    setup() {
+      Story.flags.greys = true; p5Dress(); setWeather('storm', true); setHour(19.25);
+      storyPut(232, -6, Math.PI); castPlace('milo', 229.6, -17.6, Math.PI / 2, 'stand');
+      FERRY.anim = null;
+    },
+    steps: [
+      { type: 'cut', shots: () => [
+        { card: '<b>PORT HALDEN</b> · three weeks ago<br>You were the best getaway driver on the coast.', cam: [262, 9, 70], cam2: [258, 8, 40], at: () => [FERRY.mesh.position.x, 1, FERRY.mesh.position.z], dur: 4.2, fn: () => { FERRY.anim = { a: [232, 160], b: [232, 30], t: 0, dur: 13 }; Audio.thunder && Audio.thunder(true); } },
+        { card: 'Then <b>Cole Mercer</b> planted the money in your car and called the cops on you.', cam: () => [FERRY.mesh.position.x + 14, 5, FERRY.mesh.position.z + 12], at: () => [FERRY.mesh.position.x, 1.5, FERRY.mesh.position.z], dur: 4.2 },
+        { card: 'Twelve years. <b>Greystone Island.</b><br>One hour by ferry. It feels like a year.', cam: () => [FERRY.mesh.position.x - 10, 3, FERRY.mesh.position.z - 16], at: () => [FERRY.mesh.position.x, 2, FERRY.mesh.position.z + 4], dur: 4.2 },
+        { say: 'They call it <b>the Stone</b>. Nobody has ever escaped it.', who: '', cam: () => [FERRY.mesh.position.x + 3, 6, FERRY.mesh.position.z + 14], at: [250, 18, -150], dur: 4, sfx: 'bell' },
+        { say: '"Inmates on deck! Single file! No funny business!"', who: 'Guard (on the radio)', cam: [244, 7, 4], at: [232, 0.8, -12], dur: 3.2, fn: () => { FERRY.anim = null; } }
+      ] },
+      { type: 'go', text: 'Find your sea legs: walk up to the bow', hint: 'Move with {move} · look around with {look}', at: [232, -22.2], r: 2.2, cp: true },
+      { type: 'cut', enter: () => { storyFoesSpawn([{ i: 0, x: 231.1, z: -19.2, yaw: -Math.PI / 2, hp: 40, wait: true }, { i: 1, x: 229.4, z: -10.5, yaw: Math.PI, hp: 40, wait: true }, { i: 2, x: 234.6, z: -10.8, yaw: Math.PI, hp: 40, wait: true }]); castPlace('milo', 229.4, -19.4, Math.PI / 2, 'stand'); },
+        shots: () => [
+          say('', '"Hey, glasses. Nice spot by the rail. It\'s mine now."', [233.5, 2.4, -16.5], [230.2, 1.5, -19.3], { who: 'Lugs' }),
+          say('milo', '"S-sure! It\'s yours! The whole rail! I\'ll go stand… in the sea…"', camC('milo', 2.8, 1.6, 0.6)),
+          say('', '"What are you looking at, new fish? You want some too?"', twoShot('you', 'milo', 4), [230.8, 1.5, -19.2], { who: 'Lugs', fn: () => { faceEach('you', 'milo'); } })
+        ] },
+      { type: 'fight', text: 'Stand up for the kid: knock Lugs down', hint: 'Punch with {punch} · tap it again for a combo · hold for a heavy swing', cp: true,
+        enter: () => { const p = G.player; p.hp = p.maxHp; storyFoesSpawn([{ i: 0, x: 231.1, z: -19.2, yaw: 0, hp: 40, cool: 1.5 }, { i: 1, x: 229.4, z: -10.5, yaw: Math.PI, hp: 40, wait: true }, { i: 2, x: 234.6, z: -10.8, yaw: Math.PI, hp: 40, wait: true }]); castPlace('milo', 228.6, -22, 0, 'stand'); if (Math.hypot(p.x - 231, p.z + 19.2) > 6) storyPut(232, -16.5, Math.PI); } },
+      { type: 'cut', shots: () => [
+        say('', '"Hey! That\'s our cousin!"', [231, 2.6, -16], [231.8, 1.4, -10.6], { who: 'Spud & Tank' }),
+        { say: 'They\'re slow but they swing hard. Don\'t trade punches: <b>dodge</b> them.', who: '', cam: [236, 3.5, -20], at: [232, 1, -12] }
+      ] },
+      { type: 'fight', text: 'Take on Spud and Tank', hint: 'Dodge with {dodge} (lean a direction while you press it) · then punch back', cp: true,
+        enter: () => { const p = G.player; p.hp = p.maxHp; storyFoesSpawn([{ i: 0, x: 231.1, z: -19.6, yaw: 0, hp: 40, ko: true }, { i: 1, x: 229.6, z: -11.5, yaw: Math.PI, hp: 40, cool: 1.2 }, { i: 2, x: 234.4, z: -11.5, yaw: Math.PI, hp: 40, cool: 2.4 }]); if (Math.abs(p.x - 232) > 5 || p.z > -4 || p.z < -24) storyPut(232, -16, 0); } },
+      { type: 'cut', enter: () => { castPlace('reyes', 237.6, -15, -Math.PI / 2, 'stand'); castPlace('milo', 230.4, -19.5, Math.PI / 2, 'stand'); },
+        shots: () => [
+          say('reyes', '"ENOUGH! Hands where I can see them. All of you."', camC('reyes', 3.4, 1.5, 0.7)),
+          say('reyes', '"Three on one, and the new fish is the one standing. Huh."', twoShot('reyes', 'you', 5), midAt('reyes', 'you')),
+          say('reyes', '"You. Off my boat. Down the gangway, through the Sally Port, into <b>Intake</b>. Move."', camC('reyes', 3, 1.4, -0.5)),
+          say('milo', '"…Thanks. Nobody ever does that. I\'m Milo. I\'ll, uh… see you around?"', camC('milo', 2.6, 1.6, 0.5), null, { fn: () => { storyFoesRelease(true); } })
+        ] },
+      { type: 'go', text: 'Walk down the gangway onto the pier', hint: 'The gangway is on the right-hand side of the deck', at: [241.5, -15], r: 2.6, cp: true, enter: () => { castWalk('reyes', 241, -22, 0); castWalk('milo', 242, -26, Math.PI); } },
+      { type: 'go', text: 'Head up the road to the Sally Port gate', hint: 'Sprint with {sprint} · the yellow marker shows the way (the minimap too)', at: [250, -108], r: 3.5 },
+      { type: 'go', text: 'Through the Sally Port: report to Intake (on your left)', hint: 'Doors open as you walk up to them', at: [227, -147.4], r: 2.2, enter: () => { castFree('reyes'); castFree('milo'); } },
+      { type: 'cut', enter: () => { storyPut(227, -138.5, 0); castPlace('reyes', 227, -134.6, Math.PI, 'stand'); castPlace('pratt', 210.5, -138.6, Math.PI / 2, 'stand'); castPlace('voss', 220, -121.5, Math.PI, 'stand'); },
+        shots: () => [
+          say('reyes', '"Name? …Doesn\'t matter. In here you\'re a number: <b>D-7</b>."', [228.6, 2, -140.6], atC('reyes')),
+          say('reyes', '"I\'m Captain Reyes. I run the guards. Follow the rules and we\'ll get along fine. Break them, and we won\'t."', camC('reyes', 2.8, 1.5, 0.5)),
+          say('pratt', '"Photo time! Say cheese. …Nobody ever says cheese."', [211, 1.9, -126.6], [211, 1.6, -145], { fn: () => { storyPut(211, -144.3, 0); faceEach('pratt', 'you'); }, cam: camC('pratt', 2.6, 1.3, 0.4) }),
+          { say: '📸 <i>FLASH.</i>', who: '', cam: [211.3, 1.7, -140.4], at: atC('you', 1.6), flash: true, dur: 1.8 },
+          say('reyes', '"Orange. It\'s your colour now."', [218, 2.4, -128], atC('you'), { fn: () => { Story.flags.greys = false; p5Dress(); storyPut(214, -127.4, Math.PI); castPlace('reyes', 216, -129, -Math.PI / 2 - 0.5, 'stand'); } }),
+          say('voss', '"Welcome to Greystone. I\'m Warden Harlan Voss."', camC('voss', 3.2, 1.5, 0.3), null, { fn: () => { castPlace('voss', 214.6, -124.8, Math.PI, 'stand'); faceEach('you', 'voss'); } }),
+          say('voss', '"Behave, and you\'ll never know I\'m here. Misbehave… and you\'ll learn how deep the Stone goes."', twoShot('voss', 'you', 3.4), midAt('voss', 'you')),
+          { card: 'Lights out on the Stone is at <b>22:00</b>.<br>Your cell: A Block, D-7.', cam: [271.5, 2.2, -192.5], at: [271, 1.2, -187], dur: 3.4, fn: () => { castFreeAll(); setHour(21.4); setWeather('rain', true); storyPut(271.2, -188, Math.PI); castPlace('milo', 272.3, -186.7, -Math.PI / 2, 'idle'); } }
+        ] }
+    ] },
+  { n: 2, name: 'Lights Out', blurb: 'Your first night on the Stone', hold: true, weather: true, unlocks: 'the Mess Hall', chain: true,
+    start: { at: () => CELL().in, text: 'Go back to your cell' },
+    setup() { Story.flags.greys = false; p5Dress(); if (!(Env.hour > 21 && Env.hour < 22)) setHour(21.4); if (!inOwnCell(G.player)) storyPut(271.2, -188, Math.PI); castPlace('milo', 272.3, -186.7, -Math.PI / 2, 'idle'); },
+    steps: [
+      { type: 'cut', shots: () => [
+        say('milo', '"Oh! You\'re my new cellmate? From the ferry! I\'m Milo. Nineteen. Wrong place, wrong time. It involved a goat. Long story."', [270.2, 2.1, -186.1], atC('milo')),
+        say('milo', '"Here. Somebody slid this under the door for you. I didn\'t read it! …I read it a little."', twoShot('milo', 'you', 2.2), midAt('milo', 'you'), { fn: () => { if (!hasAny('note')) p5Give('note', null, true); } }),
+        { card: '✉️ <i>"Ask for Pops. Library. Burn this."</i>', cam: [271.2, 1.9, -186.6], at: [271.2, 1.2, -189], dur: 3 },
+        say('milo', '"The night guard sweeps the cells with a flashlight at lights out. If he finds that note on you… you\'ll be explaining it to the Warden."', camC('milo', 2.2, 1.4, 0.5))
+      ] },
+      { type: 'cond', text: 'Hide the note before the flashlight check: put it in your stash', hint: 'Open your pockets with {inv} · tap ✉️ the note · <b>→ stash</b> (your cell\'s hiding spot). Your 🧦 sock works too', limit: 60, cp: true,
+        timeUp: 'The guard found the note in your pockets', mark: () => CELL().in,
+        done: () => P5.stash.some((s) => s && s.id === 'note') || P5.sock.some((s) => s && s.id === 'note'),
+        enter: () => { if (!hasAny('note')) p5Give('note', null, true); },
+        auto: (p, I) => { const i = P5.pockets.findIndex((s) => s && s.id === 'note'); if (i >= 0) { const j = p5Free(P5.stash); if (j >= 0) { P5.stash[j] = P5.pockets[i]; P5.pockets[i] = null; p5Changed(); } } return true; } },
+      { type: 'cut', enter: () => { castPlace('pratt', 271.1, -191.2, 0, 'stand'); },
+        shots: () => [
+          { say: '🔦 <i>A flashlight beam sweeps the cell…</i>', who: '', cam: [272.6, 2.3, -186.2], at: atC('pratt', 1.7), sfx: 'creak' },
+          say('pratt', '"Lights out, gentlemen. Anything in here I should know about?"', camC('pratt', 2.2, 1.3, 0.4)),
+          say('milo', '"Just us and our dreams, Officer Pratt!"', camC('milo', 2.2, 1.4, 0.4)),
+          say('pratt', '"…Weird kid. Sleep tight, D-7. Roll call is at six. Sharp."', camC('pratt', 2.4, 1.5, -0.4), null, { fn: () => { castFree('pratt'); } })
+        ] },
+      { type: 'cond', text: 'Get some sleep: lie down on your bunk', hint: 'Walk to your bunk and press {use}. At night you\'re locked in: the schedule says when to be where', at: () => [CELL().bunk[0], CELL().bunk[1]],
+        enter: (s) => { s.m.since = Story.wokeT || 0; if (Env.hour < 21.9) setHour(21.95); },
+        done: (s) => (Story.wokeT || 0) > s.m.since,
+        auto: (p, I) => { const b = CELL().bunk; if (autoGo(p, I, b[0], b[1], null, 1.1)) autoUse(I); return true; } }
+    ] },
+  { n: 3, name: 'Roll Call', blurb: 'Six sharp. Every morning.', hold: true, unlocks: 'the Yard and the grounds', chain: true, timeUp: 'Roll call is over',
+    start: { at: () => CELL().roll, text: 'Roll call' },
+    setup() { if (Math.abs(Env.hour - 6.05) > 0.2) setHour(6.05); setWeather('overcast', true); castPlace('milo', CELL().roll[0] + 1.3, CELL().roll[1], 0, 'stand'); storyPut(CELL().roll[0], CELL().roll[1], 0); },
+    steps: [
+      { type: 'cut', enter: () => { castPlace('pratt', 262, -207.6, Math.PI / 2, 'stand'); }, shots: () => [
+        say('milo', '"Psst. See the desk by the door? Pratt leaves his supply key on it every roll call. Mama Kettle pays good for that key."', twoShot('you', 'milo', 2.6), midAt('you', 'milo')),
+        { say: 'Pratt counts the far row first, <b>with his back to you</b>. Then he turns round and counts yours.', who: '', cam: [262, 4.5, -188], at: [266, 1, -205] },
+        { say: 'His <b>vision cone</b> shows what he sees. Grab the 🔑 key and be back on your spot before he reaches it.', who: '', cam: [258.8, 3.2, -192], at: [262.5, 1, -195.5] }
+      ] },
+      { type: 'cond', text: 'Lift the 🔑 key from the desk by the door, then get back on your spot', hint: 'Wait until Pratt walks past · stay behind him (outside his cone) · press {use} at the desk', cp: true, noHeat: true,
+        at: () => (has('supply_key') ? CELL().roll : DESK3), r: 1.0,
+        enter: (s) => { s.m.px = 262; s.m.row = 0; s.m.pause = 0; s.m.count = 0; s.m.done = false; Story.flags.rollKey = false; const n = castPlace('pratt', 262, -207.6, Math.PI / 2, 'stand'); if (n) { n.mode = 'patrol'; } storyPut(CELL().roll[0], CELL().roll[1], 0); },
+        tick: (s, dt) => rollCallTick(s, dt),
+        fail: (s) => rollCallFail(s),
+        done: (s) => s.m.done,
+        auto: (p, I, dt, s) => rollCallAuto(p, I, dt, s) },
+      { type: 'cut', shots: () => [
+        say('pratt', '"…forty-one, forty-two. All present. Breakfast, ladies!"', camC('pratt', 3, 1.6, 0.5), null, { fn: () => { castFree('pratt'); } }),
+        say('milo', '"Did you just…? You\'re crazy. I like crazy. Keep that key away from the guards."', twoShot('you', 'milo', 2.6), midAt('you', 'milo'))
+      ] }
+    ] },
+  { n: 4, name: 'Wrong Table', blurb: 'Lunch in the Mess Hall', hold: true, unlocks: 'gang reputation · gang trading · Sandbox mode',
+    start: { at: [253, -212.8], text: 'Lunch: go to the Mess Hall', hint: 'The mess hall is across A Block\'s corridor. Press {use} at the marker' },
+    setup() { setHour(12.08); storyPut(253, -217.2, Math.PI); castPlace('milo', 247.6, -238.98, 0, 'eat'); },
+    steps: [
+      { type: 'cut', shots: () => [
+        { say: 'Lunch. Three gangs, three tables. Every seat taken… except one.', who: '', cam: [252, 5.5, -219], at: [256, 1, -240] },
+        say('milo', '"Sit with me and the Ledger! Whatever you do, don\'t sit at the <b>Yard Kings\'</b> table!"', camC('milo', 2.4, 1.3, 0.3))
+      ] },
+      { type: 'go', text: 'Find a seat… the Kings\' table is the only one with space', hint: 'The yellow marker shows the free seat', at: [258, -242.2], r: 1.4, cp: true },
+      { type: 'cut', enter: () => { castPlace('kings', 261.2, -241.5, -Math.PI / 2, 'stand'); storyFoesSpawn(M4FOES(true)); },
+        shots: () => [
+          say('kings', '"That\'s King Dez\'s table, fish. I\'m King Dez. Do you see the problem?"', twoShot('kings', 'you', 3.2), atC('kings')),
+          say('kings', '"Boys. Teach the new fish some table manners."', camC('kings', 2.6, 1.4, 0.6), null, { fn: () => { castWalk('kings', 268.5, -241.5, -Math.PI / 2); } })
+        ] },
+      { type: 'fight', text: 'Beat the three Yard Kings', hint: 'Block with {block} · grab with {grab}, then {grab} again to throw · {use} picks up a tray or chair to swing', cp: true,
+        enter: () => { const p = G.player; p.hp = p.maxHp; storyFoesSpawn(M4FOES(false)); if (Math.hypot(p.x - 258, p.z + 241.5) > 6) storyPut(258, -241.6, 0); },
+        tick: (s) => { const H = ['Block with {block} · their big swings bounce off', 'Grab with {grab}, then press {grab} again to throw them', 'Press {use} near a tray or chair to pick it up · {punch} swings it']; const h = H[Math.floor(s.t / 7) % 3]; if (Story.hint !== h) Story.hint = h; } },
+      { type: 'cut', enter: () => { castPlace('kings', 266, -241.5, -Math.PI / 2, 'stand'); }, shots: () => [
+        say('kings', '"Huh. The fish can swing."', camC('kings', 3, 1.5, 0.4)),
+        { say: '🥔 <i>SPLAT.</i> Somebody throws a spoonful of mashed potatoes…', who: '', cam: [250, 4, -228], at: [256, 1.2, -240], sfx: 'crunch' },
+        { say: '"<b>FOOD FIGHT!</b>"', who: 'The whole Mess Hall', cam: [246, 6, -224], at: [252, 1, -236], sfx: 'cheer', fn: () => { storyFoesRelease(true); castFree('kings'); castFree('milo'); } }
+      ] },
+      { type: 'cond', text: 'Food fight! Stay clean: don\'t get covered', hint: '{punch} throws food · {grab} lobs a jello bomb · {block} ducks behind your tray · {dodge} dodges', noHeat: true,
+        enter: (s) => { s.m.end = false; Story.ffEnd = null; G.player.hp = G.player.maxHp; if (!FF.on) startFoodFight('api'); },
+        fail: () => (G.player.ff && G.player.ff.out ? 'You got covered in food' : null),
+        done: () => !!Story.ffEnd,
+        auto: (p, I, dt, s) => { if (!FF.on || !p.ff) return true; s.m.ffT = (s.m.ffT || 0) - dt; let best = null, bd = 1e9; for (const P of FF.list) if (P.e !== p && !P.out) { const d = Math.hypot(P.e.x - p.x, P.e.z - p.z); if (d < bd) { bd = d; best = P; } } if (best && s.m.ffT <= 0 && p.state === 'move') { I.faceX = best.e.x - p.x; I.faceZ = best.e.z - p.z; I.punch = true; s.m.ffT = 0.55; } else if (rng() < 0.6) I.block = true; return true; } },
+      { type: 'cut', enter: () => { castPlace('kings', 260.2, -241.5, -Math.PI / 2, 'stand'); }, shots: () => [
+        say('kings', '"Hah! You\'ve got guts, fish. The Yard Kings remember guts."', twoShot('kings', 'you', 3), midAt('kings', 'you'), { fn: () => { addRep('kings', 10, 'story'); } }),
+        { card: '🤝 <b>Gang reputation</b> unlocked. The Kettle Boys, the Yard Kings and the Ledger will trade with you now: help a gang and they\'ll like you more.', cam: [252, 6, -226], at: [256, 1, -240], dur: 4.6 }
+      ] }
+    ],
+    after() { castFree('kings'); } },
+  { n: 5, name: 'Spoon to Sap', blurb: 'The Kettle Boys want proof', hold: true, noHeat: false, unlocks: 'the Laundry · the Workshop · the Library', timeUp: 'Pratt\'s cell check came early',
+    start: { at: () => { const n = castNpc('kettle'); return n ? [n.x, n.z] : [234.4, -219.3]; }, text: 'Mama Kettle wants a word (kitchen pantry)', hint: 'Talk to her with {use}' },
+    setup() { setHour(16.1); stockSet('counter', ['spoon', 'bread']); stockSet('janitor', ['tape', 'sock', 'mop_head']); stockSet('linen', ['soap', 'sheet', 'pillow']); },
+    steps: [
+      { type: 'cut', shots: () => [
+        say('kettle', '"So you\'re the fish who lifted Pratt\'s key. Hand it over, sugar."', camC('kettle', 2.6, 1.4, 0.4), null, { fn: () => { if (hasAny('supply_key')) { p5Take('supply_key', 1, true); addRep('kettle', 5, 'story'); } } }),
+        say('kettle', '"The Kettle Boys don\'t take just anybody. Bring me <b>proof</b>: a 🥄 spoon off the serving counter, 🎞️ tape from the janitor\'s crate, 🧼 soap from the linen shelf."', twoShot('kettle', 'you', 3), midAt('kettle', 'you')),
+        say('kettle', '"Then make me a ⛏️ digging spoon and a 🧦 sock sap. In your cell. Before Pratt\'s cell check. Clock\'s ticking."', camC('kettle', 2.4, 1.4, -0.4))
+      ] },
+      { type: 'cond', text: () => 'Steal the parts: ' + ['spoon', 'tape', 'soap', 'sock'].map((id) => (hasAny(id) || (id === 'spoon' || id === 'tape') && hasAny('dig_tool') || (id === 'soap' || id === 'sock') && hasAny('sap') ? '✅' : '⬜') + IT(id).icon).join(' '), hint: 'Search a container with {use} · guards don\'t like you rummaging: check their cones first',
+        limit: 300, cp: true, keepTimer: false,
+        at: () => { const need = m5Need(); return need ? need.at : CELL().in; },
+        tick: () => { Story.obj = MISSIONS[4].steps[1].text(); },
+        done: () => !m5Need(),
+        auto: (p, I) => { const need = m5Need(); if (need) return autoTake(p, I, need.c, [need.id]); return false; } },
+      { type: 'cond', text: 'Back to your cell: craft ⛏️ a digging spoon and 🧦 a sock sap', hint: 'In your cell, open your pockets ({inv}): ready recipes light up under 🔨 Crafting', keepTimer: true, cp: true,
+        at: () => CELL().in, r: 1.2,
+        done: () => hasAny('dig_tool') && hasAny('sap'),
+        auto: (p, I) => { const c = CELL(); if (autoGo(p, I, c.in[0], c.in[1], null, 0.7)) { p5Changed(); for (const id of ['dig_tool', 'sap']) if (!hasAny(id)) p5Craft(id); } return true; } },
+      { type: 'cond', text: 'CELL CHECK! Hide your contraband: stash it, or put one thing in your 🧦 sock', hint: 'Open your pockets ({inv}) · move ⛏️ and 🧦 to the stash · the sock hides one small thing', limit: 25, timeOk: true, cp: true,
+        at: () => CELL().in, mark: false,
+        enter: () => { castPlace('pratt', 262.5, -191.5, Math.PI / 2, 'stand'); castWalk('pratt', 271.2, -191.3, 0); },
+        done: () => false,
+        auto: (p, I) => { const c = CELL(); if (autoGo(p, I, c.in[0], c.in[1], null, 0.6)) for (const id of ['dig_tool', 'sap']) { const i = P5.pockets.findIndex((s) => s && s.id === id); if (i >= 0) { const j = p5Free(P5.stash); if (j >= 0) { P5.stash[j] = P5.pockets[i]; P5.pockets[i] = null; p5Changed(); } } } return true; } },
+      { type: 'cut', enter: () => { const c = CELL(); if (!inOwnCell(G.player)) storyPut(c.in[0], c.in[1], Math.PI); castPlace('pratt', 271.2, -190.3, 0, 'stand'); Story.flags.m5found = p5Frisk(true); },
+        shots: () => [
+          say('pratt', '"Cell check, D-7. Arms out. Let\'s see those pockets…"', camC('pratt', 2.2, 1.4, 0.5)),
+          say('pratt', Story.flags.m5found ? '"Well, well. Contraband. That\'s going in the evidence cage."' : '"Clean. Huh. Didn\'t expect that. Carry on, D-7."', camC('pratt', 2.4, 1.5, -0.4), null, { fn: () => { castFree('pratt'); } })
+        ] },
+      { type: 'talk', who: 'kettle', text: 'Bring ⛏️ the digging spoon and 🧦 the sap to Mama Kettle', hint: 'Take them out of your stash first ({inv} in your cell)', cp: true,
+        fail: () => (!hasAny('dig_tool') || !hasAny('sap') ? 'Pratt confiscated your stuff. Hide contraband in the stash or your sock' : null),
+        need: () => has('dig_tool') && has('sap'), needMsg: 'Mama Kettle: "Where\'s my proof, sugar? Bring the digging spoon AND the sap." (still in your stash?)',
+        give: () => { p5Take('sap', 1); addRep('kettle', 15, 'story'); G.caps += 10; },
+        lines: () => [
+          say('kettle', '"Mm. Clean work, sugar. Mama keeps the sap. You keep the spoon: you\'ll need it."', camC('kettle', 2.6, 1.4, 0.4)),
+          say('kettle', '"Welcome to the family. The <b>laundry</b> and the <b>workshop</b> are open to you now. Stay out of trouble. Or at least, don\'t get caught in it."', twoShot('kettle', 'you', 3), midAt('kettle', 'you'))
+        ],
+        auto: (p, I) => { for (const id of ['dig_tool', 'sap']) if (!has(id)) { const c = CELL(); if (autoGo(p, I, c.in[0], c.in[1], null, 0.7)) { const j = P5.stash.findIndex((s) => s && s.id === id), k = p5Free(P5.pockets); if (j >= 0 && k >= 0) { P5.pockets[k] = P5.stash[j]; P5.stash[j] = null; p5Changed(); } } return true; } return false; } }
+    ] },
+  { n: 6, name: 'The Old Man', blurb: 'Pops wants a favour', hold: true, noHeat: false, unlocks: 'Pops\' side jobs (coming soon)',
+    start: { at: () => posOf('pops')(), text: 'Find Pops in the Library', hint: 'The note said "Ask for Pops". Talk to him with {use}' },
+    setup() { setHour(13.1); if (G.caps < 6) G.caps = 6; },
+    steps: [
+      { type: 'cut', shots: () => [
+        say('pops', '"So you\'re the one who got my note. Sit down, kid. Forty years on the Stone. Name\'s Pops."', camC('pops', 2.6, 1.4, 0.5)),
+        say('pops', '"I need a favour. A <b>pass</b>, the forged kind. The Accountant makes the best, but he won\'t take caps from a fish."', twoShot('pops', 'you', 3), midAt('pops', 'you')),
+        say('pops', '"He collects comics. King Dez has a good one. And Dez has a sweet tooth. You follow me?"', camC('pops', 2.4, 1.5, -0.5))
+      ] },
+      { type: 'cond', text: 'Buy a 🍫 chocolate bar at the commissary (Broadway)', hint: 'Shop with {use} at the hatch · it costs 2 🧢 bottle caps', at: () => STATIONS.commissary, r: 1.6, cp: true,
+        done: () => has('chocolate') || has('comic') || has('fake_pass'),
+        auto: (p, I) => { const a = STATIONS.commissary; if (autoGo(p, I, a[0], a[1], null, 1.2)) { const i = COMMISSARY.findIndex((r) => r[0] === 'chocolate'); p5Buy('commissary', i); } return true; } },
+      { type: 'talk', who: 'kings', text: 'Trade the 🍫 chocolate to King Dez (Yard weights)', hint: 'The Yard is out through the Mess Hall courtyard door', cp: true,
+        need: () => has('chocolate'), needMsg: 'King Dez: "No chocolate, no comic, fish."',
+        give: () => { p5Take('chocolate'); p5Give('comic'); },
+        lines: () => [say('kings', '"Chocolate? For me? …Fine. Take it. <i>Captain Gravel #12</i>. Mint condition. Mostly."', camC('kings', 2.6, 1.4, 0.5))] },
+      { type: 'talk', who: 'ledger', text: 'Trade the 📕 comic to the Accountant (Library)', cp: true,
+        need: () => has('comic'), needMsg: 'The Accountant: "No comic, no deal."',
+        give: () => { p5Take('comic'); p5Give('fake_pass'); },
+        lines: () => [say('ledger', '"<i>Captain Gravel #12.</i> Hm. Acceptable. One pass, artisanal. If anyone asks, you drew it yourself."', camC('ledger', 2.4, 1.4, 0.5))] },
+      { type: 'talk', who: 'pops', text: 'Bring the 🎟️ fake pass to Pops', cp: true,
+        need: () => has('fake_pass'), needMsg: 'Pops: "No pass yet? Patience, kid. Patience and legwork."',
+        give: () => { p5Take('fake_pass'); },
+        lines: () => [
+          say('pops', '"Ha! The old ink-slinger still has it. Good work, kid. Now I\'ll tell you something, and you didn\'t hear it from me."', camC('pops', 2.6, 1.4, 0.5)),
+          say('pops', '"Before the prison, this island was a <b>mine</b>. They told everybody they sealed it in \'61."', twoShot('pops', 'you', 3), midAt('pops', 'you')),
+          { say: '"They didn\'t. The tunnels run under everything… and one of them reaches the sea."', who: 'pops', cam: [300, 22, -385], at: [318, -2, -416], dur: 5 },
+          say('pops', '"I\'m too old to crawl. You\'re not. Come back when you\'re ready… I\'ll have work for you."', camC('pops', 2.4, 1.5, -0.5))
+        ] }
+    ],
+    after() { castFree('pops'); } }
+];
+const DESK3 = [262.5, -195.5];
+const M4FOES = (wait) => [{ i: 0, x: 254.4, z: -241.5, yaw: Math.PI / 2, hp: 55, wait, look: { band: 0xffc42e }, cool: 1 }, { i: 1, x: 262.4, z: -241.4, yaw: -Math.PI / 2, hp: 55, wait, look: { band: 0xffc42e }, cool: 2.2 }, { i: 2, x: 264.6, z: -241.6, yaw: -Math.PI / 2, hp: 60, wait, look: { band: 0xffc42e }, cool: 3.4 }];
+function m5Need() {
+  const L = [['spoon', 'counter', 'dig_tool'], ['tape', 'janitor', 'dig_tool'], ['sock', 'janitor', 'sap'], ['soap', 'linen', 'sap']];
+  for (const [id, c, made] of L) if (!hasAny(id) && !hasAny(made)) { const k = P5.conts.find((q) => q.id === c); return { id, c, at: k ? [k.x, k.z] : null }; }
+  return null;
+}
+/* Mission 3: Pratt walks the far row (back to you), turns, then walks yours */
+function rollCallTick(s, dt) {
+  const n = castNpc('pratt'); if (!n) return;
+  const M = s.m, c = CELL();
+  const rowZ = M.row === 0 ? -207.6 : -192.4, dir = M.row === 0 ? 1 : -1;
+  if (M.pause > 0) M.pause -= dt;
+  else {
+    M.px += dir * 1.35 * dt;
+    const k = Math.floor((M.px - 263) / 3.2);
+    if (k !== M.lastK && M.px > 263 && M.px < 297) { M.lastK = k; M.pause = 0.55; M.count++; floatText(n.x, 2.6, n.z, '' + (M.row === 0 ? M.count : 21 + M.count), '#ffd23a'); }
+  }
+  if (M.row === 0 && M.px >= 298) { M.row = 1; M.px = 298; M.count = 0; M.lastK = null; M.pause = 1.2; }
+  n.x = M.px; n.z = rowZ; n.gy = groundAt(n.x, n.z, 1); n.yaw = M.row === 0 ? Math.PI / 2 : -Math.PI / 2; n.atGoal = false; n.walkAmt = M.pause > 0 ? 0 : 0.6; n.hold = true; n.lod = 0; n.inside = false;
+  if (n.actorGoal) { n.actorGoal.p[0] = n.x; n.actorGoal.p[1] = n.z; }
+  const p = G.player, onSpot = Math.hypot(p.x - c.roll[0], p.z - c.roll[1]) < 1.0;
+  if (has('supply_key') && !Story.flags.rollKey) { Story.flags.rollKey = true; Bus.emit('rollKey', {}); toast('🔑 Got it. Now back on your spot!'); }
+  if (M.row === 1 && M.px < c.roll[0] - 1.2 && onSpot && has('supply_key')) M.done = true;
+  if (M.row === 1 && M.px < 259) { if (onSpot && has('supply_key')) M.done = true; else M.noKey = true; }
+}
+function rollCallFail(s) {
+  const n = castNpc('pratt'), p = G.player, c = CELL(), M = s.m; if (!n) return null;
+  const off = Math.hypot(p.x - c.roll[0], p.z - c.roll[1]) > 1.3;
+  if (off && guardSees(n, p)) return 'Pratt saw you out of line';
+  if (M.row === 1 && Math.abs(M.px - c.roll[0]) < 1.0 && off) return 'Pratt counted your spot: empty!';
+  if (M.noKey) return 'Roll call ended and you never got the key';
+  return null;
+}
+function rollCallAuto(p, I, dt, s) {
+  const M = s.m, c = CELL();
+  if (has('supply_key')) { autoGo(p, I, c.roll[0], c.roll[1], null, 0.35); return true; }
+  if (M.row === 0 && M.px > 271) { if (autoGo(p, I, DESK3[0], DESK3[1], null, 0.9)) autoUse(I); return true; }
+  autoGo(p, I, c.roll[0], c.roll[1], null, 0.35); return true;
+}
+function p6NearExtra(f, cand, near) { // world things the story adds (the key on the desk)
+  const s = Story.st;
+  if (Story.cur && Story.cur.n === 3 && s && s.tick === rollCallTick && !has('supply_key')) { const d = near(DESK3, 1.5); if (d < 9) cand(d - 0.3, 'take the 🔑 supply key', { t: 'p6', a: 'key' }); }
+}
+
+/* ---------- boot, saving, menus, debug ---------- */
+function p6Init() {
+  storyMarkerBuild(); ferryBuild();
+  const km = new MB(); km.box(0.9, 0.06, 0.5, 0x5a4a3a, { y: 0 }).box(0.12, 0.03, 0.05, 0xffd34d, { x: 0.1, y: 0.05 }).cyl(0.05, 0.05, 0.03, 8, 0xffd34d, { x: -0.02, y: 0.05 });
+  Story.keyM = new THREE.Mesh(km.build(), MAT.solid); Story.keyM.position.set(DESK3[0], 0.98, DESK3[1]); Story.keyM.visible = false; scene.add(Story.keyM);
+  Bus.on('wokeUp', () => { Story.wokeT = G.simTime + 0.001; });
+  Bus.on('foodFightEnd', (d) => { Story.ffEnd = d; });
+  Bus.on('gameStarted', () => storyReset());
+  const sk = $('cutskip'); if (sk) sk.addEventListener('click', (e) => { e.preventDefault(); cutSkip(); });
+  const cb = $('cutbox'); if (cb) cb.addEventListener('pointerdown', (e) => { if ( Cut.on && Cut.t > 0.35 && G.mode === 'play' && !(Cut.shot && Cut.shot.noskip)) cutNext(); });
+}
+function p6Step(dt) { storyStep(dt); }
+function p6Render(rdt) {
+  ferryAnim(G.mode === 'play' ? rdt : 0);
+  if (Story.keyM) Story.keyM.visible = !!(Story.cur && Story.cur.n === 3 && !has('supply_key'));
+  storyHUD();
+}
+function p6Sandbox() {
+  if (!sandboxUnlocked()) { toast('🔒 Sandbox unlocks after Mission 4: Wrong Table'); Bus.emit('sandboxLocked', {}); return false; }
+  startGame(); return true;
+}
+function p6TitleRefresh() {
+  const b = document.querySelector('#scr-title [data-act="sandbox"]'); if (b) { const ok = sandboxUnlocked(); b.textContent = ok ? 'Sandbox' : '🔒 Sandbox'; b.classList.toggle('locked', !ok); b.title = ok ? 'Free play: the whole prison, no story' : 'Unlocks after Mission 4'; }
+  const c = document.querySelector('#scr-title [data-act="continue"]'); if (c && !c.classList.contains('hidden')) { const o = p5ReadSave(); const S = o && o.data && o.data.story; if (S && S.on) c.textContent = 'Continue (' + (S.cur ? 'Mission ' + S.cur : S.done >= MISSIONS.length ? 'story done' : 'after Mission ' + S.done) + ')'; }
+}
+function p6PauseRefresh() {
+  const k = document.querySelector('#scr-pause [data-act="skipcut"]'); if (k) k.classList.toggle('hidden', !Cut.on);
+  const r = document.querySelector('#scr-pause [data-act="restart"]'); if (r) r.textContent = Story.on ? (Story.cur ? 'Retry from checkpoint' : 'Back to my cell') : 'Back to the yard';
+}
+function p6MenuAction(act) {
+  if (act === 'skipcut') { resumeGame(); cutSkip(); return true; }
+  if (act === 'restart' && Story.on) {
+    resumeGame();
+    if (Story.cur && !Story.failing) { Story.fails++; storyRestore(); banner('CHECKPOINT', Story.cur ? Story.cur.name : ''); }
+    else if (!Story.cur) { const c = Prison.myCell; storyPut(c.in[0], c.in[1], Math.PI); }
+    return true;
+  }
+  return false;
+}
+function storySaveData() { return { on: Story.on, done: Story.done, cur: Story.cur ? Story.cur.n : 0, flags: Object.assign({}, Story.flags, { m: undefined }), met: Story.met }; }
+function storyApplySave(S) {
+  if (!S || !S.on) { Story.on = false; storyApplyLocks(); return; }
+  Story.on = true; Story.done = clamp(Math.round(+S.done || 0), 0, MISSIONS.length);
+  Story.flags = S.flags && typeof S.flags === 'object' ? S.flags : {}; Story.met = S.met && typeof S.met === 'object' ? S.met : {};
+  storyApplyLocks(); p5Dress();
+  const cur = Math.round(+S.cur || 0);
+  if (cur >= 1 && cur <= MISSIONS.length && cur > Story.done) missionStart(cur, true); // mid-mission saves restart that mission
+}
+function p6DebugMission(n) { // skip straight to any mission (earlier ones count as done)
+  if (G.mode === 'title') startGame();
+  if (G.mode === 'paused') resumeGame();
+  Story.on = true; Story.done = n - 1; Story.flags = {}; Story.flags.greys = n === 1; if (n > 3 && !hasAny('supply_key') && n === 5) p5Give('supply_key', null, true);
+  storyApplyLocks(); p5Dress(); missionStart(n);
+  Bus.emit('debugMission', { n });
+}
+function p6DebugInfo() {
+  if (!Story.on) return 'story off (sandbox)\n';
+  const s = Story.st;
+  return 'story: done ' + Story.done + (Story.cur ? ' · M' + Story.cur.n + ' step ' + Story.si + ' ' + (s ? s.type : '') + (Story.timer ? ' ⏱' + Story.timer.left.toFixed(0) : '') : ' · free roam') + (Story.auto ? ' · AUTO' : '') + (Cut.on ? ' · cut ' + Cut.i : '') + ' fails ' + Story.fails + '\n';
+}
+const P6API = {
+  get: () => ({ on: Story.on, done: Story.done, cur: Story.cur ? Story.cur.n : 0, step: Story.si, type: Story.st ? Story.st.type : null, obj: Story.obj, avail: Story.availObj || '', hint: Story.hint, mark: Story.mark, timer: Story.timer ? Story.timer.left : null, cut: Cut.on, cutI: Cut.i, failing: !!Story.failing, fails: Story.fails, auto: Story.auto, log: Story.log.slice(), chain: Story.chainT, flags: Object.assign({}, Story.flags) }),
+  newGame: () => storyNewGame(), start: (n) => missionStart(n), skipTo: (n) => p6DebugMission(n), auto: (b) => { Story.auto = !!b; Auto.path = null; },
+  cutNext: () => cutNext(), cutSkip: () => cutSkip(), fail: (m) => storyFail(m || 'test'), sandbox: () => p6Sandbox(), sandboxUnlocked: () => sandboxUnlocked(),
+  unlockSandbox: () => { try { localStorage.setItem(STORY_PROGRESS, JSON.stringify({ done: 4, sandbox: true })); } catch (e) { /* */ } p6TitleRefresh(); },
+  resetProgress: () => { try { localStorage.removeItem(STORY_PROGRESS); } catch (e) { /* */ } p6TitleRefresh(); },
+  missions: () => MISSIONS.map((m) => ({ n: m.n, name: m.name, steps: m.steps.length, unlocks: m.unlocks })),
+  cast: () => Object.keys(CAST).map((id) => { const n = castNpc(id); return { id, name: CAST[id].name, x: n ? n.x : null, z: n ? n.z : null, off: n ? !!n.off : null, inside: n ? !!n.inside : null }; }),
+  doorLocked: (label) => { const d = Doors.list.find((q) => q.label === label && !q.cell); return d ? d.locked : undefined; },
+  foes: () => G.inmates.map((f) => ({ foe: f.storyFoe || null, ko: !!f.storyKO, hp: f.hp, state: f.state, x: f.x, z: f.z })),
+  ferry: () => (FERRY.mesh ? [FERRY.mesh.position.x, FERRY.mesh.position.z] : null),
+  ctx: () => ({ Story, Cut, MISSIONS, CAST, FERRY, castNpc, storyPut, has, hasAny, DESK3, Auto, stepAt })
+};
+
+/* =====================================================================
    BOOT: build in slices so the page never freezes
    ===================================================================== */
 function layoutWorld() {
@@ -7981,7 +8914,7 @@ function boot() {
       }
       G.player = G.fighters[0]; G.inmates = G.fighters.slice(1);
       crowdInit(); crowdBuildMeshes();
-      weaponsInit(); p5WeaponsInit(); dogInit(); thingsBuild(); p5Init();
+      weaponsInit(); p5WeaponsInit(); dogInit(); thingsBuild(); p5Init(); p6Init();
     }],
     ['Loading the punchlines…', () => { Pow.init(); Particles.init(); initHUD(); Debug.init(); }],
     ['Wiring the controls…', () => { setupInput(); setupMenus(); wireEvents(); wireP4Events(); setupP4UI(); wireP5Events(); setupP5UI(); }],
@@ -8020,7 +8953,7 @@ function onResizeSoon() { clearTimeout(resizeT); resizeT = setTimeout(onResize, 
    PUBLIC HOOK (debugging + headless test harness)
    ===================================================================== */
 window.LOCKUP = {
-  version: VERSION, G, Bus, Input, MOVES, QUALITY, p4: P4API, p5: P5API,
+  version: VERSION, G, Bus, Input, MOVES, QUALITY, p4: P4API, p5: P5API, story: P6API,
   step(n) { for (let i = 0; i < (n || 1); i++) if (G.mode === 'play') simStep(); },
   setManual(b) { G.manual = !!b; },
   renderFrame: (dt, noDraw) => { G.noDraw = !!noDraw; render(dt == null ? 1 / 60 : dt, 1); G.noDraw = false; },
