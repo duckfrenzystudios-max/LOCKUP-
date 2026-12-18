@@ -107,6 +107,40 @@ button{font-family:inherit;touch-action:manipulation}
 #tbtns{display:flex;gap:10px;justify-content:center;margin-top:10px}
 #tbtns .mbtn{width:auto;margin:0;padding:10px 18px}
 #tnote{font-size:12px;color:#c8d0dc;text-align:center;margin-top:8px}
+#pockbar{position:absolute;left:calc(86px + var(--sal));top:calc(96px + var(--sat));display:flex;gap:3px;pointer-events:auto;cursor:pointer}
+#pockbar span{width:27px;height:27px;border-radius:7px;background:rgba(10,12,16,.72);border:2px solid #0b0d11;display:flex;align-items:center;justify-content:center;font-size:15px;position:relative}
+#pockbar span.c{border-color:#a8322a}#pockbar span.sock{border-color:#ff7a1a;background:rgba(60,30,10,.75)}#pockbar span.bag{background:rgba(255,225,77,.25)}
+#pockbar span small{position:absolute;right:1px;bottom:-2px;font-size:8px;color:#ffe14d;font-weight:900}
+body.touchui #pockbar small{display:none}
+#p5bar{position:absolute;left:50%;top:calc(92px + var(--sat));transform:translateX(-50%);background:rgba(10,12,16,.78);border:2px solid #0b0d11;border-radius:10px;padding:4px 10px;font-weight:800;font-size:clamp(11px,2vmin,14px);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#mg{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);width:min(440px,88vw);background:rgba(10,12,16,.9);border:3px solid #0b0d11;border-radius:14px;padding:10px 14px;text-align:center;box-shadow:0 6px 0 #0b0d11}
+#mg.good{border-color:#3fc46a}#mg.bad{border-color:#e2452e}
+#mgt{font-family:Impact,"Arial Black",sans-serif;letter-spacing:.06em;color:#ffe14d;font-size:20px}
+#mg .trk{position:relative;height:28px;background:#2a2f38;border:2px solid #0b0d11;border-radius:8px;overflow:hidden;margin:8px 0}
+#mg .zone{position:absolute;top:0;bottom:0;background:linear-gradient(#5fe08a,#2fa85a)}
+#mg .ndl{position:absolute;top:0;bottom:0;width:5px;margin-left:-2px;background:#ffe14d;box-shadow:0 0 10px #ffe14d}
+#mgpins{font-size:18px;letter-spacing:2px;min-height:24px}#mgh{font-size:12px;opacity:.85}
+.invpanel{width:min(1000px,98vw)}
+.invcols{display:flex;gap:10px;flex-wrap:wrap;text-align:left}
+.invcol{flex:1 1 250px;min-width:0;background:rgba(0,0,0,.25);border-radius:12px;padding:6px 8px}
+.invcol h3{margin:6px 0 5px;font-size:13px;color:#ffe14d;letter-spacing:.06em;text-transform:uppercase}.invcol h3 i{color:#ccc;text-transform:none;font-weight:600}
+.islots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+button.islot{height:46px;font-size:22px;border-radius:9px;border:2px solid #0b0d11;background:#2a2f38;color:#fff;position:relative;padding:0}
+button.islot.empty{opacity:.45}button.islot.sel{border-color:#ffe14d;box-shadow:0 0 0 2px #ffe14d inset}
+button.islot.c::after{content:'';position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:50%;background:#e2452e}
+button.islot small{position:absolute;bottom:1px;right:4px;font-size:10px;color:#ffe14d;font-weight:900}
+button.islot:focus-visible,button.irow:focus-visible{outline:3px solid #ffe14d;outline-offset:1px}
+button.irow{display:flex;justify-content:space-between;gap:6px;width:100%;text-align:left;margin:3px 0;padding:7px 9px;border-radius:9px;border:2px solid #0b0d11;background:#262c37;color:#fff;font-weight:700;font-size:13px}
+button.irow span{white-space:nowrap;color:#ffb347;font-weight:900}button.irow i{color:#ff8a6b;font-size:11px}
+button.irow.off{opacity:.45}button.irow.craft.ok{background:#2a4a33;border-color:#3fc46a}
+.inote{font-size:12px;opacity:.85;margin:4px 0;line-height:1.35}
+#invsel{min-height:44px;margin:10px 2px 6px;text-align:left;font-size:14px}#invsel .cb{color:#ff8a6b;font-size:12px}
+#invacts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.mbtn.sm{width:auto;display:inline-block;padding:9px 14px;font-size:14px;margin:0}
+.mbtn.off{opacity:.45}
+#dealbtns .mbtn{margin-bottom:8px}
+@media (max-height:480px){body.touchui #mapwrap{display:grid;grid-template-columns:auto 76px;grid-template-areas:'c m' 's m';justify-items:end;align-items:start;right:calc(var(--btn)*.81 + var(--sar) + 8px)}body.touchui #minimap{width:76px;height:76px;grid-area:m}body.touchui #clock{grid-area:c}body.touchui #sched{grid-area:s}body.touchui #sched{max-width:190px}}
+#tb-inv{width:calc(var(--btn)*.66);height:calc(var(--btn)*.66);right:calc(var(--btn)*.15 + var(--sar));bottom:calc(var(--btn)*4.05 + var(--sab));background:rgba(38,44,55,.85);font-size:calc(var(--btn)*.32)}
 #tb-taunt.ready{background:#ffb020;box-shadow:0 0 16px rgba(255,200,40,.95);animation:coglow .6s ease-in-out infinite alternate}
 #bars .lbl{font-size:11px;font-weight:900;letter-spacing:.12em;color:#fff;text-shadow:0 2px 0 #000;margin:0 0 3px}
 #score{position:absolute;right:calc(78px + var(--sar));top:calc(14px + var(--sat));text-align:right;font-weight:900;font-size:clamp(13px,2.4vmin,18px);
@@ -210,6 +244,9 @@ body.touchui #readbox{bottom:auto;top:calc(150px + var(--sat))}
     <div id="cotxt"></div>
   </div>
   <div id="modebar" class="hidden"></div>
+  <div id="p5bar" class="hidden"></div>
+  <div id="pockbar"></div>
+  <div id="mg" class="hidden"><div id="mgt"></div><div class="trk"><div id="mgz" class="zone"></div><div id="mgn" class="ndl"></div></div><div id="mgpins"></div><div id="mgh"></div></div>
   <div id="target" class="hidden"><div id="tgname">INMATE</div><div class="bar"><i id="tgfill"></i></div></div>
   <div id="score"></div>
   <div id="ohbs"></div>
@@ -245,6 +282,7 @@ body.touchui #readbox{bottom:auto;top:calc(150px + var(--sat))}
   <div class="tb" id="tb-use" data-act="use">E<small>USE</small></div>
   <div class="tb" id="tb-sprint" data-act="sprint">»<small>SPRINT</small></div>
   <div class="tb" id="tb-taunt" data-act="taunt">😜</div>
+  <div class="tb tbx" id="tb-inv">🎒</div>
 </div>
 
 <div id="hot"><div id="fps">-- fps</div></div>
@@ -256,7 +294,8 @@ body.touchui #readbox{bottom:auto;top:calc(150px + var(--sat))}
     <div class="sub">Greystone Island</div>
     <div style="height:10px"></div>
     <div class="menu-col">
-      <button class="mbtn" data-act="play">Play</button>
+      <button class="mbtn hidden" data-act="continue">Continue</button>
+      <button class="mbtn" data-act="play">New game</button>
       <button class="mbtn alt" data-act="settings">Settings</button>
       <button class="mbtn alt" data-act="controls">Controls</button>
     </div>
@@ -269,11 +308,32 @@ body.touchui #readbox{bottom:auto;top:calc(150px + var(--sat))}
       <div class="menu-col">
         <button class="mbtn" data-act="resume">Resume</button>
         <button class="mbtn alt" data-act="map">Map</button>
+        <button class="mbtn alt" data-act="save">Save game</button>
         <button class="mbtn alt" data-act="restart">Back to the yard</button>
         <button class="mbtn alt" data-act="settings">Settings</button>
         <button class="mbtn alt" data-act="controls">Controls</button>
         <button class="mbtn alt" data-act="quit">Quit to title</button>
       </div>
+    </div>
+  </div>
+  <div class="screen dim hidden" id="scr-inv">
+    <div class="panel invpanel">
+      <h2>🎒 POCKETS</h2>
+      <div class="invcols">
+        <div class="invcol"><h3>Pockets</h3><div id="invpock" class="islots"></div><h3>🧦 Sock <i>(hidden: survives frisks)</i></h3><div id="invsock" class="islots"></div><div id="invwear"></div><div id="invcaps"></div></div>
+        <div class="invcol"><h3 id="invotherh">Nearby</h3><div id="invother"></div></div>
+        <div class="invcol"><h3>🔨 Crafting</h3><div id="invcraft"></div></div>
+      </div>
+      <div id="invsel"></div>
+      <div id="invacts"></div>
+      <button class="mbtn" data-act="closeinv">Close (I)</button>
+    </div>
+  </div>
+  <div class="screen dim hidden" id="scr-deal">
+    <div class="panel">
+      <h2 id="dealtitle"></h2>
+      <p id="dealtext" class="inote"></p>
+      <div id="dealbtns" class="menu-col"></div>
     </div>
   </div>
   <div class="screen dim hidden" id="scr-map">
@@ -309,6 +369,9 @@ body.touchui #readbox{bottom:auto;top:calc(150px + var(--sat))}
         <tr><td>Food fight</td><td>J throw food · L jello bomb · K block (a tray blocks it all)</td><td>👊 · ✋ · 🛡️</td><td>X · Y · RB</td></tr>
         <tr><td>Camera</td><td>Auto-follows (mouse look: Settings)</td><td>Drag right side</td><td>Right stick</td></tr>
         <tr><td>Open door / read sign</td><td>E (doors also open as you walk up)</td><td>E Use</td><td>B / ○</td></tr>
+        <tr><td>Pockets &amp; crafting</td><td>I or Tab</td><td>🎒 (or tap the pocket bar)</td><td>D-pad down</td></tr>
+        <tr><td>Use pocket item</td><td>1–6</td><td>Pockets screen</td><td>Pockets screen</td></tr>
+        <tr><td>Lockpick / dig</td><td>E, J or Space in the green · K stop</td><td>USE in the green · ✋ stop</td><td>B in the green · Y stop</td></tr>
         <tr><td>Map</td><td>M</td><td>Tap the minimap</td><td>Back / Select</td></tr>
         <tr><td>Pause</td><td>Esc / P</td><td>II button</td><td>Start</td></tr>
       </table>
@@ -402,7 +465,7 @@ if (typeof THREE === 'undefined' || window.__threeFailed) {
    LOCKUP — Phase 2: Greystone Island
    One file. three.js r128. All art and audio generated in code.
    ===================================================================== */
-const VERSION = '0.4.0 · Phase 4';
+const VERSION = '0.5.0 · Phase 5';
 const STEP = 1 / 60;
 const TAU = Math.PI * 2;
 const $ = (id) => document.getElementById(id);
@@ -1285,7 +1348,7 @@ function guardTower(B, x, z, h, col) { // tall concrete gun tower with a lit cab
 function fillABlock(B) {
   const T1 = 3.3, CW = 3.2, X0 = -19;
   B.box(49, 0.04, 29, 0x8f8a80, { y: 0.02 });
-  B.box(49, 6.9, 0.06, 0xb7b0a2, { y: 3.6, z: -14.72 }).box(49, 6.9, 0.06, 0xb7b0a2, { y: 3.6, z: 14.72 });
+  B.box(49, 6.9, 0.06, 0xb7b0a2, { y: 3.6, z: -14.72 }).box(13.2, 6.9, 0.06, 0xb7b0a2, { x: -17.9, y: 3.6, z: 14.72 }).box(34.8, 6.9, 0.06, 0xb7b0a2, { x: 7.1, y: 3.6, z: 14.72 }).box(1.0, 5.15, 0.06, 0xb7b0a2, { x: -10.8, y: 4.475, z: 14.72 });
   // vestibule
   B.solid(1.2, 1.0, 2.8, 0x5a4a3a, { x: -22, y: 0.5, z: -6 }, 'table'); B.box(0.6, 0.35, 0.5, 0x2a2d33, { x: -22, y: 1.18, z: -6.5 });
   B.glow(0.4, 0.3, 0.05, COOL, { x: -22, y: 1.25, z: -6.24 });
@@ -1363,6 +1426,7 @@ function fillMess(B) {
   B.solid(6, 1.8, 0.6, 0x6b4a32, { x: -18, y: 0.9, z: 16.6 }, 'shelf');
   for (let i = 0; i < 9; i++) B.box(0.45, 0.4, 0.4, [0xc8b070, 0xd8d0b0, 0x8a6a3a][i % 3], { x: -20.5 + i * 0.6, y: 1.95, z: 16.6 });
   B.sign(-14, -16.9, 0, 'KITCHEN', 'Wash your hands.\nThen wash them again.', { wall: true, color: 0x2f6b3a });
+  B.solid(1.6, 0.9, 0.75, 0xb8bec8, { x: -14.5, y: 0.45, z: -16.3 }, 'counter'); B.box(1.2, 0.06, 0.5, 0x4a6a7a, { x: -14.5, y: 0.92, z: -16.3 }); B.cyl(0.03, 0.03, 0.4, 6, 0x8b939e, { x: -14.5, y: 1.1, z: -16.55 });
   // dining tables
   for (const x of [-2, 8, 18]) for (const z of [-12.5, -5.5, 4.5, 11.5]) {
     const kettle = x === 18 && z === -12.5;
@@ -1375,6 +1439,32 @@ function fillMess(B) {
   B.sign(4, -17.1, 0, 'TODAY\'S MENU', 'Grey stew.\nTomorrow: grey stew (warmer).', { wall: true, color: 0x2b2d33 });
   for (let x = -20; x <= 20; x += 8) for (const z of [-8, 8]) { B.glow(1.4, 0.1, 0.5, WARM, { x, y: 5.9, z }); B.pool(4.5, [0.18, 0.13, 0.07], x, z); }
   B.prop('bin', 23.5, 14); B.prop('bin', 12.5, 16.5); B.prop('barrel', -12.5, -16); B.prop('crate', -6, 16.2); B.prop('cart', -14, 12);
+}
+function fillChase(B) { // 63 m × 3 m of pipes, drips and dust behind A Block
+  B.box(63, 0.04, 3, 0x4e4b46, { y: 0.02 });
+  for (const z of [-1.3, 1.3]) { B.cyl(0.1, 0.1, 63, 6, 0x6d737d, { y: 0.35, z, rz: Math.PI / 2 }); B.cyl(0.14, 0.14, 63, 6, 0x8a5a3a, { y: 2.4, z: z * 0.95, rz: Math.PI / 2 }); B.cyl(0.07, 0.07, 63, 6, 0x5d646e, { y: 3.3, z, rz: Math.PI / 2 }); }
+  for (let x = -28; x <= 28; x += 8) { B.box(0.12, 3.6, 0.12, 0x4a4f57, { x, y: 1.8, z: -1.35 }); B.box(0.12, 3.6, 0.12, 0x4a4f57, { x, y: 1.8, z: 1.35 }); }
+  for (let x = -24; x <= 24; x += 16) { B.glow(0.4, 0.1, 0.4, [0.95, 0.6, 0.3], { x, y: 3.9 }); B.pool(3, [0.2, 0.13, 0.06], x, 0); }
+  B.solid(0.8, 0.42, 0.45, 0x8a2b2b, { x: 11.5, y: 0.21, z: 1.05 }, 'prop'); B.box(0.5, 0.06, 0.08, 0x2a2d33, { x: 11.5, y: 0.46, z: 1.05 });
+  B.box(0.02, 0.6, 0.9, 0xd8c24a, { x: 31.2, y: 1.6, z: 0 });
+}
+function fillStaff(B) { // Officer Brick's staff room: desk, lockers, coffee, a couch, a TV, a window
+  B.box(22.4, 0.04, 29.5, 0x6a7078, { y: 0.02 }); for (let z = -14; z <= 14; z += 2) B.box(22.4, 0.004, 0.06, 0x5a6068, { y: 0.045, z });
+  B.solid(1.0, 0.85, 2.2, 0x5a4a3a, { x: -8, y: 0.425, z: -7 }, 'desk'); B.box(0.5, 0.35, 0.45, 0x2a2d33, { x: -8.1, y: 1.05, z: -7.5 }); B.glow(0.04, 0.25, 0.36, COOL, { x: -7.84, y: 1.06, z: -7.5 });
+  B.cyl(0.07, 0.06, 0.12, 8, 0xf2f2ee, { x: -8.2, y: 0.92, z: -6.3 }); B.box(0.3, 0.02, 0.4, 0xf2f2ee, { x: -7.9, y: 0.86, z: -6.6 });
+  B.solid(0.6, 0.5, 0.6, 0x2a2d33, { x: -6.6, y: 0.25, z: -7 }, 'chair'); B.box(0.6, 0.6, 0.08, 0x2a2d33, { x: -6.3, y: 0.8, z: -7, ry: Math.PI / 2 });
+  for (let i = 0; i < 6; i++) { const z = 0.5 + i; B.solid(0.6, 2.0, 0.92, i < 3 ? 0x5d7060 : 0x4a5d6e, { x: 10.6, y: 1.0, z }, 'locker'); B.box(0.02, 0.5, 0.5, 0x3a4a3e, { x: 10.28, y: 1.6, z }); B.box(0.03, 0.12, 0.06, i < 3 ? 0xb8bec8 : 0xffd34d, { x: 10.27, y: 1.05, z: z + 0.3 }); }
+  B.solid(0.6, 0.9, 0.6, 0x3a3f48, { x: -10.6, y: 0.45, z: 2 }, 'counter'); B.box(0.45, 0.6, 0.45, 0x8a2b2b, { x: -10.6, y: 1.2, z: 2 }); B.glow(0.2, 0.1, 0.02, [1, 0.3, 0.2], { x: -10.6, y: 1.3, z: 2.24 });
+  B.solid(3.2, 0.5, 1.0, 0x6b3a2a, { x: -2, y: 0.25, z: -11.4 }, 'bench'); B.box(3.2, 0.6, 0.25, 0x6b3a2a, { x: -2, y: 0.75, z: -10.95 });
+  B.box(1.8, 1.0, 0.12, 0x15181f, { x: -2, y: 1.8, z: -14.6 }); B.glow(1.6, 0.85, 0.02, [0.45, 0.65, 0.95], { x: -2, y: 1.8, z: -14.53 });
+  B.solid(1.6, 0.75, 0.9, 0x6b4a32, { x: 4, y: 0.375, z: -9 }, 'table'); B.box(0.5, 0.04, 0.35, 0xb8262b, { x: 4.2, y: 0.77, z: -9 });
+  for (let i = 0; i < 3; i++) { B.solid(1.6, 1.8, 0.55, 0x4a4f57, { x: 3 + i * 2.6, y: 0.9, z: 14.4 }, 'shelf'); for (let k = 0; k < 4; k++) B.box(0.4, 0.3, 0.4, [0xc8a878, 0x8a8f9a, 0xa8885a][k % 3], { x: 2.5 + i * 2.6 + (k % 2) * 0.8, y: 0.5 + Math.floor(k / 2) * 0.8, z: 14.35 }); }
+  B.box(0.3, 0.2, 0.22, 0x2f6b3a, { x: 7.5, y: 1.9, z: 14.35 });
+  B.box(0.14, 2.1, 1.3, 0x2f3238, { x: 10.95, y: 3.0, z: -6.25 }); B.glow(0.04, 1.8, 0.9, [0.45, 0.6, 0.85], { x: 10.86, y: 3.0, z: -6.25 }); for (const d of [-0.3, 0, 0.3]) B.box(0.06, 1.8, 0.05, 0x5d636c, { x: 10.84, y: 3.0, z: -6.25 + d }); B.solid(0.5, 1.0, 1.4, 0x4a4f57, { x: 10.6, y: 0.5, z: -6.25 }, 'crate');
+  for (const z of [-10, 0, 10]) { B.glow(4, 0.08, 1.2, [0.9, 0.92, 0.85], { y: 4.9, z }); B.pool(5, [0.16, 0.16, 0.14], 0, z); }
+  B.sign(-10.9, -12.5, Math.PI / 2, 'STAFF ROOM', 'Staff only.\nThat means you, D-7.\n(Officer Brick, please stop napping on shift.)', { wall: true, color: 0x2b3f6b });
+  B.sign(1.6, 9.7, Math.PI, 'EVIDENCE', 'Confiscated items.\nDo NOT touch. (We counted.)', { color: 0x8a3a2b });
+  B.prop('bin', -10.4, 12);
 }
 function fillLibrary(B) {
   B.box(29, 0.04, 24, 0x7a5a3c, { y: 0.02 }); B.box(10, 0.02, 6, 0x8a2b2b, { y: 0.05, z: 6 });
@@ -1491,12 +1581,19 @@ function zoneDefs() {
         R.sign(-6.7, -10, Math.PI / 2, 'NO TALKING', 'Silence is golden.\nSo is the guard\'s whistle.', { wall: true, color: 0x8a3a2b });
         for (let z = -24; z <= 24; z += 8) R.pool(4, [0.14, 0.15, 0.18], 2, z);
         R.prop('bin', 6.2, 22); R.prop('bin', -6.2, 10); R.prop('crate', 6.2, -24);
+        // commissary hatch (west wall) and the job board (east wall)
+        R.solid(0.7, 1.05, 2.6, 0x6b4a32, { x: -6.3, y: 0.525, z: -6.5 }, 'counter'); R.box(0.8, 0.06, 2.8, 0x8a6a4a, { x: -6.3, y: 1.08, z: -6.5 });
+        R.box(0.1, 1.5, 2.8, 0x2b2d33, { x: -6.68, y: 1.9, z: -6.5 }); R.glow(0.04, 1.15, 2.3, WARM, { x: -6.62, y: 1.85, z: -6.5 });
+        for (let i = 0; i < 5; i++) R.box(0.25, 0.3, 0.25, [0xd8262b, 0xffd34d, 0x2b6bd8, 0x2fb86a, 0xf2f2ee][i], { x: -6.45, y: 1.28, z: -7.5 + i * 0.5 });
+        R.sign(-6.4, -4.6, Math.PI / 2, 'COMMISSARY', 'Open 12:00–20:00. Cash only (bottle caps).\nSnacks, soap, socks, stationery, bandanas.', { color: 0x2f6b3a });
+        R.box(0.08, 1.3, 2.0, 0x6b4a32, { x: 6.68, y: 1.75, z: -6.5 }); for (let i = 0; i < 6; i++) R.box(0.02, 0.32, 0.26, 0xf2f2ee, { x: 6.62, y: 1.45 + (i % 2) * 0.5, z: -7.2 + Math.floor(i / 2) * 0.6 });
+        R.sign(6.4, -8.3, -Math.PI / 2, 'JOB BOARD', 'Work shift 08:00–12:00.\nKitchen or library. Pay: bottle caps.', { color: 0x8a6a2b });
       });
       // ---- LIBRARY (south-west of Broadway) ----
       chWallX(B, 158.6, 213, 243); chWallX(B, 183, 213, 243); chWallZ(B, 213, 158.6, 183);
       withRoom(B, 228, 170.5, fillLibrary);
       // ---- INFIRMARY (locked) ----
-      chWallX(B, 158.6, 257, 287, null, 0xd8d8d0); chWallX(B, 183, 257, 287, null, 0xd8d8d0); chWallZ(B, 287, 158.6, 183, null, 0xd8d8d0);
+      chWallX(B, 158.6, 257, 287, null, 0xd8d8d0); chWallX(B, 181.5, 257, 287, null, 0xd8d8d0); chWallZ(B, 287, 158.6, 181.5, null, 0xd8d8d0);
       withRoom(B, 272, 170.5, (R) => { R.box(29.5, 0.04, 24, 0xc8ccc8, { y: 0.02 }); for (const x of [-8, 0, 8]) { R.box(2, 0.6, 1, 0xf2f2ee, { x, y: 0.3, z: -9 }); R.box(0.6, 0.2, 0.9, 0xbfd8ee, { x: x - 0.7, y: 0.7, z: -9 }); } });
       // ---- B BLOCK (locked: cells behind the bars) ----
       chWallX(B, 186, 193, 243, null, IWALL2); chWallX(B, 214, 193, 243, null, IWALL2); chWallZ(B, 193, 186, 214, null, IWALL2);
@@ -1506,9 +1603,24 @@ function zoneDefs() {
         R.box(40, 0.25, 4, 0x7d7a74, { x: -2, y: 3.2, z: -11.5 }).box(40, 0.25, 4, 0x7d7a74, { x: -2, y: 3.2, z: 11.5 });
       });
       // ---- A BLOCK (east of Broadway: two tiers of cells, showers) ----
-      chWallX(B, 185, 257, 307); chWallX(B, 215, 257, 307); chWallZ(B, 307, 185, 215, [{ c: 210, w: 1.6, h: 2.4 }]);
+      chWallX(B, 185, 257, 307, [{ c: 271.2, w: 1.0, h: 1.9 }]); chWallX(B, 215, 257, 307); chWallZ(B, 307, 185, 215, [{ c: 210, w: 1.6, h: 2.4 }]);
+      B.col(271.2 - 0.5 - B.z.gx, 271.2 + 0.5 - B.z.gx, -(185.25 - B.z.gz), -(184.75 - B.z.gz), 1.9, null, 'weak'); // the soft patch behind your poster (Phase 5)
       chDoor(B, 307, 210, 'z', 1.6, 2.4, 'door', 'Staff only — shower service door', 'Service door');
       withRoom(B, 282, 200, fillABlock);
+      // ---- PIPE CHASE (service corridor behind A Block) and the STAFF ROOM (east end) ----
+      chWallX(B, 181.5, 287, 320, null, 0x6a6560); chWallZ(B, 320, 181.5, 185, null, 0x6a6560);
+      chWallX(B, 185, 307, 330, [{ c: 316, w: 1.1, h: 2.0 }]); chWallX(B, 215, 307, 330);
+      chDoor(B, 316, 185, 'x', 1.1, 2.0, 'door', 'Maintenance hatch: locked', 'Maintenance hatch');
+      { // evidence cage: bars in the south-east corner of the staff room
+        const lx = (g) => g - B.z.gx, lz = (g) => -(g - B.z.gz);
+        B.col(lx(320), lx(323.4), lz(190) - 0.06, lz(190) + 0.06, 3.2, null, 'bars'); B.col(lx(324.6), lx(330), lz(190) - 0.06, lz(190) + 0.06, 3.2, null, 'bars'); B.col(lx(320) - 0.06, lx(320) + 0.06, lz(190), lz(185.25), 3.2, null, 'bars');
+        for (let g = 320.15; g < 329.9; g += 0.22) if (g < 323.4 || g > 324.6) B.box(0.05, 3.2, 0.05, 0x6d737d, { x: lx(g), y: 1.6, z: lz(190) });
+        for (let g = 185.4; g < 190; g += 0.22) B.box(0.05, 3.2, 0.05, 0x6d737d, { x: lx(320), y: 1.6, z: lz(g) });
+        B.box(10, 0.1, 0.1, 0x5d636c, { x: lx(325), y: 3.2, z: lz(190) }).box(0.1, 0.1, 4.8, 0x5d636c, { x: lx(320), y: 3.2, z: lz(187.6) });
+        chDoor(B, 324, 190, 'x', 1.2, 2.4, 'bars', 'Evidence cage: padlocked', 'Evidence cage');
+      }
+      withRoom(B, 288.5, 183.25, fillChase);
+      withRoom(B, 318.5, 200, fillStaff);
       // ---- MESS HALL & KITCHEN (north end; Broadway runs straight into it) ----
       chWallX(B, 215, 225, 257, [{ c: 253, w: 4, h: 3.2 }]); chWallZ(B, 225, 215, 249.4); chWallZ(B, 275, 215.3, 249.4);
       chDoor(B, 253, 215, 'x', 4, 3.2, 'double', null, 'Mess Hall');
@@ -1521,6 +1633,8 @@ function zoneDefs() {
   room({ id: 'infirmary', name: 'Infirmary', gx: 272, gz: 170.5, w: 30, d: 25, map: '#e0e0d8', lockedRoom: true, opens: 'Mission 7' });
   room({ id: 'bblock', name: 'B Block', gx: 218, gz: 200, w: 50, d: 28, map: '#9a8a7a', lockedRoom: true, opens: 'Mission 8' });
   room({ id: 'ablock', name: 'A Block', gx: 282, gz: 200, w: 50, d: 30, map: '#b2a48a', tp: [-12, 0], opens: 'Mission 2' });
+  room({ id: 'chase', name: 'Pipe Chase', gx: 288.5, gz: 183.25, w: 63, d: 3, map: '#55524c', secret: true });
+  room({ id: 'staff', name: 'Staff Room', gx: 318.5, gz: 200, w: 23, d: 30, map: '#5a6a80' });
   room({ id: 'mess', name: 'Mess Hall & Kitchen', gx: 250, gz: 232.5, w: 50, d: 35, map: '#c86a4a', tp: [5, -0.5], opens: 'Mission 2' });
 
   /* ---------------- SALLY PORT: the only way in (two gates, never both open… officially) ---------------- */
@@ -1865,19 +1979,21 @@ function nearestInteract(f, r) {
     if (dd < bd && Math.abs(f.gy - d.y) < 2) { bd = dd; best = { kind: 'door', d }; }
   }
   for (const s of Signs) { const dd = Math.hypot(f.x - s.x, f.z - s.z); if (dd < bd - 0.3 && Math.abs(f.gy - s.y) < 2.5) { bd = dd + 0.3; best = { kind: 'sign', s }; } }
-  const c = f.isPlayer && Prison.myCell; if (c && inCell(c, f.x, f.z, f.gy) && Math.hypot(f.x - c.bunk[0], f.z - c.bunk[1]) < 1.6) best = { kind: 'bunk' };
+  if (f.isPlayer) { const q = p5Near(f, bd); if (q) { best = q; bd = q.dist; } }
+  const c = f.isPlayer && Prison.myCell; if (c && inCell(c, f.x, f.z, f.gy) && Math.hypot(f.x - c.bunk[0], f.z - c.bunk[1]) < 1.6 && !(best && best.kind === 'p5' && best.dist < 0.9)) best = { kind: 'bunk' };
   if (f.isPlayer && world.zoneById.yard && !Tourney.on && !G.scene) { const ts = tourneySpot(); if (Math.hypot(f.x - ts[0], f.z - ts[1]) < 2.2 && f.gy < 1.2) best = { kind: 'tourney' }; }
   if (f.isPlayer && !best && canFoodFight() && nearMessTable(f)) best = { kind: 'food' };
   return best;
 }
 function interact(f) {
   const it = nearestInteract(f, 2.4); if (!it) return false;
+  if (it.kind === 'p5') return p5Use(it);
   if (it.kind === 'bunk') { trySleep(); return true; }
   if (it.kind === 'tourney') { tourneyOpen(); return true; }
   if (it.kind === 'food') { startFoodFight('table'); return true; }
   if (it.kind === 'sign') { G.reading = it.s; G.readT = 6; Bus.emit('signRead', { s: it.s }); return true; }
   const d = it.d;
-  if (d.locked) { Bus.emit('doorLocked', { d }); return true; }
+  if (d.locked) { if (p5TryDoor(d)) return true; Bus.emit('doorLocked', { d }); return true; }
   d.hold = !d.hold && d.open < 0.5; if (!d.hold && d.open > 0.5) d.open = 0.56;
   Bus.emit('doorUse', { d });
   return true;
@@ -2124,7 +2240,7 @@ function rollWeather() {
   let r = rng() * s; for (const t of table) { r -= t[1]; if (r <= 0) { if (t[0] !== Env.weather) setWeather(t[0]); return; } }
 }
 function envStep(dt) {
-  if (!Env.frozen && !G.clockHold) { Env.hour += dt * 24 / Env.dayLen; if (Env.hour >= 24) { Env.hour -= 24; Bus.emit('newDay', {}); } }
+  if (!Env.frozen && !G.clockHold) { Env.hour += dt * 24 / Env.dayLen; if (Env.hour >= 24) { Env.hour -= 24; if (G.day) G.day++; Bus.emit('newDay', { day: G.day }); } }
   Env.nextRoll -= dt * 24 / Env.dayLen;
   if (Env.nextRoll <= 0) { Env.nextRoll = 2.5 + rng() * 3; rollWeather(); }
   const W = WEATHER[Env.weather], C = Env.cur, k = 1 - Math.exp(-dt / 6);
@@ -2520,6 +2636,8 @@ function buildRig(look, isPlayer) {
   else if (look.style === 'mohawk') h.box(0.12, 0.2, 0.5, look.hair, { y: 0.62 });
   else if (look.style === 'crown') { h.box(0.56, 0.08, 0.52, look.hair, { y: 0.55 }).box(0.6, 0.12, 0.56, 0xffc42e, { y: 0.64 }); for (const c of [[-0.26, -0.24], [0.26, -0.24], [-0.26, 0.24], [0.26, 0.24], [0, 0.26], [0, -0.26]]) h.box(0.08, 0.16, 0.08, 0xffc42e, { x: c[0], y: 0.77, z: c[1] }); h.box(0.07, 0.07, 0.03, 0xd8262b, { y: 0.65, z: 0.29 }); }
   else if (look.style === 'swoop') h.box(0.58, 0.14, 0.54, look.hair, { y: 0.57 }).box(0.36, 0.12, 0.2, look.hair, { x: 0.08, y: 0.6, z: 0.2, rz: 0.15 }).box(0.58, 0.2, 0.1, look.hair, { y: 0.46, z: -0.24 });
+  if (look.hat) h.box(0.62, 0.16, 0.58, look.hat, { y: 0.6 }).box(0.52, 0.04, 0.26, 0x15181f, { y: 0.53, z: 0.36 }).box(0.14, 0.1, 0.02, 0xffd34d, { y: 0.62, z: 0.3 });
+  if (look.chef) h.box(0.56, 0.12, 0.52, 0xf2f2ee, { y: 0.6 }).box(0.5, 0.36, 0.46, 0xffffff, { y: 0.84 }).sphere(0.28, 7, 5, 0xffffff, { y: 1.04 });
   if (look.band) h.box(0.57, 0.07, 0.53, look.band, { y: 0.44 }).box(0.06, 0.16, 0.05, look.band, { x: -0.12, y: 0.36, z: -0.28, rx: 0.3 });
   add(head, h);
   // arms: sleeve + forearm + big fist
@@ -2680,7 +2798,7 @@ function damageScale(att, v) {
   let k = att.isPlayer ? 1 : DIFF().dmg * ((att.arch && att.arch.dmg) || 1);
   if (att.isPlayer && G.debug.oneHit) k = 99;
   if (v.isPlayer && G.debug.god) k = 0;
-  return k;
+  return k * p5DmgMod(att, v);
 }
 function resolveHit(att, v, m) {
   const k = damageScale(att, v);
@@ -3643,6 +3761,8 @@ function setupInput() {
     if (G.screen) { menuKey(e); return; }
     if (G.mode === 'play' && (e.code === 'Escape' || e.code === 'KeyP')) { if (!e.repeat) pauseGame(); return; }
     if (G.mode === 'play' && e.code === 'KeyM') { if (!e.repeat) openMap(); return; }
+    if (G.mode === 'play' && (e.code === 'KeyI' || e.code === 'Tab')) { e.preventDefault(); if (!e.repeat && performance.now() - P5.closeT > 150) p5OpenInv(); return; }
+    if (G.mode === 'play' && /^Digit[1-6]$/.test(e.code)) { if (!e.repeat) p5Quick(+e.code.slice(5) - 1); return; }
     if (e.repeat) return;
     if (!Input.keys.has(e.code) && CODE2ACT[e.code]) Input.press(CODE2ACT[e.code]);
     Input.keys.add(e.code);
@@ -3735,7 +3855,7 @@ function setupTouch() {
   const camUp = (e) => { if (e.pointerId === cam.id) cam.id = null; };
   camz.addEventListener('pointerup', camUp); camz.addEventListener('pointercancel', camUp);
   // buttons
-  document.querySelectorAll('#touch .tb').forEach((el) => {
+  document.querySelectorAll('#touch .tb:not(.tbx)').forEach((el) => {
     const act = el.dataset.act; const ids = new Set();
     const down = (e) => { e.preventDefault(); e.stopPropagation(); G.touchActive = true; Audio.unlock(); ids.add(e.pointerId); try { el.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } T.held[act] = true; Input.press(act); el.classList.add('on'); };
     const up = (e) => { if (!ids.has(e.pointerId)) return; ids.delete(e.pointerId); if (ids.size === 0) { T.held[act] = false; el.classList.remove('on'); } };
@@ -3759,6 +3879,7 @@ function pollPad() {
   for (const a in held) if (held[a] && !P.held[a] && G.mode === 'play' && !G.screen) Input.press(a);
   P.held = held;
   const start = b(9), up = b(12), down = b(13), A = b(0), Bk = b(1), back = b(8);
+  const invEdge = b(13) && !P.prevInv; P.prevInv = b(13); if (invEdge && G.mode === 'play' && !G.screen) p5OpenInv();
   const backEdge = back && !P.prev.back; let opened = false;
   if (backEdge && G.mode === 'play' && !G.screen) { openMap(); opened = true; }
   const edges = { back: backEdge && !opened, start: start && !P.prev.start, up: (up || P.ly < -0.6) && !P.prev.up, down: (down || P.ly > 0.6) && !P.prev.down, A: A && !P.prev.A, B: Bk && !P.prev.B };
@@ -4214,7 +4335,7 @@ function updateHUD(dt) {
     : p.weapon ? (p.weapon.T.ball ? (T ? '👊 or USE — throw the basketball' : 'J / E — throw the basketball') : (T ? '👊 swing the ' + p.weapon.T.name + ' · USE throw it' : 'J swing the ' + p.weapon.T.name + ' · E throw it'))
     : p.carry ? (T ? '👊 smash with the chair · USE throw it' : 'J smash · E / L throw the chair') : (c && p.standing ? key + ' — pick up chair' : p.state === 'hold' ? (T ? '👊 slam · ✋ throw' : 'J slam · L throw') : p.state === 'held' ? 'Mash buttons to break free!' : '');
   if (!promptTxt && wn) promptTxt = key + ' — pick up the ' + wn.T.name;
-  if (!promptTxt && it) promptTxt = it.kind === 'tourney' ? key + ' — sign up for the YARD TOURNAMENT' : it.kind === 'food' ? key + ' — start a FOOD FIGHT!' : it.kind === 'bunk' ? key + ' — sleep until morning' : it.kind === 'sign' ? key + ' — read "' + it.s.title + '"' : it.d.locked ? '🔒 ' + it.d.label + ' — ' + it.d.locked : key + ' — ' + (it.d.open > 0.5 ? (it.d.hold ? 'let it close' : 'hold it open') : 'open') + ' (' + it.d.label + ')';
+  if (!promptTxt && it) promptTxt = it.kind === 'p5' ? key + ' — ' + it.label : it.kind === 'tourney' ? key + ' — sign up for the YARD TOURNAMENT' : it.kind === 'food' ? key + ' — start a FOOD FIGHT!' : it.kind === 'bunk' ? key + ' — sleep until morning' : it.kind === 'sign' ? key + ' — read "' + it.s.title + '"' : it.d.locked ? (p5DoorPrompt(it.d, key) || '🔒 ' + it.d.label + ' — ' + it.d.locked) : key + ' — ' + (it.d.open > 0.5 ? (it.d.hold ? 'let it close' : 'hold it open') : 'open') + ' (' + it.d.label + ')';
   if (G.scene) promptTxt = '';
   $('prompt').classList.toggle('hidden', !promptTxt); if (promptTxt) setText('prompt', promptTxt);
   $('tb-use').classList.toggle('ready', !!(c || p.carry || it || wn || p.weapon));
@@ -4227,7 +4348,7 @@ function updateHUD(dt) {
   const zn = currentZone(p.x, p.z);
   if (zn.id !== HUD.zoneId) { HUD.zoneId = zn.id; if (G.playTime > 0.5 && zn.id !== 'grounds') { const locked = zn.lockedRoom || Doors.list.some((d) => d.zone === zn && d.locked) && !zn.interior && zn.kind !== 'room'; setText('zonecard', zn.name + '<small>' + (locked ? (zn.kind === 'room' ? 'Locked: ' : 'Inside: ') + OPENS(zn.opens || 'a later mission').toLowerCase() : zn.interior || zn.kind === 'room' ? 'Come on in' : zn.id === 'coast' ? 'Free roam' : '') + '</small>'); $('zonecard').style.opacity = 1; HUD.zoneT = 2.4; Bus.emit('zoneEntered', { id: zn.id }); } }
   if (HUD.zoneT <= 0) $('zonecard').style.opacity = 0;
-  prisonHUD(); alertsRender(); p4HUD();
+  prisonHUD(); alertsRender(); p4HUD(); p5HUD();
   Minimap.draw(dt);
   // hint for the first 45 s
   HUD.hintT += dt;
@@ -4276,17 +4397,18 @@ function applySetting(k) {
   if (k === 'mouseLook' && !s.mouseLook && document.pointerLockElement) document.exitPointerLock();
 }
 function showScreen(name) {
-  for (const s of ['title', 'pause', 'settings', 'controls', 'map']) $('scr-' + s).classList.toggle('hidden', s !== name);
+  for (const s of ['title', 'pause', 'settings', 'controls', 'map', 'inv', 'deal']) $('scr-' + s).classList.toggle('hidden', s !== name);
   G.screen = name;
+  if (name === 'title') p5TitleRefresh();
   refreshUIVisibility();
   if (name) {
     if (name === 'settings') refreshSettings();
-    const first = $('scr-' + name).querySelector('button');
+    const first = Array.from($('scr-' + name).querySelectorAll('button')).find((b) => !b.classList.contains('hidden'));
     if (first && (G.lastInput === 'keyboard' || G.lastInput === 'pad')) first.focus({ preventScroll: true });
   }
 }
 function openSub(name) { Menu.stack.push(G.screen); showScreen(name); }
-function menuBack() { const prev = Menu.stack.pop(); if (prev) showScreen(prev); else if (G.mode === 'paused') showScreen('pause'); else if (G.mode === 'title') showScreen('title'); }
+function menuBack() { if (G.screen === 'inv' || G.screen === 'deal') { p5CloseUI(); return; } const prev = Menu.stack.pop(); if (prev) showScreen(prev); else if (G.mode === 'paused') showScreen('pause'); else if (G.mode === 'title') showScreen('title'); }
 function menuAction(act) {
   Audio.unlock(); Audio.click();
   switch (act) {
@@ -4299,9 +4421,11 @@ function menuAction(act) {
     case 'map': openMap(); break;
     case 'closemap': closeMap(); break;
     case 'quit': toTitle(); break;
+    case 'continue': case 'save': case 'closeinv': p5MenuAction(act); break;
   }
 }
 function menuKey(e) {
+  if (p5MenuKey(e)) return;
   const scr = $('scr-' + G.screen); if (!scr) return;
   const items = Array.from(scr.querySelectorAll('button')).filter((b) => b.offsetParent !== null);
   let i = items.indexOf(document.activeElement);
@@ -4329,7 +4453,7 @@ function menuPad(edges) {
 function setupMenus() {
   document.querySelectorAll('#menus .mbtn').forEach((b) => b.addEventListener('click', () => menuAction(b.dataset.act)));
   buildSettingsRows();
-  $('verfoot').textContent = 'v' + VERSION + ' · Phase 4 test build · ' + (isTouchDevice() ? 'touch' : 'keyboard') + ' detected';
+  $('verfoot').textContent = 'v' + VERSION + ' · Phase 5 test build · ' + (isTouchDevice() ? 'touch' : 'keyboard') + ' detected';
   $('minimap').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (G.mode === 'play' && !G.screen) openMap(); });
   $('bigmap').addEventListener('pointerdown', (e) => { e.preventDefault(); closeMap(); });
   window.addEventListener('resize', () => { if (G.screen === 'map') Minimap.drawFull(); });
@@ -4368,7 +4492,7 @@ function startGame() {
   resetYard();
   for (const k in G.stats) G.stats[k] = 0;
   G.mode = 'play'; G.playTime = 0; Menu.stack = [];
-  G.heat = 0; G.day = 1; G.rep = { kettle: 0, kings: 0, ledger: 0 }; G.caps = 20; Tourney.doneDay = 0; prisonReset();
+  G.heat = 0; G.day = 1; G.rep = { kettle: 0, kings: 0, ledger: 0 }; G.caps = 20; Tourney.doneDay = 0; prisonReset(); p5Fresh(); P5.lastHour = Env.hour; p5SetJobQuiet('kitchen');
   showScreen(null);
   banner('WELCOME TO THE STONE', hhmm(Env.hour) + ' · ' + periodAt(Env.hour).name + ' · check the schedule under the map');
   Audio.bell();
@@ -4479,7 +4603,7 @@ const Debug = {
     s += 'time ' + clockText() + ' ' + Env.weather + (Env.frozen ? ' (frozen)' : '') + '  island ' + (world.ready ? 'ready' : 'building ' + Stream.done + '/' + Stream.total) + '\n';
     if (Tour.on) s += 'tour → ' + (Tour.list[Tour.i] || {}).id + '  visited ' + Tour.visited.length + '/' + Tour.list.length + '\n';
     if (Prison.period) s += 'period ' + Prison.period.id + '  heat ' + G.heat.toFixed(2) + (Prison.offense ? ' (' + Prison.offense.id + ')' : '') + '  day ' + G.day + (G.scene ? '  scene ' + G.scene.type : '') + '\n  npcs full ' + Crowd.counts.full + ' simple ' + Crowd.counts.simple + ' hidden ' + Crowd.counts.hidden + '  pathQ ' + Crowd.pathQ.length + '  paths ' + Prison.stats.paths + '\n  rep K ' + G.rep.kettle + ' Y ' + G.rep.kings + ' L ' + G.rep.ledger + '\n';
-    s += p4DebugInfo();
+    s += p4DebugInfo(); s += p5DebugInfo();
     for (const f of G.inmates) s += (f.name.split(' ')[1] || f.name) + ' ' + f.state + ' hp ' + f.hp.toFixed(0) + ' ai ' + f.ai.mode + (G.token === f ? ' *' : '') + '\n';
     s += 'input ' + G.lastInput + '  touch ' + (G.touchActive ? 'yes' : 'no');
     $('dbginfo').textContent = s;
@@ -4506,6 +4630,7 @@ function simStep() {
     p.intent.mx = Math.sin(yaw) * d[1] - Math.cos(yaw) * d[0]; p.intent.mz = Math.cos(yaw) * d[1] + Math.sin(yaw) * d[0]; p.intent.mag = 1;
   }
   Input.virt.dodgeDir = null;
+  p5Intent(p);
   if (G.scene) { const I = p.intent; G.sceneIn = { use: I.use || Input.edges.has('use'), punch: I.punch, block: I.block, dodge: I.dodge, grab: I.grab }; const u = G.sceneIn.use; clearIntent(p.intent); if (u) p.intent.use = true; }
   if (Tourney.on && Tourney.state !== 'fight') clearIntent(p.intent);
   Input.edges.clear();
@@ -4521,7 +4646,7 @@ function simStep() {
   chairStep(G.chair, dt);
   doorStep(dt); propStep(dt); envStep(dt);
   prisonStep(dt); towerStep(dt);
-  p4Step(dt);
+  p4Step(dt); p5Step(dt);
   Particles.update(dt);
   stuckRecovery(dt);
   Perf.step = lerp(Perf.step, performance.now() - t0, 0.05);
@@ -4764,6 +4889,7 @@ function crowdInit() {
     const x = t[0], z = -t[1], base = Math.atan2(250 - x, -216 - z);
     return { x, z, y: i === 6 ? 15 : 18, base, phase: i * 1.7, sx: x, sz: z, sy: 0, sees: false, sus: 0 };
   });
+  p5CrowdInit();
   crowdApplyQuality();
   rng = mulberry32(20261217);
 }
@@ -4771,6 +4897,7 @@ function crowdApplyQuality() { Crowd.cap = (QUALITY[G.quality] && QUALITY[G.qual
 
 /* goals per period */
 function inmateGoal(n, pid) {
+  if (n.dealer) return n.shopGoal;
   const S = Prison.spots, c = n.cell;
   switch (pid) {
     case 'night': return { p: c.bunk, act: 'sleep', walk: c.in, key: 'bunk' };
@@ -4795,6 +4922,7 @@ function inmateGoal(n, pid) {
 function guardOnDuty(g, pid) { if (g.riot) return Prison.alarm; return lockPeriod(pid) ? !!g.route.n : !!g.route.d; }
 function guardGoal(g, pid) {
   if (g.riot) return null;
+  if (g.brick) { const r = g.route; return { p: [r.post[0], -r.post[1], 0, r.post[2], 'post'], act: 'post', key: 'post' }; }
   if (!guardOnDuty(g, pid)) return { p: Prison.spots.barracks, act: 'inside', key: 'off' };
   const r = g.route;
   const pts = r.alt && pid !== 'yard' ? r.alt : r.pts;
@@ -4858,7 +4986,7 @@ function visionRange(base) {
 }
 function crowdAround(x, z, r) { let k = 0; for (const n of Crowd.active) if (n.kind === 'inmate' && !n.inside && Math.abs(n.x - x) < r && Math.abs(n.z - z) < r) k++; return k; }
 function guardSees(g, p) {
-  if (g.downT > 0 || g.inside || g.off) return false;
+  if (g.downT > 0 || g.inside || g.off || p5Blind(g, p)) return false;
   const dx = p.x - g.x, dz = p.z - g.z, d = Math.hypot(dx, dz);
   let R = visionRange(25); if (crowdAround(p.x, p.z, 2.6) >= 3) R *= 0.7;
   if (d > R || Math.abs(p.gy - g.gy) > 3.2) return false;
@@ -4872,16 +5000,18 @@ function playerOffense() {
   const zn = Prison.zoneId;
   if (!inPrison(p.x, -p.z) && zn !== 'sally') return { id: 'trespass', label: 'Out of bounds', rate: 0.4, cap: 5 };
   Prison.inPlace = inPlaceFor(per.where, zn);
-  if (Prison.inPlace || since < GRACE) return null;
-  if (lockPeriod(per.id)) return { id: 'night', label: 'Out after lock-in', rate: 0.35, cap: 5 };
-  return { id: 'late', label: 'Out of place', rate: 0.22, cap: 3.2 };
+  if (Prison.inPlace || since < GRACE) return p5Offense(null);
+  if (lockPeriod(per.id)) return p5Offense({ id: 'night', label: 'Out after lock-in', rate: 0.35, cap: 5 });
+  return p5Offense({ id: 'late', label: 'Out of place', rate: 0.22, cap: 3.2 });
 }
 function inPlaceFor(where, zn) {
   const p = G.player;
+  if (P5.wear === 'whites' && zn === 'mess' && where !== 'cell') return true;
   switch (where) {
     case 'cell': return inOwnCell(p);
     case 'block': return zn === 'ablock';
-    case 'mess': case 'job': return zn === 'mess';
+    case 'mess': return zn === 'mess';
+    case 'job': return zn === (P5.job === 'library' ? 'library' : 'mess');
     case 'yard': return zn === 'yard';
     default: return true;
   }
@@ -4891,7 +5021,8 @@ function objectivePoint(where) { // the spot you should head for (world coords)
   switch (where) {
     case 'cell': return c ? [c.in[0], c.in[1]] : null;
     case 'block': return c ? [c.roll[0], c.roll[1]] : [Z.ablock.cx, Z.ablock.cz];
-    case 'mess': case 'job': return [Z.mess.cx, Z.mess.cz];
+    case 'job': return P5.job === 'library' ? [Z.library.cx, Z.library.cz] : [Z.mess.cx, Z.mess.cz];
+    case 'mess': return [Z.mess.cx, Z.mess.cz];
     case 'yard': return [Z.yard.cx, Z.yard.cz];
   }
   return null;
@@ -4988,8 +5119,8 @@ function sceneStep(dt) {
         G.scene = null; G.heat = Math.min(G.heat, 1.5); g.mode = 'patrol'; g.knows = false; g.sus = 0; g.cool = 12;
         if (g.goal) requestPath(g);
         const w = p.weapon && p.weapon.type === 'sap' ? p.weapon : null; // the sock sap is contraband
-        if (w) { p.weapon = null; w.holder = null; weaponHome(w); G.heat = Math.max(G.heat, 2); toast('"A sock full of soap? Confiscated." (+Heat)'); Bus.emit('friskDone', { found: 1, item: 'sap' }); }
-        else { toast('Clean. "Move along, D-7."'); Bus.emit('friskDone', { found: 0 }); }
+        if (w) { p.weapon = null; w.holder = null; weaponHome(w); p5Frisk(true); G.heat = Math.max(G.heat, 2); toast('"A sock full of soap? Confiscated." (+Heat)'); Bus.emit('friskDone', { found: 1, item: 'sap' }); }
+        else if (!p5Frisk()) { toast('Clean. "Move along, D-7."'); Bus.emit('friskDone', { found: 0 }); }
       }
       break;
     }
@@ -5636,7 +5767,7 @@ function projectileHit(w, o, sp) {
 
 /* ---------- "things": weapons, Biscuit, flying food and laundry carts share ONE instanced draw call.
    Every instance carries a type; the vertex shader drops the other shapes' vertices. ---------- */
-const Things = { types: ['tray', 'mop', 'pillow', 'sap', 'chicken', 'ball', 'dog', 'food', 'cart'], mesh: null, N: 0 };
+const Things = { types: ['tray', 'mop', 'pillow', 'sap', 'chicken', 'ball', 'dog', 'food', 'cart', 'bag', 'cloud', 'puddle', 'dummy', 'srope', 'patch', 'glue', 'clock'], mesh: null, N: 0 };
 function thingGeo(b, t) {
   switch (t) { // weapons: grip at the origin, hanging along −y (the way the forearm points)
     case 'tray': b.box(0.04, 0.52, 0.4, 0xb8bec8, { y: -0.24 }).box(0.06, 0.04, 0.4, 0x9aa3ae, { y: 0.02 }).box(0.06, 0.04, 0.4, 0x9aa3ae, { y: -0.5 })
@@ -5662,6 +5793,7 @@ function thingGeo(b, t) {
         .box(0.8, 0.18, 0.7, 0xf2f2ee, { y: 0.96 }).box(0.4, 0.22, 0.4, 0xdfe4ea, { x: 0.2, y: 1.08, z: -0.1, ry: 0.4 });
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) { b.box(0.05, 0.3, 0.05, 0x5d646e, { x: sx * 0.44, y: 0.15, z: sz * 0.42 }); b.cyl(0.07, 0.07, 0.05, 8, 0x22252b, { x: sx * 0.44, y: 0.07, z: sz * 0.42, rz: Math.PI / 2 }); }
       break;
+    default: p5ThingGeo(b, t);
   }
 }
 function thingsBuild() {
@@ -5671,11 +5803,12 @@ function thingsBuild() {
   r.forEach((q, i) => { for (let k = q[0]; k < q[1]; k++) wt[k] = i; });
   g.setAttribute('wtype', new THREE.BufferAttribute(wt, 1));
   const carts = Props.list.filter((p) => p.type === 'cart');
-  const N = Weapons.list.length + 1 + 64 + carts.length, it = new Float32Array(N); let s = 0;
+  const N = Weapons.list.length + 1 + 64 + carts.length + P5T_N, it = new Float32Array(N); let s = 0;
   for (const w of Weapons.list) { w.idx = s; it[s++] = T.types.indexOf(w.type); }
   T.dogI = s; it[s++] = T.types.indexOf('dog');
   T.foodI = s; for (let i = 0; i < 64; i++) it[s++] = T.types.indexOf('food');
   T.carts = carts; for (const p of carts) { p.tIdx = s; it[s++] = T.types.indexOf('cart'); }
+  s = p5ThingsAssign(it, s, T);
   g.setAttribute('itype', new THREE.InstancedBufferAttribute(it, 1));
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
   mat.onBeforeCompile = (sh) => { sh.vertexShader = 'attribute float wtype;\nattribute float itype;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tif (abs(wtype - itype) > 0.5) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);'); };
@@ -5734,6 +5867,7 @@ function thingsRender(alpha) {
   }
   // laundry carts
   for (const p of T.carts) put(p.tIdx, !p.broken && Math.hypot(p.x - cx, p.z - cz) < 70 && !hiddenAt(p.x, p.z, p.y) ? p.tMat : T.zero);
+  if (p5ThingsRender(put, hiddenAt, cx, cz)) food = true;
   im.visible = any; if (any) im.instanceMatrix.needsUpdate = true;
   if (food && im.instanceColor) im.instanceColor.needsUpdate = true;
 }
@@ -6007,7 +6141,7 @@ function brawlTouch(x, z, gy) {
 function brawlActive() { return Tourney.on || G.simTime - Brawl.lastT < 6 && !FF.on; }
 function releaseRing() { for (const n of Brawl.ring) { if (n.ring) { n.ring = null; n.ringAt = false; n.atGoal = false; n.path = null; if (n.lod < 2) requestPath(n); } } Brawl.ring = []; }
 function ringCandidate(n, cx, cz, gy, R) {
-  if (n.kind !== 'inmate' || n.off || n.inside || n.lod === 2 || n.downT > 0 || n.foe || n.ff) return false;
+  if (n.kind !== 'inmate' || n.dealer || n.off || n.inside || n.lod === 2 || n.downT > 0 || n.foe || n.ff) return false;
   if (Math.abs(n.gy - gy) > 1.6 || Math.hypot(n.x - cx, n.z - cz) > R) return false;
   if (n.goal && (n.goal.act === 'sleep' || n.goal.key === 'cell') && n.cell && inCell(n.cell, n.x, n.z, n.gy)) return false;
   return true;
@@ -6221,6 +6355,7 @@ function startMatch() {
 function simMatch(a, b) {
   const A = Tourney.slots[a], B = Tourney.slots[b];
   if (A.you || B.you) return null;
+  if (A.name === 'KING DEZ') return a; if (B.name === 'KING DEZ') return b; // the reigning champ never loses to an undercard
   const pa = ARCH[A.arch].power, pb = ARCH[B.arch].power;
   return rng() < pa / (pa + pb) ? a : b;
 }
@@ -6688,6 +6823,1115 @@ const P4API = {
 };
 
 /* =====================================================================
+   PHASE 5: ITEMS, CRAFTING & MONEY — the planning toolkit
+   Pockets (6) + a sock slot that survives frisks, a 12-slot stash under
+   your bunk, 30 recipes, lockpick + digging mini-games, disguises, the
+   commissary, gang shops, bribes, work shifts, bed checks, save/load.
+   ===================================================================== */
+/* items: id → [name, icon, value (caps), flags, blurb]
+   flags: c = contraband (a frisk takes it), b = bulky (won't fit in the sock, and guards can see it) */
+const ITEMS = {};
+function defItem(id, name, icon, v, f, d, extra) { ITEMS[id] = Object.assign({ id, name, icon, v, c: f.includes('c'), b: f.includes('b'), d }, extra || {}); }
+// raw stuff you find, buy or steal
+defItem('spoon', 'Spoon', '🥄', 1, '', 'Bendy. Good for digging, if you\'re patient.');
+defItem('tape', 'Tape', '🎞️', 2, '', 'Holds the whole prison together.');
+defItem('wire', 'Wire', '〰️', 3, 'c', 'A stiff bit of wire. Fiddly.');
+defItem('gum', 'Gum', '🍬', 1, '', 'Already chewed? Don\'t ask.');
+defItem('file', 'Metal file', '🪚', 5, 'c', 'Shapes metal. Also nails.');
+defItem('wrench', 'Wrench', '🔧', 5, 'cb', 'Heavy, loud, obvious.');
+defItem('sock', 'Sock', '🧦', 1, '', 'Clean (ish).');
+defItem('soap', 'Soap', '🧼', 1, '', 'Slippery. Smells like lemons and regret.');
+defItem('sheet', 'Bed sheet', '🛏️', 2, '', 'Thin, scratchy, surprisingly strong.');
+defItem('rope', 'Rope', '🪢', 4, 'c', 'Short but sturdy.');
+defItem('string', 'String', '🧵', 1, '', 'A tangle of string.');
+defItem('pillow', 'Pillow', '☁️', 1, 'b', 'Fluffy. Head-shaped dent.');
+defItem('jumpsuit', 'Spare jumpsuit', '👕', 2, '', 'Orange. Like everything else.');
+defItem('mop_head', 'Mop head', '🧹', 1, '', 'Looks a lot like hair. From far away. In the dark.');
+defItem('lighter', 'Lighter', '🔥', 5, 'c', 'Click. Click. Fwoosh.');
+defItem('newspaper', 'Newspaper', '📰', 1, '', 'Yesterday\'s news. Literally.');
+defItem('guard_cap', 'Guard cap', '🧢', 6, 'c', 'Navy blue, peak, badge.');
+defItem('guard_shirt', 'Guard shirt', '👔', 6, 'cb', 'Starched. Name tag says "SMITH".');
+defItem('guard_pants', 'Guard trousers', '👖', 6, 'cb', 'Sharp creases.');
+defItem('apron', 'Apron', '🥼', 3, '', 'Kitchen apron, stained grey.');
+defItem('chef_hat', 'Chef hat', '🎩', 3, '', 'Tall, white, floppy.');
+defItem('paper', 'Paper', '📄', 1, '', 'Blank and full of possibility.');
+defItem('pen', 'Pen', '🖊️', 1, '', 'Blue ink. Chewed cap.');
+defItem('stamp', 'Office stamp', '🔏', 6, 'c', '"APPROVED — Greystone Admin"');
+defItem('alarm_clock', 'Alarm clock', '⏰', 4, '', 'Very loud. Very wind-up.');
+defItem('cooking_oil', 'Cooking oil', '🫙', 2, '', 'A greasy little bottle.');
+defItem('pepper', 'Pepper', '🌶️', 1, '', 'Achoo-grade.');
+defItem('straw', 'Straw', '🥤', 1, '', 'Bendy straw.');
+defItem('peas', 'Dried peas', '🟢', 1, '', 'Hard little bullets of nutrition.');
+defItem('paper_clip', 'Paper clip', '📎', 1, '', 'Bend it straight and it\'s wire.');
+defItem('bread', 'Bread', '🍞', 1, '', 'Eat it: +10 health.', { eat: 10 });
+defItem('cheese', 'Cheese', '🧀', 1, '', 'Eat it: +10 health.', { eat: 10 });
+defItem('coffee', 'Coffee', '☕', 2, '', 'Drink it: full stamina.', { stam: 1 });
+defItem('sugar', 'Sugar packet', '🧂', 1, '', 'Sweet. Sticky.');
+defItem('chips', 'Chips', '🍟', 1, '', 'Eat it: +8 health.', { eat: 8 });
+defItem('chocolate', 'Chocolate', '🍫', 2, '', 'Eat it: +15 health.', { eat: 15 });
+defItem('soda', 'Soda', '🧃', 1, '', 'Drink it: full stamina.', { stam: 1 });
+defItem('cards', 'Deck of cards', '🃏', 2, '', 'Fifty-one cards. Somebody ate the joker.');
+defItem('batteries', 'Batteries', '🔋', 3, 'c', 'Still a bit of juice.');
+defItem('radio_parts', 'Radio parts', '📡', 4, 'c', 'Wires, a dial, a tiny speaker.');
+defItem('guard_key', 'Guard key', '🗝️', 12, 'c', 'Opens every staff lock in the block. Instantly.');
+defItem('tissues', 'Tissues', '🧻', 1, '', 'Soft. Mostly.');
+defItem('cash_box', 'Cash box', '💰', 0, 'cb', 'The staff coffee fund. Use it to crack it open.');
+// crafted
+defItem('dig_tool', 'Digging spoon', '⛏️', 4, 'c', 'Use it at a weak wall.', { uses: 4 });
+defItem('trowel', 'Trowel', '⚒️', 8, 'c', 'Digs twice as fast and lasts longer.', { uses: 8 });
+defItem('lockpick', 'Lockpick', '🔓', 6, 'c', 'Opens basic locks (mini-game).');
+defItem('master_pick', 'Master pick', '🔐', 12, 'c', 'Opens basic AND hard locks (mini-game).');
+defItem('sap', 'Sock sap', '🧦', 5, 'c', 'Use it to grab it in your hand. Hits hard.');
+defItem('sheet_rope', 'Bedsheet rope', '🎗️', 8, 'cb', 'Tie it to a window and climb.');
+defItem('bed_dummy', 'Bed dummy', '🛌', 6, 'cb', 'Put it in your bunk: fools the night head count.');
+defItem('smoke_bomb', 'Smoke bomb', '💨', 8, 'c', 'Throw it: guards inside the cloud are blind for 8 s.');
+defItem('disguise', 'Guard disguise', '👮', 20, 'cb', 'Wear it: walk past guards until Heat hits 2★.', { wear: 'disguise' });
+defItem('kitchen_whites', 'Kitchen whites', '🧑‍🍳', 6, '', 'Wear it: you belong in the Mess Hall any time.', { wear: 'whites' });
+defItem('hall_pass', 'Hall pass', '🎫', 10, 'c', 'Daytime "out of place"? Not with this. Good for one day.');
+defItem('noise_maker', 'Noise maker', '🔔', 5, '', 'Drop it: rings in 5 s and pulls guards to it.');
+defItem('grease_bomb', 'Grease bomb', '🧴', 5, 'c', 'Throw it: a slick puddle that trips people up.');
+defItem('sneeze_powder', 'Sneeze powder', '🤧', 5, 'c', 'Throw it: anyone close sneezes for 4 s (and can\'t see).');
+defItem('pea_shooter', 'Pea shooter', '🎯', 4, 'c', 'Fire it: a "tink!" 14 m away draws guards. 6 shots.', { uses: 6 });
+defItem('sandwich', 'Sandwich', '🥪', 3, '', 'Eat it: +40 health.', { eat: 40 });
+defItem('espresso', 'Prison espresso', '🍵', 3, '', 'Drink it: endless stamina for 60 s.', { buzz: 60 });
+defItem('snack_pack', 'Snack pack', '🛍️', 6, '', 'Eat it: +60 health. Or sell it.', { eat: 60 });
+defItem('care_package', 'Care package', '📦', 10, '', 'Give it to a gang boss: +10 rep.');
+defItem('marked_cards', 'Marked cards', '🎴', 8, 'c', 'Card sharps pay well for these.');
+defItem('soap_carving', 'Soap carving', '🗿', 10, '', 'A tiny bust of the Warden. Art sells.');
+defItem('padded_suit', 'Padded suit', '🦺', 6, 'b', 'Carry it: you take 25% less damage.');
+defItem('taped_fists', 'Taped fists', '🥊', 6, 'c', 'Carry it: your punches hit 20% harder.');
+defItem('radio', 'Radio', '📻', 12, 'c', 'Use it: listen in on guard chatter for 3 minutes.');
+defItem('pouch', 'Sock pouch', '👝', 4, '', 'Use it: your sock holds 2 items.');
+defItem('key_copy', 'Soap key', '🔑', 15, 'c', 'A copy cast in soap. Opens basic locks instantly.');
+defItem('first_aid', 'First aid kit', '⛑️', 4, '', 'Use it: +60 health.', { eat: 60 });
+defItem('glue_trap', 'Glue trap', '🪤', 4, '', 'Drop it: the next person to step on it is stuck for 6 s.');
+const IT = (id) => ITEMS[id] || { id, name: id, icon: '❔', v: 0, c: false, b: false, d: '' };
+
+/* the 30 recipes (parts are consumed; a recipe shows up once you've held all its parts) */
+const RECIPES = [
+  ['dig_tool', ['spoon', 'tape']], ['trowel', ['dig_tool', 'wrench']], ['lockpick', ['wire', 'gum']], ['master_pick', ['lockpick', 'file']],
+  ['sap', ['sock', 'soap']], ['sheet_rope', ['sheet', 'sheet', 'rope']], ['bed_dummy', ['pillow', 'jumpsuit', 'mop_head']], ['smoke_bomb', ['lighter', 'newspaper']],
+  ['disguise', ['guard_cap', 'guard_shirt', 'guard_pants']], ['kitchen_whites', ['apron', 'chef_hat']], ['hall_pass', ['paper', 'pen', 'stamp']], ['noise_maker', ['alarm_clock', 'tape']],
+  ['grease_bomb', ['soap', 'cooking_oil']], ['sneeze_powder', ['pepper', 'newspaper']], ['pea_shooter', ['straw', 'peas']], ['rope', ['string', 'string', 'string']],
+  ['wire', ['paper_clip', 'paper_clip']], ['sandwich', ['bread', 'cheese']], ['espresso', ['coffee', 'sugar']], ['snack_pack', ['chips', 'chocolate', 'soda']],
+  ['care_package', ['chocolate', 'coffee', 'cards']], ['marked_cards', ['cards', 'pen']], ['soap_carving', ['soap', 'spoon']], ['padded_suit', ['jumpsuit', 'pillow']],
+  ['taped_fists', ['tape', 'sock']], ['radio', ['batteries', 'radio_parts']], ['pouch', ['sock', 'tape', 'string']], ['key_copy', ['soap', 'guard_key']],
+  ['first_aid', ['tissues', 'tape']], ['glue_trap', ['gum', 'gum', 'paper']]
+].map((r) => ({ id: r[0], parts: r[1] }));
+
+/* shops: [item, price, min rep level] — prices are low on purpose */
+const COMMISSARY = [['bread', 1], ['cheese', 1], ['chips', 1], ['chocolate', 2], ['soda', 1], ['coffee', 2], ['sugar', 1], ['cards', 3], ['soap', 1], ['sock', 1],
+  ['gum', 1], ['tape', 3], ['tissues', 1], ['paper', 1], ['pen', 2], ['string', 1]];
+const COSMETICS = [['Red bandana', 0xd8262b], ['Blue bandana', 0x2b6bd8], ['Green bandana', 0x2fb86a], ['Gold bandana', 0xffc42e], ['Purple bandana', 0x8a3ad8]];
+const DEALERS = {
+  kettle: { boss: 'Mama Kettle', where: 'the kitchen pantry', open: [6.5, 20], stock: [['spoon', 2, 0], ['soap', 1, 0], ['cooking_oil', 3, 0], ['pepper', 2, 0], ['apron', 6, 20], ['chef_hat', 6, 20], ['lighter', 8, 20], ['newspaper', 1, 0]],
+    wants: ['soap', 'sugar', 'coffee', 'bread', 'cheese', 'pepper', 'snack_pack'], line: ['"Hungry, sugar?"', '"Keep your voice down in my kitchen."', '"Kettle\'s always on."'] },
+  kings: { boss: 'King Dez', where: 'the Yard weights', open: [13, 18], stock: [['tape', 3, 0], ['gum', 1, 0], ['peas', 1, 0], ['straw', 1, 0], ['wire', 4, 20], ['file', 10, 20], ['wrench', 9, 20], ['string', 1, 0]],
+    wants: ['soda', 'chips', 'chocolate', 'tape', 'taped_fists', 'cards'], line: ['"You lift, bro?"', '"The Yard is mine. You\'re just visiting."', '"Talk fast."'] },
+  ledger: { boss: 'The Accountant', where: 'the Library', open: [8, 18], stock: [['paper', 1, 0], ['pen', 2, 0], ['paper_clip', 1, 0], ['newspaper', 1, 0], ['alarm_clock', 6, 20], ['batteries', 5, 20], ['radio_parts', 10, 20], ['stamp', 12, 20]],
+    wants: ['paper', 'pen', 'cards', 'marked_cards', 'newspaper', 'soap_carving'], line: ['"Everything has a price."', '"Shh. This is a library."', '"I\'ll write you down."'] }
+};
+
+/* ---------- state ---------- */
+const SAVE_KEY = 'lockup.save', SAVE_V = 1;
+const P5 = {
+  pockets: [], sock: [], sockN: 1, stash: [], known: {}, wear: null, band: null, job: 'kitchen',
+  work: { day: -1, loops: 0, carry: null, shelf: -1, t: 0 }, dig: 0, broken: false, dummy: false, rope: false,
+  ev: [], conts: [], ground: [], fx: [], radioT: 0, buzzT: 0, prattT: 0, brickWake: 0, want: {}, wantDay: -1, morningDay: -1,
+  act: null, mg: null, ui: { other: null, sel: null }, lastHour: 12, changeT: -99, closeT: 0, disT: 0, discovered: 0, stats: { crafted: 0, picked: 0, bought: 0, earned: 0, searched: 0, checks: 0 }
+};
+function p5Fresh() {
+  P5.pockets = new Array(6).fill(null); P5.sock = [null, null]; P5.sockN = 1; P5.stash = new Array(12).fill(null); P5.known = {};
+  P5.wear = null; P5.band = null; P5.job = 'kitchen'; P5.work = { day: -1, loops: 0, carry: null, shelf: -1, t: 0 };
+  P5.dig = 0; P5.broken = false; P5.dummy = false; P5.rope = false; P5.ev = []; P5.ground = []; P5.fx = [];
+  P5.radioT = 0; P5.buzzT = 0; P5.prattT = 0; P5.brickWake = 0; P5.want = {}; P5.wantDay = -1; P5.morningDay = -1;
+  P5.act = null; P5.mg = null; P5.ui = { other: null, sel: null }; P5.changeT = -99; P5.discovered = 0; P5.disT = 0;
+  for (const k in P5.stats) P5.stats[k] = 0;
+  for (const c of P5.conts) { c.stock = p5Roll(c); c.open = false; }
+  for (const d of Doors.list) if (d.lock) { d.locked = d.lockMsg; d.picked = false; }
+  p5WeakWall(); p5Dress();
+}
+const mkSlot = (id, u) => ({ id, u: u != null ? u : (IT(id).uses || null) });
+
+/* ---------- inventory helpers ---------- */
+function p5Has(id, where) { // count in pockets (+ sock)
+  let n = 0; for (const s of P5.pockets) if (s && s.id === id) n++;
+  if (where !== 'pockets') for (let i = 0; i < P5.sockN; i++) if (P5.sock[i] && P5.sock[i].id === id) n++;
+  return n;
+}
+function p5Count(id) { return p5Has(id) + (p5AtStash() ? P5.stash.filter((s) => s && s.id === id).length : 0); }
+function p5Free(arr, n) { for (let i = 0; i < (n || arr.length); i++) if (!arr[i]) return i; return -1; }
+function p5Give(id, u, quiet) { // into pockets, else sock, else stash (in your cell), else the floor
+  const s = typeof id === 'object' ? id : mkSlot(id, u);
+  let i = p5Free(P5.pockets); if (i >= 0) { P5.pockets[i] = s; p5Changed(); return 'pockets'; }
+  if (!IT(s.id).b) { i = p5Free(P5.sock, P5.sockN); if (i >= 0) { P5.sock[i] = s; p5Changed(); return 'sock'; } }
+  if (p5AtStash()) { i = p5Free(P5.stash); if (i >= 0) { P5.stash[i] = s; p5Changed(); return 'stash'; } }
+  p5DropSlot(s); if (!quiet) toast('Pockets full: ' + IT(s.id).name + ' dropped at your feet');
+  return 'floor';
+}
+function p5Take(id, n, useStash) { // remove n of an item (pockets first, then sock, then stash)
+  n = n || 1;
+  const lists = [[P5.pockets, 6], [P5.sock, P5.sockN]]; if (useStash) lists.push([P5.stash, 12]);
+  for (const [arr, len] of lists) for (let i = 0; i < len && n > 0; i++) if (arr[i] && arr[i].id === id) { arr[i] = null; n--; }
+  p5Changed();
+  return n === 0;
+}
+function p5Slots() { const o = []; for (const s of P5.pockets) if (s) o.push(s); for (let i = 0; i < P5.sockN; i++) if (P5.sock[i]) o.push(P5.sock[i]); return o; }
+function p5Changed() { // learn recipes you now hold the parts for
+  const have = {}; for (const s of p5Slots()) have[s.id] = (have[s.id] || 0) + 1;
+  if (p5AtStash()) for (const s of P5.stash) if (s) have[s.id] = (have[s.id] || 0) + 1;
+  for (const r of RECIPES) {
+    if (P5.known[r.id]) continue;
+    const need = {}; for (const q of r.parts) need[q] = (need[q] || 0) + 1;
+    let ok = true; for (const q in need) if ((have[q] || 0) < need[q]) { ok = false; break; }
+    if (ok) { P5.known[r.id] = 1; P5.discovered++; if (G.mode === 'play' || G.screen === 'inv') toast('💡 New recipe: ' + IT(r.id).icon + ' ' + IT(r.id).name + ' (open your pockets to craft)'); Bus.emit('recipeLearned', { id: r.id }); }
+  }
+  P5.dirty = true;
+}
+function p5AtStash() { const p = G.player; return !!(p && Prison.myCell && inOwnCell(p)); }
+function p5DropSlot(s, x, z) {
+  const p = G.player; x = x != null ? x : p.x + Math.sin(p.yaw) * 0.6; z = z != null ? z : p.z + Math.cos(p.yaw) * 0.6;
+  if (P5.ground.length >= 12) P5.ground.shift();
+  P5.ground.push({ s, x, z, y: groundAt(x, z, p.gy + 0.6) });
+}
+function p5BigContraband() { // guards can see bulky contraband (and a blown disguise)
+  for (const s of P5.pockets) if (s && IT(s.id).c && IT(s.id).b) return true;
+  return P5.wear === 'disguise' && G.heat >= 2;
+}
+function p5HallPass() {
+  const s = P5.pockets.concat(P5.sock).find((q) => q && q.id === 'hall_pass'); if (!s) return false;
+  if (s.u == null) { s.u = G.day; toast('🎫 You flash your hall pass. Good for the rest of today'); Bus.emit('hallPass', {}); }
+  return s.u === G.day;
+}
+
+/* ---------- the world bits: containers, stations, dealers, Officer Brick, Officer Pratt ---------- */
+const STAFF = { gx: 318.5, gz: 200 }, WEAK = { x: 271.2, z: -185.0 }, WIN_IN = [328.7, -206.25], WIN_OUT = [331.9, -206.25]; // lines up with a real window in the cellhouse wall
+const zl = (zid, x, z) => { const Z = world.zoneById[zid]; return [Z.cx + x, Z.cz + z]; };
+const sl = (x, z) => [STAFF.gx + x, -STAFF.gz + z];
+function p5Roll(c) { const o = []; for (const [id, ch] of c.loot) if (rng() < ch) o.push(id); return o; }
+function p5Conts() {
+  const L = [];
+  const C = (id, name, pt, loot, o) => L.push(Object.assign({ id, name, x: pt[0], z: pt[1], y: 0, loot, stock: [], restricted: false, lock: null, open: false }, o || {}));
+  const A = world.zoneById.ablock;
+  C('fridge', 'Kitchen fridge', zl('mess', -18.9, -15.3), [['bread', 0.9], ['cheese', 0.9], ['cooking_oil', 0.8], ['peas', 0.8], ['soda', 0.5]], { restricted: true });
+  C('pantry', 'Pantry shelf', zl('mess', -19.8, 15.8), [['pepper', 0.9], ['sugar', 0.9], ['coffee', 0.8], ['straw', 0.8], ['cooking_oil', 0.5], ['soap', 0.6]], { restricted: true });
+  C('counter', 'Serving counter', zl('mess', -11.3, -6), [['spoon', 1], ['spoon', 0.6], ['bread', 0.7], ['newspaper', 0.5]], { restricted: true });
+  C('kbin', 'Mess Hall bin', zl('mess', 23.5, 13.1), [['newspaper', 0.9], ['gum', 0.7], ['string', 0.7], ['paper_clip', 0.6], ['straw', 0.5]]);
+  C('ldesk', 'Librarian\'s drawer', zl('library', 0.9, 10.1), [['paper', 1], ['pen', 0.9], ['paper_clip', 0.9], ['paper_clip', 0.7], ['tape', 0.6], ['newspaper', 0.6]], { restricted: true });
+  C('catalogue', 'Card catalogue', zl('library', -11, 8.1), [['paper', 0.8], ['string', 0.7], ['cards', 0.5], ['paper_clip', 0.6]]);
+  C('bbin', 'Broadway bin', zl('broadway', 5.4, 22), [['newspaper', 0.9], ['gum', 0.6], ['tissues', 0.6], ['string', 0.6]]);
+  C('janitor', 'Janitor\'s crate', zl('broadway', 5.3, -24), [['mop_head', 1], ['soap', 0.8], ['tissues', 0.7], ['tape', 0.5], ['sock', 0.5]]);
+  C('linen', 'Linen shelf', zl('ablock', -21.1, -6), [['sheet', 1], ['sheet', 1], ['pillow', 0.9], ['jumpsuit', 0.9], ['soap', 0.7], ['sock', 0.7], ['tissues', 0.5]]);
+  C('ycrate', 'Yard crate', zl('yard', -29.1, 25.1), [['string', 0.9], ['string', 0.7], ['tape', 0.6], ['gum', 0.6], ['mop_head', 0.5]]);
+  C('ybin', 'Yard bin', zl('yard', -30.2, -26.2), [['newspaper', 0.9], ['gum', 0.6], ['soda', 0.5], ['chips', 0.5]]);
+  C('toolbox', 'Old toolbox', [300, -182.95], [['file', 1], ['wrench', 1], ['wire', 1], ['tape', 0.8]], { restricted: true });
+  C('drawer', 'Officer Brick\'s desk drawer', sl(-8, -5.4), [['guard_key', 1], ['stamp', 1], ['pen', 0.8], ['paper', 0.8]], { restricted: true });
+  const LK = [[['guard_cap', 1], ['chips', 0.7]], [['guard_shirt', 1], ['soda', 0.7]], [['guard_pants', 1], ['chocolate', 0.7]], [['batteries', 1], ['radio_parts', 1]], [['lighter', 1], ['coffee', 0.8], ['sugar', 0.8]], [['alarm_clock', 1], ['guard_cap', 0.4], ['cards', 0.6]]];
+  LK.forEach((loot, i) => C('locker' + (i + 1), 'Staff locker ' + (i + 1) + (i < 3 ? '' : ' (heavy padlock)'), sl(9.85, 0.5 + i), loot, { restricted: true, lock: i < 3 ? 'basic' : 'hard' }));
+  C('evidence', 'Evidence shelf', [326, -186.9], [['cash_box', 1]], { restricted: true, ev: true });
+  // other inmates' footlockers (tier 0)
+  for (const c of Prison.cells) if (!c.mine && c.tier === 0) C('cell' + c.side + '_' + c.k, 'Footlocker (cell ' + (c.side > 0 ? 'D' : 'C') + '-' + (c.k + 5) + ')', [c.bunk[0] + 0.62, A.cz + c.side * 12.0],
+    [['sock', 0.4], ['soap', 0.4], ['gum', 0.4], ['cards', 0.25], ['chocolate', 0.3], ['paper', 0.3], ['pen', 0.25], ['string', 0.3], ['alarm_clock', 0.08], ['lighter', 0.06], ['jumpsuit', 0.15], ['tissues', 0.3]], { restricted: true, cell: c });
+  for (const c of L) { c.y = groundAt(c.x, c.z, 1.2); c.stock = p5Roll(c); }
+  return L;
+}
+const STATIONS = {}; // work-shift spots (world coords)
+function p5Stations() {
+  STATIONS.dirty = zl('mess', -10, 11.9); STATIONS.sink = zl('mess', -14.5, -15.4); STATIONS.rack = zl('mess', -16.5, 3.7);
+  STATIONS.returns = zl('library', -0.9, 7.8);
+  STATIONS.shelves = Prison.spots.library.map((s) => [s[0], s[1]]);
+  STATIONS.commissary = zl('broadway', -5.5, -6.5); STATIONS.board = zl('broadway', 6.0, -6.5);
+}
+function p5CrowdInit() { // dealers (gang bosses), Officer Brick, and Officer Pratt (called from crowdInit)
+  const spots = { kettle: [zl('mess', -15.6, 14.5), Math.PI], kings: [zl('yard', -22, 21), Math.PI], ledger: [zl('library', 11.8, 5.6), -Math.PI / 2] };
+  const looks = { kettle: { suit: 0xf2f2ee, skin: 0x8d5a3b, hair: 0xd8d0c0, build: 1.28 }, kings: { suit: 0xffc42e, skin: 0x6b4430, hair: 0x111111, build: 1.3 }, ledger: { suit: 0x2b6b5e, skin: 0xf0c8a0, hair: 0x6b4a32, build: 0.9 } };
+  Crowd.dealers = [];
+  GANG_IDS.forEach((g, i) => {
+    const s = spots[g], p = [s[0][0], s[0][1], 0, s[1], 'stand'];
+    const n = mkNPC(Object.assign({ id: 300 + i, kind: 'inmate', gang: g, gi: 99, dealer: g, boss: DEALERS[g].boss, cell: null, spdW: 2.8, shopGoal: { p, act: 'stand', key: 'shop' } }, looks[g]));
+    n.goal = n.shopGoal; n.gkey = 'shop'; Crowd.list.push(n); Crowd.dealers.push(n);
+  });
+  // Officer Brick: the staff room's sleepy desk guard (never leaves the wing)
+  const br = { name: 'Staff room desk', post: [STAFF.gx - 6.6, 207, -Math.PI / 2], pts: [[311.9, 207]], d: 1, n: 1 };
+  const b = mkNPC({ id: 111, kind: 'guard', route: br, brick: true, suit: 0x2b3f6b, skin: 0xf0c8a0, hair: 0x6b4a32, build: 1.35, spdW: 1.2, capCol: 0x2b3f6b });
+  Crowd.list.push(b); Crowd.guards.push(b); Crowd.brick = b;
+  // Officer Pratt walks the A Block floor in sunglasses (takes bribes)
+  const pr = Crowd.guards.find((g) => g.id === 104); if (pr) { pr.pratt = true; pr.capCol = 0x111111; Crowd.pratt = pr; }
+}
+function dealerOpen(g) { const D = DEALERS[g], h = Env.hour; return h >= D.open[0] && h < D.open[1] && !lockPeriod(periodAt(h).id); }
+function p5WeaponsInit() { // the crafted sock sap lives in the evidence cage when it isn't in your hand
+  addWeapon('sap', 327.4, -186.3, 0.9); const w = Weapons.list[Weapons.list.length - 1]; w.crafted = true; P5.sapW = w;
+}
+
+/* ---------- locks: basic (lockpick, master pick, soap key, guard key) and hard (master pick, guard key) ---------- */
+function p5InitLocks() {
+  for (const d of Doors.list) {
+    if (d.label === 'Service door') { d.lock = 'basic'; d.lockMsg = d.locked = 'Staff only. Basic lock: a lockpick (wire + gum) would open it'; }
+    if (d.label === 'Maintenance hatch') { d.lock = 'basic'; d.lockMsg = d.locked = 'Maintenance hatch. Basic lock: a lockpick would open it'; }
+    if (d.label === 'Evidence cage') { d.lock = 'hard'; d.lockMsg = d.locked = 'Evidence cage. Heavy padlock: needs a master pick (lockpick + file)'; }
+  }
+}
+function p5Tool(lock) { // the best way you have to open a lock: 'key' (instant) or a pick (mini-game)
+  if (p5Has('guard_key')) return 'guard_key';
+  if (lock === 'basic' && p5Has('key_copy')) return 'key_copy';
+  if (p5Has('master_pick')) return 'master_pick';
+  if (lock === 'basic' && p5Has('lockpick')) return 'lockpick';
+  return null;
+}
+function p5DoorPrompt(d, key) {
+  if (!d.lock) return null;
+  const t = p5Tool(d.lock);
+  if (!t) return '🔒 ' + d.locked;
+  return key + ' — ' + (t === 'guard_key' || t === 'key_copy' ? 'unlock it with the ' + IT(t).name.toLowerCase() : 'pick the lock (' + (d.lock === 'hard' ? 'hard' : 'basic') + ')');
+}
+function p5TryDoor(d) {
+  if (!d.lock) return false;
+  const t = p5Tool(d.lock);
+  if (!t) return false; // the usual "locked" message (it names the tool you need)
+  if (t === 'guard_key' || t === 'key_copy') { p5Unlocked({ door: d }); toast('🔑 Click. ' + d.label + ' unlocked'); return true; }
+  mgStart('pick', { door: d, lock: d.lock, tool: t });
+  return true;
+}
+function p5Unlocked(T) {
+  if (T.door) { T.door.locked = null; T.door.picked = true; T.door.hold = true; Audio.clunk(); Bus.emit('lockOpened', { door: T.door.label }); }
+  if (T.cont) { T.cont.open = true; Audio.clunk(); Bus.emit('lockOpened', { cont: T.cont.id }); p5OpenCont(T.cont); }
+}
+
+/* ---------- interacting: what's near you ---------- */
+function p5Near(f, bd) {
+  if (!world.ready || !P5.conts.length || P5.mg || P5.act) return null;
+  let best = null;
+  const cand = (dist, label, o) => { if (dist < bd) { bd = dist; best = Object.assign({ kind: 'p5', label, dist }, o); } };
+  const near = (pt, r) => { const d = Math.hypot(f.x - pt[0], f.z - pt[1]); return d < (r || 1.6) ? d : 1e9; };
+  // dropped items
+  for (const g of P5.ground) if (Math.abs(g.y - f.gy) < 1.5) cand(near([g.x, g.z], 1.3) - 0.2, 'pick up ' + IT(g.s.id).icon + ' ' + IT(g.s.id).name, { t: 'ground', g });
+  for (const c of P5.conts) if (Math.abs(c.y - f.gy) < 1.5) { const d = near([c.x, c.z], 1.5); if (d < 9) cand(d, (c.lock && !c.open ? (p5Tool(c.lock) ? (p5Has('guard_key') || c.lock === 'basic' && p5Has('key_copy') ? 'unlock ' : 'pick the lock on ') : '🔒 ') : 'search ') + 'the ' + c.name.toLowerCase(), { t: 'cont', c }); }
+  // the weak wall in your cell
+  if (!P5.broken && Prison.myCell && f.gy < 1) { const d = near([WEAK.x, WEAK.z - 0.7], 1.2); if (d < 9) cand(d, (p5Has('trowel') || p5Has('dig_tool') ? 'dig at the loose wall (' + Math.round(P5.dig) + '%)' : 'the wall behind the poster feels soft… (needs a digging tool)'), { t: 'dig' }); }
+  // the staff room window
+  { const d = near(WIN_IN, 1.4); if (d < 9 && f.gy < 1) cand(d, P5.rope ? 'climb out the window (bedsheet rope)' : p5Has('sheet_rope') ? 'tie the bedsheet rope to the window' : 'a window… (a bedsheet rope could reach the ground)', { t: 'window' }); }
+  if (P5.rope) { const d = near(WIN_OUT, 1.6); if (d < 9) cand(d, 'climb the bedsheet rope back in', { t: 'climbin' }); }
+  // commissary + job board
+  { const d = near(STATIONS.commissary, 1.6); if (d < 9) cand(d, 'shop at the commissary' + (p5CommOpen() ? '' : ' (closed: 12:00–20:00)'), { t: 'commissary' }); }
+  { const d = near(STATIONS.board, 1.6); if (d < 9) cand(d, 'job board (your job: ' + (P5.job === 'library' ? 'library' : 'kitchen') + ')', { t: 'board' }); }
+  // work shift stations
+  const w = p5WorkNow();
+  if (w === 'kitchen') {
+    const W = P5.work;
+    if (!W.carry) { const d = near(STATIONS.dirty, 1.8); if (d < 9) cand(d, 'grab a stack of dirty trays', { t: 'work', st: 'dirty' }); }
+    if (W.carry === 'dirty') { const d = near(STATIONS.sink, 1.8); if (d < 9) cand(d, 'wash the trays', { t: 'work', st: 'sink' }); }
+    if (W.carry === 'clean') { const d = near(STATIONS.rack, 1.8); if (d < 9) cand(d, 'stack the clean trays (+2 🧢)', { t: 'work', st: 'rack' }); }
+  } else if (w === 'library') {
+    const W = P5.work;
+    if (!W.carry) { const d = near(STATIONS.returns, 1.8); if (d < 9) cand(d, 'take the returned books', { t: 'work', st: 'returns' }); }
+    if (W.carry === 'books' && W.shelf >= 0) { const d = near(STATIONS.shelves[W.shelf], 1.8); if (d < 9) cand(d, 'shelve the books (+2 🧢)', { t: 'work', st: 'shelf' }); }
+  }
+  // people: gang bosses, Officer Pratt
+  for (const n of Crowd.dealers || []) if (!n.off && n.lod === 0) { const d = near([n.x, n.z], 2.0); if (d < 9) cand(d, 'trade with ' + n.boss, { t: 'dealer', n }); }
+  const pr = Crowd.pratt; if (pr && !pr.off && pr.lod === 0 && !pr.inside && pr.downT <= 0) { const d = near([pr.x, pr.z], 2.0); if (d < 9 && pr.mode !== 'chase') cand(d, 'talk to Officer Pratt 😎', { t: 'pratt' }); }
+  return best;
+}
+function p5Use(it) {
+  const p = G.player;
+  switch (it.t) {
+    case 'ground': { const i = P5.ground.indexOf(it.g); if (i >= 0) { P5.ground.splice(i, 1); const w = p5Give(it.g.s); Audio.pickup(); toast(IT(it.g.s.id).icon + ' ' + IT(it.g.s.id).name + (w === 'floor' ? '' : ' → ' + w)); } return true; }
+    case 'cont': {
+      const c = it.c;
+      if (c.lock && !c.open) {
+        const t = p5Tool(c.lock);
+        if (!t) { toast('🔒 Locked. ' + (c.lock === 'hard' ? 'Needs a master pick (or the guard key)' : 'Needs a lockpick (wire + gum)')); return true; }
+        if (t === 'guard_key' || t === 'key_copy') { toast('🔑 Click.'); p5Unlocked({ cont: c }); return true; }
+        mgStart('pick', { cont: c, lock: c.lock, tool: t }); return true;
+      }
+      P5.act = { type: 'search', c, t: 0, dur: 0.9 }; Audio.rattle(); return true;
+    }
+    case 'dig': if (p5Has('trowel') || p5Has('dig_tool')) mgStart('dig', {}); else toast('The plaster behind the poster is crumbly. A digging spoon (spoon + tape) would get through it'); return true;
+    case 'window':
+      if (P5.rope) { p5Deal('🪟 STAFF ROOM WINDOW', 'Your bedsheet rope hangs down to the east alley. The morning shift will find it if you leave it tied.', [
+        { label: 'Climb out', fn: () => p5Climb(WIN_OUT, 'out') }, { label: 'Untie the rope and take it', fn: () => { P5.rope = false; p5Give('sheet_rope'); toast('Rope back in your pockets'); } }, { label: 'Leave it' }]); return true; }
+      if (p5Has('sheet_rope')) { p5Take('sheet_rope'); P5.rope = true; Audio.creak(); toast('🎗️ Rope tied off. It reaches the alley below'); Bus.emit('ropeTied', {}); return true; }
+      toast('It\'s a long way down to the alley. A bedsheet rope (sheet + sheet + rope) would reach'); return true;
+    case 'climbin': p5Climb([WIN_IN[0] - 0.4, WIN_IN[1]], 'in'); return true;
+    case 'commissary': if (!p5CommOpen()) { toast('Commissary\'s shutter is down. Open 12:00–20:00'); return true; } p5OpenInv({ kind: 'shop', shop: 'commissary' }); return true;
+    case 'board': p5JobBoard(); return true;
+    case 'work': p5WorkUse(it.st); return true;
+    case 'dealer': p5Dealer(it.n); return true;
+    case 'pratt': p5Pratt(); return true;
+  }
+  return false;
+}
+function p5Climb(to, dir) { P5.act = { type: 'climb', t: 0, dur: 1.2, to, dir }; Audio.creak(); }
+function p5CommOpen() { const h = Env.hour; return h >= 12 && h < 20; }
+
+/* ---------- mini-games: a needle sweeps a bar; press USE / PUNCH / SPACE in the green ----------
+   lockpick: 3 pins (basic) or 5 (hard), 2 slips allowed · dig: up to 6 strokes per go */
+const MG = { auto: null };
+function mgStart(type, o) {
+  const p = G.player; if (P5.mg || G.scene || !p.standing) return;
+  if (p.weapon) dropWeapon(p); if (p.carry) dropCarry(p);
+  const easy = (DIFFS[G.settings.difficulty] || DIFFS.pro).npc < 0.8 ? 1.25 : 1;
+  const m = Object.assign({ type, t: 0, u: 0, dir: 1, pin: 0, miss: 0, hits: 0, presses: 0, flash: 0, res: null, endT: 0, seenHeat: false }, o);
+  if (type === 'pick') { m.pins = m.lock === 'hard' ? 5 : 3; m.spd = m.lock === 'hard' ? 1.05 : 0.85; m.w = (m.lock === 'hard' ? 0.15 : 0.2) * easy; m.maxMiss = 2; }
+  else { m.pins = 6; m.spd = 0.95; m.w = 0.22 * easy; m.tool = p5Has('trowel') ? 'trowel' : 'dig_tool'; m.maxMiss = 99; }
+  mgZone(m); P5.mg = m; G.player.vx = G.player.vz = 0;
+  Bus.emit('mgStart', { type, lock: m.lock || null });
+}
+function mgZone(m) { m.z0 = 0.08 + rng() * (0.84 - m.w); m.u = rng() < 0.5 ? 0 : 1; m.dir = m.u ? -1 : 1; }
+function mgStep(dt, press, cancel) {
+  const m = P5.mg; if (!m) return;
+  const p = G.player;
+  if (m.res) { m.endT += dt; if (m.endT > 0.7) { P5.mg = null; mgFinish(m); } return; }
+  if (G.scene || !p.standing || p.state === 'hit' || cancel) { P5.mg = null; Bus.emit('mgEnd', { type: m.type, res: 'cancel' }); return; }
+  m.t += dt; m.flash = Math.max(0, m.flash - dt);
+  m.u += m.dir * m.spd * dt; if (m.u > 1) { m.u = 2 - m.u; m.dir = -1; } if (m.u < 0) { m.u = -m.u; m.dir = 1; }
+  if (MG.auto === 'win' && m.u > m.z0 + m.w * 0.35 && m.u < m.z0 + m.w * 0.65) press = true;
+  if (MG.auto === 'lose' && (m.u < m.z0 - 0.05 || m.u > m.z0 + m.w + 0.05) && m.t > 0.3) press = true;
+  if (!press || m.t < 0.25) return;
+  m.presses++; m.t = 0.1;
+  const good = m.u >= m.z0 && m.u <= m.z0 + m.w;
+  if (m.type === 'pick') {
+    if (good) { m.pin++; m.flash = 0.25; Audio.click(); m.spd += 0.12; if (m.pin >= m.pins) m.res = 'win'; else mgZone(m); }
+    else { m.miss++; Audio.clang(); m.flash = -0.25; if (m.miss > m.maxMiss) m.res = 'lose'; }
+  } else {
+    if (good) { m.hits++; P5.dig = Math.min(100, P5.dig + (m.tool === 'trowel' ? 14 : 8)); Audio.thud(); m.flash = 0.25; mgZone(m); if (P5.dig >= 100) m.res = 'win'; }
+    else { Audio.clang(); m.flash = -0.25; noise(p.x, p.z, 7, 'scrape'); }
+    if (!m.res && m.presses >= m.pins) m.res = 'done';
+  }
+}
+function mgFinish(m) {
+  const p = G.player;
+  if (m.type === 'pick') {
+    const T = m.door ? { door: m.door } : { cont: m.cont };
+    if (m.res === 'win') { P5.stats.picked++; toast('🔓 Pins set. It\'s open'); p5Unlocked(T); }
+    else {
+      noise(p.x, p.z, 9, 'lockpick');
+      const seen = Crowd.guards.some((g) => g.sees);
+      if (seen) addHeat(1, 5, 'lockpick');
+      const brk = rng() < (m.tool === 'master_pick' ? 0.25 : 0.4);
+      if (brk) { p5Take(m.tool); toast('💥 Snap! Your ' + IT(m.tool).name.toLowerCase() + ' broke' + (seen ? ' — and a guard saw you (+Heat)' : '')); }
+      else toast('The pick slipped. Clatter!' + (seen ? ' A guard saw that (+Heat)' : ' Try again'));
+    }
+  } else {
+    const s = P5.pockets.concat(P5.sock).find((q) => q && q.id === m.tool);
+    if (s) { s.u = (s.u || 1) - 1; if (s.u <= 0) { p5Take(m.tool); toast('Your ' + IT(m.tool).name.toLowerCase() + ' wore out'); } }
+    if (P5.dig >= 100) { p5WeakWall(); toast('🕳️ You\'re through! A dark pipe chase runs behind A Block'); Bus.emit('dugThrough', {}); }
+    else toast('⛏️ Wall ' + Math.round(P5.dig) + '% dug. Hide the mess: the poster covers it');
+  }
+  Bus.emit('mgEnd', { type: m.type, res: m.res });
+}
+function p5WeakWall() { // the collider in the gap behind your poster
+  if (!P5.weakCol) P5.weakCol = colliders.find((c) => c.tag === 'weak');
+  P5.broken = P5.dig >= 100;
+  if (P5.weakCol) P5.weakCol.off = P5.broken;
+}
+
+/* ---------- timed actions (searching, climbing, washing) — the player stands still ---------- */
+function p5Intent(p) { // after input sampling: mini-games and actions swallow the controls
+  const I = p.intent;
+  if (P5.mg) { const press = I.use || I.punch || I.dodge, cancel = I.block || I.grab; clearIntent(I); mgStep(STEP, press, cancel); return; }
+  if (P5.act) { if (I.block || I.grab || I.mag > 0.6 && P5.act.type === 'search') { P5.act = null; clearIntent(I); return; } clearIntent(I); }
+}
+function p5ActStep(dt) {
+  const A = P5.act; if (!A) return; const p = G.player;
+  if (G.scene || !p.standing) { P5.act = null; fade(0); return; }
+  A.t += dt; p.vx = p.vz = 0;
+  if (A.type === 'search') {
+    if (A.t >= A.dur) { P5.act = null; p5OpenCont(A.c); }
+  } else if (A.type === 'climb') {
+    if (A.t > 0.15) fade(1);
+    if (A.t > 0.55 && !A.moved) {
+      A.moved = true; p.x = p.px = A.to[0]; p.z = p.pz = A.to[1]; p.gy = p.pgy = groundAt(p.x, p.z, 2); p.y = p.py = 0; p.vx = p.vz = 0; p.yaw = A.dir === 'out' ? Math.PI / 2 : -Math.PI / 2;
+      G.cam.tx = p.x; G.cam.tz = p.z; G.cam.ty = p.gy + 1.4; G.cam.yaw = p.yaw; zoneVisibility(); noise(p.x, p.z, 5, 'climb');
+      Bus.emit('climbed', { dir: A.dir });
+    }
+    if (A.t > A.dur) { fade(0); P5.act = null; toast(A.dir === 'out' ? 'You shin down the bedsheet rope into the alley' : 'Back inside the staff room'); }
+  } else if (A.type === 'wash') {
+    if (A.t > 0.5 && Math.floor(A.t * 4) !== Math.floor((A.t - dt) * 4)) Audio.whoosh();
+    if (A.t >= A.dur) { P5.act = null; P5.work.carry = 'clean'; toast('Sparkling. Now stack them on the kitchen table'); }
+  }
+}
+function p5OpenCont(c) {
+  P5.stats.searched++;
+  if (c.restricted) {
+    const seen = Crowd.guards.some((g) => g.sees) || (c.cell && G.player && Crowd.inmates.some((n) => n === c.cell.owner && n.lod === 0 && Math.hypot(n.x - G.player.x, n.z - G.player.z) < 6));
+    if (seen) { addHeat(0.6, 3, 'theft'); if (c.cell && c.cell.owner && c.cell.owner.gang) addRep(c.cell.owner.gang, -2, 'theft'); toast('👀 Somebody saw you rummaging'); }
+  }
+  p5OpenInv({ kind: 'cont', c });
+  Bus.emit('searched', { id: c.id, n: c.stock.length });
+}
+
+/* ---------- using things ---------- */
+function p5UseItem(src, i) {
+  const arr = src === 's' ? P5.sock : P5.pockets, s = arr[i]; if (!s) return false;
+  const T = IT(s.id), p = G.player;
+  const consume = () => { arr[i] = null; p5Changed(); };
+  if (T.eat) { p.hp = Math.min(p.maxHp, p.hp + T.eat); consume(); toast(T.icon + ' +' + T.eat + ' health'); Audio.pickup(); return true; }
+  if (T.stam) { p.stamina = 100; p.winded = false; consume(); toast(T.icon + ' Full stamina'); return true; }
+  if (T.buzz) { P5.buzzT = T.buzz; consume(); toast(T.icon + ' Wired! Endless stamina for 60 s'); return true; }
+  if (T.wear) return p5Wear(src, i);
+  switch (s.id) {
+    case 'sap': {
+      const w = P5.sapW; if (!w) return false;
+      if (w.holder && w.holder !== p) w.holder.weapon = null;
+      if (p.carry) dropCarry(p);
+      consume(); pickWeapon(p, w); w.uses = w.T.uses; toast('🧦 Sock sap in hand. A frisk will find it'); return 'close';
+    }
+    case 'bed_dummy':
+      if (!p5AtStash()) { toast('Put it in your bunk: go to your cell (D-7) first'); return false; }
+      consume(); P5.dummy = true; toast('🛌 Tucked in. It snores… sort of'); Bus.emit('dummyPlaced', {}); return true;
+    case 'smoke_bomb': case 'grease_bomb': case 'sneeze_powder': case 'glue_trap': case 'noise_maker': consume(); p5Deploy(s.id); return 'close';
+    case 'pea_shooter': { s.u = (s.u || 6) - 1; if (s.u <= 0) consume(); p5Deploy('pea'); return 'close'; }
+    case 'radio': consume(); P5.radioT = 180; toast('📻 Tuned to the guard band for 3 minutes'); Bus.emit('radioOn', {}); return true;
+    case 'pouch': if (P5.sockN >= 2) { toast('Your sock already has a pouch'); return false; } consume(); P5.sockN = 2; toast('👝 Your sock now hides 2 items'); return true;
+    case 'cash_box': consume(); G.caps += 60; P5.stats.earned += 60; toast('💰 Cracked it: +60 🧢'); Audio.cheer(); Bus.emit('cashBox', {}); return true;
+    case 'care_package': toast('Give it to a gang boss: talk to them while you hold it'); return false;
+    case 'dig_tool': case 'trowel': toast('Use it on the soft wall behind the poster in your cell'); return false;
+    case 'lockpick': case 'master_pick': case 'key_copy': case 'guard_key': toast('Walk up to a locked staff door, locker or cage and press USE'); return false;
+    case 'sheet_rope': toast('Tie it to a high window (the staff room has one)'); return false;
+    case 'hall_pass': toast('Just carry it: guards let you be out of place in the daytime'); return false;
+    case 'padded_suit': case 'taped_fists': toast('Just carry it: it works from your pockets'); return false;
+  }
+  toast(T.d || 'Nothing to do with that here'); return false;
+}
+function p5Deploy(kind) {
+  const p = G.player, fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
+  const far = kind === 'pea' ? 14 : kind === 'noise_maker' || kind === 'glue_trap' ? 0.9 : 3.2;
+  let x = p.x + fx * far, z = p.z + fz * far;
+  if (kind !== 'pea') { // don't throw it through a wall
+    for (let d = far; d > 0.5; d -= 0.3) { x = p.x + fx * d; z = p.z + fz * d; if (!insideSolid(x, z, p.gy + 0.3) && sightClear(p.x, p.gy + 1.2, p.z, x, p.gy + 0.6, z)) break; }
+  }
+  const y = groundAt(x, z, p.gy + 0.8);
+  if (P5.fx.length >= 12) P5.fx.shift();
+  const F = { kind, x, z, y, t: 0 };
+  switch (kind) {
+    case 'smoke_bomb': F.life = 8; F.r = 3.6; Audio.whoosh(); toast('💨 Smoke! Guards in the cloud can\'t see for 8 s'); for (const g of Crowd.guards) if (Math.hypot(g.x - x, g.z - z) < F.r + 1) { g.knows = false; g.sus = 0; if (g.mode === 'chase' || g.mode === 'follow' || g.mode === 'frisk') { g.mode = 'search'; g.searchT = 3; } } break;
+    case 'sneeze_powder': F.life = 4; F.r = 2.6; Audio.whoosh(); for (const n of Crowd.active) if (n.lod === 0 && Math.hypot(n.x - x, n.z - z) < F.r) { n.flinchT = 4; n.sneezeT = G.simTime + 4; n.sees = false; floatText(n.x, n.gy - refGround(n.x, n.z) + 2.4, n.z, '🤧 ACHOO!', '#fff'); } break;
+    case 'grease_bomb': F.life = 14; F.r = 1.6; Audio.whoosh(); toast('🧴 Slick! Anyone running through it goes down'); break;
+    case 'glue_trap': F.life = 90; F.r = 0.7; toast('🪤 Trap set'); break;
+    case 'noise_maker': F.life = 9; F.r = 0; F.ring = 5; toast('🔔 Ticking… it rings in 5 s'); break;
+    case 'pea': F.life = 0.6; F.r = 0; noise(x, z, 16, 'pea'); Audio.click(); floatText(x, y + 1 - refGround(x, z), z, '*tink*', '#ffe14d'); toast('🎯 Tink! Guards look over there'); break;
+  }
+  P5.fx.push(F); Bus.emit('deployed', { kind, x, z });
+}
+function p5FxStep(dt) {
+  for (let i = P5.fx.length - 1; i >= 0; i--) {
+    const F = P5.fx[i]; F.t += dt;
+    if (F.kind === 'noise_maker' && F.t >= F.ring && !F.rang) { F.rang = true; noise(F.x, F.z, 22, 'alarm clock'); Audio.bell(); floatText(F.x, 1.2, F.z, '⏰ BRRRING!', '#ffe14d'); }
+    if (F.kind === 'grease_bomb') for (const n of Crowd.active) if (n.lod === 0 && n.downT <= 0 && !n.inside && Math.hypot(n.x - F.x, n.z - F.z) < F.r && (n.walkAmt > 0.3 || n.kind === 'guard' && n.mode !== 'patrol')) { n.downT = 2.2; n.lie = 0; floatText(n.x, 1.8, n.z, 'WHOA!', '#ffe14d'); Bus.emit('slipped', { n: n.id }); }
+    if (F.kind === 'grease_bomb') for (const f of G.fighters) if (!f.isPlayer && f.standing && Math.hypot(f.x - F.x, f.z - F.z) < F.r && Math.hypot(f.vx, f.vz) > 2.5) { launch(f, f.vx * 0.3, 3, f.vz * 0.3, 3); Bus.emit('slipped', { f: f.name }); }
+    if (F.kind === 'glue_trap' && !F.used) for (const n of Crowd.active) if (n.lod === 0 && !n.inside && Math.hypot(n.x - F.x, n.z - F.z) < F.r) { n.flinchT = 6; n.sees = false; F.used = true; F.life = F.t + 6; floatText(n.x, 2.2, n.z, '🪤 STUCK!', '#ffe14d'); Bus.emit('glued', { n: n.id }); break; }
+    if (F.t > F.life) P5.fx.splice(i, 1);
+  }
+}
+function p5Blind(g, p) { // guard vision blockers: smoke, sneezing, Brick's nap, Pratt's "I saw nothing"
+  if (g.sneezeT && g.sneezeT > G.simTime) return true;
+  if (g.brick && p5BrickDozing() && Math.hypot(g.x - p.x, g.z - p.z) > 1.4) return true;
+  if (g.pratt && P5.prattT > 0) return true;
+  for (const F of P5.fx) {
+    if (F.kind !== 'smoke_bomb') continue;
+    const r = F.r * Math.min(1, F.t * 3) * (F.t > F.life - 1 ? F.life - F.t : 1);
+    if (Math.hypot(g.x - F.x, g.z - F.z) < r) return true; // inside the cloud
+    const ax = p.x - g.x, az = p.z - g.z, L = ax * ax + az * az; if (L < 0.01) continue;
+    const t = clamp(((F.x - g.x) * ax + (F.z - g.z) * az) / L, 0, 1);
+    if (Math.hypot(g.x + ax * t - F.x, g.z + az * t - F.z) < r * 0.85) return true; // looking through it
+  }
+  return false;
+}
+function p5BrickDozing() { return lockPeriod(periodAt(Env.hour).id) && G.simTime > P5.brickWake; }
+
+/* ---------- clothes: the guard disguise and kitchen whites ---------- */
+function p5Wear(src, i) {
+  const arr = src === 's' ? P5.sock : P5.pockets, s = arr[i], T = IT(s.id);
+  if (P5.wear) p5Unwear(true);
+  arr[i] = null; P5.wear = T.wear; P5.worn = s; P5.disT = 0;
+  p5Changing(); p5Dress(); p5Changed();
+  toast(T.wear === 'disguise' ? '👮 You look like a guard. Keep your distance and your Heat under 2★' : '🧑‍🍳 Kitchen whites on: the Mess Hall is your office now');
+  Bus.emit('wear', { what: T.wear });
+  return true;
+}
+function p5Unwear(quiet) {
+  if (!P5.wear) return;
+  const s = P5.worn; P5.wear = null; P5.worn = null;
+  if (s) p5Give(s, null, quiet);
+  p5Changing(); p5Dress();
+  if (!quiet) toast('Back in orange');
+  Bus.emit('wear', { what: null });
+}
+function p5Changing() { // a change of clothes where nobody's looking cools you off
+  if (Crowd.guards.some((g) => g.sees) || G.simTime - P5.changeT < 60 || G.heat <= 0) return;
+  P5.changeT = G.simTime; G.heat = Math.max(0, G.heat - 1); toast('New clothes, new you: −1★ Heat');
+}
+function p5Dress() {
+  const p = G.player; if (!p || !p.rig) return;
+  const base = Object.assign({}, LOOKS[0]); if (P5.band != null) base.band = P5.band;
+  if (P5.wear === 'disguise') Object.assign(base, { suit: 0x2b3f6b, band: null, hat: 0x1d2a48, num: '' });
+  if (P5.wear === 'whites') Object.assign(base, { suit: 0xf2f2ee, band: null, chef: true });
+  const key = JSON.stringify(base); if (p.lookKey === key) return; p.lookKey = key;
+  reskin(p, base); p.name = 'YOU';
+}
+function p5Offense(off) { // called from playerOffense: clothes, passes and staff-only areas
+  const zn = Prison.zoneId, dis = P5.wear === 'disguise' && G.heat < 2;
+  if (off && dis) off = null;
+  if (off && off.id === 'late' && p5HallPass()) off = null;
+  if (!off && (zn === 'chase' || zn === 'staff') && !dis) off = { id: 'restricted', label: 'Staff only', rate: 0.45, cap: 4 };
+  if (!off && p5BigContraband()) off = { id: 'contraband', label: 'Carrying contraband', rate: 0.3, cap: 3 };
+  return off;
+}
+function p5DisguiseStep(dt) {
+  if (P5.wear !== 'disguise') return;
+  const p = G.player;
+  if (G.heat >= 2) { if (!P5.blown) { P5.blown = true; toast('😬 Your disguise is blown! Change, or run'); Bus.emit('disguiseBlown', {}); } return; }
+  P5.blown = false;
+  let close = false; for (const g of Crowd.guards) if (g.sees && Math.hypot(g.x - p.x, g.z - p.z) < 2.6 && !g.brick) close = true;
+  P5.disT = close ? P5.disT + dt : Math.max(0, P5.disT - dt * 0.5);
+  if (P5.disT > 3) { P5.disT = 0; addHeat(2 - G.heat + 0.01, 5, 'disguise'); }
+}
+function p5DmgMod(att, v) {
+  let k = 1;
+  if (att && att.isPlayer && p5Has('taped_fists')) k *= 1.2;
+  if (v && v.isPlayer && p5Has('padded_suit')) k *= 0.75;
+  return k;
+}
+
+/* ---------- frisks & getting caught: pocket contraband goes to the evidence cage (the sock is safe) ---------- */
+function p5Frisk(quiet) {
+  const found = [];
+  for (let i = 0; i < 6; i++) { const s = P5.pockets[i]; if (s && IT(s.id).c) { found.push(s); P5.pockets[i] = null; } }
+  if (P5.wear === 'disguise') { found.push(P5.worn); P5.worn = null; P5.wear = null; p5Dress(); }
+  if (!found.length) return 0;
+  const ev = P5.conts.find((c) => c.ev); if (ev) for (const s of found) ev.stock.push(s.id);
+  p5Changed();
+  G.heat = Math.max(G.heat, 2);
+  if (!quiet) toast('👮 Confiscated: ' + found.map((s) => IT(s.id).icon).join(' ') + ' (+Heat). Your sock was never checked');
+  Bus.emit('friskDone', { found: found.length, item: found[0].id });
+  return found.length;
+}
+function p5Caught() { p5Frisk(true); P5.act = null; P5.mg = null; }
+
+/* ---------- head counts at 23:00 and 03:00 ---------- */
+function p5HeadCount() {
+  if (G.scene || heatOff()) return;
+  P5.stats.checks++;
+  const p = G.player;
+  if (inOwnCell(p)) { toast('🔦 Head count. "D-7… present."'); Bus.emit('headCount', { ok: 1, how: 'here' }); return; }
+  if (P5.dummy) { toast('🔦 Head count. "D-7… present. Snoring a bit stiffly."'); Bus.emit('headCount', { ok: 1, how: 'dummy' }); return; }
+  banner('HEAD COUNT', 'D-7 is missing from the bunk!'); addHeat(3, 5, 'headcount'); Audio.whistle();
+  Bus.emit('headCount', { ok: 0 });
+}
+
+/* ---------- work shifts (08:00–12:00): 2 🧢 a loop, +6 🧢 and gang rep for the 4th, 6 paid loops a day ---------- */
+function p5WorkNow() {
+  if (periodAt(Env.hour).id !== 'work') return null;
+  const zn = Prison.zoneId; if (P5.job === 'library' ? zn !== 'library' : zn !== 'mess') return null;
+  if (P5.work.day !== G.day) P5.work = { day: G.day, loops: 0, carry: null, shelf: -1 };
+  return P5.job;
+}
+function p5WorkUse(st) {
+  const W = P5.work;
+  switch (st) {
+    case 'dirty': W.carry = 'dirty'; Audio.clang(); toast('A wobbly stack of dirty trays. To the sink (back of the kitchen)'); break;
+    case 'sink': P5.act = { type: 'wash', t: 0, dur: 1.6 }; break;
+    case 'returns': W.carry = 'books'; W.shelf = Math.floor(rng() * STATIONS.shelves.length); Audio.page(); toast('Returned books. The shelf to put them on is marked 📚'); break;
+    case 'rack': case 'shelf': {
+      W.carry = null; W.shelf = -1; W.loops++;
+      if (W.loops > 6) { toast('"That\'s plenty for today, D-7." (no more pay this shift)'); break; }
+      let pay = 2; const gang = P5.job === 'library' ? 'ledger' : 'kettle';
+      if (W.loops === 4) { pay += 6; addRep(gang, 2, 'work'); }
+      G.caps += pay; P5.stats.earned += pay; Audio.pickup();
+      floatText(G.player.x, 2.2, G.player.z, '+' + pay + ' 🧢', '#ffe14d');
+      toast(W.loops === 4 ? 'Shift bonus! +' + pay + ' 🧢 and ' + GANGS[gang].name + ' notice your hard work' : 'Loop ' + W.loops + ' done: +2 🧢');
+      Bus.emit('workLoop', { job: P5.job, loops: W.loops, pay });
+    }
+  }
+}
+function p5JobBoard() {
+  const cur = P5.job;
+  p5Deal('📋 JOB BOARD', 'Work shift: 08:00–12:00. Pay: 2 🧢 a loop, plus a bonus for the 4th.<br>Your job: <b>' + (cur === 'library' ? 'Library (shelve the returns)' : 'Kitchen (wash the trays)') + '</b>', [
+    { label: '🍽️ Kitchen job (Kettle Boys)', on: cur !== 'kitchen', fn: () => { p5SetJob('kitchen'); } },
+    { label: '📚 Library job (The Ledger)', on: cur !== 'library', fn: () => { p5SetJob('library'); } },
+    { label: 'Leave it' }
+  ]);
+}
+function p5SetJob(j) {
+  P5.job = j; P5.work.carry = null; P5.work.shelf = -1;
+  const per = SCHED.find((s) => s.id === 'work'); if (per) per.say = j === 'library' ? 'Your job: the library' : 'Your job: the kitchen (Mess Hall)';
+  WHERE_NAME.job = j === 'library' ? 'the library' : 'the kitchen (Mess Hall)';
+  toast('New job: ' + (j === 'library' ? 'the library' : 'the kitchen') + '. Starts tomorrow at 08:00'); Bus.emit('jobChanged', { job: j });
+}
+
+/* ---------- shops, gang bosses, Officer Pratt ---------- */
+function p5Price(g, price) { if (!g) return price; return repLevel(G.rep[g]) === 'Family' ? Math.max(1, Math.round(price * 0.75)) : price; }
+function p5SellPrice(id, g) { const T = IT(id); if (!T.v) return 0; return Math.max(1, Math.round(T.v * (T.c ? 1.5 : 1) * (g ? 1 : 0.5))); }
+function p5Want(g) {
+  if (P5.wantDay !== G.day) { P5.wantDay = G.day; P5.want = {}; for (const k of GANG_IDS) { const L = DEALERS[k].wants; P5.want[k] = { id: L[Math.floor(rng() * L.length)], done: false }; } }
+  return P5.want[g];
+}
+function p5Dealer(n) {
+  const g = n.dealer, lv = repLevel(G.rep[g]);
+  if (lv === 'Enemy' || lv === 'Unfriendly') { floatText(n.x, 2.6, n.z, '😠', GANGS[g].css); toast(n.boss + ': "I don\'t deal with ' + (lv === 'Enemy' ? 'enemies' : 'people I don\'t like') + '." (raise your rep with ' + GANGS[g].name + ')'); return; }
+  floatText(n.x, 2.6, n.z, DEALERS[g].line[Math.floor(rng() * 3)], GANGS[g].css);
+  p5OpenInv({ kind: 'shop', shop: g, n });
+}
+function p5Buy(shop, i) {
+  const S = shop === 'commissary' ? COMMISSARY : DEALERS[shop].stock, row = S[i]; if (!row) return;
+  const g = shop === 'commissary' ? null : shop, price = p5Price(g, row[1]);
+  if (g && (G.rep[g] || 0) < (row[2] || 0)) { toast(DEALERS[g].boss + ' only sells that to friends (Friendly rep)'); return; }
+  if (G.caps < price) { toast('Not enough bottle caps (' + price + ' 🧢)'); return; }
+  G.caps -= price; P5.stats.bought++; const w = p5Give(row[0]); Audio.pickup();
+  toast('Bought ' + IT(row[0]).icon + ' ' + IT(row[0]).name + ' for ' + price + ' 🧢' + (w === 'pockets' ? '' : ' (→ ' + w + ')'));
+  Bus.emit('bought', { id: row[0], price, shop });
+}
+function p5BuyCosmetic(i) {
+  const c = COSMETICS[i]; if (G.caps < 3) { toast('Not enough bottle caps (3 🧢)'); return; }
+  G.caps -= 3; P5.band = c[1]; p5Dress(); toast('Looking sharp: ' + c[0]); Bus.emit('bought', { id: 'band', price: 3, shop: 'commissary' });
+}
+function p5Sell(src, i, g) {
+  const arr = src === 's' ? P5.sock : P5.pockets, s = arr[i]; if (!s) return;
+  const W = p5Want(g);
+  if (W && !W.done && W.id === s.id) { const pay = IT(s.id).v * 2 + 3; arr[i] = null; G.caps += pay; P5.stats.earned += pay; W.done = true; addRep(g, 5, 'job'); toast(DEALERS[g].boss + ': "Just what I needed." +' + pay + ' 🧢, +rep'); Bus.emit('gangJob', { g, id: s.id, pay }); p5Changed(); return; }
+  if (s.id === 'care_package') { arr[i] = null; addRep(g, 10, 'gift'); toast(DEALERS[g].boss + ' loves the care package (+10 rep)'); Bus.emit('gift', { g }); p5Changed(); return; }
+  const pay = p5SellPrice(s.id, g); if (!pay) { toast('Nobody wants that'); return; }
+  arr[i] = null; G.caps += pay; P5.stats.earned += pay; Audio.pickup(); toast('Sold ' + IT(s.id).icon + ' ' + IT(s.id).name + ' for ' + pay + ' 🧢'); Bus.emit('sold', { id: s.id, pay, g }); p5Changed();
+}
+function p5Pratt() {
+  const pr = Crowd.pratt; if (!pr) return;
+  floatText(pr.x, 2.6, pr.z, '😎', '#fff');
+  if (G.heat >= 4) { toast('Pratt: "Not with the whole block watching, D-7."'); return; }
+  const stars = Math.ceil(G.heat - 0.05), cost = 8 * Math.max(1, stars);
+  p5Deal('😎 OFFICER PRATT', '"Sunglasses indoors? It\'s a lifestyle." He leans in. "What can I do for you, D-7?"', [
+    { label: 'Make my Heat go away — ' + cost + ' 🧢', on: G.heat >= 0.5 && G.caps >= cost, fn: () => { G.caps -= cost; G.heat = 0; Prison.lastSeenT = 99; for (const g of Crowd.guards) { g.knows = false; g.sus = 0; if (g.mode === 'follow' || g.mode === 'frisk') { g.mode = 'search'; g.searchT = 1; } } toast('Pratt: "I\'ll file it under \'never happened\'." Heat cleared'); Bus.emit('bribe', { what: 'heat', cost }); } },
+    { label: 'Look the other way for 2 minutes — 5 🧢', on: G.caps >= 5, fn: () => { G.caps -= 5; P5.prattT = 120; toast('Pratt studies the ceiling very closely. (He won\'t see you for 2 min)'); Bus.emit('bribe', { what: 'look', cost: 5 }); } },
+    { label: '"Nothing. Nice shades."' }
+  ]);
+}
+
+/* ---------- crafting ---------- */
+function p5CraftSpot() {
+  const p = G.player;
+  if (p5AtStash()) return 'your cell';
+  for (const n of Crowd.dealers || []) if (!n.off && Math.hypot(n.x - p.x, n.z - p.z) < 5 && (G.rep[n.dealer] || 0) > -20) return GANGS[n.dealer].name + ' hideout';
+  return null;
+}
+function p5CanCraft(r) {
+  const need = {}; for (const q of r.parts) need[q] = (need[q] || 0) + 1;
+  for (const q in need) if (p5Count(q) < need[q]) return false;
+  return true;
+}
+function p5Craft(id) {
+  const r = RECIPES.find((q) => q.id === id); if (!r) return false;
+  if (!P5.known[id]) { toast('You haven\'t worked that one out yet'); return false; }
+  if (!p5CraftSpot()) { toast('Craft in your cell, or at a gang hideout (next to a gang boss)'); return false; }
+  if (!p5CanCraft(r)) { toast('Missing parts: ' + r.parts.map((q) => IT(q).icon).join(' + ')); return false; }
+  for (const q of r.parts) p5Take(q, 1, p5AtStash());
+  const w = p5Give(id); P5.stats.crafted++; Audio.pickup();
+  toast('🔨 Crafted ' + IT(id).icon + ' ' + IT(id).name + (w === 'pockets' ? '' : ' (→ ' + w + ')'));
+  Bus.emit('crafted', { id });
+  return true;
+}
+
+/* ---------- the pockets screen (pauses the game) and the deal dialog ---------- */
+const USABLE = new Set(['sap', 'bed_dummy', 'smoke_bomb', 'grease_bomb', 'sneeze_powder', 'glue_trap', 'noise_maker', 'pea_shooter', 'radio', 'pouch', 'cash_box']);
+function p5OpenInv(other) {
+  if (G.mode !== 'play' || G.screen) return false;
+  if (P5.mg || G.scene) return false;
+  if (!other) other = p5AtStash() ? { kind: 'stash' } : P5.ground.some((g) => Math.hypot(g.x - G.player.x, g.z - G.player.z) < 1.8) ? { kind: 'ground' } : null;
+  P5.ui = { other, sel: null };
+  G.mode = 'paused'; Input.keys.clear(); Input.mouseL = Input.mouseR = false; releaseAllTouch(); Menu.stack = [];
+  if (document.pointerLockElement) document.exitPointerLock();
+  showScreen('inv'); p5RenderInv(true); Audio.click();
+  Bus.emit('invOpen', { other: other ? other.kind : null });
+  return true;
+}
+function p5CloseUI() { if (G.screen !== 'inv' && G.screen !== 'deal') return; P5.closeT = performance.now(); resumeGame(); }
+function p5Deal(title, text, opts) {
+  if (G.screen === 'inv') { G.screen = null; } else if (G.mode !== 'play' || G.screen) return;
+  G.mode = 'paused'; Input.keys.clear(); releaseAllTouch(); Menu.stack = []; if (document.pointerLockElement) document.exitPointerLock();
+  $('dealtitle').textContent = title; $('dealtext').innerHTML = text;
+  const box = $('dealbtns'); box.innerHTML = '';
+  for (const o of opts) {
+    const b = document.createElement('button'); b.className = 'mbtn' + (o.fn ? '' : ' alt'); b.textContent = o.label;
+    if (o.fn && o.on === false) b.classList.add('off');
+    b.addEventListener('click', (e) => { e.stopPropagation(); Audio.click(); if (o.fn && o.on === false) { toast('Can\'t do that right now'); return; } if (o.fn) o.fn(); p5CloseUI(); });
+    box.appendChild(b);
+  }
+  showScreen('deal'); Bus.emit('dealOpen', { title });
+}
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function p5Btn(box, html, cls, fn, title) {
+  const b = document.createElement('button'); b.className = cls; b.innerHTML = html; if (title) b.title = title;
+  b.addEventListener('click', (e) => { e.stopPropagation(); Audio.click(); fn(); });
+  box.appendChild(b); return b;
+}
+function p5RenderInv(focus) {
+  if (G.screen !== 'inv') return;
+  const U = P5.ui, O = U.other;
+  const slotBtn = (box, s, w, i) => {
+    const T = s ? IT(s.id) : null, sel = U.sel && U.sel.w === w && U.sel.i === i;
+    const b = p5Btn(box, s ? T.icon + (s.u != null && s.id !== 'hall_pass' ? '<small>' + s.u + '</small>' : '') : '', 'islot' + (s && T.c ? ' c' : '') + (sel ? ' sel' : '') + (s ? '' : ' empty'), () => { U.sel = s ? { w, i } : null; p5RenderInv(); }, s ? T.name : 'empty');
+    if (sel) b.dataset.sel = '1';
+  };
+  // pockets + sock
+  const pk = $('invpock'); pk.innerHTML = ''; P5.pockets.forEach((s, i) => slotBtn(pk, s, 'p', i));
+  const sk = $('invsock'); sk.innerHTML = ''; for (let i = 0; i < P5.sockN; i++) slotBtn(sk, P5.sock[i], 's', i);
+  const wr = $('invwear'); wr.innerHTML = '';
+  if (P5.wear) p5Btn(wr, 'Wearing ' + IT(P5.worn ? P5.worn.id : '').icon + ' <b>' + (P5.wear === 'disguise' ? 'guard disguise' : 'kitchen whites') + '</b> · take it off', 'irow', () => { p5Unwear(); p5RenderInv(); });
+  setText('invcaps', '🧢 <b>' + G.caps + '</b> bottle caps · Heat ' + (G.heat >= 1 ? '★'.repeat(Math.floor(G.heat)) : 'none'));
+  // the other side: stash, container, dropped items or a shop
+  const ob = $('invother'); ob.innerHTML = ''; let head = 'Nearby';
+  if (!O) { head = 'Nothing nearby'; ob.innerHTML = '<p class="inote">Open your pockets in your cell for the stash under your bunk. Search bins, shelves and lockers (USE) to loot them. Gang bosses and the commissary sell things.</p>'; }
+  else if (O.kind === 'stash') {
+    head = 'Stash (under your bunk)'; const g = document.createElement('div'); g.className = 'islots'; ob.appendChild(g); P5.stash.forEach((s, i) => slotBtn(g, s, 'o', i));
+    if (P5.dummy) p5Btn(ob, '🛌 Bed dummy is in your bunk · take it out', 'irow', () => { P5.dummy = false; p5Give('bed_dummy'); p5RenderInv(); });
+  } else if (O.kind === 'cont') {
+    head = O.c.name; const g = document.createElement('div'); g.className = 'islots'; ob.appendChild(g);
+    O.c.stock.forEach((id, i) => slotBtn(g, mkSlot(id), 'o', i));
+    if (!O.c.stock.length) ob.insertAdjacentHTML('beforeend', '<p class="inote">' + (O.c.ev ? 'Empty. Confiscated things end up here.' : 'Empty. Things turn up again in the morning.') + '</p>');
+  } else if (O.kind === 'ground') {
+    head = 'On the floor'; const g = document.createElement('div'); g.className = 'islots'; ob.appendChild(g);
+    O.list = P5.ground.filter((q) => Math.hypot(q.x - G.player.x, q.z - G.player.z) < 1.8); O.list.forEach((q, i) => slotBtn(g, q.s, 'o', i));
+  } else if (O.kind === 'shop') {
+    const g = O.shop === 'commissary' ? null : O.shop, S = g ? DEALERS[g].stock : COMMISSARY;
+    head = g ? DEALERS[g].boss + ' · ' + GANGS[g].name + ' (' + repLevel(G.rep[g]) + (repLevel(G.rep[g]) === 'Family' ? ', 25% off' : '') + ')' : '🛒 Commissary';
+    if (g) { const W = p5Want(g); ob.insertAdjacentHTML('beforeend', '<p class="inote">' + (W.done ? 'Job done for today. Come back tomorrow.' : '📌 Job: bring me ' + IT(W.id).icon + ' <b>' + IT(W.id).name + '</b> · pays ' + (IT(W.id).v * 2 + 3) + ' 🧢 + rep') + '<br>I buy anything (contraband pays 50% more). Craft here too.</p>'); }
+    S.forEach((row, i) => {
+      const price = p5Price(g, row[1]), lockd = g && (G.rep[g] || 0) < (row[2] || 0), poor = G.caps < price;
+      p5Btn(ob, IT(row[0]).icon + ' ' + IT(row[0]).name + (IT(row[0]).c ? ' <i>contraband</i>' : '') + '<span>' + (lockd ? '🔒 Friendly' : price + ' 🧢') + '</span>', 'irow buy' + (lockd || poor ? ' off' : ''), () => { p5Buy(O.shop, i); p5RenderInv(); }, IT(row[0]).d);
+    });
+    if (!g) COSMETICS.forEach((c, i) => { const b = p5Btn(ob, '🎀 ' + c[0] + ' <i>cosmetic</i><span>3 🧢</span>', 'irow buy' + (G.caps < 3 ? ' off' : ''), () => { p5BuyCosmetic(i); p5RenderInv(); }); b.style.borderLeft = '6px solid #' + c[1].toString(16).padStart(6, '0'); });
+  }
+  setText('invotherh', head);
+  // crafting
+  const cb = $('invcraft'); cb.innerHTML = '';
+  const spot = p5CraftSpot();
+  cb.insertAdjacentHTML('beforeend', '<p class="inote">' + (spot ? '🔨 Crafting at <b>' + spot + '</b>' : 'Craft in your cell or at a gang hideout') + '</p>');
+  const known = RECIPES.filter((r) => P5.known[r.id]);
+  for (const r of known) { const ok = p5CanCraft(r); p5Btn(cb, IT(r.id).icon + ' ' + IT(r.id).name + '<span>' + r.parts.map((q) => IT(q).icon).join('+') + '</span>', 'irow craft' + (ok && spot ? ' ok' : ' off'), () => { p5Craft(r.id); p5RenderInv(); }, IT(r.id).d); }
+  cb.insertAdjacentHTML('beforeend', '<p class="inote">' + known.length + ' / ' + RECIPES.length + ' recipes found. Hold all the parts of a recipe and it shows up here.</p>');
+  // the selection: what is it, and what can you do with it
+  const sd = $('invsel'), ac = $('invacts'); ac.innerHTML = '';
+  let s = null; if (U.sel) s = U.sel.w === 'p' ? P5.pockets[U.sel.i] : U.sel.w === 's' ? P5.sock[U.sel.i] : p5OtherSlot(U.sel.i);
+  if (!s) { U.sel = null; sd.innerHTML = '<span class="inote">Tap an item. Keys 1–6 use pocket items without opening this screen.</span>'; }
+  else {
+    const T = IT(s.id);
+    sd.innerHTML = T.icon + ' <b>' + esc(T.name) + '</b>' + (T.c ? ' <i class="cb">contraband' + (T.b ? ', bulky: guards can see it' : '') + '</i>' : T.b ? ' <i>bulky</i>' : '') + '<br><span class="inote">' + esc(T.d) + (s.u != null && s.id !== 'hall_pass' ? ' · ' + s.u + ' uses left' : '') + '</span>';
+    const act = (label, fn) => p5Btn(ac, label, 'mbtn sm', () => { fn(); if (G.screen === 'inv') p5RenderInv(); });
+    if (U.sel.w === 'p' || U.sel.w === 's') {
+      const w = U.sel.w, i = U.sel.i, arr = w === 's' ? P5.sock : P5.pockets;
+      if (T.eat || T.stam || T.buzz || T.wear || USABLE.has(s.id)) act(T.wear ? 'Wear' : T.eat || T.stam || T.buzz ? 'Eat / drink' : 'Use', () => { const r = p5UseItem(w, i); U.sel = null; if (r === 'close') p5CloseUI(); });
+      if (w === 'p' && !T.b) { const f = p5Free(P5.sock, P5.sockN); if (f >= 0) act('→ Sock (hidden)', () => { P5.sock[f] = s; P5.pockets[i] = null; U.sel = { w: 's', i: f }; p5Changed(); Bus.emit('socked', { id: s.id }); }); }
+      if (w === 's') { const f = p5Free(P5.pockets); if (f >= 0) act('→ Pockets', () => { P5.pockets[f] = s; P5.sock[i] = null; U.sel = { w: 'p', i: f }; p5Changed(); }); }
+      if (O && O.kind === 'stash') { const f = p5Free(P5.stash); if (f >= 0) act('→ Stash', () => { P5.stash[f] = s; arr[i] = null; U.sel = null; p5Changed(); Bus.emit('stashed', { id: s.id }); }); }
+      if (O && O.kind === 'cont' && O.c.stock.length < 10) act('Put it here', () => { O.c.stock.push(s.id); arr[i] = null; U.sel = null; p5Changed(); });
+      if (O && O.kind === 'shop' && O.shop !== 'commissary') {
+        const g = O.shop, W = p5Want(g);
+        if (W && !W.done && W.id === s.id) act('Give (job): +' + (T.v * 2 + 3) + ' 🧢', () => { p5Sell(w, i, g); U.sel = null; });
+        else if (s.id === 'care_package') act('Give: +10 rep', () => { p5Sell(w, i, g); U.sel = null; });
+        else if (p5SellPrice(s.id, g)) act('Sell: ' + p5SellPrice(s.id, g) + ' 🧢', () => { p5Sell(w, i, g); U.sel = null; });
+      }
+      act('Drop', () => { arr[i] = null; p5DropSlot(s); U.sel = null; p5Changed(); Bus.emit('dropped', { id: s.id }); });
+    } else act('Take', () => { p5TakeOther(U.sel.i); U.sel = null; });
+  }
+  P5.dirty = true;
+  if (focus) { const f = $('scr-inv').querySelector('button.islot:not(.empty)') || $('scr-inv').querySelector('button'); if (f && (G.lastInput === 'keyboard' || G.lastInput === 'pad')) f.focus({ preventScroll: true }); }
+  else { const f = $('scr-inv').querySelector('button[data-sel]'); if (f && (G.lastInput === 'keyboard' || G.lastInput === 'pad')) f.focus({ preventScroll: true }); }
+}
+function p5OtherSlot(i) {
+  const O = P5.ui.other; if (!O) return null;
+  if (O.kind === 'stash') return P5.stash[i];
+  if (O.kind === 'cont') return O.c.stock[i] ? mkSlot(O.c.stock[i]) : null;
+  if (O.kind === 'ground') return O.list && O.list[i] ? O.list[i].s : null;
+  return null;
+}
+function p5TakeOther(i) {
+  const O = P5.ui.other; if (!O) return;
+  const room = p5Free(P5.pockets) >= 0;
+  if (!room) { toast('Your pockets are full'); return; }
+  if (O.kind === 'stash') { const s = P5.stash[i]; if (!s) return; P5.stash[i] = null; P5.pockets[p5Free(P5.pockets)] = s; }
+  else if (O.kind === 'cont') { const id = O.c.stock[i]; if (!id) return; O.c.stock.splice(i, 1); P5.pockets[p5Free(P5.pockets)] = mkSlot(id); Bus.emit('looted', { id, from: O.c.id }); }
+  else if (O.kind === 'ground') { const q = O.list && O.list[i]; if (!q) return; P5.ground.splice(P5.ground.indexOf(q), 1); P5.pockets[p5Free(P5.pockets)] = q.s; }
+  Audio.pickup(); p5Changed();
+}
+function p5Quick(i) {
+  if (G.mode !== 'play' || G.screen || P5.mg || G.scene) return;
+  const s = P5.pockets[i]; if (!s) { toast('Pocket ' + (i + 1) + ' is empty'); return; }
+  p5UseItem('p', i);
+}
+function p5MenuKey(e) {
+  if (G.screen !== 'inv' && G.screen !== 'deal') return false;
+  const k = e.code;
+  if (k === 'KeyI' || k === 'Escape' || k === 'Backspace') { e.preventDefault(); if (!e.repeat) p5CloseUI(); return true; }
+  if (G.screen === 'inv' && (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'KeyA' || k === 'KeyD')) {
+    e.preventDefault(); const items = Array.from($('scr-inv').querySelectorAll('button')).filter((b) => b.offsetParent !== null);
+    const i = items.indexOf(document.activeElement); const n = items[(i + (k === 'ArrowLeft' || k === 'KeyA' ? -1 : 1) + items.length) % items.length]; if (n) n.focus(); return true;
+  }
+  return false;
+}
+function p5MenuAction(act) {
+  if (act === 'closeinv') p5CloseUI();
+  else if (act === 'save') { if (p5Save(false)) resumeGame(); }
+  else if (act === 'continue') p5Load();
+}
+function p5TitleRefresh() { const b = document.querySelector('#scr-title [data-act="continue"]'); if (b) { const o = p5ReadSave(); b.classList.toggle('hidden', !o); if (o) b.textContent = 'Continue (day ' + (o.data.day || 1) + ')'; } }
+
+/* ---------- saving: one versioned game-state object in localStorage ---------- */
+function p5SaveData() {
+  const p = G.player, conts = {};
+  for (const c of P5.conts) conts[c.id] = { s: c.stock.slice(), o: c.open ? 1 : 0 };
+  return {
+    day: G.day, hour: Env.hour, caps: G.caps, rep: Object.assign({}, G.rep), heat: Math.min(G.heat, 2), stats: Object.assign({}, G.stats), tdone: Tourney.doneDay || 0,
+    pos: [p.x, p.z, p.gy, p.yaw], hp: p.hp,
+    inv: { pockets: P5.pockets, sock: P5.sock, sockN: P5.sockN, stash: P5.stash, known: Object.keys(P5.known), wear: P5.wear, worn: P5.worn || null, band: P5.band, job: P5.job,
+      work: P5.work, dig: P5.dig, dummy: P5.dummy, rope: P5.rope, picked: Doors.list.filter((d) => d.picked).map((d) => d.id), conts, ground: P5.ground.map((g) => [g.s, g.x, g.z, g.y]),
+      want: P5.want, wantDay: P5.wantDay, morningDay: P5.morningDay, sap: !!(p.weapon && p.weapon === P5.sapW), stats: P5.stats }
+  };
+}
+function p5Save(auto) {
+  if (G.mode !== 'play' && G.mode !== 'paused') return false;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: SAVE_V, t: Date.now(), data: p5SaveData() })); }
+  catch (e) { if (!auto) toast('Couldn\'t save: storage is blocked'); return false; }
+  if (!auto) toast('💾 Game saved (day ' + G.day + ', ' + hhmm(Env.hour) + ')'); else toast('💾 Autosaved');
+  Bus.emit('saved', { auto: !!auto }); return true;
+}
+function migrateSave(o) { // older save shapes → the current one
+  if (!o || typeof o !== 'object') return null;
+  if (!('v' in o) || !('data' in o)) o = { v: 0, t: 0, data: o }; // v0: the bare state object, items as a flat list
+  if (o.v === 0) {
+    const d = Object.assign({}, o.data || {});
+    if (!d.inv) d.inv = { pockets: (Array.isArray(d.items) ? d.items : []).slice(0, 6).map((id) => (typeof id === 'string' ? { id, u: null } : null)) };
+    delete d.items; o = { v: 1, t: o.t || 0, data: d, migrated: 0 };
+  }
+  if (o.v !== SAVE_V) return null; // a save from a newer build: leave it alone
+  return o;
+}
+function p5ReadSave() { try { const raw = localStorage.getItem(SAVE_KEY); return raw ? migrateSave(JSON.parse(raw)) : null; } catch (e) { return null; } }
+function p5Load() {
+  const o = p5ReadSave(); if (!o) { toast('No saved game found'); return false; }
+  startGame(); p5Apply(o.data || {});
+  banner('WELCOME BACK', 'Day ' + G.day + ' · ' + hhmm(Env.hour)); Bus.emit('loaded', { day: G.day });
+  return true;
+}
+function p5Apply(d) {
+  const num = (v, lo, hi, def) => (typeof v === 'number' && isFinite(v) ? clamp(v, lo, hi) : def);
+  const slot = (s) => (s && typeof s === 'object' && ITEMS[s.id] ? { id: s.id, u: s.u == null ? null : num(s.u, 0, 99, null) } : null);
+  const fill = (a, n) => { const o = new Array(n).fill(null); if (Array.isArray(a)) for (let i = 0; i < n; i++) o[i] = slot(a[i]); return o; };
+  G.day = Math.round(num(d.day, 1, 9999, 1)); Env.hour = num(d.hour, 0, 23.99, 12.5); G.caps = Math.round(num(d.caps, 0, 99999, 20));
+  if (d.rep) for (const g of GANG_IDS) G.rep[g] = num(d.rep[g], -100, 100, 0);
+  G.heat = num(d.heat, 0, 2, 0); if (d.stats) for (const k in G.stats) if (typeof d.stats[k] === 'number') G.stats[k] = d.stats[k];
+  Tourney.doneDay = num(d.tdone, 0, 9999, 0);
+  const I = d.inv || {};
+  P5.pockets = fill(I.pockets, 6); P5.sockN = I.sockN === 2 ? 2 : 1; P5.sock = fill(I.sock, 2); P5.stash = fill(I.stash, 12);
+  P5.known = {}; if (Array.isArray(I.known)) for (const k of I.known) if (RECIPES.some((r) => r.id === k)) P5.known[k] = 1;
+  P5.band = typeof I.band === 'number' ? I.band : null; P5.job = I.job === 'library' ? 'library' : 'kitchen'; p5SetJobQuiet(P5.job);
+  if (I.work && typeof I.work === 'object') P5.work = { day: num(I.work.day, -1, 9999, -1), loops: num(I.work.loops, 0, 99, 0), carry: ['dirty', 'clean', 'books'].includes(I.work.carry) ? I.work.carry : null, shelf: num(I.work.shelf, -1, 99, -1) };
+  P5.dig = num(I.dig, 0, 100, 0); P5.dummy = !!I.dummy; P5.rope = !!I.rope;
+  if (Array.isArray(I.picked)) for (const id of I.picked) { const dd = Doors.byId[id]; if (dd && dd.lock) { dd.locked = null; dd.picked = true; } }
+  if (I.conts) for (const c of P5.conts) { const q = I.conts[c.id]; if (q && Array.isArray(q.s)) { c.stock = q.s.filter((id) => ITEMS[id]).slice(0, 12); c.open = !!q.o; } }
+  P5.ground = Array.isArray(I.ground) ? I.ground.filter((g) => Array.isArray(g) && slot(g[0])).slice(0, 12).map((g) => ({ s: slot(g[0]), x: num(g[1], -1e4, 1e4, 0), z: num(g[2], -1e4, 1e4, 0), y: num(g[3], -50, 50, 0) })) : [];
+  if (I.want && typeof I.want === 'object') { P5.want = I.want; P5.wantDay = num(I.wantDay, -1, 9999, -1); }
+  P5.morningDay = num(I.morningDay, -1, 9999, -1);
+  if (I.stats) for (const k in P5.stats) if (typeof I.stats[k] === 'number') P5.stats[k] = I.stats[k];
+  const ws = slot(I.worn); if (ws && IT(ws.id).wear) { P5.wear = IT(ws.id).wear; P5.worn = ws; }
+  p5WeakWall();
+  const p = G.player, pos = d.pos;
+  Prison.period = null; crowdRegoal(true); P5.lastHour = Env.hour;
+  if (Array.isArray(pos) && pos.every((v) => typeof v === 'number' && isFinite(v)) && !offIsland(pos[0], pos[1]) && !insideSolid(pos[0], pos[1], pos[2] + 0.3)) {
+    p.x = p.px = pos[0]; p.z = p.pz = pos[1]; p.gy = p.pgy = groundAt(p.x, p.z, pos[2] + 0.8); p.yaw = pos[3] || 0;
+  } else { const c = Prison.myCell; p.x = p.px = c.in[0]; p.z = p.pz = c.in[1]; p.gy = p.pgy = groundAt(p.x, p.z, 0.6); }
+  p.y = p.py = 0; p.vx = p.vz = 0; p.hp = num(d.hp, 1, p.maxHp, p.maxHp);
+  G.cam.tx = p.x; G.cam.tz = p.z; G.cam.ty = p.gy + 1.4; G.cam.yaw = p.yaw; zoneVisibility();
+  if (I.sap && P5.sapW) pickWeapon(p, P5.sapW);
+  p5Dress(); p5Changed(); P5.dirty = true;
+}
+function p5SetJobQuiet(j) { const per = SCHED.find((s) => s.id === 'work'); if (per) per.say = j === 'library' ? 'Your job: the library' : 'Your job: the kitchen (Mess Hall)'; WHERE_NAME.job = j === 'library' ? 'the library' : 'the kitchen (Mess Hall)'; }
+
+/* ---------- each morning: restock, relock, sweep up evidence, autosave ---------- */
+function p5Morning() {
+  if (P5.morningDay === G.day || G.mode !== 'play') return;
+  P5.morningDay = G.day; P5.lastHour = Env.hour;
+  for (const c of P5.conts) { if (c.ev) continue; c.open = false; for (const id of p5Roll(c)) if (c.stock.length < 8 && c.stock.filter((q) => q === id).length < c.loot.filter((l) => l[0] === id).length) c.stock.push(id); }
+  let relock = 0; for (const d of Doors.list) if (d.picked) { d.picked = false; d.hold = false; d.locked = d.lockMsg; relock++; }
+  if (P5.rope) { P5.rope = false; const ev = P5.conts.find((c) => c.ev); if (ev) ev.stock.push('sheet_rope'); toast('The morning shift found your bedsheet rope at the staff window. Confiscated!'); Bus.emit('ropeFound', {}); }
+  P5.fx.length = 0; P5.prattT = 0;
+  for (const arr of [P5.pockets, P5.sock, P5.stash]) for (let i = 0; i < arr.length; i++) if (arr[i] && arr[i].id === 'hall_pass' && arr[i].u != null && arr[i].u < G.day) arr[i] = null;
+  P5.work = { day: G.day, loops: 0, carry: null, shelf: -1 };
+  Bus.emit('p5Morning', { day: G.day, relock });
+  setTimeout(() => { if (G.mode === 'play') p5Save(true); }, 1600);
+}
+
+/* ---------- per-step ---------- */
+function p5Step(dt) {
+  if (!P5.conts.length) return;
+  const p = G.player;
+  p5ActStep(dt); p5FxStep(dt); p5DisguiseStep(dt);
+  if (P5.radioT > 0) P5.radioT -= dt; if (P5.prattT > 0) P5.prattT -= dt;
+  if (P5.buzzT > 0) { P5.buzzT -= dt; p.stamina = 100; p.winded = false; }
+  // head counts at 23:00 and 03:00
+  const h = Env.hour, h0 = P5.lastHour;
+  const dh = Math.abs(h - h0), small = Math.min(dh, 24 - dh) < 2;
+  if (G.mode === 'play' && Prison.on && small && h !== h0) for (const a of [23, 3]) if (h0 < h ? h0 < a && h >= a : h0 < a || h >= a) p5HeadCount();
+  P5.lastHour = h;
+  // gang bosses keep shop hours
+  P5.slowT = (P5.slowT || 0) - dt;
+  if (P5.slowT <= 0) {
+    P5.slowT = 0.5;
+    for (const n of Crowd.dealers || []) { const off = !dealerOpen(n.dealer) || Prison.alarm || !Prison.on; if (n.off !== off) { n.off = off; if (!off) { n.goal = n.shopGoal; n.gkey = 'shop'; crowdWarp(n); n.downT = 0; n.foe = null; } } }
+    const b = Crowd.brick; if (b && p5BrickDozing() && b.lod === 0 && !b.off && Math.hypot(b.x - p.x, b.z - p.z) < 16 && rng() < 0.35) floatText(b.x, 2.5, b.z, 'z z Z', '#9fdcff');
+  }
+}
+
+/* ---------- HUD: pocket bar, status line, mini-game ---------- */
+function p5HUD() {
+  if (!P5.conts.length) return;
+  const show = G.mode === 'play' || G.mode === 'paused';
+  if (P5.dirty || (P5.hudT = (P5.hudT || 0) + 1) % 30 === 0) {
+    P5.dirty = false;
+    let h = ''; for (let i = 0; i < 6; i++) { const s = P5.pockets[i]; h += '<span' + (s && IT(s.id).c ? ' class="c"' : '') + '>' + (s ? IT(s.id).icon : '') + '<small>' + (i + 1) + '</small></span>'; }
+    for (let i = 0; i < P5.sockN; i++) { const s = P5.sock[i]; h += '<span class="sock">' + (s ? IT(s.id).icon : '🧦') + '</span>'; }
+    h += '<span class="bag">🎒</span>';
+    setText('pockbar', h);
+  }
+  $('pockbar').classList.toggle('hidden', !show || !!G.scene && G.scene.type !== 'wake');
+  // status line
+  const bits = [], p = G.player;
+  const w = p5WorkNow();
+  if (w) { const W = P5.work; bits.push((w === 'library' ? '📚 Library shift' : '🍽️ Kitchen shift') + ' · loop ' + Math.min(W.loops, 6) + '/6' + (W.carry === 'dirty' ? ' · dirty trays → sink' : W.carry === 'clean' ? ' · clean trays → kitchen table' : W.carry === 'books' ? ' · books → the shelf marked 📚' : w === 'library' ? ' · grab returns at the desk' : ' · grab dirty trays at the counter')); }
+  if (P5.wear === 'disguise') bits.push(G.heat >= 2 ? '😬 Disguise blown' : '👮 Disguised' + (P5.disT > 0.5 ? ' · a guard is looking closely!' : ''));
+  if (P5.wear === 'whites') bits.push('🧑‍🍳 Kitchen whites');
+  if (P5.buzzT > 0) bits.push('🍵 Wired ' + Math.ceil(P5.buzzT) + 's');
+  if (P5.prattT > 0) bits.push('😎 Pratt sees nothing ' + Math.ceil(P5.prattT) + 's');
+  if (P5.radioT > 0) {
+    let best = null, bd = 45; for (const g of Crowd.guards) { if (g.off || g.inside) continue; const d = Math.hypot(g.x - p.x, g.z - p.z); if (d < bd) { bd = d; best = g; } }
+    if (best) { const a = wrapA(Math.atan2(best.x - p.x, best.z - p.z) - G.cam.yaw), arrows = ['⬆️', '↖️', '⬅️', '↙️', '⬇️', '↘️', '➡️', '↗️']; bits.push('📻 Guard ' + Math.round(bd) + ' m ' + arrows[((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8] + (best.knows ? ' — looking for you!' : '')); } else bits.push('📻 All quiet');
+  }
+  const t = bits.join('  ·  ');
+  $('p5bar').classList.toggle('hidden', !t || G.mode !== 'play'); if (t) setText('p5bar', t);
+  // timed action progress replaces the prompt
+  if (P5.act && P5.act.type !== 'climb') { const k = Math.min(1, P5.act.t / P5.act.dur), n = Math.round(k * 8); setText('prompt', (P5.act.type === 'wash' ? '🧽 Washing ' : '🔎 Searching ') + '▮'.repeat(n) + '▯'.repeat(8 - n)); $('prompt').classList.remove('hidden'); }
+  else if (P5.mg) $('prompt').classList.add('hidden');
+  // mini-game
+  const m = P5.mg, el = $('mg');
+  el.classList.toggle('hidden', !m || G.mode !== 'play');
+  if (m) {
+    const T = touchUIWanted();
+    setText('mgt', m.type === 'pick' ? '🔓 PICKING ' + (m.lock === 'hard' ? 'A HARD LOCK' : 'THE LOCK') : '⛏️ DIGGING · wall ' + Math.round(P5.dig) + '%');
+    setText('mgpins', m.type === 'pick' ? '📍'.repeat(m.pin) + '⚪'.repeat(m.pins - m.pin) + (m.miss ? '  ' + '❌'.repeat(m.miss) : '') : 'Strokes left: ' + (m.pins - m.presses));
+    setText('mgh', m.res ? (m.res === 'win' ? 'GOT IT!' : m.res === 'lose' ? 'SLIPPED!' : 'Phew. Take a breather') : (T ? 'Tap USE in the green · ✋ to stop' : 'Press E / J / Space in the green · K to stop'));
+    $('mgz').style.left = (m.z0 * 100).toFixed(1) + '%'; $('mgz').style.width = (m.w * 100).toFixed(1) + '%';
+    $('mgn').style.left = (m.u * 100).toFixed(1) + '%';
+    el.classList.toggle('good', m.flash > 0); el.classList.toggle('bad', m.flash < 0);
+  }
+}
+
+/* ---------- rendering: the new "things" share the Phase 4 instanced draw call ---------- */
+const P5T = { bag: 12, cloud: 6, puddle: 3, dummy: 1, srope: 2, patch: 1, glue: 3, clock: 2 };
+const P5T_N = Object.values(P5T).reduce((a, b) => a + b, 0);
+function p5ThingGeo(b, t) {
+  switch (t) {
+    case 'bag': b.box(0.3, 0.2, 0.22, 0xc8a878, { y: 0.1 }).box(0.12, 0.08, 0.12, 0xa8885a, { y: 0.24 }).box(0.18, 0.03, 0.02, 0x6b4a32, { y: 0.21, z: 0.07 }); break;
+    case 'cloud': for (const o of [[0, 0.5, 0, 0.6], [0.45, 0.4, 0.2, 0.45], [-0.4, 0.45, -0.2, 0.5], [0.1, 0.85, -0.3, 0.42], [-0.15, 0.3, 0.45, 0.4]]) b.sphere(o[3], 7, 5, 0xffffff, { x: o[0], y: o[1], z: o[2] }); break;
+    case 'puddle': b.cyl(1, 1, 0.02, 14, 0xffffff, { y: 0.03 }).cyl(0.55, 0.55, 0.025, 10, 0xe8e8e8, { x: 0.3, y: 0.035, z: 0.2 }); break;
+    case 'dummy': b.box(0.56, 0.26, 1.05, 0xff7a1a, { y: 0.13, z: -0.2 }).box(0.4, 0.3, 0.34, 0xf2f2ee, { y: 0.15, z: 0.52 }).box(0.42, 0.12, 0.3, 0x8a8a80, { y: 0.32, z: 0.55 }).box(0.6, 0.08, 1.2, 0xb8b0a0, { y: 0.27, z: -0.25 }); break;
+    case 'srope': for (let i = 0; i < 10; i++) b.box(0.14, 0.38, 0.06, i % 2 ? 0xf2f2ee : 0xdfe4ea, { y: -0.19 - i * 0.36, rz: (i % 2 ? 0.08 : -0.08) }).box(0.2, 0.08, 0.1, 0xc8ccd0, { y: -0.36 * (i + 1) }); break;
+    case 'patch': b.box(1.0, 1.9, 0.56, IWALL, { y: 0.95 }).box(0.84, 1.16, 0.02, 0x2b3f8a, { y: 1.15, z: -0.29 }).star(0.12, 0.26, [1, 0.85, 0.2], { y: 1.32, z: -0.305 }).box(0.6, 0.1, 0.02, 0xf2f2ee, { y: 0.76, z: -0.305 }); break;
+    case 'glue': b.box(0.6, 0.025, 0.6, 0xe8e0a0, { y: 0.015 }).box(0.08, 0.03, 0.08, 0x6b5a2a, { x: 0.15, y: 0.02, z: -0.1 }).box(0.06, 0.03, 0.06, 0x6b5a2a, { x: -0.18, y: 0.02, z: 0.14 }); break;
+    case 'clock': b.box(0.2, 0.2, 0.1, 0xd8262b, { y: 0.12 }).sphere(0.06, 6, 4, 0xffd34d, { x: 0.08, y: 0.25 }).sphere(0.06, 6, 4, 0xffd34d, { x: -0.08, y: 0.25 }).box(0.14, 0.14, 0.02, 0xf2f2ee, { y: 0.12, z: 0.055 }); break;
+  }
+}
+function p5ThingsAssign(it, s, T) { for (const k in P5T) { T['p5_' + k] = s; for (let i = 0; i < P5T[k]; i++) it[s++] = T.types.indexOf(k); } return s; }
+function p5ThingsRender(put, hiddenAt, cx, cz) {
+  const T = Things, im = T.mesh; let col = false;
+  const at = (i, x, y, z, ry, sx, sy, sz) => { T.e.set(0, ry || 0, 0); T.q.setFromEuler(T.e); T.v.set(x, y, z); T.s.set(sx || 1, sy || sx || 1, sz || sx || 1); T.m.compose(T.v, T.q, T.s); put(i, T.m); };
+  const ok = (x, z, y, r) => Math.hypot(x - cx, z - cz) < (r || 55) && !hiddenAt(x, z, y);
+  for (let i = 0; i < P5T.bag; i++) { const g = P5.ground[i]; if (g && ok(g.x, g.z, g.y)) at(T.p5_bag + i, g.x, g.y, g.z, i * 1.3); else put(T.p5_bag + i, T.zero); }
+  const kinds = { cloud: [], puddle: [], glue: [], clock: [] };
+  for (const F of P5.fx) { if (F.kind === 'smoke_bomb' || F.kind === 'sneeze_powder') kinds.cloud.push(F); else if (F.kind === 'grease_bomb') kinds.puddle.push(F); else if (F.kind === 'glue_trap') kinds.glue.push(F); else if (F.kind === 'noise_maker') kinds.clock.push(F); }
+  for (const k in kinds) for (let i = 0; i < P5T[k]; i++) {
+    const F = kinds[k][i], idx = T['p5_' + k] + i;
+    if (!F || !ok(F.x, F.z, F.y)) { put(idx, T.zero); continue; }
+    if (k === 'cloud') { const grow = Math.min(1, F.t * 3), fadeK = F.t > F.life - 1 ? Math.max(0.05, F.life - F.t) : 1, r = F.r * grow * fadeK; at(idx, F.x, F.y, F.z, F.t * 0.3, r * 0.9, r * 0.75, r * 0.9); T.c.setRGB(F.kind === 'smoke_bomb' ? 0.78 : 0.95, F.kind === 'smoke_bomb' ? 0.8 : 0.72, F.kind === 'smoke_bomb' ? 0.84 : 0.4); im.setColorAt(idx, T.c); col = true; }
+    else if (k === 'puddle') { const r = F.r * Math.min(1, F.t * 4) * (F.t > F.life - 2 ? Math.max(0.05, (F.life - F.t) / 2) : 1); at(idx, F.x, F.y, F.z, 0, r, 1, r); T.c.setRGB(0.86, 0.76, 0.3); im.setColorAt(idx, T.c); col = true; }
+    else if (k === 'clock') at(idx, F.x, F.y, F.z, F.rang ? Math.sin(F.t * 40) * 0.3 : 0);
+    else at(idx, F.x, F.y, F.z, 0);
+  }
+  const c = Prison.myCell;
+  if (P5.dummy && c && ok(c.bunk[0], c.bunk[1], 1)) at(T.p5_dummy, c.bunk[0], c.bunk[2] - 0.02, c.bunk[1] + c.side * 0.95, c.side > 0 ? 0 : Math.PI); else put(T.p5_dummy, T.zero);
+  if (P5.rope && ok(WIN_OUT[0], WIN_OUT[1], 1)) at(T.p5_srope, 330.6, 2.25, WIN_OUT[1], 0, 1, 0.62, 1); else put(T.p5_srope, T.zero);
+  if (P5.rope && ok(WIN_IN[0], WIN_IN[1], 1)) at(T.p5_srope + 1, 329.55, 2.2, WIN_IN[1], 0, 1, 0.45, 1); else put(T.p5_srope + 1, T.zero);
+  if (!P5.broken && ok(WEAK.x, WEAK.z, 1, 40)) { at(T.p5_patch, WEAK.x, 0, WEAK.z, 0); const k = 1 - P5.dig / 100 * 0.5; if (P5.patchK !== k) { P5.patchK = k; T.c.setRGB(k, k, k); im.setColorAt(T.p5_patch, T.c); col = true; } } else put(T.p5_patch, T.zero);
+  return col;
+}
+
+/* ---------- wiring ---------- */
+function p5Init() { // after the world, cells and crowd exist
+  P5.conts = p5Conts(); p5Stations(); p5InitLocks(); p5Fresh();
+}
+function wireP5Events() {
+  Bus.on('wokeUp', () => p5Morning());
+  Bus.on('period', (e) => { if (e.id === 'rollAM') p5Morning(); });
+  Bus.on('solitary', () => p5Caught());
+  Bus.on('noise', (e) => { const b = Crowd.brick; if (b && Math.hypot(b.x - e.x, b.z - e.z) < Math.max(9, e.r * 0.7) && p5BrickDozing()) { P5.brickWake = G.simTime + 25; floatText(b.x, 2.6, b.z, '❗ Huh? Wha—', '#ffe14d'); Bus.emit('brickWoke', { why: e.why }); } });
+  Bus.on('newDay', () => { const ev = P5.conts.find((c) => c.ev); if (ev && !ev.stock.includes('cash_box') && rng() < 0.5) ev.stock.push('cash_box'); });
+}
+function setupP5UI() {
+  $('pockbar').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); p5OpenInv(); });
+  const tb = $('tb-inv'); if (tb) tb.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); G.touchActive = true; Audio.unlock(); p5OpenInv(); });
+}
+function p5DebugInfo() {
+  const W = P5.work;
+  return 'pockets ' + P5.pockets.map((s) => (s ? s.id : '-')).join(',') + ' | sock ' + P5.sock.slice(0, P5.sockN).map((s) => (s ? s.id : '-')).join(',') + '\n' +
+    'caps ' + G.caps + ' recipes ' + Object.keys(P5.known).length + '/30 dig ' + Math.round(P5.dig) + '% wear ' + (P5.wear || '-') + ' job ' + P5.job + ' loops ' + W.loops + (P5.mg ? ' MG ' + P5.mg.type : '') + (P5.act ? ' act ' + P5.act.type : '') + '\n';
+}
+/* test/debug API */
+const P5API = {
+  give(id, n) { let k = 0; for (let i = 0; i < (n || 1); i++) if (ITEMS[id]) { p5Give(id, null, true); k++; } return k; },
+  take(id, n) { return p5Take(id, n || 1, true); },
+  inv() { return { pockets: P5.pockets.map((s) => (s ? s.id : null)), sock: P5.sock.slice(0, P5.sockN).map((s) => (s ? s.id : null)), stash: P5.stash.map((s) => (s ? s.id : null)), caps: G.caps, wear: P5.wear, known: Object.keys(P5.known), ground: P5.ground.map((g) => g.s.id) }; },
+  state() { return { dig: P5.dig, broken: P5.broken, dummy: P5.dummy, rope: P5.rope, job: P5.job, work: Object.assign({}, P5.work), mg: P5.mg ? { type: P5.mg.type, pin: P5.mg.pin, pins: P5.mg.pins, res: P5.mg.res } : null, act: P5.act ? P5.act.type : null, radio: P5.radioT, pratt: P5.prattT, stats: Object.assign({}, P5.stats), fx: P5.fx.map((f) => f.kind), screen: G.screen, mode: G.mode, zone: Prison.zoneId, heat: G.heat, brickDozing: p5BrickDozing(), offense: Prison.offense ? Prison.offense.id : null }; },
+  craft(id) { return p5Craft(id); },
+  use(id) { const i = P5.pockets.findIndex((s) => s && s.id === id); if (i < 0) return false; return p5UseItem('p', i); },
+  recipes() { return RECIPES.map((r) => ({ id: r.id, parts: r.parts.slice(), name: IT(r.id).name })); },
+  items() { return Object.keys(ITEMS); },
+  learnAll() { for (const r of RECIPES) P5.known[r.id] = 1; },
+  spot(name) { // world coords [x, z] of a named place
+    const c = Prison.myCell, S = STATIONS, cn = (id) => { const q = P5.conts.find((k) => k.id === id); return q ? [q.x, q.z] : null; };
+    const d = (b) => { const n = (Crowd.dealers || []).find((q) => q.dealer === b); if (!n) return null; const q = n.shopGoal.p; return [q[0] + Math.sin(q[3]) * 1.3, q[1] + Math.cos(q[3]) * 1.3]; };
+    const M = { cell: c ? [c.in[0], c.in[1]] : null, weak: [WEAK.x, WEAK.z - 0.75], chase: [WEAK.x, -183.3], hatch: [316, -184.2], staffin: [316, -186.3], staff: [318.5, -200], window: [WIN_IN[0] - 0.4, WIN_IN[1]], outside: [WIN_OUT[0], WIN_OUT[1]],
+      service: [305.6, -210], servicein: [308.4, -210], commissary: S.commissary, board: S.board, dirty: S.dirty, sink: S.sink, rack: S.rack, returns: S.returns,
+      kettle: d('kettle'), kings: d('kings'), ledger: d('ledger'), cage: [324, -190.9], cagein: [325.5, -187.6], brick: Crowd.brick ? [Crowd.brick.x, Crowd.brick.z] : null };
+    return M[name] || cn(name);
+  },
+  tp(name, gyHint) { const s = this.spot(name); if (!s) return false; const p = G.player; p.x = p.px = s[0]; p.z = p.pz = s[1]; p.gy = p.pgy = groundAt(s[0], s[1], gyHint != null ? gyHint : 1.2); p.y = p.py = 0; p.vx = p.vz = 0; G.cam.tx = p.x; G.cam.tz = p.z; G.cam.ty = p.gy + 1.4; zoneVisibility(); Prison.zoneId = currentZone(p.x, p.z).id; crowdLOD(); return true; },
+  near() { const it = nearestInteract(G.player, 2.4); return it ? (it.kind === 'p5' ? { kind: 'p5', t: it.t, label: it.label } : { kind: it.kind, label: it.d ? it.d.label : '' }) : null; },
+  interact() { return interact(G.player); },
+  mgAuto(v) { MG.auto = v; },
+  conts() { return P5.conts.map((c) => ({ id: c.id, n: c.stock.length, lock: c.lock, open: c.open })); },
+  cont(id) { const c = P5.conts.find((k) => k.id === id); return c ? { id: c.id, stock: c.stock.slice(), x: c.x, z: c.z, y: c.y, lock: c.lock, open: c.open } : null; },
+  door(label) { const d = Doors.list.find((q) => q.label === label); return d ? { locked: d.locked, lock: d.lock || null, picked: !!d.picked, open: d.open, x: d.x, z: d.z } : null; },
+  openInv(kind) { return p5OpenInv(kind ? { kind } : null); },
+  close() { p5CloseUI(); },
+  takeAll() { const O = P5.ui.other; if (!O) return 0; let k = 0; for (let i = 20; i >= 0; i--) { if (p5OtherSlot(i) && p5Free(P5.pockets) >= 0) { p5TakeOther(i); k++; } } p5RenderInv(); return k; },
+  stash(id) { const i = P5.pockets.findIndex((s) => s && s.id === id), f = p5Free(P5.stash); if (i < 0 || f < 0 || !p5AtStash()) return false; P5.stash[f] = P5.pockets[i]; P5.pockets[i] = null; p5Changed(); return true; },
+  sock(id) { const i = P5.pockets.findIndex((s) => s && s.id === id), f = p5Free(P5.sock, P5.sockN); if (i < 0 || f < 0 || IT(id).b) return false; P5.sock[f] = P5.pockets[i]; P5.pockets[i] = null; p5Changed(); return true; },
+  buy(shop, id) { const S = shop === 'commissary' ? COMMISSARY : DEALERS[shop].stock; const i = S.findIndex((r) => r[0] === id); if (i < 0) return false; const c0 = G.caps; p5Buy(shop, i); return G.caps < c0; },
+  sell(id, g) { const i = P5.pockets.findIndex((s) => s && s.id === id); if (i < 0) return false; const c0 = G.caps; p5Sell('p', i, g); return G.caps - c0; },
+  want(g) { return Object.assign({}, p5Want(g)); },
+  wear(id) { const i = P5.pockets.findIndex((s) => s && s.id === id); return i >= 0 ? p5Wear('p', i) : false; },
+  unwear() { p5Unwear(true); },
+  setJob(j) { p5SetJob(j); },
+  headCount() { p5HeadCount(); },
+  frisk() { return p5Frisk(); },
+  save() { return p5Save(false); },
+  load() { return p5Load(); },
+  readSave() { return p5ReadSave(); },
+  migrate(o) { return migrateSave(o); },
+  clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ } },
+  dealers() { return (Crowd.dealers || []).map((n) => ({ g: n.dealer, off: n.off, x: n.x, z: n.z, lod: n.lod })); },
+  setDig(v) { P5.dig = v; p5WeakWall(); },
+  fx() { return P5.fx.map((f) => ({ kind: f.kind, x: f.x, z: f.z, t: f.t })); },
+  ctx() { return { P5, Crowd, Prison, Env, Doors, Input, world, ITEMS, RECIPES, groundAt, insideSolid, currentZone, crowdLOD, sightClear, guardSees, nearestInteract, interact, inOwnCell, addHeat, Things, damageScale, MG, STATIONS, DEALERS, startFrisk, noise }; }
+};
+
+/* =====================================================================
    BOOT: build in slices so the page never freezes
    ===================================================================== */
 function layoutWorld() {
@@ -6696,6 +7940,11 @@ function layoutWorld() {
   for (const z of world.zones) { z.build(new Builder(z, 'layout', 'ext')); if (z.interior) z.interior(new Builder(z, 'layout', 'int')); }
 }
 const TIPS = [
+  'Tip: your sock hides one item from frisks. Contraband in your pockets gets confiscated.',
+  'Tip: hold all the parts of a recipe and it appears in your pockets screen (I / 🎒).',
+  'Tip: the poster in your cell hides a soft wall. A spoon and some tape would get through it.',
+  'Tip: Officer Pratt takes bribes. Look for the sunglasses on the A Block floor.',
+  'Tip: a bed dummy in your bunk fools the 23:00 and 03:00 head counts.',
   'Tip: hold punch to wind up a haymaker — it smashes straight through blocks.',
   'Tip: fill the combo meter, then press Taunt for a finisher. Holding a tray? TRAY SLAM!',
   'Tip: shove a laundry cart into a crowd. Or throw somebody into one.',
@@ -6732,10 +7981,10 @@ function boot() {
       }
       G.player = G.fighters[0]; G.inmates = G.fighters.slice(1);
       crowdInit(); crowdBuildMeshes();
-      weaponsInit(); dogInit(); thingsBuild();
+      weaponsInit(); p5WeaponsInit(); dogInit(); thingsBuild(); p5Init();
     }],
     ['Loading the punchlines…', () => { Pow.init(); Particles.init(); initHUD(); Debug.init(); }],
-    ['Wiring the controls…', () => { setupInput(); setupMenus(); wireEvents(); wireP4Events(); setupP4UI(); }],
+    ['Wiring the controls…', () => { setupInput(); setupMenus(); wireEvents(); wireP4Events(); setupP4UI(); wireP5Events(); setupP5UI(); }],
     ['Warming up…', () => {
       applyQuality(G.settings.quality === 'auto' ? pickAutoQuality() : G.settings.quality);
       applySetting('showFps');
@@ -6771,7 +8020,7 @@ function onResizeSoon() { clearTimeout(resizeT); resizeT = setTimeout(onResize, 
    PUBLIC HOOK (debugging + headless test harness)
    ===================================================================== */
 window.LOCKUP = {
-  version: VERSION, G, Bus, Input, MOVES, QUALITY, p4: P4API,
+  version: VERSION, G, Bus, Input, MOVES, QUALITY, p4: P4API, p5: P5API,
   step(n) { for (let i = 0; i < (n || 1); i++) if (G.mode === 'play') simStep(); },
   setManual(b) { G.manual = !!b; },
   renderFrame: (dt, noDraw) => { G.noDraw = !!noDraw; render(dt == null ? 1 / 60 : dt, 1); G.noDraw = false; },

@@ -1,4 +1,4 @@
-/* LOCKUP headless test harness (Phases 1–4).
+/* LOCKUP headless test harness (Phases 1–5).
    Boots the single-file game in headless Chromium with either a FAKE three.js (fast, logic-only)
    or the REAL three.js r128 (served locally in place of cdnjs) and checks:
    boot, every menu, every move, the AI fight, touch/iPad behaviour, the debug panel,
@@ -922,7 +922,7 @@ async function scenario(page) {
     const o = await open({ three: 'fake', device: dev });
     const p = o.page;
     await p.tap('#scr-title [data-act="play"]');
-    const rects = await p.$$eval('#touch .tb, #pausebtn, #fps', (els) => els.map((e) => { const r = e.getBoundingClientRect(); return { id: e.id || e.dataset.act, l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
+    const rects = await p.$$eval('#touch .tb, #pausebtn, #fps, #mapwrap, #pockbar', (els) => els.map((e) => { const r = e.getBoundingClientRect(); return { id: e.id || e.dataset.act, l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
     const W = p.viewportSize().width, H = p.viewportSize().height;
     for (const r of rects) assert(r.l >= 0 && r.t >= 0 && r.r <= W && r.b <= H, r.id + ' off screen ' + JSON.stringify(r));
     for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
@@ -1159,10 +1159,11 @@ async function scenario(page) {
     assert(rb === 8 && behind !== 'blocked', 'riot shield wrong');
     // takedown from behind
     await ev(p, (id) => { const n = LOCKUP.p4.npcAt(id), pl = LOCKUP.G.player; n.downT = 0; n.ko = false; n.hp = 60; n.x = pl.x; n.z = pl.z + 1.0; n.yaw = 0; pl.yaw = 0; LOCKUP.p4.npcAt(200).off = true; }, g);
-    const c0 = await counts(p), h0 = await ev(p, () => LOCKUP.prison.heat());
+    const c0 = await counts(p);
     await ev(p, () => LOCKUP.press('grab')); await steps(p, 20);
     const c1 = await counts(p);
     assert((c1.takedown || 0) > (c0.takedown || 0), 'no takedown from behind');
+    const h0 = await ev(p, () => { LOCKUP.G.heat = 1; return LOCKUP.prison.heat(); }); // (how many baton hits got through above depends on the dice)
     const ko = await ev(p, (id) => { const n = LOCKUP.p4.npcAt(id); n.downT = 0; n.atkT = -1; n.yaw = Math.PI * 2; const pl = LOCKUP.G.player; n.x = pl.x; n.z = pl.z + 1; n.yaw = 0; return LOCKUP.p4.hitNpc(id, 999); }, g);
     const h1 = await ev(p, () => LOCKUP.prison.heat());
     n.push('takedown ok; guard ' + ko + ', heat ' + h0.toFixed(2) + ' → ' + h1.toFixed(2));
@@ -1345,6 +1346,500 @@ async function scenario(page) {
     await ev(p, () => { LOCKUP.setQuality('low'); }); await m('tournament low');
     await ev(p, () => { LOCKUP.setQuality('high'); LOCKUP.debug('foodfight'); });
     await p.waitForTimeout(3000); await m('food fight high', 'p4-foodfight.png');
+    n.push(rows.join('; '));
+    assert(worst < 150, 'draw calls ' + worst);
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  /* ======================= Phase 5: items, crafting, money, the planning toolkit ======================= */
+  const p5Page = async (hour, opts) => { // prison running at a given hour, the player in their cell, Heat on unless asked
+    opts = opts || {};
+    const o = await open(Object.assign({ three: 'fake' }, opts.open || {})); const p = o.page;
+    await ev(p, ([h, o2]) => { LOCKUP.start(); LOCKUP.setManual(true); LOCKUP.world.finish(); if (o2.noHeat) LOCKUP.prison.noHeat(true); if (o2.passive && !LOCKUP.G.debug.passiveAI) LOCKUP.debug('passiveAI'); LOCKUP.world.setTime(h); LOCKUP.world.freeze(o2.run ? false : true); LOCKUP.prison.settle(); LOCKUP.p5.tp('cell');
+      window.__ev = []; for (const k of ['headCount', 'friskDone', 'gangJob', 'bribe', 'workLoop', 'ropeFound', 'p5Morning', 'saved', 'loaded', 'climbed', 'deployed', 'slipped', 'glued', 'mgEnd', 'searched', 'lockOpened']) LOCKUP.Bus.on(k, (d) => window.__ev.push([k, JSON.parse(JSON.stringify(d || {}, (key, v) => (v && typeof v === 'object' && v.rig ? undefined : v)))]));
+    }, [hour, { noHeat: !!opts.noHeat, passive: !!opts.passive, run: !!opts.run }]);
+    await steps(p, 5);
+    return o;
+  };
+  const evs = (p, k) => ev(p, (k) => window.__ev.filter((e) => e[0] === k).map((e) => e[1]), k);
+  const waitMg = (p) => ev(p, () => { for (let i = 0; i < 1200 && LOCKUP.p5.state().mg; i++) LOCKUP.step(1); return LOCKUP.p5.state().mg; });
+  const waitAct = (p) => ev(p, () => { for (let i = 0; i < 600 && LOCKUP.p5.state().act; i++) LOCKUP.step(1); return LOCKUP.p5.state().act; });
+  const morning = (p) => ev(p, () => { LOCKUP.G.day++; LOCKUP.Bus.emit('wokeUp', {}); LOCKUP.step(2); });
+  // walk the player along waypoints with the virtual stick (camera-relative, like a real player)
+  const walk = (p, pts) => ev(p, (pts) => {
+    const G = LOCKUP.G, V = LOCKUP.Input.virt;
+    for (const q of pts) {
+      let ok = false;
+      for (let i = 0; i < 1200; i++) { const dx = q[0] - G.player.x, dz = q[1] - G.player.z, d = Math.hypot(dx, dz); if (d < 0.35) { ok = true; break; } G.cam.yaw = Math.atan2(dx, dz); V.mx = 0; V.my = d < 1 ? 0.5 : 1; LOCKUP.step(1); }
+      V.my = 0; LOCKUP.step(3);
+      if (!ok) return { stuck: q, at: [G.player.x, G.player.z] };
+    }
+    return { ok: true, at: [G.player.x, G.player.z] };
+  }, pts);
+
+  await test('p5 items: 6 pockets, sock (bulky refused, pouch = 2), 12-slot stash only in your cell, recipes discovered, all 30 recipes craft', async (n) => {
+    const o = await p5Page(10, { noHeat: true }); const p = o.page;
+    const r = await ev(p, () => {
+      const P = LOCKUP.p5, out = {};
+      out.items = P.items().length; out.recipes = P.recipes().length;
+      P.tp('commissary'); // away from the stash: 6 pockets, then the sock, then the floor
+      for (let i = 0; i < 7; i++) P.give('soap'); P.give('sheet_rope');
+      out.pockets = P.inv().pockets.filter(Boolean).length; out.sockOk = P.inv().sock.filter(Boolean).length === 1; out.ground = P.inv().ground.length;
+      P.take('soap', 2); P.give('sheet_rope'); out.bulkySock = P.sock('sheet_rope'); P.take('sheet_rope');
+      out.sock2 = P.sock('soap'); P.give('pouch'); out.pouch = P.use('pouch'); out.sock3 = P.sock('soap'); out.sockN = P.inv().sock.filter(Boolean).length;
+      out.stashAway = P.stash('soap'); P.tp('cell'); out.stashHere = P.stash('soap');
+      // discovery: holding both parts reveals the lockpick recipe
+      const X0 = P.ctx().P5; X0.pockets.fill(null); X0.sock.fill(null); X0.stash.fill(null); P.tp('commissary');
+      out.knownBefore = P.inv().known.includes('lockpick'); P.give('wire'); P.give('gum'); out.knownAfter = P.inv().known.includes('lockpick');
+      out.craftAway = P.craft('lockpick'); P.tp('cell'); out.craftCell = P.craft('lockpick');
+      return out;
+    });
+    n.push(r.items + ' items, ' + r.recipes + ' recipes; pockets ' + r.pockets + ' + ' + r.ground + ' on the floor; sock ' + r.sockN + ' with pouch; stash in cell ' + r.stashHere + ', away ' + r.stashAway);
+    assert(r.recipes === 30, 'recipes ' + r.recipes);
+    assert(r.pockets === 6 && r.ground === 1, 'pocket overflow ' + JSON.stringify(r));
+    assert(r.sockOk && !r.sock2 && !r.bulkySock && r.pouch && r.sock3 && r.sockN === 2, 'sock ' + JSON.stringify(r));
+    assert(r.stashHere && !r.stashAway, 'stash ' + JSON.stringify(r));
+    assert(!r.knownBefore && r.knownAfter && !r.craftAway && r.craftCell, 'discovery/craft spot ' + JSON.stringify(r));
+    // every recipe: clear the pockets, give its parts, craft it in the cell
+    const bad = await ev(p, () => {
+      const P = LOCKUP.p5, X = P.ctx(), bad = [];
+      P.learnAll();
+      for (const rc of P.recipes()) {
+        X.P5.pockets.fill(null); X.P5.sock.fill(null); X.P5.stash.fill(null);
+        for (const q of rc.parts) P.give(q);
+        if (!P.craft(rc.id)) { bad.push(rc.id + ' failed'); continue; }
+        const all = X.P5.pockets.concat(X.P5.stash, X.P5.sock).filter(Boolean).map((s) => s.id);
+        if (!all.includes(rc.id)) bad.push(rc.id + ' missing'); if (all.length !== 1) bad.push(rc.id + ' left ' + all.join(','));
+      }
+      return bad;
+    });
+    assert(bad.length === 0, bad.join('; '));
+    n.push('all 30 recipes craft from exactly their parts');
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p5 containers: search by E (timed), take items, theft seen by a guard = Heat, morning restock, locked lockers', async (n) => {
+    const o = await p5Page(14); const p = o.page;
+    const r = await ev(p, () => {
+      const P = LOCKUP.p5, out = {};
+      P.tp('kbin'); P.ctx().P5.conts.find((c) => c.id === 'kbin').stock = ['gum', 'string'];
+      out.near = P.near(); P.interact(); out.act = P.state().act;
+      return out;
+    });
+    assert(r.near && r.near.t === 'cont' && r.act === 'search', 'search did not start ' + JSON.stringify(r));
+    await waitAct(p);
+    const r2 = await ev(p, () => { const P = LOCKUP.p5, out = { screen: LOCKUP.G.screen, mode: LOCKUP.G.mode }; out.took = P.takeAll(); P.close(); out.after = LOCKUP.G.mode; out.inv = P.inv().pockets.filter(Boolean); out.left = P.cont('kbin').stock.length; return out; });
+    assert(r2.screen === 'inv' && r2.mode === 'paused' && r2.took === 2 && r2.left === 0 && r2.after === 'play', 'take ' + JSON.stringify(r2));
+    // restricted container while a guard watches → Heat
+    const h = await ev(p, () => { const P = LOCKUP.p5, s = P.spot('ldesk'); P.tp('ldesk'); LOCKUP.prison.placeGuard(4, s[0], s[1] - 4, 0); LOCKUP.step(3); const h0 = LOCKUP.G.heat; P.interact(); return h0; });
+    await waitAct(p);
+    const h1 = await ev(p, () => { LOCKUP.p5.close(); LOCKUP.prison.releaseGuards(); return LOCKUP.G.heat; });
+    assert(h1 >= h + 0.5, 'theft not noticed ' + h + ' → ' + h1);
+    // morning restock
+    await morning(p);
+    const re = await ev(p, () => LOCKUP.p5.cont('kbin').stock.length);
+    assert(re > 0, 'kbin did not restock');
+    // locked locker without a tool
+    const lk = await ev(p, () => { const P = LOCKUP.p5; LOCKUP.prison.noHeat(true); P.tp('locker4'); return P.near(); });
+    assert(lk && /🔒/.test(lk.label), 'locker 4 not shown locked ' + JSON.stringify(lk));
+    n.push('searched the Mess bin (2 items), theft Heat ' + h.toFixed(2) + ' → ' + h1.toFixed(2) + ', restocked ' + re + ', locker: "' + lk.label + '"');
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p5 locks: lockpick mini-game opens basic doors, master pick the cage, slips can break picks, guard key = instant, everything relocks at 06:00', async (n) => {
+    const o = await p5Page(10, { noHeat: true }); const p = o.page;
+    const r = {};
+    // no tool: the normal locked message (names the tool)
+    Object.assign(r, await ev(p, () => { const P = LOCKUP.p5; P.tp('servicein'); LOCKUP.step(2); const c0 = LOCKUP.Bus.counts.doorLocked || 0; P.interact(); return { noTool: (LOCKUP.Bus.counts.doorLocked || 0) - c0 }; }));
+    Object.assign(r, await ev(p, () => { const P = LOCKUP.p5; P.give('lockpick'); P.mgAuto('win'); P.interact(); return { mg: P.state().mg && P.state().mg.pins }; }));
+    await waitMg(p);
+    Object.assign(r, await ev(p, () => ({ svc: LOCKUP.p5.door('Service door') })));
+    // a lockpick can't do the cage
+    Object.assign(r, await ev(p, () => { const P = LOCKUP.p5; P.tp('cage'); LOCKUP.step(2); P.interact(); return { cageMg: !!P.state().mg }; }));
+    // slipping: auto-lose a basic locker a few times, the pick eventually snaps
+    const snaps = await ev(p, () => { const P = LOCKUP.p5; P.mgAuto('lose'); let tries = 0; P.tp('locker1');
+      for (; tries < 12 && P.inv().pockets.includes('lockpick'); tries++) { P.interact(); for (let i = 0; i < 1200 && P.state().mg; i++) LOCKUP.step(1); }
+      return { tries, has: P.inv().pockets.includes('lockpick'), stillLocked: P.cont('locker1').open === false }; });
+    // master pick on the cage
+    Object.assign(r, await ev(p, () => { const P = LOCKUP.p5; P.give('master_pick'); P.mgAuto('win'); P.tp('cage'); LOCKUP.step(2); P.interact(); return { cagePins: P.state().mg && P.state().mg.pins }; }));
+    await waitMg(p);
+    Object.assign(r, await ev(p, () => ({ cage: LOCKUP.p5.door('Evidence cage') })));
+    // guard key: instant on a hard locker
+    Object.assign(r, await ev(p, () => { const P = LOCKUP.p5; P.give('guard_key'); P.tp('locker5'); P.interact(); const out = { keyMg: !!P.state().mg, l5: P.cont('locker5').open }; P.close(); return out; }));
+    await morning(p);
+    Object.assign(r, await ev(p, () => ({ relock: [LOCKUP.p5.door('Service door').locked != null, LOCKUP.p5.door('Evidence cage').locked != null, LOCKUP.p5.cont('locker5').open] })));
+    n.push(JSON.stringify({ noTool: r.noTool, pins: r.mg, svc: r.svc.picked, cageWithLockpick: r.cageMg, snaps, cagePins: r.cagePins, cage: r.cage.picked, key: r.l5, relock: r.relock }));
+    assert(r.noTool === 1, 'locked message');
+    assert(r.mg === 3 && r.svc.picked && r.svc.locked == null, 'service door pick ' + JSON.stringify(r.svc));
+    assert(!r.cageMg, 'a plain lockpick started on the hard cage lock');
+    assert(snaps.tries >= 1 && snaps.stillLocked && !snaps.has, 'slips never broke the pick ' + JSON.stringify(snaps));
+    assert(r.cagePins === 5 && r.cage.picked, 'cage ' + JSON.stringify(r.cage));
+    assert(!r.keyMg && r.l5 === true, 'guard key not instant');
+    assert(r.relock[0] && r.relock[1] && r.relock[2] === false, 'relock ' + JSON.stringify(r.relock));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p5 digging: no tool = hint, spoon digs 8% a good stroke, trowel 14%, misses scrape (noise), wall opens at 100% and the chase is walkable', async (n) => {
+    const o = await p5Page(10, { noHeat: true }); const p = o.page;
+    const r = await ev(p, () => {
+      const P = LOCKUP.p5, out = {}, run = () => { P.interact(); for (let i = 0; i < 1500 && P.state().mg; i++) LOCKUP.step(1); };
+      P.tp('weak'); out.hint = P.near().label;
+      P.give('dig_tool'); P.mgAuto('win'); run(); out.spoon = P.state().dig;
+      P.take('dig_tool'); P.give('trowel'); P.setDig(0); run(); out.trowel = P.state().dig; P.setDig(0);
+      LOCKUP.prison.noHeat(false); const c0 = LOCKUP.Bus.counts.noise || 0; P.mgAuto('lose'); run(); LOCKUP.prison.noHeat(true); out.noise = (LOCKUP.Bus.counts.noise || 0) - c0; out.afterMiss = P.state().dig;
+      P.mgAuto('win'); for (let k = 0; k < 6 && !P.state().broken; k++) run(); out.broken = P.state().broken;
+      return out;
+    });
+    const w = await walk(p, [await ev(p, () => LOCKUP.p5.spot('chase')), [290, -183.4]]);
+    const z = await ev(p, () => LOCKUP.p5.state().zone);
+    n.push('hint "' + r.hint + '"; spoon ' + r.spoon + '%/go, trowel +' + r.trowel + '%/go, misses made ' + r.noise + ' noises; through: ' + r.broken + ', walked into the ' + z);
+    assert(/digging tool/.test(r.hint), 'hint');
+    assert(r.spoon === 48 && r.trowel === 84, 'dig rates ' + JSON.stringify(r));
+    assert(r.noise > 0, 'misses made no noise');
+    assert(r.broken && w.ok && z === 'chase', 'could not get through ' + JSON.stringify(w));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p5 disguises + frisks: guard outfit beats "staff only", blown by a close guard; kitchen whites; clothes change −1★; frisk takes pocket contraband to the evidence cage, the sock is safe', async (n) => {
+    const o = await p5Page(14); const p = o.page;
+    const r = await ev(p, () => {
+      const P = LOCKUP.p5, out = {};
+      P.tp('staff'); LOCKUP.prison.placeGuard(4, 318.5, -196, Math.PI); LOCKUP.step(20);
+      out.offPlain = P.state().offense;
+      P.give('disguise'); out.wore = P.wear('disguise'); LOCKUP.step(20); out.offDis = P.state().offense;
+      // stand right next to a watching guard: blown after ~3 s
+      LOCKUP.prison.placeGuard(4, 318.5, -198.4, Math.PI); for (let i = 0; i < 60 * 5; i++) LOCKUP.step(1);
+      out.heatBlown = LOCKUP.G.heat; out.offBlown = P.state().offense;
+      LOCKUP.prison.releaseGuards(); LOCKUP.prison.setHeat(0); P.unwear(); P.take('disguise');
+      // kitchen whites at work hours in the mess
+      LOCKUP.world.setTime(15); P.tp('rack'); LOCKUP.step(10); out.offMess = P.state().offense;
+      P.give('kitchen_whites'); P.wear('kitchen_whites'); LOCKUP.step(10); out.offWhites = P.state().offense; P.unwear();
+      return out;
+    });
+    // clothes change: −1★ when nobody is looking
+    const ch = await ev(p, () => { const P = LOCKUP.p5; P.tp('cell'); LOCKUP.prison.setHeat(1.5); P.ctx().P5.changeT = -999; P.give('kitchen_whites'); P.wear('kitchen_whites'); LOCKUP.step(2); const h = LOCKUP.G.heat; P.unwear(); return h; });
+    // frisk: wire in the pockets, lockpick in the sock, disguise on
+    const f = await ev(p, () => { const P = LOCKUP.p5, X = P.ctx(); X.P5.pockets.fill(null); X.P5.sock.fill(null); P.give('wire'); P.give('lockpick'); P.sock('lockpick'); P.give('disguise'); P.wear('disguise'); const k = P.frisk(); return { k, inv: P.inv(), ev: P.cont('evidence').stock, heat: LOCKUP.G.heat }; });
+    n.push('staff room: plain "' + r.offPlain + '", disguised "' + r.offDis + '", next to a guard → Heat ' + r.heatBlown.toFixed(1) + '; mess at 15:00 "' + r.offMess + '", whites "' + r.offWhites + '"; change 1.5★ → ' + ch.toFixed(1) + '; frisk took ' + f.k + ', sock kept ' + f.inv.sock.filter(Boolean));
+    assert(r.offPlain && r.wore && r.offDis === null, 'disguise ' + JSON.stringify(r));
+    assert(r.heatBlown >= 2, 'disguise never blown ' + JSON.stringify(r));
+    assert(r.offMess && r.offWhites === null, 'whites ' + JSON.stringify(r));
+    assert(Math.abs(ch - 0.5) < 0.05, 'clothes change ' + ch);
+    assert(f.k === 2 && f.inv.sock.includes('lockpick') && !f.inv.pockets.includes('wire') && !f.inv.wear && f.ev.includes('wire') && f.ev.includes('disguise') && f.heat >= 2, 'frisk ' + JSON.stringify(f));
+    // a real frisk scene ends in p5Frisk too (contraband → evidence)
+    const fr = await ev(p, () => { const P = LOCKUP.p5, X = P.ctx(); LOCKUP.prison.setHeat(0); X.P5.pockets.fill(null); P.give('file'); P.tp('commissary'); const g = X.Crowd.guards[4]; LOCKUP.prison.placeGuard(4, LOCKUP.G.player.x, LOCKUP.G.player.z + 1.5, Math.PI); X.startFrisk(g); for (let i = 0; i < 60 * 12 && LOCKUP.prison.scene(); i++) LOCKUP.step(1); LOCKUP.prison.releaseGuards(); return { has: P.inv().pockets.includes('file'), ev: P.cont('evidence').stock.filter((q) => q === 'file').length }; });
+    assert(!fr.has && fr.ev === 1, 'frisk scene ' + JSON.stringify(fr));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p5 money: commissary hours, buy, dealers (hours, rep gates, Family discount), sell, daily gang job, Pratt bribes (Heat / look away), work shift loops + 4th-loop bonus, job board', async (n) => {
+    const o = await p5Page(10, { noHeat: true }); const p = o.page;
+    const clickDeal = (i) => ev(p, (i) => { const b = document.querySelectorAll('#dealbtns button')[i]; b.click(); return LOCKUP.G.mode; }, i);
+    const r = await ev(p, () => {
+      const P = LOCKUP.p5, G = LOCKUP.G, out = {};
+      G.caps = 100;
+      P.tp('commissary'); P.interact(); out.closedScreen = G.screen;
+      LOCKUP.world.setTime(13); LOCKUP.step(2); P.interact(); out.openScreen = G.screen; P.close();
+      out.buy = P.buy('commissary', 'soap'); out.caps1 = G.caps;
+      // King Dez: open 13–18, wire needs Friendly (20 rep)
+      LOCKUP.step(90); out.dealers = P.dealers().filter((d) => !d.off).map((d) => d.g);
+      G.rep.kings = 0; out.wireLow = P.buy('kings', 'wire'); G.rep.kings = 25; out.wireOk = P.buy('kings', 'wire');
+      G.rep.kings = 80; const c0 = G.caps; P.buy('kings', 'file'); out.familyPrice = c0 - G.caps;
+      out.sell = P.sell('wire', 'kings'); out.sellComm = P.sell('soap', null);
+      const W = P.want('kings'); P.give(W.id); out.job = P.sell(W.id, 'kings'); out.jobRep = G.rep.kings;
+      return out;
+    });
+    n.push('commissary closed → ' + r.closedScreen + ', 13:00 → ' + r.openScreen + '; dealers open ' + r.dealers.join(',') + '; wire @0 rep ' + r.wireLow + ', @25 ' + r.wireOk + '; Family file ' + r.familyPrice + ' 🧢 (list 10); sold wire ' + r.sell + ', gang job +' + r.job);
+    assert(r.closedScreen !== 'inv' && r.openScreen === 'inv' && r.buy, 'commissary ' + JSON.stringify(r));
+    assert(r.dealers.includes('kings'), 'King Dez not open at 13:00');
+    assert(!r.wireLow && r.wireOk && r.familyPrice === 8, 'rep gates ' + JSON.stringify(r));
+    assert(r.sell === 5 && r.sellComm === 1 && r.job > 0, 'selling ' + JSON.stringify(r));
+    // dealers walk up and trade in person (E)
+    const d = await ev(p, () => { const P = LOCKUP.p5; P.tp('kings'); LOCKUP.step(30); const nr = P.near(); P.interact(); const s = LOCKUP.G.screen; P.close(); LOCKUP.G.rep.ledger = -60; LOCKUP.world.setTime(14); P.tp('ledger'); LOCKUP.step(30); P.interact(); const s2 = LOCKUP.G.screen; LOCKUP.G.rep.ledger = 0; return { nr: nr && nr.label, s, s2 }; });
+    assert(d.s === 'inv' && d.s2 !== 'inv', 'dealer in person ' + JSON.stringify(d));
+    // Pratt
+    const pr = await ev(p, () => { const P = LOCKUP.p5, X = P.ctx(), pr = X.Crowd.pratt; LOCKUP.prison.noHeat(false); LOCKUP.prison.setHeat(2.5); LOCKUP.G.caps = 50; const i = X.Crowd.guards.indexOf(pr); LOCKUP.prison.placeGuard(i, LOCKUP.G.player.x + 1.2, LOCKUP.G.player.z, -Math.PI / 2); LOCKUP.step(2); const nr = P.near(); P.interact(); return { nr: nr && nr.t, screen: LOCKUP.G.screen }; });
+    assert(pr.nr === 'pratt' && pr.screen === 'deal', 'Pratt ' + JSON.stringify(pr));
+    await clickDeal(0);
+    const pr2 = await ev(p, () => ({ heat: LOCKUP.G.heat, caps: LOCKUP.G.caps }));
+    await ev(p, () => { LOCKUP.p5.interact(); }); await clickDeal(1);
+    const pr3 = await ev(p, () => ({ caps: LOCKUP.G.caps, t: LOCKUP.p5.state().pratt }));
+    assert(pr2.heat === 0 && pr2.caps === 26 && pr3.caps === 21 && pr3.t > 100, 'bribes ' + JSON.stringify([pr2, pr3]));
+    // work shift: kitchen, 08:00
+    const wk = await ev(p, () => {
+      const P = LOCKUP.p5; LOCKUP.prison.releaseGuards(); LOCKUP.prison.noHeat(true); LOCKUP.world.setTime(8.5); LOCKUP.G.caps = 0; const pays = [];
+      for (let k = 0; k < 7; k++) { P.tp('dirty'); LOCKUP.step(2); P.interact(); P.tp('sink'); LOCKUP.step(2); P.interact(); for (let i = 0; i < 200 && P.state().act; i++) LOCKUP.step(1); P.tp('rack'); LOCKUP.step(2); const c = LOCKUP.G.caps; P.interact(); pays.push(LOCKUP.G.caps - c); }
+      return { pays, rep: LOCKUP.G.rep.kettle };
+    });
+    // job board → library
+    await ev(p, () => { LOCKUP.p5.tp('board'); LOCKUP.step(2); LOCKUP.p5.interact(); });
+    await clickDeal(1);
+    const lib = await ev(p, () => { const P = LOCKUP.p5; LOCKUP.G.day++; LOCKUP.step(2); P.tp('returns'); LOCKUP.step(2); P.interact(); const X = P.ctx(), sh = X.STATIONS.shelves[X.P5.work.shelf]; LOCKUP.G.player.x = sh[0]; LOCKUP.G.player.z = sh[1]; LOCKUP.step(2); const c = LOCKUP.G.caps; P.interact(); return { job: P.state().job, pay: LOCKUP.G.caps - c }; });
+    n.push('Pratt: clear 3★ for 24 🧢, look away 5 🧢; kitchen loop pay ' + wk.pays.join(',') + '; library job pay ' + lib.pay);
+    assert(wk.pays.join(',') === '2,2,2,8,2,2,0', 'work pay ' + wk.pays);
+    assert(lib.job === 'library' && lib.pay === 2, 'library ' + JSON.stringify(lib));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p5 night: head counts at 23:00 + 03:00 (missing = +3★, the bed dummy covers), Officer Brick dozes (noise wakes him), bedsheet rope out the window and back, rope found in the morning', async (n) => {
+    const o = await p5Page(22.9, { run: true }); const p = o.page;
+    // missing at 23:00
+    await ev(p, () => { LOCKUP.p5.tp('chase'); for (let i = 0; i < 60 * 6; i++) LOCKUP.step(1); });
+    const hc1 = await evs(p, 'headCount'); const h1 = await ev(p, () => LOCKUP.G.heat);
+    // dummy for 03:00
+    await ev(p, () => { const P = LOCKUP.p5; LOCKUP.prison.setHeat(0); LOCKUP.world.setTime(2.9); P.tp('cell'); P.give('bed_dummy'); P.use('bed_dummy'); P.tp('chase'); for (let i = 0; i < 60 * 6; i++) LOCKUP.step(1); });
+    const hc2 = await evs(p, 'headCount'); const h2 = await ev(p, () => LOCKUP.G.heat);
+    n.push('23:00 away ' + JSON.stringify(hc1) + ' → Heat ' + h1.toFixed(1) + '; 03:00 with dummy ' + JSON.stringify(hc2.slice(-1)) + ' Heat ' + h2.toFixed(1));
+    assert(hc1.length === 1 && hc1[0].ok === 0 && h1 >= 2.5, 'missing head count');
+    assert(hc2.length === 2 && hc2[1].how === 'dummy' && h2 < 0.5, 'dummy head count');
+    // Brick: dozing at night, 3 m in front of him he still can't see; a noise wakes him
+    const b = await ev(p, () => {
+      const P = LOCKUP.p5, X = P.ctx(), B = X.Crowd.brick, G = LOCKUP.G; LOCKUP.prison.setHeat(0); LOCKUP.world.freeze(true);
+      const fx = Math.sin(B.yaw), fz = Math.cos(B.yaw), q = { x: B.x + fx * 3, z: B.z + fz * 3, gy: B.gy };
+      const out = { dozing: P.state().brickDozing, sees: X.guardSees(B, q) };
+      X.noise(q.x, q.z, 12, 'test'); out.woke = !P.state().brickDozing; out.seesAwake = X.guardSees(B, q); return out;
+    });
+    n.push('Brick ' + JSON.stringify(b));
+    assert(b.dozing && !b.sees && b.woke && b.seesAwake, 'Brick ' + JSON.stringify(b));
+    // rope: tie, climb out, climb back in
+    const rp = await ev(p, () => { const P = LOCKUP.p5; P.ctx().P5.brickWake = 0; P.give('sheet_rope'); P.tp('window'); LOCKUP.step(2); const nr = P.near().t; P.interact(); return { nr, rope: P.state().rope }; });
+    await ev(p, () => LOCKUP.p5.interact()); await ev(p, () => document.querySelectorAll('#dealbtns button')[0].click());
+    await waitAct(p);
+    const out = await ev(p, () => ({ z: LOCKUP.p5.state().zone, x: LOCKUP.G.player.x }));
+    await ev(p, () => LOCKUP.p5.interact()); await waitAct(p);
+    const back = await ev(p, () => ({ z: LOCKUP.p5.state().zone, x: LOCKUP.G.player.x }));
+    await morning(p);
+    const found = await ev(p, () => ({ rope: LOCKUP.p5.state().rope, ev: LOCKUP.p5.cont('evidence').stock.includes('sheet_rope') }));
+    n.push('rope ' + JSON.stringify({ rp, out, back, found }));
+    assert(rp.nr === 'window' && rp.rope, 'rope tie');
+    assert(out.x > 331 && back.x < 329 && back.z === 'staff', 'climb ' + JSON.stringify([out, back]));
+    assert(!found.rope && found.ev, 'rope not found in the morning');
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p5 gadgets: smoke blinds guards, sneeze powder, grease slips, glue trap, noise maker, pea shooter, radio, snacks, coffee, sock sap from the cage', async (n) => {
+    const o = await p5Page(14, { passive: true }); const p = o.page;
+    const r = await ev(p, () => {
+      const P = LOCKUP.p5, X = P.ctx(), G = LOCKUP.G, out = {}, Y = LOCKUP.world.yard();
+      LOCKUP.test.placeAbs(0, Y.x, Y.z); G.player.yaw = 0; G.cam.yaw = 0;
+      const gi = 4, g = X.Crowd.guards[gi]; LOCKUP.prison.placeGuard(gi, Y.x, Y.z + 7, Math.PI); LOCKUP.step(2);
+      const pq = { x: G.player.x, z: G.player.z, gy: G.player.gy };
+      out.seeBefore = X.guardSees(g, pq);
+      P.give('smoke_bomb'); P.use('smoke_bomb'); LOCKUP.step(30); out.seeSmoke = X.guardSees(g, pq);
+      for (let i = 0; i < 60 * 10; i++) LOCKUP.step(1); out.seeAfter = X.guardSees(g, pq);
+      LOCKUP.prison.placeGuard(gi, Y.x, Y.z + 2.5, Math.PI); P.give('sneeze_powder'); P.use('sneeze_powder'); LOCKUP.step(2); out.sneeze = X.guardSees(g, pq);
+      const c0 = LOCKUP.Bus.counts.noise || 0;
+      P.give('glue_trap'); P.use('glue_trap'); P.give('grease_bomb'); P.use('grease_bomb'); P.give('noise_maker'); P.use('noise_maker'); P.give('pea_shooter'); P.use('pea_shooter');
+      out.fx = P.fx().map((f) => f.kind); for (let i = 0; i < 60 * 6; i++) LOCKUP.step(1); out.noises = (LOCKUP.Bus.counts.noise || 0) - c0;
+      P.give('radio'); P.use('radio'); out.radio = P.state().radio;
+      G.player.hp = 50; P.give('sandwich'); P.use('sandwich'); out.hp = G.player.hp;
+      G.player.stamina = 10; P.give('espresso'); P.use('espresso'); LOCKUP.step(2); out.stam = G.player.stamina;
+      P.give('sap'); out.sap = P.use('sap'); out.weapon = G.player.weapon && G.player.weapon.type;
+      return out;
+    });
+    // walk an inmate across the grease and a guard onto the glue
+    const s = await ev(p, () => {
+      const P = LOCKUP.p5, X = P.ctx(), G = LOCKUP.G, gr = P.fx().find((f) => f.kind === 'grease_bomb'), gl = P.fx().find((f) => f.kind === 'glue_trap');
+      const g = X.Crowd.guards[4]; LOCKUP.prison.placeGuard(4, gl.x, gl.z, 0); LOCKUP.step(2);
+      const nn = X.Crowd.inmates.find((q) => q.lod === 0 && !q.dealer); if (nn) { nn.x = nn.px = gr.x; nn.z = nn.pz = gr.z; nn.walkAmt = 1; nn.downT = 0; } LOCKUP.step(2);
+      return { glued: g.flinchT > 0 || (LOCKUP.Bus.counts.glued || 0) > 0, slipped: (LOCKUP.Bus.counts.slipped || 0) > 0 };
+    });
+    n.push(JSON.stringify(Object.assign(r, s)));
+    assert(r.seeBefore && !r.seeSmoke && r.seeAfter, 'smoke ' + JSON.stringify(r));
+    assert(!r.sneeze, 'sneeze');
+    assert(['glue_trap', 'grease_bomb', 'noise_maker', 'pea'].every((k) => r.fx.includes(k)), 'fx ' + r.fx);
+    assert(r.noises >= 2, 'noise maker / pea made no noise');
+    assert(r.radio > 170 && r.hp > 50 && r.stam === 100, 'consumables');
+    assert(r.sap === 'close' && r.weapon === 'sap', 'sap');
+    assert(s.glued && s.slipped, 'glue/grease ' + JSON.stringify(s));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p5 save/load: Continue appears on the title, restores pockets/stash/caps/day/dig/rope/doors/containers; autosave each morning; v0 save migrates; newer/corrupt saves are ignored', async (n) => {
+    let o = await p5Page(10, { noHeat: true }); let p = o.page;
+    const saved = await ev(p, () => {
+      const P = LOCKUP.p5, G = LOCKUP.G; P.clearSave();
+      P.give('master_pick'); P.give('soap'); P.sock('soap'); P.give('chips'); P.stash('chips'); G.caps = 77; P.setDig(40); P.learnAll();
+      const X = P.ctx(); X.P5.rope = true; X.Doors.list.find((d) => d.label === 'Service door').picked = true; X.Doors.list.find((d) => d.label === 'Service door').locked = null;
+      P.ctx().P5.conts.find((c) => c.id === 'kbin').stock = ['gum']; G.rep.kings = 33;
+      const ok = P.save(); return { ok, inv: P.inv(), day: G.day };
+    });
+    assert(saved.ok, 'save failed');
+    // reload the page (same browser context = same localStorage)
+    await p.reload(); await p.waitForFunction(() => window.LOCKUP && LOCKUP.G.mode === 'title');
+    const cont = await ev(p, () => { const b = document.querySelector('#scr-title [data-act="continue"]'); return { hidden: b.classList.contains('hidden'), text: b.textContent }; });
+    await p.click('#scr-title [data-act="continue"]');
+    await ev(p, () => { LOCKUP.setManual(true); LOCKUP.step(5); });
+    const back = await ev(p, () => { const P = LOCKUP.p5, G = LOCKUP.G; return { mode: G.mode, inv: P.inv(), caps: G.caps, dig: P.state().dig, rope: P.state().rope, svc: P.door('Service door').locked, kbin: P.cont('kbin').stock, rep: G.rep.kings, day: G.day }; });
+    n.push('Continue button "' + cont.text + '"; restored ' + JSON.stringify({ pockets: back.inv.pockets.filter(Boolean), sock: back.inv.sock.filter(Boolean), stash: back.inv.stash.filter(Boolean), caps: back.caps, dig: back.dig, rope: back.rope, rep: back.rep }));
+    assert(!cont.hidden && /Continue/.test(cont.text), 'continue button ' + JSON.stringify(cont));
+    assert(back.mode === 'play' && back.inv.pockets.includes('master_pick') && back.inv.sock.includes('soap') && back.inv.stash.includes('chips'), 'inventory ' + JSON.stringify(back.inv));
+    assert(back.caps === 77 && back.dig === 40 && back.rope && back.svc == null && back.kbin.join() === 'gum' && back.rep === 33 && back.inv.known.length === 30, 'state ' + JSON.stringify(back));
+    // autosave after the morning
+    await ev(p, () => LOCKUP.p5.clearSave()); await morning(p); await p.waitForTimeout(2200);
+    const auto = await ev(p, () => !!LOCKUP.p5.readSave());
+    assert(auto, 'no autosave after morning');
+    // migration + bad saves
+    const m = await ev(p, () => {
+      const P = LOCKUP.p5, out = {};
+      const v0 = P.migrate({ day: 3, caps: 12, items: ['wire', 'gum', 'nope'] }); out.v0 = v0 && v0.v === 1 && v0.data.inv.pockets.map((s) => s && s.id);
+      out.newer = P.migrate({ v: 99, t: 0, data: {} });
+      localStorage.setItem('lockup.save', '{oops'); out.corrupt = P.readSave();
+      localStorage.setItem('lockup.save', JSON.stringify({ day: 4, caps: 9, items: ['file'] })); out.loadV0 = P.load(); out.day = LOCKUP.G.day; out.caps = LOCKUP.G.caps; out.pk = P.inv().pockets.filter(Boolean);
+      localStorage.setItem('lockup.save', JSON.stringify({ v: 1, data: { caps: 'lots', day: -5, inv: { pockets: [{ id: 'x' }, { id: 'soap', u: 'q' }] } } })); out.loadJunk = P.load(); out.junk = [LOCKUP.G.caps, LOCKUP.G.day, P.inv().pockets.filter(Boolean).join()];
+      P.clearSave(); return out;
+    });
+    n.push('v0 → ' + JSON.stringify(m.v0) + '; newer ' + m.newer + '; corrupt ' + m.corrupt + '; junk save → ' + JSON.stringify(m.junk));
+    assert(m.v0 && m.v0[0] === 'wire' && !m.newer && !m.corrupt, 'migrate ' + JSON.stringify(m));
+    assert(m.loadV0 && m.day === 4 && m.caps === 9 && m.pk.includes('file'), 'v0 load ' + JSON.stringify(m));
+    assert(m.loadJunk && m.junk[0] === 20 && m.junk[1] === 1, 'junk not sanitised ' + JSON.stringify(m.junk));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p5 UI: I/Tab opens pockets (pauses), Esc closes, keys 1–6 quick-use, pause-menu Save, touch 🎒 button, gamepad D-pad down', async (n) => {
+    const o = await p5Page(10, { noHeat: true, open: { init: () => { window.__pad = { connected: true, id: 'test pad', index: 0, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }; navigator.getGamepads = () => [window.__pad]; } } }); const p = o.page;
+    const r = {};
+    await p.keyboard.press('KeyI'); r.i = await ev(p, () => [LOCKUP.G.screen, LOCKUP.G.mode]);
+    r.slots = await p.$$eval('#scr-inv button.islot', (b) => b.length);
+    await p.keyboard.press('Escape'); r.esc = await ev(p, () => [LOCKUP.G.screen, LOCKUP.G.mode]);
+    await p.waitForTimeout(200); await p.keyboard.press('Tab'); r.tab = await ev(p, () => LOCKUP.G.screen); await p.keyboard.press('KeyI'); r.tabClose = await ev(p, () => LOCKUP.G.mode);
+    await ev(p, () => { LOCKUP.p5.ctx().P5.pockets.fill(null); LOCKUP.p5.give('sandwich'); LOCKUP.G.player.hp = 40; });
+    await p.keyboard.press('Digit1'); r.quick = await ev(p, () => LOCKUP.G.player.hp);
+    // pause menu → Save game
+    await ev(p, () => LOCKUP.p5.clearSave()); await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+    r.pauseSave = await p.$eval('#scr-pause [data-act="save"]', (b) => !b.classList.contains('hidden'));
+    await p.click('#scr-pause [data-act="save"]'); r.saved = await ev(p, () => [!!LOCKUP.p5.readSave(), LOCKUP.G.mode]);
+    // pad: D-pad down
+    await ev(p, () => { window.__pad.buttons[13] = { pressed: true, value: 1 }; }); await p.waitForTimeout(250); r.pad = await ev(p, () => LOCKUP.G.screen);
+    await ev(p, () => { window.__pad.buttons[13] = { pressed: false, value: 0 }; LOCKUP.p5.close(); });
+    n.push(JSON.stringify(r));
+    assert(r.i[0] === 'inv' && r.i[1] === 'paused' && r.slots >= 7, 'I key ' + JSON.stringify(r));
+    assert(r.esc[0] == null && r.esc[1] === 'play', 'Esc');
+    assert(r.tab === 'inv' && r.tabClose === 'play', 'Tab');
+    assert(r.quick > 40, 'quick use');
+    assert(r.pauseSave && r.saved[0] && r.saved[1] === 'play', 'pause save ' + JSON.stringify(r.saved));
+    assert(r.pad === 'inv', 'pad D-pad down');
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+    // touch: the 🎒 button
+    const dev = devices['iPad Pro 11'] || devices['iPad (gen 7)'];
+    const t = await open({ three: 'fake', device: dev }); const tp = t.page;
+    await tp.tap('#scr-title [data-act="play"]'); await tp.waitForTimeout(300);
+    const vis = await tp.$eval('#tb-inv', (b) => getComputedStyle(b).display !== 'none');
+    await tp.tap('#tb-inv'); const ts = await ev(tp, () => LOCKUP.G.screen);
+    n.push('iPad 🎒 visible ' + vis + ' → ' + ts);
+    assert(vis && ts === 'inv', 'touch pockets button');
+    assert(t.errors.length === 0, t.errors.join('; '));
+    await close(t);
+  });
+
+  await test('p5 HEIST: plan it with your own tools — craft, bed dummy, dig through, chase, pick the hatch, slip past dozing Brick, master-pick the cage, crack the cash box, home before anyone knows (Heat 0)', async (n) => {
+    const o = await p5Page(22.4, { run: true }); const p = o.page;
+    const log = [];
+    const at = async (what) => { const s = await ev(p, () => ({ h: LOCKUP.world.env().hour, heat: LOCKUP.G.heat, z: LOCKUP.p5.state().zone, caps: LOCKUP.G.caps })); log.push(what + ' ' + s.h.toFixed(2) + 'h ' + s.z + ' ★' + s.heat.toFixed(1)); return s; };
+    // shopping list from containers/shops in earlier days, here handed over
+    const prep = await ev(p, () => { const P = LOCKUP.p5; P.ctx().P5.pockets.fill(null); for (const id of ['spoon', 'tape', 'wire', 'gum', 'file', 'pillow']) P.give(id); P.ctx().P5.stash[0] = { id: 'jumpsuit', u: null }; P.ctx().P5.stash[1] = { id: 'mop_head', u: null }; P.ctx().P5.changed && 0; P.give('chips'); P.take('chips'); return P.inv().known; });
+    const crafted = await ev(p, () => { const P = LOCKUP.p5; return ['dig_tool', 'lockpick', 'master_pick', 'bed_dummy'].map((k) => P.craft(k)); });
+    assert(crafted.every(Boolean), 'craft ' + crafted + ' known ' + prep);
+    await ev(p, () => LOCKUP.p5.use('bed_dummy')); await at('crafted + dummy in the bunk');
+    await walk(p, [await ev(p, () => LOCKUP.p5.spot('weak'))]);
+    await ev(p, () => LOCKUP.p5.mgAuto('win'));
+    for (let k = 0; k < 6 && !(await ev(p, () => LOCKUP.p5.state().broken)); k++) { await ev(p, () => LOCKUP.p5.interact()); await waitMg(p); }
+    await at('dug through');
+    let w = await walk(p, [await ev(p, () => LOCKUP.p5.spot('chase')), [300, -183.4], [316, -183.4]]); assert(w.ok, 'chase ' + JSON.stringify(w));
+    await ev(p, () => LOCKUP.p5.interact()); await waitMg(p);
+    const hatch = await ev(p, () => LOCKUP.p5.door('Maintenance hatch').picked); assert(hatch, 'hatch');
+    await at('hatch picked');
+    w = await walk(p, [[316, -184.6], [316, -186.3], [316, -190.9], [324, -190.9]]); assert(w.ok, 'staff room ' + JSON.stringify(w));
+    const doz = await ev(p, () => LOCKUP.p5.state().brickDozing);
+    await ev(p, () => LOCKUP.p5.interact()); await waitMg(p);
+    assert(await ev(p, () => LOCKUP.p5.door('Evidence cage').picked), 'cage');
+    await at('cage picked (Brick dozing ' + doz + ')');
+    w = await walk(p, [[324, -189.2], [325.5, -187.6]]); assert(w.ok, 'into cage ' + JSON.stringify(w));
+    await ev(p, () => LOCKUP.p5.interact()); await waitAct(p);
+    const got = await ev(p, () => { const k = LOCKUP.p5.takeAll(); LOCKUP.p5.close(); return k; });
+    const c0 = await ev(p, () => LOCKUP.G.caps);
+    await ev(p, () => LOCKUP.p5.use('cash_box'));
+    const s1 = await at('cash box cracked');
+    w = await walk(p, [[324, -189.2], [324, -190.9], [316, -190.9], [316, -186.3], [316, -183.4], [271.2, -183.4], await ev(p, () => LOCKUP.p5.spot('weak')), await ev(p, () => LOCKUP.p5.spot('cell'))]); assert(w.ok, 'home ' + JSON.stringify(w));
+    await at('home');
+    await ev(p, () => { for (let i = 0; i < 60 * 60 * 3; i++) LOCKUP.step(1); }); // past the 03:00 count... at 30 s/hour, 3 min = 6 hours
+    const end = await at('morning');
+    const hc = await evs(p, 'headCount');
+    n.push(log.join(' → '));
+    n.push('took ' + got + ' item(s), +' + (s1.caps - c0) + ' 🧢; head counts ' + JSON.stringify(hc));
+    assert(doz, 'Brick should be dozing');
+    assert(s1.caps - c0 === 60, 'cash box');
+    assert(hc.length >= 2 && hc.every((h) => h.ok === 1), 'head counts ' + JSON.stringify(hc));
+    assert(end.heat < 0.5, 'Heat ' + end.heat);
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('soak: Phase 5 — ' + SOAK_MIN + ' simulated minutes, clock running, bot roams, random crafting/gadgets/mini-games/saves', async (n) => {
+    const o = await p5Page(7, { run: true }); const p = o.page;
+    await ev(p, () => { LOCKUP.debug('bot'); LOCKUP.G.debug.chaos = true; LOCKUP.p5.mgAuto('win'); LOCKUP.p5.learnAll(); });
+    const errs = [];
+    for (let m = 0; m < SOAK_MIN * 6; m++) {
+      await ev(p, (m) => {
+        const P = LOCKUP.p5, ids = P.items(), r = P.recipes()[m % 30];
+        if (LOCKUP.G.debug.bot) LOCKUP.debug('bot'); // the bot's stick would cancel the scripted search/pick
+        P.give(ids[(m * 7) % ids.length]);
+        if (m % 3 === 0) { P.tp('cell'); for (const q of r.parts) P.give(q); P.craft(r.id); }
+        if (m % 4 === 1) { const inv = P.inv().pockets.filter(Boolean); if (inv.length) P.use(inv[m % inv.length]); }
+        if (m % 5 === 2) { const cs = P.conts(); P.tp(cs[m % cs.length].id); LOCKUP.step(2); if (P.near()) P.interact(); for (let i = 0; i < 120 && P.state().act; i++) LOCKUP.step(1); P.takeAll(); P.close(); }
+        if (m % 6 === 4) { P.tp(['servicein', 'cage', 'chase'][m % 3]); if (m % 3 === 2) LOCKUP.G.player.x = 316; LOCKUP.step(2); P.ctx().P5.pockets[5] = null; P.give('master_pick'); P.interact(); for (let i = 0; i < 900 && P.state().mg; i++) LOCKUP.step(1); }
+        if (m % 7 === 3 && LOCKUP.G.mode === 'play') P.save();
+        if (m % 11 === 5) P.frisk();
+        if (LOCKUP.G.mode === 'paused' && LOCKUP.G.screen) P.close();
+        if (!LOCKUP.G.debug.bot) LOCKUP.debug('bot');
+      }, m);
+      await steps(p, 600);
+      const s = await ev(p, () => { const G = LOCKUP.G, P = LOCKUP.p5; return { x: G.player.x, z: G.player.z, hp: G.player.hp, inv: P.inv(), fx: P.fx().length, mode: G.mode }; });
+      if (!Number.isFinite(s.x) || !Number.isFinite(s.z) || !(s.hp >= 0)) errs.push('bad player ' + JSON.stringify([s.x, s.z, s.hp]));
+      if (s.inv.pockets.length !== 6 || s.inv.stash.length !== 12) errs.push('inventory shape');
+      if (s.fx > 12) errs.push('fx leak ' + s.fx);
+    }
+    const st2 = await ev(p, () => LOCKUP.p5.state().stats);
+    n.push('p5 stats ' + JSON.stringify(st2) + ', day ' + (await ev(p, () => LOCKUP.G.day)));
+    await ev(p, () => LOCKUP.p5.clearSave());
+    assert(errs.length === 0, errs.slice(0, 5).join('; '));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p5 real three: draw calls < 150 in the pipe chase, staff room, evidence cage, commissary, pockets screen; screenshots', async (n) => {
+    const o = await open({ three: 'real' }); const p = o.page;
+    await ev(p, () => { LOCKUP.world.finish(); LOCKUP.start(); LOCKUP.prison.noHeat(true); LOCKUP.world.setTime(23.2); LOCKUP.world.freeze(true); LOCKUP.prison.settle(); LOCKUP.p5.setDig(100); });
+    const rows = []; let worst = 0;
+    const m = async (label, spot, yaw, shot, pre) => {
+      await ev(p, ([s, y, pre]) => { LOCKUP.p5.tp(s); LOCKUP.G.cam.yaw = y; LOCKUP.G.player.yaw = y; if (pre === 'smoke') { LOCKUP.p5.give('smoke_bomb'); LOCKUP.p5.use('smoke_bomb'); } }, [spot, yaw, pre]);
+      await p.waitForTimeout(700); const d = await ev(p, () => LOCKUP.measureDraw()); rows.push(label + ' ' + d.calls); worst = Math.max(worst, d.calls);
+      if (shot) await p.screenshot({ path: path.join(OUT, shot) });
+    };
+    for (const q of ['high', 'low']) {
+      await ev(p, (q) => LOCKUP.setQuality(q), q);
+      await m('chase ' + q, 'chase', -Math.PI / 2, q === 'high' ? 'p5-chase.png' : null);
+      await m('staff ' + q, 'staff', 0, q === 'high' ? 'p5-staff.png' : null);
+      await m('cage ' + q, 'cage', Math.PI / 2 + 0.6, q === 'high' ? 'p5-cage.png' : null);
+      await m('window ' + q, 'outside', -Math.PI / 2, null);
+    }
+    await ev(p, () => { LOCKUP.setQuality('high'); LOCKUP.world.setTime(14); });
+    await m('commissary high', 'commissary', -Math.PI / 2, 'p5-commissary.png', 'smoke');
+    await ev(p, () => { LOCKUP.p5.give('lockpick'); LOCKUP.p5.give('wire'); LOCKUP.p5.tp('cell'); LOCKUP.p5.openInv(); });
+    await p.waitForTimeout(400); await p.screenshot({ path: path.join(OUT, 'p5-pockets.png') });
+    await ev(p, () => { LOCKUP.p5.close(); LOCKUP.p5.tp('servicein'); LOCKUP.p5.give('lockpick'); LOCKUP.p5.interact(); });
+    await p.waitForTimeout(500); await p.screenshot({ path: path.join(OUT, 'p5-lockpick.png') });
     n.push(rows.join('; '));
     assert(worst < 150, 'draw calls ' + worst);
     assert(o.errors.length === 0, o.errors.join('; '));
