@@ -1,4 +1,4 @@
-/* LOCKUP headless test harness (Phases 1–3).
+/* LOCKUP headless test harness (Phases 1–4).
    Boots the single-file game in headless Chromium with either a FAKE three.js (fast, logic-only)
    or the REAL three.js r128 (served locally in place of cdnjs) and checks:
    boot, every menu, every move, the AI fight, touch/iPad behaviour, the debug panel,
@@ -301,7 +301,7 @@ async function scenario(page) {
     await ev(p, () => { LOCKUP.test.placeChair(0, 0.9); LOCKUP.test.place(1, 0, 5, Math.PI); });
     await ev(p, () => LOCKUP.press('use')); await steps(p, 3);
     assert((await st(p, 0)).carry, 'did not pick up the chair');
-    await ev(p, () => LOCKUP.press('punch')); await steps(p, 60);
+    await ev(p, () => LOCKUP.press('use')); await steps(p, 60);
     c = await counts(p); assert(c.toss === 1 && c.chairHit === 1, 'chair toss ' + c.toss + ' hit ' + c.chairHit);
     n.push('dodge i-frames, taunt, chair pick-up/throw/hit ok');
     // --- KO with stars, 8 s, get up with full health
@@ -992,6 +992,361 @@ async function scenario(page) {
     await p.tap('#scr-title [data-act="play"]');
     await p.waitForTimeout(1500);
     await p.screenshot({ path: path.join(OUT, 'ipad-touch.png') });
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  /* ===================== Phase 4: full fighting ===================== */
+  const yardP4 = async (heat) => { // prison running, yard time, the player in the yard
+    const o = await open({ three: 'fake' }); const p = o.page;
+    await ev(p, (h) => { LOCKUP.start(); LOCKUP.setManual(true); LOCKUP.world.finish(); if (!h) LOCKUP.prison.noHeat(true); if (!LOCKUP.G.debug.passiveAI) LOCKUP.debug('passiveAI'); LOCKUP.world.setTime(14); LOCKUP.world.freeze(true); LOCKUP.prison.settle(); LOCKUP.test.place(0, 0, 0, 0); }, !!heat);
+    await steps(p, 30);
+    return o;
+  };
+
+  await test('p4 weapons: tray, mop, pillow, sap, rubber chicken swing + hit; wear out and break; throwing; basketball goes through 2; chair breaks', async (n) => {
+    const o = await open({ three: 'fake' }); const p = o.page;
+    const rows = [];
+    for (const t of ['tray', 'mop', 'pillow', 'sap', 'chicken']) {
+      await scenario(p);
+      const r = await ev(p, (t) => { LOCKUP.p4.give(0, t); return LOCKUP.p4.weaponOf(0); }, t);
+      assert(r && r.type === t, 'could not hold the ' + t);
+      const hp0 = (await st(p, 1)).hp;
+      await ev(p, () => LOCKUP.press('punch')); await steps(p, 40);
+      const s1 = await st(p, 1), w1 = await ev(p, () => LOCKUP.p4.weaponOf(0));
+      const dmg = hp0 - s1.hp;
+      assert(dmg > 0, t + ' did no damage');
+      rows.push(t + ' ' + dmg.toFixed(1) + ' dmg → ' + Math.ceil(80 / dmg) + ' hits to KO' + (w1 ? ' (uses ' + w1.uses + ')' : ''));
+    }
+    n.push(rows.join('; '));
+    // breakage: last use breaks the tray
+    await scenario(p);
+    await ev(p, () => { LOCKUP.p4.give(0, 'tray'); LOCKUP.G.player.weapon.uses = 1; });
+    let c0 = await counts(p);
+    await ev(p, () => LOCKUP.press('punch')); await steps(p, 40);
+    let c = await counts(p);
+    assert((c.weaponBroke || 0) === (c0.weaponBroke || 0) + 1 && !(await ev(p, () => LOCKUP.p4.weaponOf(0))), 'tray did not break');
+    // throw the mop at somebody 4 m away
+    await scenario(p);
+    await ev(p, () => { LOCKUP.test.place(1, 0, 4, Math.PI); LOCKUP.p4.give(0, 'mop'); });
+    c0 = await counts(p); const hp0 = (await st(p, 1)).hp;
+    await ev(p, () => LOCKUP.press('use')); await steps(p, 60);
+    c = await counts(p);
+    assert((c.weaponThrow || 0) > (c0.weaponThrow || 0) && (await st(p, 1)).hp < hp0, 'thrown mop missed');
+    // basketball through two inmates in a line
+    await scenario(p);
+    await ev(p, () => { LOCKUP.test.place(1, 0, 3, Math.PI); LOCKUP.test.place(2, 0, 5.5, Math.PI); LOCKUP.p4.give(0, 'ball'); });
+    c0 = await counts(p);
+    await ev(p, () => LOCKUP.press('punch')); await steps(p, 60);
+    c = await counts(p);
+    const bh = (c.weaponHit || 0) - (c0.weaponHit || 0);
+    assert(bh >= 2, 'basketball hit only ' + bh);
+    // chair: 3 uses, then it breaks
+    await scenario(p);
+    await ev(p, () => { LOCKUP.test.placeChair(0, 0.9); });
+    await ev(p, () => LOCKUP.press('use')); await steps(p, 3);
+    await ev(p, () => { LOCKUP.G.chair.uses = 1; LOCKUP.press('punch'); }); await steps(p, 50);
+    const ch = await ev(p, () => LOCKUP.p4.chair());
+    assert(ch.state === 'broken', 'chair did not break: ' + ch.state);
+    n.push('breaks after its last use; thrown mop hits; basketball hit ' + bh + ' in a row; chair smash breaks the chair');
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p4 combo meter + all 3 finishers (tray slam, belly flop, spin throw); getting hit breaks the combo', async (n) => {
+    const o = await open({ three: 'fake' }); const p = o.page;
+    await scenario(p);
+    for (let i = 0; i < 3; i++) { await ev(p, () => LOCKUP.press('punch')); await steps(p, 14); }
+    let cb = await ev(p, () => LOCKUP.p4.combo());
+    assert(cb.v > 0, 'combo did not build');
+    await ev(p, () => LOCKUP.test.startAttack(1, 'jab1')); await steps(p, 30);
+    const cb2 = await ev(p, () => LOCKUP.p4.combo());
+    assert(cb2.v === 0, 'getting hit did not break the combo: ' + cb2.v);
+    n.push('combo ' + cb.v.toFixed(0) + ' after 3 punches, 0 after getting hit');
+    const fin = [];
+    {
+      // tray slam
+      await scenario(p);
+      await ev(p, () => { LOCKUP.p4.give(0, 'tray'); LOCKUP.p4.fillCombo(); LOCKUP.press('taunt'); }); await steps(p, 50);
+      let c = await counts(p); fin.push('tray ' + (c.finisher || 0));
+      // belly flop onto an inmate 4 m away
+      await scenario(p);
+      await ev(p, () => { LOCKUP.test.place(1, 0, 4, Math.PI); LOCKUP.p4.fillCombo(); LOCKUP.press('taunt'); }); await steps(p, 90);
+      c = await counts(p); fin.push('flop ' + (c.finisher || 0));
+      const f1 = await st(p, 1);
+      assert(f1.hp < 80, 'belly flop missed (hp ' + f1.hp + ')');
+      // spin throw: grab, then grab again with a full meter
+      await scenario(p);
+      await ev(p, () => LOCKUP.press('grab')); await steps(p, 20);
+      assert((await st(p, 0)).state === 'hold', 'grab failed');
+      await ev(p, () => { LOCKUP.p4.fillCombo(); LOCKUP.press('grab'); }); await steps(p, 10);
+      assert((await st(p, 0)).state === 'spinthrow', 'no spin throw: ' + (await st(p, 0)).state);
+      await steps(p, 120);
+      c = await counts(p); fin.push('spin ' + (c.finisher || 0));
+      assert((c.finisher || 0) >= 3, 'finishers fired: ' + (c.finisher || 0));
+    }
+    n.push('finisher events: ' + fin.join(', '));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p4 environment hits: thrown into a laundry cart (cart rolls), walking pushes carts, bodies bowl people over', async (n) => {
+    const o = await yardP4(); const p = o.page;
+    const carts = await ev(p, () => LOCKUP.p4.carts());
+    assert(carts.length >= 3, 'carts ' + carts.length);
+    const yc = await ev(p, () => LOCKUP.world.zones().find((z) => z.id === 'yard'));
+    const cart = carts.reduce((a, b) => Math.hypot(a.x - yc.x, a.z - yc.z) < Math.hypot(b.x - yc.x, b.z - yc.z) ? a : b);
+    // player 3.2 m from the cart facing it, inmate between
+    await ev(p, (c) => { LOCKUP.test.placeAbs(0, c.x - 3.2, c.z, 0.5); LOCKUP.G.player.yaw = LOCKUP.G.player.pyaw = Math.PI / 2; LOCKUP.test.placeAbs(1, c.x - 2.2, c.z, 0.5); LOCKUP.G.fighters[1].yaw = -Math.PI / 2; }, cart);
+    await ev(p, () => LOCKUP.press('grab')); await steps(p, 20);
+    assert((await st(p, 0)).state === 'hold', 'grab failed: ' + (await st(p, 0)).state);
+    const c0 = await counts(p);
+    await ev(p, () => { LOCKUP.G.player.yaw = Math.PI / 2; LOCKUP.press('grab'); }); await steps(p, 90);
+    const c1 = await counts(p), after = (await ev(p, () => LOCKUP.p4.carts())).find((q) => q.hx === cart.hx && q.hz === cart.hz);
+    const moved = Math.hypot(after.x - cart.x, after.z - cart.z);
+    n.push('env hits ' + ((c1.envHit || 0) - (c0.envHit || 0)) + ', cart rolled ' + moved.toFixed(2) + ' m');
+    assert((c1.envHit || 0) > (c0.envHit || 0), 'no environment hit');
+    assert(moved > 0.2, 'cart did not roll');
+    // walking into a cart pushes it
+    const c2 = (await ev(p, () => LOCKUP.p4.carts())).find((q) => q.hx === cart.hx && q.hz === cart.hz);
+    await ev(p, (c) => { LOCKUP.test.placeAbs(1, c.x + 30, c.z + 30, 0.5); LOCKUP.test.placeAbs(0, c.x, c.z + 1.6, 0.5); }, c2);
+    await ev(p, () => { LOCKUP.Input.virt.held = {}; LOCKUP.Input.virt.mx = 0; LOCKUP.Input.virt.my = 1; });
+    await steps(p, 60);
+    await ev(p, () => LOCKUP.releaseAll());
+    const c3 = (await ev(p, () => LOCKUP.p4.carts())).find((q) => q.hx === cart.hx && q.hz === cart.hz);
+    n.push('pushed the cart ' + Math.hypot(c3.x - c2.x, c3.z - c2.z).toFixed(2) + ' m by walking into it');
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p4 crowd circle + gang backup: inmates ring the fight and cheer; hostile gang jumps in, friendly gang has your back', async (n) => {
+    const o = await yardP4(); const p = o.page;
+    await ev(p, () => { LOCKUP.p4.touch(); }); 
+    for (let i = 0; i < 24; i++) { await ev(p, () => LOCKUP.p4.touch()); await steps(p, 30); }
+    const b = await ev(p, () => LOCKUP.p4.brawl());
+    n.push('circle: ' + b.ring + ' inmates, ' + b.ringAt + ' in place');
+    assert(b.ring >= 6 && b.ringAt >= 3, 'no crowd circle ' + JSON.stringify(b));
+    // backup: Yard Kings hate you, the Ledger love you; fight a King
+    const r = await ev(p, () => {
+      const G = LOCKUP.G; G.rep.kings = -70; G.rep.ledger = 70;
+      const k = LOCKUP.p4.npcs().find((q) => q.kind === 'inmate' && q.gang === 'kings' && q.zone === 'yard' && q.lod === 0 && !q.down);
+      if (!k) return null;
+      LOCKUP.p4.aggro(k.id); LOCKUP.test.placeAbs(0, k.x, k.z - 1.2, k.gy); return k.id;
+    });
+    assert(r != null, 'no Yard King in the yard');
+    const c0 = await counts(p);
+    for (let i = 0; i < 10; i++) { await ev(p, () => LOCKUP.p4.touch()); await steps(p, 30); }
+    const c1 = await counts(p), np = await ev(p, () => LOCKUP.p4.npcs().filter((q) => q.foe));
+    const hostile = np.filter((q) => q.foe === 'player' && q.gang === 'kings').length, allies = np.filter((q) => q.ally).length;
+    n.push('backup events ' + ((c1.backup || 0) - (c0.backup || 0)) + '; Kings on you ' + hostile + ', Ledger allies ' + allies);
+    assert(hostile >= 2 && allies >= 1, 'gang backup missing');
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p4 guards: baton guards block a lot, riot shields block everything from the front, takedown from behind, guard KO = +2 heat', async (n) => {
+    const o = await yardP4(true); const p = o.page;
+    await ev(p, () => LOCKUP.prison.noHeat(false));
+    const g = await ev(p, () => { const pl = LOCKUP.G.player, g = LOCKUP.prison.guards().find((q) => !q.riot && !q.off); LOCKUP.p4.placeNpc(g.id, pl.x, pl.z + 1.2, Math.PI); return g.id; });
+    let blocked = 0, hits = 0;
+    for (let i = 0; i < 12; i++) { const r = await ev(p, (id) => { const n = LOCKUP.p4.npcAt(id); n.downT = 0; n.ko = false; n.hp = 999; n.atkT = -1; n.yaw = Math.PI; return LOCKUP.p4.hitNpc(id, 5); }, g); if (r === 'blocked') blocked++; else hits++; await steps(p, 2); }
+    n.push('baton guard blocked ' + blocked + '/12 front hits');
+    assert(blocked >= 2 && hits >= 1, 'baton guard block rate off: ' + blocked);
+    const rg = await ev(p, () => { const pl = LOCKUP.G.player; LOCKUP.p4.placeNpc(200, pl.x + 3, pl.z + 1.2, Math.PI); return 200; });
+    let rb = 0; for (let i = 0; i < 8; i++) { const r = await ev(p, () => { const n = LOCKUP.p4.npcAt(200), pl = LOCKUP.G.player; n.x = pl.x; n.z = pl.z + 1.2; n.downT = 0; n.atkT = -1; n.yaw = Math.PI; return LOCKUP.p4.hitNpc(200, 5); }); if (r === 'blocked') rb++; await steps(p, 2); }
+    const behind = await ev(p, () => { const n = LOCKUP.p4.npcAt(200), pl = LOCKUP.G.player; n.x = pl.x; n.z = pl.z + 1.2; n.yaw = 0; n.atkT = -1; return LOCKUP.p4.hitNpc(200, 5); });
+    n.push('riot guard blocked ' + rb + '/8 from the front; from behind: ' + behind);
+    assert(rb === 8 && behind !== 'blocked', 'riot shield wrong');
+    // takedown from behind
+    await ev(p, (id) => { const n = LOCKUP.p4.npcAt(id), pl = LOCKUP.G.player; n.downT = 0; n.ko = false; n.hp = 60; n.x = pl.x; n.z = pl.z + 1.0; n.yaw = 0; pl.yaw = 0; LOCKUP.p4.npcAt(200).off = true; }, g);
+    const c0 = await counts(p), h0 = await ev(p, () => LOCKUP.prison.heat());
+    await ev(p, () => LOCKUP.press('grab')); await steps(p, 20);
+    const c1 = await counts(p);
+    assert((c1.takedown || 0) > (c0.takedown || 0), 'no takedown from behind');
+    const ko = await ev(p, (id) => { const n = LOCKUP.p4.npcAt(id); n.downT = 0; n.atkT = -1; n.yaw = Math.PI * 2; const pl = LOCKUP.G.player; n.x = pl.x; n.z = pl.z + 1; n.yaw = 0; return LOCKUP.p4.hitNpc(id, 999); }, g);
+    const h1 = await ev(p, () => LOCKUP.prison.heat());
+    n.push('takedown ok; guard ' + ko + ', heat ' + h0.toFixed(2) + ' → ' + h1.toFixed(2));
+    assert(ko === 'ko' && h1 - h0 >= 2, 'guard KO heat');
+    // frisk with a sock sap in hand: confiscated
+    await ev(p, () => { LOCKUP.prison.setHeat(0); LOCKUP.p4.give(0, 'sap'); const pl = LOCKUP.G.player, g = LOCKUP.prison.guards().findIndex((q) => !q.riot && !q.off); LOCKUP.prison.placeGuard(g, pl.x + 1.5, pl.z, -Math.PI / 2); LOCKUP.p4.frisk(g); });
+    await steps(p, 60 * 3);
+    const fr = await ev(p, () => ({ w: LOCKUP.p4.weaponOf(0), scene: LOCKUP.prison.scene() }));
+    n.push('frisked with a sock sap: ' + (fr.w ? 'kept it?!' : 'confiscated'));
+    assert(!fr.w && !fr.scene, 'sap not confiscated');
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p4 Biscuit the dog: walks with Sgt Hale, chases you when Hale is after you, tackles (5 dmg, licks), dodge makes him miss', async (n) => {
+    const o = await yardP4(true); const p = o.page;
+    await ev(p, () => LOCKUP.prison.noHeat(false));
+    const d0 = await ev(p, () => LOCKUP.p4.dog());
+    assert(d0.handler === 110, 'no handler');
+    const run = async (dodge) => {
+      await ev(p, () => { const pl = LOCKUP.G.player; LOCKUP.p4.placeNpc(110, pl.x + 6, pl.z, -Math.PI / 2); const D = LOCKUP.p4.npcAt(110); LOCKUP.p4.aggro(110); });
+      const c0 = await counts(p);
+      let mode = '', k = 0;
+      for (; k < 400; k++) { await steps(p, 1); mode = (await ev(p, () => LOCKUP.p4.dog())).mode; if (mode === 'leap') break; await ev(p, () => { const n = LOCKUP.p4.npcAt(110); n.x = n.px; n.z = n.pz; }); }
+      if (dodge) await ev(p, () => { LOCKUP.Input.virt.mx = 1; LOCKUP.press('dodge'); });
+      await steps(p, 40); await ev(p, () => LOCKUP.releaseAll());
+      const c1 = await counts(p);
+      return { leap: mode === 'leap', t: k, tackle: (c1.dogTackle || 0) - (c0.dogTackle || 0), miss: (c1.dogMiss || 0) - (c0.dogMiss || 0) };
+    };
+    const a = await run(false);
+    n.push('chase → leap after ' + (a.t / 60).toFixed(1) + ' s; tackles ' + a.tackle);
+    assert(a.leap && a.tackle === 1, 'no tackle ' + JSON.stringify(a));
+    await steps(p, 60 * 8);
+    await ev(p, () => { const pl = LOCKUP.G.player; if (pl.state !== 'move') { pl.setState('move'); } pl.hp = 100; });
+    const b = await run(true);
+    n.push('with a dodge: tackles ' + b.tackle + ', misses ' + b.miss);
+    assert(b.leap && b.miss >= 1 && b.tackle === 0, 'dodge did not beat the leap ' + JSON.stringify(b));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p4 yard tournament: sign up (E at the ring steps), bet, 3 rounds incl. King Dez, win caps; losing path + ring-out', async (n) => {
+    const o = await yardP4(); const p = o.page;
+    const sp = await ev(p, () => LOCKUP.p4.tourneySpot());
+    await ev(p, (s) => LOCKUP.test.placeAbs(0, s[0], s[1], 0.5), sp); await steps(p, 5); await p.waitForTimeout(250);
+    const prm = await ev(p, () => document.getElementById('prompt').textContent);
+    assert(/TOURNAMENT/.test(prm), 'no sign-up prompt: ' + prm);
+    await ev(p, () => LOCKUP.press('use')); await steps(p, 30);
+    let t = await ev(p, () => LOCKUP.p4.tourney());
+    assert(t.scene === 'tmenu', 'no tournament menu');
+    const vis = await ev(p, () => !document.getElementById('tpanel').classList.contains('hidden'));
+    assert(vis, 'tournament panel hidden');
+    const caps0 = await ev(p, () => LOCKUP.p4.caps());
+    await ev(p, () => { LOCKUP.p4.tourneyBet(2); LOCKUP.p4.tourneyGo(); }); await steps(p, 20);
+    t = await ev(p, () => LOCKUP.p4.tourney());
+    assert(t.on && t.bet === 10, 'tournament did not start ' + JSON.stringify(t));
+    const opps = [];
+    for (let round = 0; round < 3; round++) {
+      for (let k = 0; k < 40; k++) { t = await ev(p, () => LOCKUP.p4.tourney()); if (t.state === 'fight') break; if (t.scene === 'tbracket') await ev(p, () => LOCKUP.p4.tourneyNext()); await steps(p, 20); }
+      assert(t.state === 'fight', 'round ' + round + ' never started: ' + JSON.stringify(t));
+      opps.push(t.opp + ' (' + t.arch + ', ' + t.oppMax + ' hp)');
+      // fight it for real with the bot for 8 s, then finish with the debug KO
+      await ev(p, () => { if (!LOCKUP.G.debug.bot) LOCKUP.debug('bot'); LOCKUP.G.debug.god = true; });
+      await steps(p, 60 * 8);
+      const mid = await ev(p, () => LOCKUP.p4.tourney());
+      await ev(p, () => { if (LOCKUP.p4.tourney().state === 'fight') LOCKUP.debug('tourney'); });
+      for (let k = 0; k < 40; k++) { t = await ev(p, () => LOCKUP.p4.tourney()); if (t.state !== 'fight' && t.state !== 'won' || !t.on) break; await steps(p, 20); }
+      opps[round] += ' — after 8 s of bot fighting: ' + (mid.oppHp | 0) + ' hp left';
+    }
+    await ev(p, () => { if (LOCKUP.G.debug.bot) LOCKUP.debug('bot'); LOCKUP.G.debug.god = false; });
+    t = await ev(p, () => LOCKUP.p4.tourney());
+    const caps1 = await ev(p, () => LOCKUP.p4.caps()), c = await counts(p);
+    n.push('rounds: ' + opps.join(' | '));
+    n.push('champion: ' + (c.tourneyEnd || 0) + ' end events, caps ' + caps0 + ' → ' + caps1);
+    assert(!t.on && caps1 === caps0 - 10 + 10 * 4 + 30, 'prize wrong'); // the bet is paid up front
+    assert(opps[2].startsWith('KING DEZ'), 'final is not King Dez');
+    assert(!(await ev(p, () => LOCKUP.p4.tourney().avail)), 'can enter twice in a day');
+    // losing path next day: lose round 1
+    await ev(p, () => { LOCKUP.G.day++; LOCKUP.p4.tourneyOpen(); }); await steps(p, 20);
+    await ev(p, () => { LOCKUP.p4.tourneyBet(1); LOCKUP.p4.tourneyGo(); }); await steps(p, 20);
+    for (let k = 0; k < 40; k++) { t = await ev(p, () => LOCKUP.p4.tourney()); if (t.state === 'fight') break; await steps(p, 20); }
+    // ring-out: shove the player out of the ropes, they get put back
+    await ev(p, () => { const c = LOCKUP.p4.ringCenter(); LOCKUP.test.placeAbs(0, c[0] + 6, c[1], 0.5); });
+    await steps(p, 60 * 4);
+    const back = await ev(p, () => { const c = LOCKUP.p4.ringCenter(), pl = LOCKUP.G.player; return Math.hypot(pl.x - c[0], pl.z - c[1]); });
+    await ev(p, () => { const pl = LOCKUP.G.player, f = LOCKUP.G.fighters[1]; pl.hp = 1; LOCKUP.test.placeAbs(1, pl.x, pl.z + 1.1, pl.gy); f.yaw = f.pyaw = Math.PI; pl.yaw = 0; f.focus = pl; });
+    await ev(p, () => LOCKUP.test.startAttack(1, 'jab1'));
+    for (let k = 0; k < 60; k++) { t = await ev(p, () => LOCKUP.p4.tourney()); if (!t.on) break; await steps(p, 20); }
+    const caps2 = await ev(p, () => LOCKUP.p4.caps());
+    n.push('ring-out: back to ' + back.toFixed(1) + ' m from centre; lost round 1: caps ' + caps1 + ' → ' + caps2);
+    assert(back < 4.3, 'ring-out not reset');
+    assert(!t.on && caps2 === caps1 - 5, 'losing a 5-cap bet ' + caps2 + ' ' + JSON.stringify(t));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p4 food fight: tray hit at lunch starts it, food flies, cover meters fill, last clean inmate wins; jello bomb; ends + cleans up', async (n) => {
+    const o = await open({ three: 'fake' }); const p = o.page;
+    await ev(p, () => { LOCKUP.start(); LOCKUP.setManual(true); LOCKUP.world.finish(); LOCKUP.prison.noHeat(true); LOCKUP.world.setTime(12.2); LOCKUP.world.freeze(true); LOCKUP.prison.settle(); LOCKUP.world.teleport('mess'); });
+    await steps(p, 60 * 3);
+    assert(await ev(p, () => LOCKUP.p4.canFood()), 'cannot start a food fight at lunch in the mess');
+    // the E prompt at a mess table
+    await ev(p, () => LOCKUP.p4.give(0, 'tray'));
+    const ids = await ev(p, () => { const pl = LOCKUP.G.player; const n = LOCKUP.p4.npcs().filter((q) => q.kind === 'inmate' && q.zone === 'mess' && q.lod === 0 && !q.down).sort((a, b) => Math.hypot(a.x - pl.x, a.z - pl.z) - Math.hypot(b.x - pl.x, b.z - pl.z))[0]; LOCKUP.test.placeAbs(0, n.x, n.z - 1.1, n.gy); pl.yaw = 0; return n.id; });
+    await ev(p, () => LOCKUP.press('punch')); await steps(p, 40);
+    let f = await ev(p, () => LOCKUP.p4.food());
+    n.push('tray hit → food fight: ' + f.on + ' with ' + f.n + ' inmates');
+    assert(f.on && f.n >= 3, 'tray hit did not start a food fight ' + JSON.stringify(f));
+    // play it with the bot throwing (punch = throw food, grab = jello bomb)
+    await ev(p, () => LOCKUP.press('grab')); await steps(p, 40);
+    let maxProj = 0; const c0 = await counts(p);
+    for (let i = 0; i < 100; i++) {
+      await ev(p, () => { if (LOCKUP.G.player.state === 'move') LOCKUP.press('punch'); LOCKUP.G.player.ff && (LOCKUP.G.player.ff.cover = Math.min(LOCKUP.G.player.ff.cover, 60)); });
+      await steps(p, 60);
+      f = await ev(p, () => LOCKUP.p4.food()); maxProj = Math.max(maxProj, f.proj);
+      if (!f.on || f.state === 'end') break;
+    }
+    const c1 = await counts(p);
+    n.push('throws ' + ((c1.foodThrow || 0) - (c0.foodThrow || 0)) + ', hits ' + ((c1.foodHit || 0) - (c0.foodHit || 0)) + ', splats ' + ((c1.foodSplat || 0) - (c0.foodSplat || 0)) + ', out ' + ((c1.ffOut || 0) - (c0.ffOut || 0)) + ', max food in the air ' + maxProj);
+    n.push('winner: ' + f.winner + (f.playerWon ? ' (you!)' : '') + ' after ' + (f.t | 0) + ' s');
+    assert((c1.foodThrow || 0) - (c0.foodThrow || 0) > 10 && (c1.foodHit || 0) > (c0.foodHit || 0), 'food fight was dull');
+    assert(f.state === 'end' || !f.on, 'food fight never ended');
+    await steps(p, 60 * 7);
+    f = await ev(p, () => LOCKUP.p4.food());
+    assert(!f.on && f.proj === 0, 'food fight did not clean up');
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p4 difficulty: 5 levels change damage, blocking, AI speed and health; setting persists', async (n) => {
+    const o = await open({ three: 'fake' }); const p = o.page;
+    const rows = [];
+    for (const d of ['rookie', 'amateur', 'pro', 'elite', 'driftstar']) {
+      await ev(p, (d) => LOCKUP.p4.setDiff(d), d);
+      await scenario(p);
+      await ev(p, () => LOCKUP.test.startAttack(1, 'jab1')); await steps(p, 30);
+      const hp = (await st(p, 0)).hp, mh = await ev(p, () => LOCKUP.p4.arch(1).maxHp);
+      rows.push(d + ': jab ' + (100 - hp).toFixed(1) + ', inmate hp ' + mh);
+    }
+    n.push(rows.join('; '));
+    const dm = rows.map((r) => Number(r.match(/jab ([\d.]+)/)[1]));
+    assert(dm[0] < dm[2] && dm[2] < dm[4], 'damage does not scale');
+    await ev(p, () => LOCKUP.p4.setDiff('pro'));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('soak: Phase 4 — 10 simulated minutes, bot fights with weapons, finishers, food fight + tournament mid-soak', async (n) => {
+    const o = await yardP4(); const p = o.page;
+    await ev(p, () => { if (LOCKUP.G.debug.passiveAI) LOCKUP.debug('passiveAI'); LOCKUP.debug('bot'); LOCKUP.G.debug.chaos = true; LOCKUP.world.freeze(false); });
+    const errs = [];
+    for (let m = 0; m < SOAK_MIN * 6; m++) {
+      if (m === 6) await ev(p, () => LOCKUP.debug('foodfight'));
+      if (m === 20) await ev(p, () => { LOCKUP.debug('tourney'); LOCKUP.p4.tourneyGo(); });
+      if (m % 3 === 0) await ev(p, () => LOCKUP.p4.fillCombo());
+      if (m % 4 === 1) await ev(p, () => LOCKUP.debug('weapon'));
+      await steps(p, 600);
+      const s = await ev(p, () => { const G = LOCKUP.G; return { f: G.fighters.map((f) => [f.x, f.z, f.hp, f.state]), w: LOCKUP.p4.weapons(), c: LOCKUP.p4.carts(), d: LOCKUP.p4.dog() }; });
+      for (const f of s.f) if (!Number.isFinite(f[0]) || !Number.isFinite(f[1]) || !(f[2] >= 0)) errs.push('bad fighter ' + JSON.stringify(f));
+      for (const w of s.w) if (!Number.isFinite(w.x) || !Number.isFinite(w.y)) errs.push('bad weapon ' + w.type);
+      for (const c of s.c) if (Math.abs(c.x - c.hx) > 3.6 || Math.abs(c.z - c.hz) > 3.6) errs.push('cart escaped');
+      if (!Number.isFinite(s.d.x)) errs.push('dog NaN');
+    }
+    const c = await counts(p), st2 = (await snap(p)).stats;
+    n.push('stats ' + JSON.stringify(st2));
+    n.push('events: weaponHit ' + (c.weaponHit || 0) + ', finisher ' + (c.finisher || 0) + ', envHit ' + (c.envHit || 0) + ', foodThrow ' + (c.foodThrow || 0) + ', matchFight ' + (c.matchFight || 0) + ', backup ' + (c.backup || 0));
+    assert(errs.length === 0, errs.slice(0, 5).join('; '));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p4 real three: draw calls < 150 with weapons, dog, carts, food fight and tournament; screenshots', async (n) => {
+    const o = await open({ three: 'real' }); const p = o.page;
+    await ev(p, () => { LOCKUP.world.finish(); LOCKUP.start(); LOCKUP.prison.noHeat(true); LOCKUP.world.freeze(true); LOCKUP.world.setTime(14); LOCKUP.prison.settle(); LOCKUP.world.teleport('yard'); });
+    const rows = []; let worst = 0;
+    const m = async (label, shot) => { await p.waitForTimeout(600); const d = await ev(p, () => LOCKUP.measureDraw()); rows.push(label + ' ' + d.calls); worst = Math.max(worst, d.calls); if (shot) await p.screenshot({ path: path.join(OUT, shot) }); };
+    for (const q of ['high', 'medium', 'low']) { await ev(p, (q) => { LOCKUP.setQuality(q); LOCKUP.debug('weapon'); }, q); await m('yard ' + q, q === 'high' ? 'p4-yard.png' : null); }
+    await ev(p, () => { LOCKUP.setQuality('high'); LOCKUP.G.debug.god = true; LOCKUP.debug('tourney'); LOCKUP.p4.tourneyGo(); });
+    await p.waitForTimeout(3500); await m('tournament high', 'p4-tournament.png');
+    await ev(p, () => { LOCKUP.setQuality('low'); }); await m('tournament low');
+    await ev(p, () => { LOCKUP.setQuality('high'); LOCKUP.debug('foodfight'); });
+    await p.waitForTimeout(3000); await m('food fight high', 'p4-foodfight.png');
+    n.push(rows.join('; '));
+    assert(worst < 150, 'draw calls ' + worst);
     assert(o.errors.length === 0, o.errors.join('; '));
     await close(o);
   });

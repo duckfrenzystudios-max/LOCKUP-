@@ -3,7 +3,7 @@
 Third-person prison brawler and escape game set on Greystone Island, for Chromebooks and iPads.
 One HTML file, three.js r128 from cdnjs, all art and audio generated in code.
 
-**Current build: Phase 3 — The living prison** (daily schedule and bells, 36 inmates in 3 gangs and 14 guards living it, vision cones, Heat, frisks, solitary, gang reputation, on the whole 500 m × 500 m island).
+**Current build: Phase 4 — Full fighting** (7 weapons, combo meter + 3 finishers, environment hits and rolling laundry carts, crowd circles, gang backup, baton/riot guards and Biscuit the dog, yard tournaments with bets, mess hall food fights, 5 difficulty levels), on top of Phase 3's living prison on the 500 m × 500 m island.
 
 ## Play
 Open `index.html` in Chrome, Edge or Safari (needs internet the first time for three.js from cdnjs).
@@ -19,7 +19,9 @@ Open `index.html` in Chrome, Edge or Safari (needs internet the first time for t
 | Dodge roll | Space | 💨 Dodge button, or quick swipe-and-release on the stick side | A / ✕ |
 | Pick up / throw chair, open doors, read signs, sleep in your bunk | E | Use | B / ○ |
 | Map | M | Tap the minimap | Back / Select |
-| Taunt | T | 😜 | D-pad up |
+| Taunt / finisher (meter full) | T | 😜 / ⭐ | D-pad up |
+| Weapons: pick up · swing · throw · drop | E · J · E · L | Use · 👊 · Use · ✋ | B · X · B · Y |
+| Food fight: throw · jello bomb | J · L | 👊 · ✋ | X · Y |
 | Pause | Esc / P | II button | Start |
 | Debug panel | ` (backquote) | Triple-tap the FPS counter or the top-left corner | — |
 
@@ -29,6 +31,7 @@ Open `index.html` in Chrome, Edge or Safari (needs internet the first time for t
 - `docs/PHASE1_REPORT.md` — Phase 1 checklist, test report, decisions and known issues.
 - `docs/PHASE2_REPORT.md` — Phase 2 (Greystone Island) checklist, test report, decisions and known issues.
 - `docs/PHASE3_REPORT.md` — Phase 3 (the living prison) checklist, test report, decisions and known issues.
+- `docs/PHASE4_REPORT.md` — Phase 4 (full fighting) checklist, test report, bugs fixed, decisions and known issues.
 
 ## Tests
 ```
