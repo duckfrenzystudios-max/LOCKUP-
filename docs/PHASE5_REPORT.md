@@ -88,7 +88,7 @@ Other routes the toolkit supports:
 
 ## Test report (headless Chromium; `cd tests && node run-tests.cjs`): **57/57 PASS**
 
-All 44 Phase 1–4 tests still pass, plus 12 new ones:
+All 44 Phase 1–4 tests still pass, plus 13 new ones:
 
 | Test | Result |
 |---|---|
