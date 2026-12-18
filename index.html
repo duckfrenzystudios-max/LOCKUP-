@@ -145,6 +145,16 @@ body.touchui #prompt{bottom:auto;top:calc(120px + var(--sat))}
 #mapwrap{position:fixed;right:calc(12px + var(--sar));top:calc(70px + var(--sat));z-index:24;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
 #minimap{width:clamp(92px,19vmin,150px);height:clamp(92px,19vmin,150px);border-radius:50%;pointer-events:auto;cursor:pointer;touch-action:none;box-shadow:0 4px 0 rgba(0,0,0,.5)}
 #clock{font:900 clamp(11px,2.1vmin,14px)/1 system-ui,sans-serif;background:rgba(10,12,16,.72);border:2px solid #0b0d11;border-radius:9px;padding:4px 8px;white-space:nowrap;text-shadow:0 1px 0 #000}
+#sched{font:800 clamp(10px,1.8vmin,12px)/1.3 system-ui,sans-serif;background:rgba(10,12,16,.72);border:2px solid #0b0d11;border-radius:9px;padding:4px 8px;max-width:230px;text-align:center;text-shadow:0 1px 0 #000}
+#sched span{opacity:.75;font-weight:700}
+#heat{position:absolute;left:50%;top:calc(10px + var(--sat));transform:translateX(-50%);text-align:center;font:900 clamp(20px,4vmin,30px)/1 system-ui,sans-serif;transition:opacity .4s;text-shadow:0 2px 0 #000;white-space:nowrap}
+#heat i{font-style:normal;margin:0 1px}#heat i.on{color:#ffd23a}#heat i.half{color:#c79a2a}#heat i.off{color:rgba(255,255,255,.22)}
+#heat small{display:block;font-size:.42em;letter-spacing:.14em;color:#fff;margin-top:3px}
+#heat.hot i.on{color:#ff4a3a;animation:hb .5s infinite alternate}@keyframes hb{to{filter:brightness(1.6)}}
+#alerts .alert{position:absolute;font:900 clamp(22px,5vmin,38px)/1 Impact,"Arial Black",sans-serif;-webkit-text-stroke:1.5px #111;text-shadow:0 3px 0 #111}
+#fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s;pointer-events:none}
+#scene{position:absolute;left:0;right:0;top:34%;text-align:center;font-family:Impact,"Arial Black",sans-serif;font-size:clamp(34px,8vmin,72px);color:#ffe14d;-webkit-text-stroke:1.5px #111;text-shadow:0 4px 0 #111}
+#scene small{display:block;font-family:system-ui,sans-serif;font-weight:800;font-size:.3em;color:#fff;-webkit-text-stroke:0;margin-top:10px;line-height:1.5}
 #zonecard{position:absolute;left:0;right:0;top:20%;text-align:center;font-family:Impact,"Arial Black",sans-serif;font-size:clamp(26px,6vmin,54px);letter-spacing:.06em;
   color:#fff;-webkit-text-stroke:2px #111;text-shadow:0 4px 0 #111;opacity:0;transition:opacity .6s}
 #zonecard small{display:block;font-family:system-ui,sans-serif;font-weight:800;font-size:.32em;letter-spacing:.18em;color:#ffe14d;-webkit-text-stroke:0}
@@ -175,6 +185,10 @@ body.touchui #readbox{bottom:auto;top:calc(150px + var(--sat))}
   <div id="toast" style="opacity:0"></div>
   <div id="zonecard"></div>
   <div id="readbox" class="hidden"></div>
+  <div id="alerts"></div>
+  <div id="heat" style="opacity:0"></div>
+  <div id="fade"></div>
+  <div id="scene" class="hidden"></div>
 </div>
 <button id="pausebtn" class="hidden" aria-label="Pause">II</button>
 
@@ -192,7 +206,7 @@ body.touchui #readbox{bottom:auto;top:calc(150px + var(--sat))}
 </div>
 
 <div id="hot"><div id="fps">-- fps</div></div>
-<div id="mapwrap" class="hidden"><canvas id="minimap" width="150" height="150" aria-label="Minimap (tap for the full map)"></canvas><div id="clock">12:30</div></div>
+<div id="mapwrap" class="hidden"><canvas id="minimap" width="150" height="150" aria-label="Minimap (tap for the full map)"></canvas><div id="clock">12:30</div><div id="sched"></div></div>
 
 <div id="menus">
   <div class="screen hidden" id="scr-title">
@@ -284,6 +298,12 @@ body.touchui #readbox{bottom:auto;top:calc(150px + var(--sat))}
     <button data-dbg="freezeTime">Freeze time</button>
     <button data-dbg="weather">Weather: ?</button>
     <button data-dbg="buildAll">Build whole island</button>
+    <button data-dbg="cones">Show guard cones</button>
+    <button data-dbg="noHeat">No Heat (ghost)</button>
+    <button data-dbg="heat">Heat +1 ★</button>
+    <button data-dbg="hour">Time +1 h</button>
+    <button data-dbg="morning">Skip to 06:00</button>
+    <button data-dbg="caught">Get caught</button>
   </div>
   <div style="color:#ffe14d;margin-top:4px">Teleport:</div>
   <div class="g z" id="dbgzones"></div>
@@ -381,9 +401,10 @@ const G = {
   fighters: [], player: null, inmates: [], chair: null, token: null,
   stats: { inmateKOs: 0, playerKOs: 0, cleared: 0, hitsLanded: 0, hitsTaken: 0, parries: 0, throws: 0, slams: 0, blocks: 0, dodges: 0, props: 0 },
   settings: loadSettings(), quality: 'medium',
-  debug: { open: false, god: false, oneHit: false, passiveAI: false, freeCam: false, hitboxes: false, bot: false, chaos: false, slowmo: false, touchUI: 'auto' },
+  debug: { open: false, god: false, oneHit: false, passiveAI: false, freeCam: false, hitboxes: false, bot: false, chaos: false, slowmo: false, touchUI: 'auto', noHeat: false, cones: false },
   cam: { yaw: 0, pitch: 0.34, dist: 6.4, manualT: 0, x: 0, y: 5, z: -10, tx: 0, ty: 1.4, tz: 0, trauma: 0, fx: 0, fy: 6, fz: -14, fyaw: 0, fpitch: 0.3 },
-  fps: 60, playTime: 0, lastInput: 'keyboard', touchActive: false
+  fps: 60, playTime: 0, lastInput: 'keyboard', touchActive: false,
+  heat: 0, day: 1, rep: { kettle: 0, kings: 0, ledger: 0 }, scene: null
 };
 
 /* =====================================================================
@@ -555,9 +576,9 @@ function limitMove(o, ox, oz, feet) {
    RENDERER, QUALITY TIERS
    ===================================================================== */
 const QUALITY = {
-  low:    { name: 'Low',    ratioCap: 1,   scale: 0.75, shadows: false, shadowSize: 0,    far: 110, fogNear: 25, particles: 80,  target: 30 },
-  medium: { name: 'Medium', ratioCap: 1.5, scale: 1,    shadows: true,  shadowSize: 512,  far: 160, fogNear: 40, particles: 180, target: 50 },
-  high:   { name: 'High',   ratioCap: 2,   scale: 1,    shadows: true,  shadowSize: 1024, far: 230, fogNear: 55, particles: 300, target: 50 }
+  low:    { name: 'Low',    ratioCap: 1,   scale: 0.75, shadows: false, shadowSize: 0,    far: 110, fogNear: 25, particles: 80,  target: 30, npcs: 18 },
+  medium: { name: 'Medium', ratioCap: 1.5, scale: 1,    shadows: true,  shadowSize: 512,  far: 160, fogNear: 40, particles: 180, target: 50, npcs: 28 },
+  high:   { name: 'High',   ratioCap: 2,   scale: 1,    shadows: true,  shadowSize: 1024, far: 230, fogNear: 55, particles: 300, target: 50, npcs: 36 }
 };
 const QORDER = ['low', 'medium', 'high'];
 let renderer, scene, camera, sun, hemi;
@@ -585,6 +606,9 @@ function initRenderer() {
   MAT.sky = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false });
   MAT.add = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
   MAT.flat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  // r128 keeps one program per material for instanced meshes, with or without per-instance colour: the crowd gets its own
+  MAT.crowd = new THREE.MeshLambertMaterial({ vertexColors: true });
+  MAT.crowdAdd = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
   const blobTex = makeCanvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 4, 32, 32, 31); gr.addColorStop(0, 'rgba(0,0,0,0.6)'); gr.addColorStop(0.7, 'rgba(0,0,0,0.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
   MAT.shadowBlob = new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false });
   MAT.ring = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, opacity: 0.85 });
@@ -617,6 +641,7 @@ function applyQuality(q) {
   Particles.setMax(Q.particles);
   for (const f of G.fighters) if (f.rig) f.rig.blob.visible = !Q.shadows;
   if (G.chair && G.chair.blob) G.chair.blob.visible = !Q.shadows;
+  if (Crowd.list.length) crowdApplyQuality();
   onResize();
   Bus.emit('qualityChanged', q);
 }
@@ -974,14 +999,14 @@ class Builder {
   door(o) {
     const id = this.z.id + (this.part === 'int' ? ':i' : ':') + (this.doorN++);
     if (this.lay) {
-      const wx = this.cx + o.x, wzz = this.cz + o.z, half = o.w / 2, t = 0.18;
-      const c = o.axis === 'x' ? addCollider(wx - half, wx + half, wzz - t, wzz + t, this.by + o.h, 'door') : addCollider(wx - t, wx + t, wzz - half, wzz + half, this.by + o.h, 'door');
-      const d = { id, zone: this.z, x: wx, z: wzz, y: this.by, axis: o.axis, w: o.w, h: o.h, kind: o.kind || 'door', locked: o.locked || null, label: o.label || this.z.name, open: 0, hold: false, col: c, parts: [], range: o.kind === 'gate' ? 4.5 : 2.1, last: 0 };
+      const wx = this.cx + o.x, wzz = this.cz + o.z, half = o.w / 2, t = 0.18, oy = o.y || 0, b0 = o.y ? this.by + oy : null;
+      const c = o.axis === 'x' ? addCollider(wx - half, wx + half, wzz - t, wzz + t, this.by + oy + o.h, 'door', b0) : addCollider(wx - t, wx + t, wzz - half, wzz + half, this.by + oy + o.h, 'door', b0);
+      const d = { id, zone: this.z, x: wx, z: wzz, y: this.by + oy, axis: o.axis, w: o.w, h: o.h, kind: o.kind || 'door', locked: o.locked || null, label: o.label || this.z.name, open: 0, hold: false, col: c, parts: [], range: o.kind === 'gate' ? 4.5 : o.kind === 'cell' ? 1.3 : 2.1, last: 0, cell: o.cell || null };
       c.door = d; c.off = false;
       Doors.list.push(d); Doors.byId[id] = d;
     }
     if (this.msh) {
-      const d = Doors.byId[id]; if (!d) return;
+      const d = Doors.byId[id]; if (!d || d.kind === 'cell') return id;
       const kind = d.kind, color = o.color || (kind === 'gate' ? 0x5d636c : kind === 'bars' ? 0x6d737d : 0x6b4a32);
       const leaves = kind === 'door' || kind === 'bars' || kind === 'boards' ? 1 : 2, lw = d.w / leaves;
       for (let i = 0; i < leaves; i++) {
@@ -1215,13 +1240,12 @@ function fillABlock(B) {
     const y0 = tier * T1, ch = tier ? 3.0 : 3.05, zf = side * 10.5;
     for (let k = 0; k <= 11; k++) B.solid(0.2, ch, 4, 0xa49e92, { x: X0 + k * CW, y: y0 + ch / 2, z: side * 12.5 });
     for (let k = 0; k < 11; k++) {
-      const a = X0 + k * CW, mine = side === 1 && tier === 0 && k === 2, open = mine || k % 3 === 2;
+      const a = X0 + k * CW, mine = side === 1 && tier === 0 && k === 2;
       const base = tier ? y0 : null;
       B.col(a + 0.1, a + 1.0, zf - 0.06, zf + 0.06, y0 + ch, base, 'bars'); B.col(a + 2.2, a + 3.1, zf - 0.06, zf + 0.06, y0 + ch, base, 'bars');
-      for (let u = a + 0.2; u < a + 3.05; u += 0.2) if (u < a + 1.0 || u > a + 2.2 || !open) B.box(0.05, ch - 0.1, 0.05, 0x6d737d, { x: u, y: y0 + ch / 2, z: zf });
+      for (let u = a + 0.2; u < a + 3.05; u += 0.2) if (u < a + 1.0 || u > a + 2.2) B.box(0.05, ch - 0.1, 0.05, 0x6d737d, { x: u, y: y0 + ch / 2, z: zf });
       B.box(3.0, 0.1, 0.1, 0x5d636c, { x: a + 1.6, y: y0 + ch - 0.1, z: zf }).box(3.0, 0.08, 0.08, 0x5d636c, { x: a + 1.6, y: y0 + 1.1, z: zf });
-      if (!open) B.col(a + 1.0, a + 2.2, zf - 0.06, zf + 0.06, y0 + ch, base, 'bars');
-      else { B.box(0.06, ch - 0.2, 1.2, 0x6d737d, { x: a + 1.0, y: y0 + ch / 2, z: zf - side * 0.6 }); }
+      B.door({ x: a + 1.6, z: zf, y: y0, axis: 'x', w: 1.2, h: ch - 0.1, kind: 'cell', label: mine ? 'Your cell (D-7)' : 'Cell', cell: { side, tier, k } });
       // bunk, toilet, shelf, poster
       B.solid(0.9, 0.5, 2.0, 0x5d646e, { x: a + 0.65, y: y0 + 0.25, z: side * 13.2 }, 'bunk');
       B.box(0.8, 0.14, 1.9, mine ? 0xd8c8a8 : 0xb8b0a0, { x: a + 0.65, y: y0 + 0.57, z: side * 13.2 }).box(0.5, 0.12, 0.35, 0xf2f2ee, { x: a + 0.65, y: y0 + 0.69, z: side * 14.0 });
@@ -1750,6 +1774,7 @@ function buildGrounds(B, q) {
 function doorStep(dt) {
   for (const d of Doors.list) {
     let want = d.hold;
+    if (!d.locked) for (const n of Crowd.active) { if (n.inside || n.downT > 0 || Math.abs(n.gy - d.y) > 1.5) continue; if (Math.abs(n.x - d.x) < d.range + d.w / 2 && Math.abs(n.z - d.z) < d.range + d.w / 2) { want = true; break; } }
     if (!d.locked) for (const f of G.fighters) { if (Math.abs(f.x - d.x) < d.range + d.w / 2 && Math.abs(f.z - d.z) < d.range + d.w / 2 && Math.abs(f.gy - d.y) < 2.5) { const dd = d.axis === 'x' ? Math.hypot(Math.max(0, Math.abs(f.x - d.x) - d.w / 2), f.z - d.z) : Math.hypot(f.x - d.x, Math.max(0, Math.abs(f.z - d.z) - d.w / 2)); if (dd < d.range) want = true; } }
     if (d.locked) want = false;
     const o0 = d.open;
@@ -1786,10 +1811,12 @@ function nearestInteract(f, r) {
     if (dd < bd && Math.abs(f.gy - d.y) < 2) { bd = dd; best = { kind: 'door', d }; }
   }
   for (const s of Signs) { const dd = Math.hypot(f.x - s.x, f.z - s.z); if (dd < bd - 0.3 && Math.abs(f.gy - s.y) < 2.5) { bd = dd + 0.3; best = { kind: 'sign', s }; } }
+  const c = f.isPlayer && Prison.myCell; if (c && inCell(c, f.x, f.z, f.gy) && Math.hypot(f.x - c.bunk[0], f.z - c.bunk[1]) < 1.6) best = { kind: 'bunk' };
   return best;
 }
 function interact(f) {
   const it = nearestInteract(f, 2.4); if (!it) return false;
+  if (it.kind === 'bunk') { trySleep(); return true; }
   if (it.kind === 'sign') { G.reading = it.s; G.readT = 6; Bus.emit('signRead', { s: it.s }); return true; }
   const d = it.d;
   if (d.locked) { Bus.emit('doorLocked', { d }); return true; }
@@ -1822,6 +1849,7 @@ function navBlocked(x, z, g, r) {
   const L = hashQuery(CG, x - r, x + r, z - r, z + r, NBUF);
   for (const c of L) {
     if (c.door) { if (c.door.locked) return true; continue; }
+    if (c.tag === 'bars' && (x < c.x0 || x > c.x1 || z < c.z0 || z > c.z1)) continue; // thin cell bars: no clearance needed
     if (c.h > g + 0.3 && c.y0 < g + 1.7) return true;
   }
   return false;
@@ -1906,7 +1934,8 @@ function navNeighbors(n, out) {
   return out;
 }
 const NN = [];
-function navPath(ax, az, ay, bx, bz, by, maxExp) {
+function navPath(ax, az, ay, bx, bz, by, maxExp, w) {
+  const hw = w || 1;
   if (!Nav.ready) return null;
   const s = navNearest(ax, az, ay, 4), t = navNearest(bx, bz, by, 6);
   if (s < 0 || t < 0) return null;
@@ -1914,7 +1943,7 @@ function navPath(ax, az, ay, bx, bz, by, maxExp) {
   let hn = 0;
   const push = (n, f) => { let i = hn++; while (i > 0) { const p = (i - 1) >> 1; if (HF[p] <= f) break; H[i] = H[p]; HF[i] = HF[p]; i = p; } H[i] = n; HF[i] = f; };
   const pop = () => { const top = H[0], ln = H[--hn], lf = HF[hn]; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= hn) break; if (c + 1 < hn && HF[c + 1] < HF[c]) c++; if (HF[c] >= lf) break; H[i] = H[c]; HF[i] = HF[c]; i = c; } H[i] = ln; HF[i] = lf; return top; };
-  const hf = (n) => { const p = navPos(n); const dx = Math.abs(p[0] - tp[0]), dz = Math.abs(p[1] - tp[1]); return Math.max(dx, dz) + 0.414 * Math.min(dx, dz); };
+  const hf = (n) => { const p = navPos(n); const dx = Math.abs(p[0] - tp[0]), dz = Math.abs(p[1] - tp[1]); return (Math.max(dx, dz) + 0.414 * Math.min(dx, dz)) * hw; };
   Nav.g[s] = 0; Nav.stamp[s] = sn; Nav.par[s] = -1; push(s, hf(s));
   let exp = 0, found = false; const lim = maxExp || 400000;
   while (hn > 0 && exp < lim) {
@@ -2210,7 +2239,8 @@ function zoneVisibility() {
     const inside = p && Math.abs(p.x - z.cx) < z.w / 2 && Math.abs(p.z - z.cz) < z.d / 2 && p.gy < z.y + (z.H || 6);
     const camIn = Math.abs(cx - z.cx) < z.w / 2 + 0.5 && Math.abs(cz - z.cz) < z.d / 2 + 0.5;
     if (inside) { G.indoors = true; G.insideZone = z; }
-    let doorOpen = false; for (const d of Doors.list) if (d.zone === z && d.open > 0.02) doorOpen = true;
+    let doorOpen = false; // only doors in the outer wall let you see in (not cell doors or doors between rooms)
+    for (const d of Doors.list) { if (d.zone !== z || d.open <= 0.02) continue; if (d.outer == null) d.outer = Math.abs(Math.abs(d.x - z.cx) - z.w / 2) < 1.5 || Math.abs(Math.abs(d.z - z.cz) - z.d / 2) < 1.5; if (d.outer && Math.abs(d.x - cx) + Math.abs(d.z - cz) < 70) doorOpen = true; }
     if (z.igroup) z.igroup.visible = (inside || camIn || doorOpen) && zoneDist(z, cx, cz) < far;
     if (z.roof) z.roof.visible = !(inside || camIn);
   }
@@ -2261,6 +2291,7 @@ const Minimap = {
       if (z.id === 'yard') { g.globalAlpha = 0.55; g.fillRect(x, y, z.w, z.d); g.globalAlpha = 1; g.strokeRect(x, y, z.w, z.d); }
       else { g.fillRect(x, y, z.w, z.d); g.strokeRect(x, y, z.w, z.d); }
     }
+    for (const gid of GANG_IDS) { const z = world.zoneById[GANGS[gid].turf]; if (!z) continue; g.strokeStyle = GANGS[gid].css; g.lineWidth = 2; g.setLineDash([4, 3]); g.strokeRect(z.gx - z.w / 2 + 2, ISL - z.gz - z.d / 2 + 2, z.w - 4, z.d - 4); g.setLineDash([]); }
     g.strokeStyle = '#3a3d44'; g.lineWidth = 3; g.strokeRect(WALL.x0, ISL - WALL.z1, WALL.x1 - WALL.x0, WALL.z1 - WALL.z0);
     g.fillStyle = '#7bd88f'; for (const d of Doors.list) if (d.kind === 'gate' && !d.locked && d.zone.kind === 'wall') g.fillRect(d.x - d.w / 2, ISL + d.z - 2, d.w, 4);
     g.fillStyle = '#ff5a4a'; for (const d of Doors.list) if (d.kind === 'gate' && d.locked && d.zone.kind === 'wall') g.fillRect(d.x - d.w / 2, ISL + d.z - 2, d.w, 4);
@@ -2277,7 +2308,18 @@ const Minimap = {
     g.imageSmoothingEnabled = false;
     g.drawImage(this.base, p.x - 60, ISL + p.z - 60, 120, 120, 0, 0, S, S);
     // other fighters (inmates), doors nearby
-    for (const f of G.inmates) { const dx = (f.x - p.x) * sc + S / 2, dy = (f.z - p.z) * sc + S / 2; g.fillStyle = f.alive ? '#ff9a4a' : '#777'; g.beginPath(); g.arc(dx, dy, 3, 0, TAU); g.fill(); }
+    for (const n of Crowd.active) { if (n.inside || n.kind !== 'inmate') continue; const dx = (n.x - p.x) * sc + S / 2, dy = (n.z - p.z) * sc + S / 2; if (dx < 0 || dy < 0 || dx > S || dy > S) continue; g.fillStyle = GANGS[n.gang].css; g.fillRect(dx - 1.5, dy - 1.5, 3, 3); }
+    for (const f of G.inmates) { const dx = (f.x - p.x) * sc + S / 2, dy = (f.z - p.z) * sc + S / 2; g.fillStyle = f.alive ? (f.gang ? GANGS[f.gang].css : '#ff9a4a') : '#777'; g.strokeStyle = '#111'; g.lineWidth = 1; g.beginPath(); g.arc(dx, dy, 3, 0, TAU); g.fill(); g.stroke(); }
+    if (!G.debug.noHeat) for (const n of Crowd.guards) {
+      if (n.off || n.inside || n.lod > 1) continue;
+      const dx = (n.x - p.x) * sc + S / 2, dy = (n.z - p.z) * sc + S / 2; if (dx < -30 || dy < -30 || dx > S + 30 || dy > S + 30) continue;
+      const R = visionRange(25) * sc, a = Math.PI / 2 - n.yaw; // canvas angle of the guard's facing
+      g.fillStyle = n.knows ? 'rgba(255,70,50,.38)' : n.sus > 0.05 ? 'rgba(255,200,60,.32)' : 'rgba(255,255,220,.16)';
+      g.beginPath(); g.moveTo(dx, dy); g.arc(dx, dy, R, a - 0.61, a + 0.61); g.closePath(); g.fill();
+      g.fillStyle = '#5a8cff'; g.strokeStyle = '#111'; g.lineWidth = 1.5; g.beginPath(); g.arc(dx, dy, 3.5, 0, TAU); g.fill(); g.stroke();
+    }
+    { const per = Prison.period, o = per && !Prison.inPlace ? objectivePoint(per.where) : null; // where you should be
+      if (o) { let dx = (o[0] - p.x) * sc, dy = (o[1] - p.z) * sc; const L = Math.hypot(dx, dy), m = S / 2 - 12; if (L > m) { dx *= m / L; dy *= m / L; } g.fillStyle = '#7bd88f'; g.strokeStyle = '#111'; g.lineWidth = 2; g.beginPath(); g.arc(S / 2 + dx, S / 2 + dy, 5, 0, TAU); g.fill(); g.stroke(); } }
     // camera view wedge + player arrow
     const cy = G.cam.yaw;
     g.fillStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.moveTo(S / 2, S / 2); g.arc(S / 2, S / 2, S * 0.42, -Math.PI / 2 - (Math.PI - cy) - 0.55 + Math.PI, -Math.PI / 2 - (Math.PI - cy) + 0.55 + Math.PI); g.closePath(); g.fill();
@@ -2298,6 +2340,16 @@ const Minimap = {
       const x = z.gx * k, y = (ISL - z.gz) * k, locked = z.lockedRoom || Doors.list.some((d) => d.zone === z && d.locked) && !z.interior;
       const label = z.name + (locked ? ' 🔒' : '');
       g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.8)'; g.strokeText(label, x, y + 4); g.fillStyle = (z.interior || z.kind === 'room' && !z.lockedRoom || z.id === 'yard') ? '#ffe14d' : '#fff'; g.fillText(label, x, y + 4);
+    }
+    for (const n of Crowd.guards) { if (n.off || n.inside) continue; g.fillStyle = '#5a8cff'; g.strokeStyle = '#111'; g.lineWidth = 1.5; g.beginPath(); g.arc(n.x * k, (ISL + n.z) * k, 4, 0, TAU); g.fill(); g.stroke(); }
+    { const per = Prison.period, o = per ? objectivePoint(per.where) : null; if (o) { g.strokeStyle = '#7bd88f'; g.lineWidth = 3; g.beginPath(); g.arc(o[0] * k, (ISL + o[1]) * k, 9, 0, TAU); g.stroke(); } }
+    { const per = Prison.period || periodAt(Env.hour), nx = nextPeriodOf(Env.hour), PW = S * 0.42, x0 = S - PW - 8, fs = Math.max(10, Math.round(S / 46));
+      g.fillStyle = 'rgba(10,12,16,.8)'; g.fillRect(x0, 8, PW, fs * 9.2);
+      g.textAlign = 'left'; g.font = '900 ' + fs + 'px system-ui'; g.fillStyle = '#ffe14d';
+      g.fillText('Day ' + G.day + ' · ' + per.name + ' · next ' + hhmm(nx.h), x0 + 8, 8 + fs * 1.4);
+      g.fillStyle = '#fff'; g.font = '700 ' + fs + 'px system-ui'; g.fillText('Be: ' + WHERE_NAME[per.where], x0 + 8, 8 + fs * 2.7);
+      let hs = ''; for (let i = 0; i < 5; i++) hs += G.heat >= i + 1 ? '★' : '☆'; g.fillText('Heat ' + hs, x0 + 8, 8 + fs * 4);
+      GANG_IDS.forEach((gid, i) => { const y = 8 + fs * (5.3 + i * 1.3), v = G.rep[gid], bx = x0 + PW * 0.4, bw = PW * 0.3; g.fillStyle = GANGS[gid].css; g.fillText(GANGS[gid].name, x0 + 8, y); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(bx, y - fs * 0.75, bw, fs * 0.8); g.fillStyle = GANGS[gid].css; g.fillRect(bx, y - fs * 0.75, bw * (v + 100) / 200, fs * 0.8); g.fillStyle = '#fff'; g.fillText(repLevel(v), bx + bw + 6, y); });
     }
     const p = G.player; g.save(); g.translate(p.x * k, (ISL + p.z) * k); g.rotate(Math.PI - p.yaw);
     g.fillStyle = '#ffe14d'; g.strokeStyle = '#111'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, -11); g.lineTo(8, 8); g.lineTo(0, 4); g.lineTo(-8, 8); g.closePath(); g.fill(); g.stroke(); g.restore();
@@ -2363,9 +2415,9 @@ const PIV = 0.9; // body pivot height (rolls/tumbles/lying rotate around this)
 
 const LOOKS = [
   { name: 'YOU', suit: 0xff7a1a, skin: 0xe0ac7e, hair: 0x2a1a12, style: 'swoop', build: 1.0, band: 0xd8262b, num: 'D-7' },
-  { name: 'INMATE #4471 "LUGS"', suit: 0xe8661a, skin: 0x8d5a3b, hair: 0x111111, style: 'buzz', build: 1.12, num: '4471' },
-  { name: 'INMATE #2208 "SPUD"', suit: 0xf0892a, skin: 0xf0c8a0, hair: 0xc9781e, style: 'mop', build: 0.95, num: '2208' },
-  { name: 'INMATE #3915 "TANK"', suit: 0xd9581c, skin: 0xb98058, hair: 0x2b2b2b, style: 'mohawk', build: 1.22, num: '3915' }
+  { name: 'INMATE #4471 "LUGS"', suit: 0xe8661a, skin: 0x8d5a3b, hair: 0x111111, style: 'buzz', build: 1.12, num: '4471', band: 0xffc42e },
+  { name: 'INMATE #2208 "SPUD"', suit: 0xf0892a, skin: 0xf0c8a0, hair: 0xc9781e, style: 'mop', build: 0.95, num: '2208', band: 0x2fb89a },
+  { name: 'INMATE #3915 "TANK"', suit: 0xd9581c, skin: 0xb98058, hair: 0x2b2b2b, style: 'mohawk', build: 1.22, num: '3915', band: 0xf2f2ee }
 ];
 
 function buildRig(look, isPlayer) {
@@ -2557,6 +2609,7 @@ function hitCheck(att, m) {
     resolveHit(att, v, m); any = true;
     if (!m.multi) break;
   }
+  if (att.isPlayer && (!any || m.multi) && crowdHitCheck(att, m, hx, hz, fx, fz)) any = true;
   if (!any) Bus.emit('whiff', { f: att, m });
   return any;
 }
@@ -3167,12 +3220,21 @@ function syncRig(f, alpha) {
    ===================================================================== */
 /* inmates belong to the yard (Phase 2): they fight you there and wander home when you leave */
 function inYard(f, pad) { const Y = world.zoneById.yard; return Math.abs(f.x - Y.cx) < 35 + (pad || 0) && Math.abs(f.z - Y.cz) < 30 + (pad || 0) && Math.abs(f.gy - Y.y) < 1.2; }
+/* Phase 3: the brawlers keep the schedule too (yard at yard/free time, else meals, work, roll call, their cell) */
+function brawlerHome(f) {
+  const pid = Prison.period ? Prison.period.id : 'yard';
+  if (!f.cell || pid === 'yard' || pid === 'free') return [f.spawn[0], f.spawn[1], 0, true];
+  const w = goalWalk(inmateGoal({ gang: f.gang, gi: 20 + f.id, cell: f.cell, id: f.id }, pid));
+  return [w[0], w[1], w[2] || 0, false];
+}
 function goHome(f, I, dt) {
-  const ai = f.ai, hx = f.spawn[0], hz = f.spawn[1];
+  const ai = f.ai, H = brawlerHome(f), hx = H[0], hz = H[1];
   let tx = hx, tz = hz;
-  if (!inYard(f, -1)) { // outside the yard fence: follow a nav path back in
+  const near = H[3] ? inYard(f, -1) : Math.hypot(hx - f.x, hz - f.z) < 3 && Math.abs(f.gy - H[2]) < 1;
+  if (!near) { // follow a nav path there
     ai.pathT -= dt;
-    if (!ai.path || ai.pathT <= 0) { ai.path = navPath(f.x, f.z, f.gy, hx, hz, 0, 60000); ai.pi = 1; ai.pathT = 2; }
+    const moved = !ai.pathTo || Math.abs(ai.pathTo[0] - hx) + Math.abs(ai.pathTo[1] - hz) > 0.5;
+    if (!ai.path || ai.pathT <= 0 || moved) { ai.path = navPath(f.x, f.z, f.gy, hx, hz, H[2], 60000, 1.5); ai.pi = 1; ai.pathT = ai.path ? 6 : 2; ai.pathTo = [hx, hz]; }
     if (ai.path && ai.path.length > 1) { let w = ai.path[Math.min(ai.pi, ai.path.length - 1)]; while (ai.pi < ai.path.length - 1 && Math.hypot(w[0] - f.x, w[1] - f.z) < 1) { ai.pi++; w = ai.path[ai.pi]; } tx = w[0]; tz = w[1]; }
   } else ai.path = null;
   const dx = tx - f.x, dz = tz - f.z, d = Math.hypot(dx, dz);
@@ -3183,12 +3245,14 @@ function tokenManager(dt) {
   const p = G.player;
   if (G.token && (!G.token.standing || G.token.ai.mode === 'circle' && G.token.ai.cool > 0)) G.token = null;
   for (const f of G.inmates) if (G.token !== f) f.ai.wait += dt;
-  if (!G.token && p.standing && G.mode === 'play' && !G.debug.passiveAI && inYard(p, 4)) {
+  if (!G.token && p.standing && G.mode === 'play' && !G.debug.passiveAI && !G.scene && inYard(p, 4)) {
     let best = null, bw = -1;
     for (const f of G.inmates) {
       if (!f.standing || f.ai.cool > 0 && f.ai.angry <= 0) continue;
+      if (f.gang && G.rep[f.gang] >= 20 && f.ai.angry <= 0) continue; // Friendly / Family gangs leave you alone
+      if (!brawlerHome(f)[3]) continue;
       if (Math.hypot(f.x - p.x, f.z - p.z) > 12) continue;
-      const w = f.ai.wait + (f.ai.angry > 0 ? 100 : 0);
+      const w = f.ai.wait + (f.ai.angry > 0 ? 100 : 0) + (f.gang && G.rep[f.gang] <= -60 ? 50 : 0);
       if (w > bw) { bw = w; best = f; }
     }
     if (best) { G.token = best; best.ai.wait = 0; best.ai.mode = 'circle'; }
@@ -3202,9 +3266,9 @@ function aiUpdate(f, dt) {
   const dx = p.x - f.x, dz = p.z - f.z, d = Math.hypot(dx, dz) || 0.001, ux = dx / d, uz = dz / d;
   if (f.state === 'held') { I.mash = rng() < 0.06; return; }
   I.faceX = ux; I.faceZ = uz;
-  if (G.debug.passiveAI) { if (G.token === f) G.token = null; return; }
+  if (G.debug.passiveAI) { if (G.token === f) G.token = null; if (!brawlerHome(f)[3] && f.standing) { I.faceX = I.faceZ = 0; goHome(f, I, dt); } return; }
   if (f.state === 'hold') { if (f.t > 0.5) { if (rng() < 0.5) I.grab = true; else I.punch = true; } return; }
-  if (!inYard(p, 4) || !inYard(f, 6)) { if (G.token === f) G.token = null; ai.mode = 'circle'; I.faceX = I.faceZ = 0; goHome(f, I, dt); return; }
+  if (!inYard(p, 4) || !inYard(f, 6) || G.scene || !brawlerHome(f)[3]) { if (G.token === f) G.token = null; ai.mode = 'circle'; I.faceX = I.faceZ = 0; goHome(f, I, dt); return; }
   if (!p.standing || p.state === 'held' && p.heldBy !== f) {
     if (G.token === f) G.token = null;
     ai.mode = 'circle';
@@ -3742,6 +3806,11 @@ const Particles = {
 
 function addShake(a) { G.cam.trauma = Math.min(1, G.cam.trauma + a); }
 function hitStop(t) { G.hitStop = Math.max(G.hitStop, t); }
+function fightHeat() { // fighting where a guard (or a tower) can see you
+  if (!Crowd.guards.some((g) => g.sees) && !Crowd.towers.some((t) => t.sees)) return;
+  const per = Prison.period, ok = Prison.zoneId === 'yard' && per && (per.id === 'yard' || per.id === 'free');
+  addHeat(ok ? 0.12 : 0.5, ok ? 2 : 5, 'fight');
+}
 function involvesPlayer(d) { return d.att === G.player || d.v === G.player || d.f === G.player || d.o === G.player; }
 
 /* =====================================================================
@@ -3810,6 +3879,8 @@ const Audio = {
   thud(power) { if (!this.ok('thud', 0.05)) return; const t = this.ctx.currentTime; this.osc('sine', 110, 40, t, 0.22, 0.5 * power + 0.2); this.nz(t, 0.18, 0.35 * power + 0.1, 'lowpass', 600, 120); },
   clang() { if (!this.ok('clang', 0.06)) return; const t = this.ctx.currentTime; this.osc('square', 520, 380, t, 0.18, 0.08); this.osc('triangle', 1370, 1100, t, 0.25, 0.1); this.nz(t, 0.08, 0.2, 'bandpass', 2400, 0, 3); },
   bell() { if (!this.ok('bell', 0.2)) return; const t = this.ctx.currentTime; for (let i = 0; i < 2; i++) { this.osc('sine', 880, 0, t + i * 0.22, 0.6, 0.25); this.osc('sine', 1320, 0, t + i * 0.22, 0.45, 0.12); this.osc('sine', 2200, 0, t + i * 0.22, 0.2, 0.06); } },
+  whistle() { if (!this.ok('whistle', 0.5)) return; const t = this.ctx.currentTime; for (let i = 0; i < 2; i++) { this.osc('sine', 2650, 2500, t + i * 0.2, 0.15, 0.09); this.osc('square', 2650, 2500, t + i * 0.2, 0.15, 0.015); } },
+  siren() { if (!this.ok('siren', 1.2)) return; const t = this.ctx.currentTime; this.osc('sawtooth', 440, 880, t, 0.6, 0.05); this.osc('sawtooth', 880, 440, t + 0.6, 0.6, 0.05); },
   click() { if (!this.ok('click', 0.04)) return; const t = this.ctx.currentTime; this.osc('square', 900, 700, t, 0.03, 0.06); },
   hey() { if (!this.ok('hey', 0.4)) return; const t = this.ctx.currentTime; this.osc('square', 300, 420, t, 0.12, 0.05); this.osc('square', 420, 300, t + 0.14, 0.14, 0.05); },
   cheer() { if (!this.ok('cheer', 0.5)) return; const t = this.ctx.currentTime; this.nz(t, 1.2, 0.18, 'bandpass', 900, 1300, 0.6); this.osc('sawtooth', 220, 330, t, 0.5, 0.03); },
@@ -3861,6 +3932,10 @@ function wireEvents() {
     if (v.isPlayer) { G.stats.playerKOs++; banner('KNOCKED OUT!', 'You\'ll be back on your feet in a moment'); }
     else { G.stats.inmateKOs++; if (G.inmates.every((f) => !f.alive)) yardCleared(); }
   });
+  Bus.on('knockout', (d) => { if (!d.v.isPlayer && d.v.gang) hurtGang(d.v.gang, 10); });
+  Bus.on('hit', (d) => { if (d.att && d.att.isPlayer) { noise(d.x, d.z, 16, 'fight'); fightHeat(); } });
+  Bus.on('npcHit', (d) => { noise(d.x, d.z, 16, 'fight'); if (!d.guard) fightHeat(); });
+  Bus.on('propBroken', (d) => { noise(d.x, d.z, 14, 'smash'); });
   Bus.on('koLanded', (d) => { Particles.emit('star', d.v.x, 0.6, d.v.z, 8, { color: [1, 0.9, 0.3], speed: 3, size: 0.3, life: 0.7, grav: 5 }); });
   Bus.on('land', (d) => { Audio.thud(d.hard ? 1 : 0.4); Particles.emit('blob', d.x, 0.15, d.z, d.hard ? 9 : 5, { color: [0.62, 0.6, 0.56], speed: 2.5, up: 0.25, size: 0.5, life: 0.6, grav: 1 }); if (d.hard && (d.f.isPlayer || Math.hypot(d.f.x - G.player.x, d.f.z - G.player.z) < 8)) addShake(0.18); });
   Bus.on('wallHit', (d) => { Audio.thud(1); Audio.clang(); Particles.emit('blob', d.x, 1.0, d.z, 8, { color: [0.6, 0.6, 0.6], speed: 3, size: 0.45, life: 0.6, grav: 2 }); addShake(0.2); Pow.spawn(d.x, 1.6, d.z, 3); });
@@ -3972,7 +4047,8 @@ function updateHUD(dt) {
   const c = nearChair(p), T = touchUIWanted(), key = T ? 'USE' : G.lastInput === 'pad' ? 'B' : 'E';
   const it = !c && !p.carry && p.standing ? nearestInteract(p, 2.4) : null;
   let promptTxt = p.carry ? (T ? 'Tap 👊 or USE to throw the chair' : 'J / E — throw the chair') : (c && p.standing ? key + ' — pick up chair' : p.state === 'hold' ? (T ? '👊 slam · ✋ throw' : 'J slam · L throw') : p.state === 'held' ? 'Mash buttons to break free!' : '');
-  if (!promptTxt && it) promptTxt = it.kind === 'sign' ? key + ' — read "' + it.s.title + '"' : it.d.locked ? '🔒 ' + it.d.label + ' — ' + it.d.locked : key + ' — ' + (it.d.open > 0.5 ? (it.d.hold ? 'let it close' : 'hold it open') : 'open') + ' (' + it.d.label + ')';
+  if (!promptTxt && it) promptTxt = it.kind === 'bunk' ? key + ' — sleep until morning' : it.kind === 'sign' ? key + ' — read "' + it.s.title + '"' : it.d.locked ? '🔒 ' + it.d.label + ' — ' + it.d.locked : key + ' — ' + (it.d.open > 0.5 ? (it.d.hold ? 'let it close' : 'hold it open') : 'open') + ' (' + it.d.label + ')';
+  if (G.scene) promptTxt = '';
   $('prompt').classList.toggle('hidden', !promptTxt); if (promptTxt) setText('prompt', promptTxt);
   $('tb-use').classList.toggle('ready', !!(c || p.carry || it));
   // sign reader, clock, zone card
@@ -3984,6 +4060,7 @@ function updateHUD(dt) {
   const zn = currentZone(p.x, p.z);
   if (zn.id !== HUD.zoneId) { HUD.zoneId = zn.id; if (G.playTime > 0.5 && zn.id !== 'grounds') { const locked = zn.lockedRoom || Doors.list.some((d) => d.zone === zn && d.locked) && !zn.interior && zn.kind !== 'room'; setText('zonecard', zn.name + '<small>' + (locked ? (zn.kind === 'room' ? 'Locked: ' : 'Inside: ') + OPENS(zn.opens || 'a later mission').toLowerCase() : zn.interior || zn.kind === 'room' ? 'Come on in' : zn.id === 'coast' ? 'Free roam' : '') + '</small>'); $('zonecard').style.opacity = 1; HUD.zoneT = 2.4; Bus.emit('zoneEntered', { id: zn.id }); } }
   if (HUD.zoneT <= 0) $('zonecard').style.opacity = 0;
+  prisonHUD(); alertsRender();
   Minimap.draw(dt);
   // hint for the first 45 s
   HUD.hintT += dt;
@@ -4112,13 +4189,17 @@ function resetYard() {
   G.token = null; G.hitStop = 0; G.slowMo = 0; Particles.clear(); Pow.clear();
   G.cam.yaw = 0; G.cam.pitch = 0.34; G.cam.tx = G.player.x; G.cam.tz = G.player.z; G.cam.ty = G.player.gy + 1.45; G.cam.trauma = 0; Tour.on = false;
   Bot.plan = null;
+  G.scene = null; G.heat = 0; fade(0); sceneText(null); if (Prison.alarm) endAlarm();
+  for (const g of Crowd.riot) { g.off = true; g.inside = true; }
 }
+function prisonReset() { Prison.period = null; Prison.lastSeenT = 99; Prison.offense = null; if (Crowd.list.length) { if (Prison.solRoom) Prison.solRoom.mesh.visible = false; crowdRegoal(true); for (const d of Doors.list) if (d.cell) d.locked = null; } }
 function startGame() {
   resetYard();
   for (const k in G.stats) G.stats[k] = 0;
   G.mode = 'play'; G.playTime = 0; Menu.stack = [];
+  G.heat = 0; G.day = 1; G.rep = { kettle: 0, kings: 0, ledger: 0 }; prisonReset();
   showScreen(null);
-  banner('WELCOME TO THE STONE', 'Explore Greystone Island · M for the map · the yard is always open for a scrap');
+  banner('WELCOME TO THE STONE', hhmm(Env.hour) + ' · ' + periodAt(Env.hour).name + ' · check the schedule under the map');
   Audio.bell();
   Bus.emit('gameStarted', {});
   if (G.settings.mouseLook && !isTouchDevice()) requestLock();
@@ -4148,12 +4229,18 @@ const Debug = {
       if (k === 'freezeTime') b.classList.toggle('on', Env.frozen);
       if (k === 'tour') b.classList.toggle('on', Tour.on);
       if (k === 'navGrid') b.classList.toggle('on', !!G.debug.navGrid);
+      if (k === 'noHeat' || k === 'cones') b.classList.toggle('on', !!G.debug[k]);
     });
   },
   action(k) {
     const D = G.debug;
     switch (k) {
-      case 'god': case 'oneHit': case 'passiveAI': case 'hitboxes': D[k] = !D[k]; break;
+      case 'god': case 'oneHit': case 'passiveAI': case 'hitboxes': case 'cones': D[k] = !D[k]; break;
+      case 'noHeat': D.noHeat = !D.noHeat; if (D.noHeat) { G.heat = 0; if (Prison.alarm) endAlarm(); for (const g of Crowd.guards) { g.knows = false; g.sus = 0; if (g.mode !== 'patrol') { g.mode = 'search'; g.searchT = 1; } } } break;
+      case 'heat': { const o = D.noHeat; D.noHeat = false; const m = G.mode; G.mode = 'play'; addHeat(1, 5, 'debug'); G.mode = m; D.noHeat = o; for (const g of Crowd.guards) if (g.lod === 0 && !g.off && !g.inside && Math.hypot(g.x - G.player.x, g.z - G.player.z) < 25) g.knows = true; break; }
+      case 'hour': Env.hour = (Env.hour + 1) % 24; break;
+      case 'morning': morning('debug'); break;
+      case 'caught': getCaught(null); break;
       case 'bot': D.bot = !D.bot; if (!D.bot) D.chaos = false; break;
       case 'chaos': D.chaos = !D.chaos; if (D.chaos) D.bot = true; break;
       case 'slowmo': D.slowmo = !D.slowmo; G.timeScale = D.slowmo ? 0.25 : 1; break;
@@ -4219,6 +4306,7 @@ const Debug = {
     s += 'player ' + p.state + ' hp ' + p.hp.toFixed(0) + ' st ' + p.stamina.toFixed(0) + '\n  map (' + p.x.toFixed(1) + ', ' + (-p.z).toFixed(1) + ') y ' + p.gy.toFixed(2) + ' ' + currentZone(p.x, p.z).name + '\n';
     s += 'time ' + clockText() + ' ' + Env.weather + (Env.frozen ? ' (frozen)' : '') + '  island ' + (world.ready ? 'ready' : 'building ' + Stream.done + '/' + Stream.total) + '\n';
     if (Tour.on) s += 'tour → ' + (Tour.list[Tour.i] || {}).id + '  visited ' + Tour.visited.length + '/' + Tour.list.length + '\n';
+    if (Prison.period) s += 'period ' + Prison.period.id + '  heat ' + G.heat.toFixed(2) + (Prison.offense ? ' (' + Prison.offense.id + ')' : '') + '  day ' + G.day + (G.scene ? '  scene ' + G.scene.type : '') + '\n  npcs full ' + Crowd.counts.full + ' simple ' + Crowd.counts.simple + ' hidden ' + Crowd.counts.hidden + '  pathQ ' + Crowd.pathQ.length + '  paths ' + Prison.stats.paths + '\n  rep K ' + G.rep.kettle + ' Y ' + G.rep.kings + ' L ' + G.rep.ledger + '\n';
     for (const f of G.inmates) s += f.name.split(' ')[1] + ' ' + f.state + ' hp ' + f.hp.toFixed(0) + ' ai ' + f.ai.mode + (G.token === f ? ' *' : '') + '\n';
     s += 'input ' + G.lastInput + '  touch ' + (G.touchActive ? 'yes' : 'no');
     $('dbginfo').textContent = s;
@@ -4245,6 +4333,7 @@ function simStep() {
     p.intent.mx = Math.sin(yaw) * d[1] - Math.cos(yaw) * d[0]; p.intent.mz = Math.cos(yaw) * d[1] + Math.sin(yaw) * d[0]; p.intent.mag = 1;
   }
   Input.virt.dodgeDir = null;
+  if (G.scene) { const u = p.intent.use || Input.edges.has('use'); clearIntent(p.intent); if (u) p.intent.use = true; }
   Input.edges.clear();
   // combat awareness
   for (const f of G.fighters) {
@@ -4257,6 +4346,7 @@ function simStep() {
   separateFighters();
   chairStep(G.chair, dt);
   doorStep(dt); propStep(dt); envStep(dt);
+  prisonStep(dt); towerStep(dt);
   Particles.update(dt);
   stuckRecovery(dt);
   Perf.step = lerp(Perf.step, performance.now() - t0, 0.05);
@@ -4337,7 +4427,7 @@ function render(rdt, alpha) {
   if (G.mode === 'play' || G.mode === 'paused') updateCamera(G.mode === 'play' ? rdt : 0, alpha);
   else { titleCamera(rdt); G.simTime += rdt; for (const f of G.fighters) animate(f, Math.min(rdt, 0.05)); }
   envApply(rdt);
-  zoneVisibility(); doorRender(); rainRender(rdt);
+  zoneVisibility(); doorRender(); rainRender(rdt); crowdRender(alpha);
   { const C = Env.cur || WEATHER.clear, edge = Math.min(pp0().x, 500 - pp0().x, -pp0().z, 500 + pp0().z); Audio.bedTick(rdt, G.mode === 'play' ? C.rain * (G.indoors ? 0.35 : 1) : 0, G.mode === 'play' ? clamp((90 - edge) / 90, 0, 1) * (G.indoors ? 0.3 : 1) * (0.6 + C.wind * 0.6) : 0); }
   world.sky.position.copy(camera.position);
   world.clouds.rotation.y += rdt * 0.004;
@@ -4351,6 +4441,849 @@ function render(rdt, alpha) {
   if (G.mode === 'play' || G.mode === 'paused') updateHUD(rdt);
   infoT -= rdt; if (infoT <= 0) { infoT = 0.25; Debug.info(); }
   if (!G.noDraw) renderer.render(scene, camera);
+}
+
+/* =====================================================================
+   THE LIVING PRISON (Phase 3): daily schedule, inmates + guards (instanced crowd
+   with level of detail), guard vision, Heat, frisks, getting caught, solitary,
+   the 3 gangs and reputation
+   ===================================================================== */
+function nightAt(h) { return 1 - sstep(-0.12, 0.2, Math.sin((h - 6) / 13 * Math.PI)); } // same curve as the sky, from the sim clock
+const SCHED = [ // start hour, id, name, where you must be, what the bell says
+  { h: 0, id: 'night', name: 'Lights out', where: 'cell', say: 'Stay in your cell (D-7, A Block)' },
+  { h: 6, id: 'rollAM', name: 'Roll call', where: 'block', say: 'Stand by your cell in A Block' },
+  { h: 6.5, id: 'breakfast', name: 'Breakfast', where: 'mess', say: 'Head to the Mess Hall' },
+  { h: 8, id: 'work', name: 'Work shift', where: 'job', say: 'Your job: the kitchen (Mess Hall)' },
+  { h: 12, id: 'lunch', name: 'Lunch', where: 'mess', say: 'Head to the Mess Hall' },
+  { h: 13, id: 'yard', name: 'Yard time', where: 'yard', say: 'Out to the Yard' },
+  { h: 16, id: 'free', name: 'Free time', where: 'any', say: 'Go anywhere that\'s unlocked' },
+  { h: 18, id: 'dinner', name: 'Dinner', where: 'mess', say: 'Head to the Mess Hall' },
+  { h: 20, id: 'rollPM', name: 'Roll call', where: 'block', say: 'Stand by your cell in A Block' },
+  { h: 20.5, id: 'lockin', name: 'Lock-in', where: 'cell', say: 'Into your cell: the doors lock' },
+  { h: 22, id: 'night', name: 'Lights out', where: 'cell', say: 'Stay in your cell (D-7, A Block)' }
+];
+const GRACE = 0.5; // game hours to get where you should be after the bell
+const WHERE_NAME = { cell: 'your cell (D-7)', block: 'A Block', mess: 'the Mess Hall', job: 'the kitchen (Mess Hall)', yard: 'the Yard', any: 'anywhere unlocked' };
+function periodIdx(h) { let i = 0; for (let k = 0; k < SCHED.length; k++) if (h >= SCHED[k].h) i = k; return i; }
+function periodAt(h) { return SCHED[periodIdx(h)]; }
+function periodStart(h) { const i = periodIdx(h); if (SCHED[i].id === 'night') return 22; return SCHED[i].h; }
+function periodEnd(h) { const i = periodIdx(h); if (SCHED[i].id === 'night') return 6; return i + 1 < SCHED.length ? SCHED[i + 1].h : 24; }
+function sincePeriod(h) { return (h - periodStart(h) + 24) % 24; }
+function nextPeriodOf(h) { const i = periodIdx(h), id = SCHED[i].id; for (let j = i + 1; j < SCHED.length; j++) if (SCHED[j].id !== id) return SCHED[j]; return SCHED[1]; }
+const lockPeriod = (id) => id === 'lockin' || id === 'night';
+const mealPeriod = (id) => id === 'breakfast' || id === 'lunch' || id === 'dinner';
+function hhmm(h) { h = ((h % 24) + 24) % 24; const a = Math.floor(h), m = Math.round((h - a) * 60); return (a < 10 ? '0' : '') + a + ':' + (m < 10 ? '0' : '') + m; }
+
+/* ---------- gangs ---------- */
+const GANGS = {
+  kettle: { name: 'Kettle Boys', col: 0xf2f2ee, css: '#f2f2ee', turf: 'mess', boss: 'Mama Kettle' },
+  kings: { name: 'Yard Kings', col: 0xffc42e, css: '#ffc42e', turf: 'yard', boss: 'King Dez' },
+  ledger: { name: 'The Ledger', col: 0x2fb89a, css: '#2fb89a', turf: 'library', boss: 'The Accountant' }
+};
+const GANG_IDS = ['kettle', 'kings', 'ledger'];
+const BRAWLER_GANG = [null, 'kings', 'ledger', 'kettle']; // Lugs, Spud, Tank
+function repLevel(v) { return v <= -60 ? 'Enemy' : v <= -20 ? 'Unfriendly' : v < 20 ? 'Neutral' : v < 60 ? 'Friendly' : 'Family'; }
+function addRep(g, dv, why) {
+  if (!g || !G.rep) return;
+  const o = G.rep[g]; G.rep[g] = clamp(o + dv, -100, 100);
+  if (repLevel(o) !== repLevel(G.rep[g]) && G.mode === 'play') toast(GANGS[g].name + ': now ' + repLevel(G.rep[g]));
+  Bus.emit('repChanged', { g, v: G.rep[g], dv, why });
+}
+function hurtGang(g, dv) { if (!g) return; addRep(g, -dv, 'hit'); for (const o of GANG_IDS) if (o !== g) addRep(o, Math.round(dv / 3), 'rival'); }
+
+/* ---------- the prison state ---------- */
+const Prison = {
+  on: true, period: null, lastSeenT: 99, lastSeen: null, seenBy: null, offense: null, inPlace: true, alarm: false, alarmT: 0,
+  sprintT: 0, mealRep: {}, noiseList: [], stats: { frisks: 0, caught: 0, solitary: 0, spotted: 0, sleeps: 0, warps: 0, pathFails: 0, paths: 0, periods: 0 },
+  cells: [], cellDoors: [], spots: null, myCell: null
+};
+const COS_HALF_FOV = Math.cos(35 * Math.PI / 180);
+
+/* A Block's 44 cells (world coords): inside spot, bunk, door, roll-call spot */
+function buildCells() {
+  const Z = world.zoneById.ablock; const out = [];
+  for (const side of [-1, 1]) for (let tier = 0; tier < 2; tier++) for (let k = 0; k < 11; k++) {
+    const a = -19 + k * 3.2, y = tier * 3.3, zf = side * 10.5;
+    const c = { side, tier, k, y, mine: side === 1 && tier === 0 && k === 2,
+      x0: Z.cx + a + 0.15, x1: Z.cx + a + 3.05, z0: Z.cz + Math.min(zf, side * 14.6), z1: Z.cz + Math.max(zf, side * 14.6),
+      in: [Z.cx + a + 1.8, Z.cz + side * 12.0, y], bunk: [Z.cx + a + 0.65, Z.cz + side * 12.3, y + 0.64, side > 0 ? Math.PI : 0],
+      door: [Z.cx + a + 1.6, Z.cz + zf, y], roll: [Z.cx + a + 1.6, Z.cz + side * 9.5, y, side > 0 ? 0 : Math.PI], owner: null, d: null };
+    c.d = Doors.list.find((d) => d.cell && d.cell.side === side && d.cell.tier === tier && d.cell.k === k) || null;
+    out.push(c);
+  }
+  return out;
+}
+function inCell(c, x, z, gy) { return x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1 && Math.abs(gy - c.y) < 1.2; }
+function inOwnCell(f) { const c = Prison.myCell; return !!c && inCell(c, f.x, f.z, f.gy); }
+
+/* where everybody goes (world coords [x, z, y, yaw, act]) */
+function buildSpots() {
+  const S = {}, M = world.zoneById.mess, Y = world.zoneById.yard, L = world.zoneById.library, A = world.zoneById.ablock;
+  // mess hall: gang table columns (Ledger x −2, Kings x 8, Kettle x 18), 4 tables × 6 seats
+  S.seats = { ledger: [], kings: [], kettle: [] };
+  for (const [g, tx] of [['ledger', -2], ['kings', 8], ['kettle', 18]]) for (const tz of [-12.5, -5.5, 4.5, 11.5]) for (const sd of [-1, 1]) for (const dx of [-2, 0, 2])
+    S.seats[g].push([M.cx + tx + dx, M.cz + tz + sd * 0.98, 0.45, sd < 0 ? 0 : Math.PI, 'eat']);
+  S.kitchen = [];
+  for (let z = -9; z <= 9; z += 3) S.kitchen.push([M.cx - 22.2, M.cz + z, 0, -Math.PI / 2, 'work']);
+  for (let z = -9; z <= 9; z += 3) S.kitchen.push([M.cx - 11.3, M.cz + z, 0, Math.PI / 2, 'work']);
+  S.library = [];
+  for (const x of [-11, -8, -5, 5, 8, 11]) for (const z of [-7.75, -4.25]) S.library.push([L.cx + x, L.cz + z, 0, z < -6 ? Math.PI : 0, 'work']);
+  S.laundry = [182 + 6, -147.6, 0, Math.PI, 'inside']; S.workshop = [318 - 6, -147.6, 0, Math.PI, 'inside']; S.barracks = [277 - 4, -147.6, 0, Math.PI, 'inside'];
+  // yard hangouts per gang
+  S.yard = { kings: [], kettle: [], ledger: [] };
+  for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; S.yard.kings.push([Y.cx - 21 + Math.cos(a) * 3.6, Y.cz + 13 + Math.sin(a) * 3, 0, Math.atan2(-Math.cos(a), -Math.sin(a)), 'exercise']); }
+  for (let i = 0; i < 14; i++) { const row = i % 2, x = 12.5 + Math.floor(i / 2) * 1.9; S.yard.kettle.push([Y.cx + x, Y.cz + 22 + row, 0.45 * (row + 1), Math.PI, 'sit']); }
+  for (let i = 0; i < 14; i++) { const z = -15 + i * 2.3; S.yard.ledger.push([Y.cx - 30.5 + (i % 2) * 1.2, Y.cz + z, 0, Math.PI / 2 + (i % 2 ? Math.PI : 0), 'chat']); }
+  // free time extras: A Block common area, Broadway
+  S.common = []; for (const x of [-6, 6]) for (const dz of [-1.6, 1.6]) for (const dx of [-1.6, 0, 1.6]) S.common.push([A.cx + x + dx, A.cz + 3 + dz, 0, dz < 0 ? 0 : Math.PI, 'chat']);
+  S.broadway = []; for (let i = 0; i < 10; i++) S.broadway.push([250 + (i % 2 ? 4.5 : -3.5), -(162 + i * 4.5), 0, i % 2 ? -Math.PI / 2 : Math.PI / 2, 'chat']);
+  return S;
+}
+
+/* ---------- crowd NPCs (inmates and guards) ---------- */
+const Crowd = { list: [], inmates: [], guards: [], riot: [], towers: [], pathQ: [], lodT: 0, active: [], mesh: null, cap: 36, counts: { full: 0, simple: 0, hidden: 0 } };
+const SUITS = [0xe8661a, 0xf0892a, 0xd9581c, 0xff7a1a, 0xe2701f], SKINS = [0xe0ac7e, 0x8d5a3b, 0xf0c8a0, 0xb98058, 0x6b4430, 0xd6a076, 0xc68e62], HAIRS = [0x111111, 0x2a1a12, 0xc9781e, 0x6b4a32, 0xd8d0c0, 0x3a2a20];
+function mkNPC(o) {
+  return Object.assign({ x: 0, z: 0, gy: 0, yaw: 0, px: 0, pz: 0, pgy: 0, pyaw: 0, spd: 0, state: 'idle', goal: null, gkey: '', path: null, pi: 0, queued: false, pathFails: 0,
+    travelT: 0, atGoal: false, snap: 0, lod: 2, phase: rng() * 10, downT: 0, lie: 0, lieDir: 1, emoteT: rnd(4, 20), off: false, inside: false, sus: 0, sees: false, seeT: 9,
+    knows: false, mode: 'patrol', ri: 0, rdir: 1, waitT: 0, steer: null, chaseT: 0, lookT: 0, investigate: null, repathT: 0, walkAmt: 0 }, o);
+}
+const GUARD_ROUTES = [ // GDD coords; post = stand there facing yaw; shifts: d = day, n = night
+  { name: 'Broadway checkpoint', post: [250, 187.5, 0], pts: [[250, 160], [250, 212]], d: 1, n: 1 },
+  { name: 'Service lane', pts: [[170, 151], [330, 151]], d: 1, n: 0 },
+  { name: 'Alleys', pts: [[166.5, 154], [166.5, 252.5], [296, 252.5], [333.5, 252.5], [333.5, 154]], loop: 1, d: 1, n: 1 },
+  { name: 'Yard', pts: [[177, 259], [237, 259], [237, 311], [177, 311]], loop: 1, d: 1, n: 0, alt: [[244, 262], [296, 262]] },
+  { name: 'A Block floor', pts: [[262, 200], [296, 200]], d: 1, n: 1 },
+  { name: 'Mess hall', pts: [[253, 219], [253, 246], [263, 246], [263, 219]], loop: 1, d: 1, n: 0 },
+  { name: 'Sally port', post: [250, 140, Math.PI], pts: [[250, 140], [250, 152]], d: 1, n: 1 },
+  { name: 'Docks road', pts: [[250, 104], [250, 72], [262, 60], [238, 60]], loop: 1, d: 1, n: 1 },
+  { name: 'Library side', post: [241, 177, Math.PI / 2], pts: [[247, 165], [247, 180]], d: 1, n: 0 },
+  { name: 'C Block gate', post: [293, 287, -Math.PI / 2], pts: [[293, 280], [293, 295]], d: 1, n: 1 }
+];
+function routePt(r, i) { const p = r.pts[i]; return [p[0], -p[1]]; }
+function crowdInit() {
+  Crowd.list = []; Crowd.inmates = []; Crowd.guards = []; Crowd.riot = []; Crowd.pathQ = [];
+  rng = mulberry32(31337);
+  Prison.cells = buildCells(); Prison.myCell = Prison.cells.find((c) => c.mine); Prison.spots = buildSpots();
+  // the 3 yard brawlers get cells next to yours
+  const free = Prison.cells.filter((c) => !c.mine);
+  const near = free.filter((c) => c.tier === 0 && c.side === 1).sort((a, b) => Math.abs(a.k - 2) - Math.abs(b.k - 2));
+  for (let i = 1; i < G.fighters.length; i++) { const f = G.fighters[i], c = near.shift(); f.gang = BRAWLER_GANG[i]; f.cell = c; c.owner = f; }
+  const cellsLeft = free.filter((c) => !c.owner);
+  const gi = { kettle: 0, kings: 0, ledger: 0 };
+  for (let i = 0; i < 36; i++) {
+    const gang = GANG_IDS[i % 3], c = cellsLeft[(i * 7) % cellsLeft.length];
+    const n = mkNPC({ id: i, kind: 'inmate', gang, gi: gi[gang]++, cell: null, suit: SUITS[i % SUITS.length], skin: SKINS[(i * 3) % SKINS.length], hair: HAIRS[(i * 5) % HAIRS.length], build: 0.92 + ((i * 37) % 30) / 100, spdW: rnd(2.9, 3.3) });
+    if (!c.owner) { c.owner = n; n.cell = c; } else { const c2 = cellsLeft.find((q) => !q.owner); c2.owner = n; n.cell = c2; }
+    Crowd.list.push(n); Crowd.inmates.push(n);
+  }
+  GUARD_ROUTES.forEach((r, i) => { const g = mkNPC({ id: 100 + i, kind: 'guard', route: r, suit: 0x2b3f6b, skin: SKINS[(i * 2 + 1) % SKINS.length], hair: 0x1d2a48, build: 1.02 + (i % 3) * 0.06, spdW: 1.7 }); Crowd.list.push(g); Crowd.guards.push(g); });
+  for (let i = 0; i < 4; i++) { const g = mkNPC({ id: 200 + i, kind: 'guard', riot: true, route: null, suit: 0x253043, skin: SKINS[i % SKINS.length], hair: 0x151a24, build: 1.15, spdW: 2, off: true }); Crowd.list.push(g); Crowd.guards.push(g); Crowd.riot.push(g); }
+  // gun towers (corners, long-side middles, C Block)
+  Crowd.towers = [[WALL.x0, WALL.z0], [WALL.x1, WALL.z0], [WALL.x0, WALL.z1], [WALL.x1, WALL.z1], [WALL.x0, (WALL.z0 + WALL.z1) / 2], [WALL.x1, (WALL.z0 + WALL.z1) / 2], [330, 261]].map((t, i) => {
+    const x = t[0], z = -t[1], base = Math.atan2(250 - x, -216 - z);
+    return { x, z, y: i === 6 ? 15 : 18, base, phase: i * 1.7, sx: x, sz: z, sy: 0, sees: false, sus: 0 };
+  });
+  crowdApplyQuality();
+  rng = mulberry32(20261217);
+}
+function crowdApplyQuality() { Crowd.cap = (QUALITY[G.quality] && QUALITY[G.quality].npcs) || 28; Crowd.inmates.forEach((n, i) => { const off = i >= Crowd.cap; if (off !== n.off) { n.off = off; if (!off) { const g = inmateGoal(n, periodAt(Env.hour).id); n.goal = g; n.gkey = g.key; crowdWarp(n); } } }); }
+
+/* goals per period */
+function inmateGoal(n, pid) {
+  const S = Prison.spots, c = n.cell;
+  switch (pid) {
+    case 'night': return { p: c.bunk, act: 'sleep', walk: c.in, key: 'bunk' };
+    case 'lockin': return { p: [c.in[0], c.in[1], c.in[2], c.bunk[3], 'idle'], act: 'idle', key: 'cell' };
+    case 'rollAM': case 'rollPM': return { p: c.roll, act: 'stand', key: 'roll' };
+    case 'breakfast': case 'lunch': case 'dinner': { const s = S.seats[n.gang][n.gi % S.seats[n.gang].length]; return { p: s, act: 'eat', key: 'seat' }; }
+    case 'work': {
+      if (n.gang === 'kettle') { const s = S.kitchen[n.gi % S.kitchen.length]; return { p: s, act: 'work', key: 'job' }; }
+      if (n.gang === 'ledger') { const s = S.library[n.gi % S.library.length]; return { p: s, act: 'work', key: 'job' }; }
+      const s = n.gi % 2 ? S.laundry : S.workshop; return { p: s, act: 'inside', key: 'job' + (n.gi % 2) };
+    }
+    case 'yard': { const L = S.yard[n.gang]; const s = L[n.gi % L.length]; return { p: s, act: s[4], key: 'yard' }; }
+    case 'free': {
+      const m = n.id % 4;
+      if (m < 2) { const L = S.yard[n.gang]; const s = L[(n.gi + 5) % L.length]; return { p: s, act: s[4], key: 'yard' }; }
+      if (m === 2) { const s = S.common[n.gi % S.common.length]; return { p: s, act: 'chat', key: 'common' }; }
+      const s = S.broadway[n.gi % S.broadway.length]; return { p: s, act: 'chat', key: 'broadway' };
+    }
+  }
+  return { p: c.in, act: 'idle', key: 'cell' };
+}
+function guardOnDuty(g, pid) { if (g.riot) return Prison.alarm; return lockPeriod(pid) ? !!g.route.n : !!g.route.d; }
+function guardGoal(g, pid) {
+  if (g.riot) return null;
+  if (!guardOnDuty(g, pid)) return { p: Prison.spots.barracks, act: 'inside', key: 'off' };
+  const r = g.route;
+  const pts = r.alt && pid !== 'yard' ? r.alt : r.pts;
+  if (r.post && !lockPeriod(pid)) return { p: [r.post[0], -r.post[1], 0, r.post[2], 'post'], act: 'post', key: 'post' };
+  const p = pts[g.ri % pts.length];
+  return { p: [p[0], -p[1], 0, g.yaw, 'patrol'], act: 'patrol', key: 'pt' + (g.ri % pts.length) + (r.alt && pid !== 'yard' ? 'a' : '') };
+}
+function goalWalk(goal) { return goal.walk || goal.p; }
+function setGoal(n, goal) {
+  if (!goal) return;
+  const same = n.goal && n.gkey === goal.key && n.goal.p === goal.p;
+  if (same) return;
+  n.goal = goal; n.gkey = goal.key; n.atGoal = false; n.snap = 0; n.path = null; n.pathFails = 0;
+  if (n.inside && goal.act !== 'inside') { n.inside = false; } // walk back out of the building
+  const w = goalWalk(goal);
+  n.travelT = Math.hypot(w[0] - n.x, w[1] - n.z) * 1.35 / 8 + 1; // hidden NPCs: rough walking time
+  if (n.lod < 2) requestPath(n);
+}
+function requestPath(n) { if (!n.queued) { n.queued = true; Crowd.pathQ.push(n); } }
+function crowdWarp(n) { // jump straight to the current goal (hidden NPCs, morning resets)
+  const g = n.goal; if (!g) return;
+  const p = g.p; n.x = n.px = p[0]; n.z = n.pz = p[1]; n.gy = n.pgy = p[2] != null ? p[2] : 0;
+  if (g.act !== 'eat' && g.act !== 'sleep' && !(g.act === 'sit' && p[2] > 0)) n.gy = n.pgy = groundAt(n.x, n.z, (p[2] || 0) + 0.6);
+  n.yaw = n.pyaw = p[3] != null ? p[3] : n.yaw; n.atGoal = true; n.snap = 1; n.path = null; n.travelT = 0; n.inside = g.act === 'inside';
+  Prison.stats.warps++;
+}
+function crowdRegoal(warp) {
+  const pid = periodAt(Env.hour).id;
+  for (const n of Crowd.list) {
+    if (n.off && !n.riot) continue;
+    const goal = n.kind === 'inmate' ? inmateGoal(n, pid) : guardGoal(n, pid);
+    if (!goal) continue;
+    if (warp) { n.goal = goal; n.gkey = goal.key; crowdWarp(n); n.mode = 'patrol'; n.knows = false; n.sus = 0; n.investigate = null; n.downT = 0; n.lie = 0; }
+    else if (!(n.kind === 'guard' && n.mode !== 'patrol')) setGoal(n, goal);
+  }
+}
+
+/* ---------- vision ---------- */
+const SBUF = [];
+function sightClear(ax, ay, az, bx, by, bz) {
+  const L = hashQuery(CG, Math.min(ax, bx) - 0.1, Math.max(ax, bx) + 0.1, Math.min(az, bz) - 0.1, Math.max(az, bz) + 0.1, SBUF);
+  const dx = bx - ax, dy = by - ay, dz = bz - az;
+  for (const c of L) {
+    if (c.off) continue;
+    const t = c.tag;
+    if (t === 'prop' || t === 'lamp' || t === 'post' || t === 'tree' || t === 'fence' || t === 'bars' || t === 'bench' || t === 'table' || t === 'stool' || t === 'chair' || t === 'leg') continue;
+    if (c.door && c.door.kind !== 'door' && c.door.kind !== 'double' && c.door.kind !== 'boards') continue;
+    if (c.h - Math.max(c.y0, -5) < 1.0 && c.h < Math.max(ay, by) - 0.2) continue;
+    let t0 = 0, t1 = 1;
+    const sl = (o, d, lo, hi) => { if (Math.abs(d) < 1e-9) return o >= lo && o <= hi; let u = (lo - o) / d, v = (hi - o) / d; if (u > v) { const w = u; u = v; v = w; } t0 = Math.max(t0, u); t1 = Math.min(t1, v); return t0 <= t1; };
+    if (!sl(ax, dx, c.x0, c.x1) || !sl(az, dz, c.z0, c.z1) || !sl(ay, dy, c.y0, c.h)) continue;
+    if (t1 > 0.02 && t0 < 0.98) return false;
+  }
+  return true;
+}
+function visionRange(base) {
+  const C = Env.cur || WEATHER.clear;
+  let r = base * (1 - 0.45 * nightAt(Env.hour));
+  if (Env.weather === 'fog') r *= 0.55; else if (Env.weather === 'storm') r *= 0.75; else if (C.rain > 0.3) r *= 0.85;
+  return r;
+}
+function crowdAround(x, z, r) { let k = 0; for (const n of Crowd.active) if (n.kind === 'inmate' && !n.inside && Math.abs(n.x - x) < r && Math.abs(n.z - z) < r) k++; return k; }
+function guardSees(g, p) {
+  if (g.downT > 0 || g.inside || g.off) return false;
+  const dx = p.x - g.x, dz = p.z - g.z, d = Math.hypot(dx, dz);
+  let R = visionRange(25); if (crowdAround(p.x, p.z, 2.6) >= 3) R *= 0.7;
+  if (d > R || Math.abs(p.gy - g.gy) > 3.2) return false;
+  if (d > 1.3 && (Math.sin(g.yaw) * dx + Math.cos(g.yaw) * dz) / d < COS_HALF_FOV) return false;
+  return sightClear(g.x, g.gy + 1.65, g.z, p.x, p.gy + 1.1, p.z);
+}
+
+/* ---------- what you're doing wrong (null = nothing) ---------- */
+function playerOffense() {
+  const p = G.player, h = Env.hour, per = periodAt(h), since = sincePeriod(h);
+  const zn = Prison.zoneId;
+  if (!inPrison(p.x, -p.z) && zn !== 'sally') return { id: 'trespass', label: 'Out of bounds', rate: 0.4, cap: 5 };
+  Prison.inPlace = inPlaceFor(per.where, zn);
+  if (Prison.inPlace || since < GRACE) return null;
+  if (lockPeriod(per.id)) return { id: 'night', label: 'Out after lock-in', rate: 0.35, cap: 5 };
+  return { id: 'late', label: 'Out of place', rate: 0.22, cap: 3.2 };
+}
+function inPlaceFor(where, zn) {
+  const p = G.player;
+  switch (where) {
+    case 'cell': return inOwnCell(p);
+    case 'block': return zn === 'ablock';
+    case 'mess': case 'job': return zn === 'mess';
+    case 'yard': return zn === 'yard';
+    default: return true;
+  }
+}
+function objectivePoint(where) { // the spot you should head for (world coords)
+  const Z = world.zoneById, c = Prison.myCell;
+  switch (where) {
+    case 'cell': return c ? [c.in[0], c.in[1]] : null;
+    case 'block': return c ? [c.roll[0], c.roll[1]] : [Z.ablock.cx, Z.ablock.cz];
+    case 'mess': case 'job': return [Z.mess.cx, Z.mess.cz];
+    case 'yard': return [Z.yard.cx, Z.yard.cz];
+  }
+  return null;
+}
+
+/* ---------- Heat ---------- */
+function heatOff() { return !Prison.on || G.debug.noHeat || Tour.on || G.mode !== 'play'; }
+function addHeat(v, cap, why) {
+  if (heatOff()) return;
+  const o = G.heat; cap = cap == null ? 5 : cap;
+  if (v > 0) { if (o >= cap) return; G.heat = Math.min(cap, o + v); } else G.heat = Math.max(0, o + v);
+  if (Math.floor(o) !== Math.floor(G.heat)) {
+    Bus.emit('heatChanged', { from: o, to: G.heat, why });
+    if (G.heat > o) { Audio.whistle(); if (G.heat >= 4 && o < 4) toast('🚨 Guards are chasing you — lose them!'); else if (G.heat >= 3 && o < 3) toast('👮 Frisk on sight — keep your nose clean'); }
+    if (G.heat >= 5 && !Prison.alarm) startAlarm();
+  }
+}
+function noise(x, z, r, why) { if (heatOff()) return; Prison.noiseList.push({ x, z, r, why }); Bus.emit('noise', { x, z, r, why }); }
+function startAlarm() {
+  Prison.alarm = true; Prison.alarmT = 0; Audio.siren();
+  banner('FULL LOCKDOWN!', 'Riot guards are out. Hide, or get caught');
+  const S = Prison.spots.barracks;
+  Crowd.riot.forEach((g, i) => { g.off = false; g.x = g.px = S[0] + (i - 1.5) * 1.2; g.z = g.pz = S[1] - 1; g.gy = g.pgy = 0; g.inside = false; g.mode = 'chase'; g.knows = true; g.goal = null; g.lod = 1; });
+  for (const g of Crowd.guards) if (!g.off) { g.knows = true; g.mode = 'chase'; }
+  Bus.emit('lockdown', {});
+}
+function endAlarm() {
+  Prison.alarm = false;
+  for (const g of Crowd.riot) { g.goal = { p: Prison.spots.barracks, act: 'inside', key: 'off' }; g.gkey = 'off'; g.atGoal = false; g.mode = 'patrol'; g.knows = false; requestPath(g); }
+}
+
+/* ---------- scenes: frisk, caught → solitary → morning, sleep ---------- */
+function fade(v) { const e = $('fade'); if (e) e.style.opacity = v; }
+function sceneText(t, s) { const e = $('scene'); if (!e) return; e.classList.toggle('hidden', !t); if (t) e.innerHTML = t + (s ? '<small>' + s + '</small>' : ''); }
+function startFrisk(g) {
+  if (G.scene) return;
+  const p = G.player;
+  G.scene = { type: 'frisk', t: 0, g }; g.mode = 'frisking';
+  faceTo(p, g); g.yaw = Math.atan2(p.x - g.x, p.z - g.z);
+  if (p.carry) dropCarry(p);
+  Audio.whistle(); banner('FRISK!', 'Hands on the wall, D-7');
+  Prison.stats.frisks++; Bus.emit('frisk', { g });
+}
+function getCaught(by) {
+  if (G.scene && G.scene.type !== 'frisk') return;
+  G.scene = { type: 'caught', t: 0, by };
+  Audio.whistle(); banner('BUSTED!', 'Off to the Pit');
+  Prison.stats.caught++; Bus.emit('caught', { by: by ? by.id : null });
+}
+function goSolitary() {
+  const p = G.player, R = Prison.solRoom;
+  if (p.carry) dropCarry(p); if (p.holdTarget) releaseHold(p); if (p.heldBy) { p.heldBy.holdTarget = null; p.heldBy = null; }
+  p.x = p.px = R.x; p.z = p.pz = R.z; p.gy = p.pgy = 0; p.y = p.py = 0; p.vx = p.vy = p.vz = 0; p.yaw = 0; if (p.standing) p.setState('move'); else p.setState('move');
+  G.cam.tx = p.x; G.cam.tz = p.z; G.cam.ty = 1.4; G.cam.yaw = Math.PI * 0.85; G.cam.pitch = 0.25;
+  Prison.solRoom.mesh.visible = true;
+  G.scene = { type: 'solitary', t: 0 };
+  sceneText('SOLITARY', 'A night in the Pit. Lights out, bucket in the corner.<br>Day ' + G.day + ' · ' + (G.stats.caughtTimes = (G.stats.caughtTimes || 0) + 1) + (G.stats.caughtTimes === 1 ? ' time' : ' times') + ' so far');
+  Prison.stats.solitary++; Bus.emit('solitary', {});
+}
+function morning(why) {
+  const p = G.player, c = Prison.myCell;
+  if (Env.hour >= 6) { G.day++; Bus.emit('newDay', { day: G.day }); }
+  Env.hour = 6.0; Prison.period = null;
+  G.heat = 0; Prison.lastSeenT = 99; Prison.offense = null; if (Prison.alarm) endAlarm();
+  for (const g of Crowd.riot) { g.off = true; g.inside = true; }
+  p.x = p.px = c.in[0]; p.z = p.pz = c.in[1]; p.gy = p.pgy = groundAt(p.x, p.z, 0.6); p.y = p.py = 0; p.vx = p.vy = p.vz = 0; p.yaw = c.side > 0 ? Math.PI : 0;
+  p.hp = p.maxHp; p.stamina = 100; if (p.standing) p.setState('move'); else p.setState('move');
+  G.cam.tx = p.x; G.cam.tz = p.z; G.cam.ty = p.gy + 1.4; G.cam.yaw = p.yaw;
+  if (Prison.solRoom) Prison.solRoom.mesh.visible = false;
+  for (let i = 1; i < G.fighters.length; i++) { const f = G.fighters[i]; if (f.cell) { f.reset(); f.x = f.px = f.cell.roll[0]; f.z = f.pz = f.cell.roll[1]; f.gy = f.pgy = groundAt(f.x, f.z, f.cell.roll[2] + 0.6); } }
+  G.token = null;
+  crowdRegoal(true);
+  for (const d of Doors.list) if (d.cell) d.locked = null;
+  G.scene = { type: 'wake', t: 0 }; fade(0); sceneText(null);
+  zoneVisibility();
+  banner('ROLL CALL', 'Day ' + G.day + ' · 06:00 · stand by your cell');
+  Bus.emit('wokeUp', { why, day: G.day });
+}
+function trySleep() {
+  const h = Env.hour;
+  if (!(h >= 20 || h < 6)) { toast('Too early to sleep. Lights out is at 22:00'); return false; }
+  if (G.heat >= 3) { toast('Too wound up to sleep: lose the Heat first'); return false; }
+  G.scene = { type: 'sleep', t: 0 }; Prison.stats.sleeps++; Bus.emit('sleep', {});
+  return true;
+}
+function sceneStep(dt) {
+  const S = G.scene, p = G.player; if (!S) return;
+  S.t += dt;
+  switch (S.type) {
+    case 'frisk': {
+      const g = S.g; faceTo(p, g); g.yaw = Math.atan2(p.x - g.x, p.z - g.z);
+      if (S.t > 2.4) {
+        G.scene = null; G.heat = Math.min(G.heat, 1.5); g.mode = 'patrol'; g.knows = false; g.sus = 0; g.cool = 12;
+        if (g.goal) requestPath(g);
+        toast('Clean. "Move along, D-7."'); Bus.emit('friskDone', { found: 0 });
+      }
+      break;
+    }
+    case 'caught': if (S.t > 0.5) fade(1); if (S.t > 1.3) goSolitary(); break;
+    case 'solitary': if (S.t > 0.3) fade(0); if (S.t > 6.5 || S.t > 1.5 && (Input.edges.has('use') || p.intent.use)) { S.type = 'leaving'; S.t = 0; fade(1); } break;
+    case 'leaving': if (S.t > 0.8) { sceneText(null); morning('solitary'); } break;
+    case 'sleep': if (S.t > 0.1) fade(1); if (S.t > 1.0) { sceneText('Zzz…', 'Morning comes quick on the Stone'); } if (S.t > 2.2) { sceneText(null); morning('sleep'); } break;
+    case 'wake': if (S.t > 0.4) G.scene = null; break;
+  }
+}
+
+/* ---------- per-step prison simulation ---------- */
+function prisonStep(dt) {
+  if (!Crowd.list.length) return;
+  const p = G.player;
+  // schedule: bells, banners, new goals
+  const per = periodAt(Env.hour);
+  if (Prison.period !== per && Prison.period && Prison.period.id === per.id) Prison.period = per; // 22:00 → 00:00: still lights out
+  if (Prison.period !== per) {
+    const first = !Prison.period; Prison.period = per; Prison.stats.periods++;
+    crowdRegoal(false);
+    if (!first && G.mode === 'play' && !G.scene) { Audio.bell(); banner(per.name.toUpperCase(), hhmm(Env.hour) + ' · ' + per.say); }
+    Prison.mealRep = {};
+    Bus.emit('period', { id: per.id, h: Env.hour });
+  }
+  cellLocks(per);
+  if (G.scene) { sceneStep(dt); }
+  // LOD (every 0.25 s)
+  Crowd.lodT -= dt;
+  if (Crowd.lodT <= 0) { Crowd.lodT = 0.25; crowdLOD(); }
+  // paths (≤ 2 per step, small time budget)
+  const t0 = performance.now();
+  for (let k = 0; k < 3 && Crowd.pathQ.length && (k === 0 || performance.now() - t0 < 2.5); k++) runPath(Crowd.pathQ.shift());
+  // NPCs
+  const step = G.steps;
+  for (const n of Crowd.list) {
+    if (n.off) continue;
+    const think = n.lod === 0 || (n.lod === 1 && (step + n.id) % 4 === 0) || (n.lod === 2 && (step + n.id) % 30 === 0);
+    npcStep(n, dt, think, n.lod === 2 ? 30 * dt : n.lod === 1 ? 4 * dt : dt);
+  }
+  // vision, offense and Heat
+  Prison.zoneId = currentZone(p.x, p.z).id; Prison.inPlace = inPlaceFor(per.where, Prison.zoneId);
+  if (G.scene) return;
+  const off = heatOff() ? null : playerOffense(); Prison.offense = off;
+  let seen = false; Prison.seenBy = null;
+  for (const g of Crowd.guards) if (g.sees) { seen = true; Prison.seenBy = g; break; }
+  for (const T of Crowd.towers) if (T.sees) { seen = true; break; }
+  if (seen) { Prison.lastSeenT = 0; Prison.lastSeen = [p.x, p.z]; } else Prison.lastSeenT += dt;
+  if (!heatOff()) {
+    if (off && seen) addHeat(off.rate * dt, off.cap, off.id);
+    else if (Prison.lastSeenT > 4) {
+      const lost = G.heat >= 4 ? Prison.lastSeenT > 12 : true;
+      if (lost) addHeat(-(inOwnCell(p) ? 0.35 : !off ? 0.12 : 0.04) * dt);
+    }
+    if (Prison.alarm) { Prison.alarmT += dt; if (Prison.alarmT % 1.4 < dt) Audio.siren(); if (G.heat < 4) endAlarm(); }
+    // sprinting makes noise
+    if (p.intent.sprint && p.intent.mag > 0.3 && p.standing) { Prison.sprintT -= dt; if (Prison.sprintT <= 0) { Prison.sprintT = 0.5; noise(p.x, p.z, 7, 'sprint'); } }
+    // knocked out with guards on you = caught
+    if (G.heat >= 4 && !p.standing && Prison.seenBy && Math.hypot(Prison.seenBy.x - p.x, Prison.seenBy.z - p.z) < 3) getCaught(Prison.seenBy);
+  } else if (G.heat > 0 && (G.debug.noHeat || Tour.on)) G.heat = 0;
+  Prison.noiseList.length = 0;
+  // gang tables at meals
+  if (mealPeriod(per.id) && Prison.zoneId === 'mess' && !Prison.mealRep[per.id]) {
+    const M = world.zoneById.mess, lx = p.x - M.cx;
+    const g = Math.abs(lx + 2) < 4 ? 'ledger' : Math.abs(lx - 8) < 4 ? 'kings' : Math.abs(lx - 18) < 4 ? 'kettle' : null;
+    if (g) { Prison.tableT = (Prison.tableT || 0) + dt; if (Prison.tableT > 8) { Prison.mealRep[per.id] = 1; Prison.tableT = 0; addRep(g, 3, 'meal'); toast('You ate with ' + GANGS[g].name + ' (+rep)'); } } else Prison.tableT = 0;
+  }
+  // you can't walk through people
+  for (const n of Crowd.active) {
+    if (n.lod !== 0 || n.inside || n.downT > 0 && n.lie > 0.5) continue;
+    const dx = p.x - n.x, dz = p.z - n.z, d = Math.hypot(dx, dz), r = 0.75;
+    if (d < r && d > 0.01 && Math.abs(p.gy - n.gy) < 1.2) { const push = (r - d); p.x += dx / d * push * 0.7; p.z += dz / d * push * 0.7; if (n.atGoal && n.goal && n.goal.act !== 'eat' && n.goal.act !== 'sleep') { n.x -= dx / d * push * 0.3; n.z -= dz / d * push * 0.3; } }
+  }
+}
+function cellLocks(per) {
+  const lock = lockPeriod(per.id), p = G.player;
+  for (const c of Prison.cells) {
+    const d = c.d; if (!d) continue;
+    let want = false;
+    if (lock && !c.mine) {
+      const o = c.owner;
+      const home = !o || o.off || (o.kind === 'inmate' ? (o.off || o.atGoal || o.lod === 2) && (o.goal && (o.goal.key === 'bunk' || o.goal.key === 'cell')) : inCell(c, o.x, o.z, o.gy) || !o.standing);
+      want = home && !inCell(c, p.x, p.z, p.gy);
+    }
+    const txt = want ? 'Locked for the night: cells open at 06:00' : null;
+    if (d.locked !== txt) { d.locked = txt; if (want && d.open > 0 && Math.hypot(d.x - p.x, d.z - p.z) < 25) Audio.clunk(); }
+  }
+}
+function crowdLOD() {
+  const p = G.player, A = Crowd.active; A.length = 0;
+  let full = 0, simple = 0, hidden = 0;
+  for (const n of Crowd.list) {
+    if (n.off) continue;
+    const d = Math.hypot(n.x - p.x, n.z - p.z) + (Math.abs(n.gy - p.gy) > 6 ? 30 : 0);
+    let l = d < 30 ? 0 : d < 80 ? 1 : 2;
+    if (l === 0 && full >= 40) l = 1;
+    if (n.lod === 2 && l < 2 && !n.atGoal && n.goal) requestPath(n); // waking up mid-journey: walk the rest
+    if (n.lod < 2 && l === 2 && !n.atGoal && n.goal) { const w = goalWalk(n.goal); n.travelT = Math.hypot(w[0] - n.x, w[1] - n.z) * 1.35 / 8 + 0.5; }
+    n.lod = l; if (l === 0) full++; else if (l === 1) simple++; else hidden++;
+    if (l < 2) A.push(n);
+  }
+  Crowd.counts.full = full; Crowd.counts.simple = simple; Crowd.counts.hidden = hidden;
+}
+function runPath(n) {
+  n.queued = false;
+  if (!n || n.off || !Nav.ready) return;
+  let tgt;
+  if (n.kind === 'guard' && (n.mode === 'chase' || n.mode === 'search') && Prison.lastSeen) tgt = [Prison.lastSeen[0], Prison.lastSeen[1], G.player.gy];
+  else if (n.investigate) tgt = [n.investigate.x, n.investigate.z, n.gy];
+  else if (n.goal) { const w = goalWalk(n.goal); tgt = [w[0], w[1], w[2] || 0]; }
+  else return;
+  Prison.stats.paths++;
+  const path = navPath(n.x, n.z, n.gy, tgt[0], tgt[1], tgt[2], 40000, 1.5);
+  if (path && path.length) { n.path = path; n.pi = 1; n.pathFails = 0; }
+  else { n.path = null; n.pathFails++; Prison.stats.pathFails++; if (n.pathFails >= 2 && n.goal && n.kind === 'inmate') crowdWarp(n); }
+}
+function moveToward(n, tx, tz, spd, dt, collide) {
+  const dx = tx - n.x, dz = tz - n.z, d = Math.hypot(dx, dz);
+  if (d < 1e-4) return 0;
+  const s = Math.min(d, spd * dt);
+  const ox = n.x, oz = n.z;
+  n.x += dx / d * s; n.z += dz / d * s;
+  if (collide) { const o = { x: n.x, z: n.z }; collideCircle(o, 0.38, n.gy + 0.05); n.x = o.x; n.z = o.z; limitMove(n, ox, oz, n.gy); }
+  n.gy = groundAt(n.x, n.z, n.gy + 0.6);
+  const ty = Math.atan2(dx, dz); n.yaw = angLerp(n.yaw, ty, Math.min(1, dt * 10));
+  n.walkAmt = Math.min(1, s / Math.max(1e-4, dt) / 2);
+  return d - s;
+}
+function angLerp(a, b, t) { let d = b - a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return a + d * t; }
+function followPath(n, spd, dt) {
+  if (!n.path) return false;
+  let w = n.path[Math.min(n.pi, n.path.length - 1)];
+  while (n.pi < n.path.length - 1 && Math.hypot(w[0] - n.x, w[1] - n.z) < 0.6) { n.pi++; w = n.path[n.pi]; }
+  const left = moveToward(n, w[0], w[1], spd, dt, false);
+  if (n.pi >= n.path.length - 1 && left < 0.3) { n.path = null; return true; }
+  return false;
+}
+function npcStep(n, dt, think, thinkDt) {
+  n.px = n.x; n.pz = n.z; n.pgy = n.gy; n.pyaw = n.yaw; n.walkAmt = 0;
+  n.emoteT -= dt;
+  if (n.downT > 0) { // knocked over: lie there, then get up
+    n.downT -= dt; n.lie = Math.min(1, n.lie + dt * 6);
+    if (n.downT <= 0) { n.lie = 0; if (n.goal) requestPath(n); if (n.kind === 'guard' && !heatOff()) { n.knows = true; n.mode = G.heat >= 4 ? 'chase' : 'follow'; } }
+    return;
+  }
+  if (n.kind === 'guard') return guardStep(n, dt, think, thinkDt);
+  if (think && n.lod === 0 && n.emoteT < 0 && n.atGoal && G.rep) emoteNear(n);
+  inmateMove(n, dt);
+}
+function inmateMove(n, dt) {
+  const g = n.goal; if (!g) return;
+  if (n.atGoal) { // settle onto the exact spot (seats, bunks)
+    if (n.snap < 1 && n.lod < 2) { n.snap = Math.min(1, n.snap + dt * 2.5); const k = Math.min(1, dt * 6); n.x += (g.p[0] - n.x) * k; n.z += (g.p[1] - n.z) * k; if (g.p[2] != null && (g.act === 'eat' || g.act === 'sleep' || g.act === 'sit')) n.gy += (g.p[2] - n.gy) * k; if (g.p[3] != null) n.yaw = angLerp(n.yaw, g.p[3], k); }
+    return;
+  }
+  if (n.lod === 2) { n.travelT -= dt; if (n.travelT <= 0) crowdWarp(n); return; }
+  if (n.path) { if (followPath(n, n.spdW * (n.lod === 1 ? 1.8 : 1), dt)) arrive(n); }
+  else if (!n.queued) { const w = goalWalk(g); if (Math.hypot(w[0] - n.x, w[1] - n.z) < 0.8) arrive(n); else requestPath(n); }
+}
+function arrive(n) {
+  const g = n.goal; n.atGoal = true; n.snap = 0;
+  if (g.act === 'inside') { n.inside = true; }
+}
+function emoteNear(n) {
+  const p = G.player, d = Math.hypot(p.x - n.x, p.z - n.z); if (d > 4 || Math.abs(p.gy - n.gy) > 1.5) return;
+  n.emoteT = rnd(12, 25);
+  const lv = repLevel(G.rep[n.gang]);
+  const say = lv === 'Enemy' ? ['😠 Get lost.', '😠 Wrong table.', '😠 Keep walking.'] : lv === 'Unfriendly' ? ['🙄', '😒 Hmph.'] : lv === 'Family' ? ['👋 Family!', '😎 Our guy.'] : lv === 'Friendly' ? ['👋', '🙂 Hey D-7.'] : null;
+  if (say) { floatText(n.x, n.gy - refGround(n.x, n.z) + 2.6, n.z, say[Math.floor(rng() * say.length)], GANGS[n.gang].css); Bus.emit('emote', { n: n.id, lv }); }
+}
+
+/* guards: patrol → suspicious → follow (1–2★) → frisk (3★) → chase (4★+) → search → back to patrol */
+function guardStep(n, dt, think, thinkDt) {
+  const p = G.player;
+  if (n.off) return;
+  n.cool = (n.cool || 0) - dt;
+  if (think) {
+    const canSee = !heatOff() && !G.scene && n.lod < 2 && !n.inside && guardSees(n, p);
+    n.sees = canSee;
+    if (canSee) {
+      n.seeT = 0;
+      const off = Prison.offense, dd = Math.hypot(p.x - n.x, p.z - n.z);
+      if (off || G.heat >= 1) {
+        const k = (1.4 * (1 - dd / 25) + 0.45) * (nightAt(Env.hour) > 0.5 ? 0.8 : 1);
+        n.sus = Math.min(1, n.sus + thinkDt * k * (G.heat >= 2 ? 2 : 1));
+        if (n.sus >= 1 && !n.knows) { n.knows = true; Prison.stats.spotted++; Bus.emit('spotted', { g: n.id, why: off ? off.id : 'heat' }); Audio.whistle(); if (off && off.id !== 'trespass' && G.heat < 0.5) addHeat(0.6, off.cap, off.id); }
+      }
+    } else { n.seeT += thinkDt; n.sus = Math.max(0, n.sus - thinkDt * 0.35); }
+    if (n.knows && n.seeT > (G.heat >= 4 ? 14 : 6) && n.mode !== 'frisking') { n.knows = false; n.mode = 'search'; n.searchT = 4; }
+    // noise draws guards to the spot
+    if (!n.knows && n.mode !== 'investigate' && n.lod < 2 && !n.inside) for (const s of Prison.noiseList) if (Math.hypot(s.x - n.x, s.z - n.z) < s.r) { n.investigate = { x: s.x, z: s.z }; n.mode = 'investigate'; n.lookT = 3; requestPath(n); Bus.emit('investigate', { g: n.id, why: s.why }); break; }
+    // pick behaviour from Heat
+    if (n.mode !== 'frisking') {
+      if (n.knows && G.heat >= 4) n.mode = 'chase';
+      else if (n.knows && G.heat >= 3 && n.cool <= 0) n.mode = 'frisk';
+      else if (n.knows && G.heat >= 1) n.mode = 'follow';
+      else if (n.mode === 'chase' || n.mode === 'follow' || n.mode === 'frisk') { n.mode = 'search'; n.searchT = 4; }
+    }
+    if (n.riot && !Prison.alarm && n.mode !== 'patrol') n.mode = 'patrol';
+  }
+  const d = Math.hypot(p.x - n.x, p.z - n.z);
+  switch (n.mode) {
+    case 'frisking': return;
+    case 'follow': {
+      if (n.inside) { n.inside = false; }
+      const want = d > 6 ? 1 : 0;
+      if (n.sees && d > 6) moveToward(n, p.x, p.z, 2.6, dt, true);
+      else if (!n.sees && Prison.lastSeen) moveToward(n, Prison.lastSeen[0], Prison.lastSeen[1], 2.6, dt, true);
+      n.yaw = angLerp(n.yaw, Math.atan2(p.x - n.x, p.z - n.z), Math.min(1, dt * 6)); void want;
+      return;
+    }
+    case 'frisk': {
+      if (n.inside) n.inside = false;
+      if (n.sees || d < 8) moveToward(n, p.x, p.z, 3.3, dt, true); else if (Prison.lastSeen) moveToward(n, Prison.lastSeen[0], Prison.lastSeen[1], 3.3, dt, true);
+      if (d < 1.6 && p.standing && !G.scene && Math.abs(p.gy - n.gy) < 1.2) startFrisk(n);
+      // running away from a frisk = resisting
+      if (d > (n.lastD || d) + 0.04 && d < 9 && n.sees) { n.runT = (n.runT || 0) + dt; if (n.runT > 1.8) { n.runT = 0; addHeat(1, 5, 'resist'); toast('Running from a frisk? Now they\'re chasing you!'); } } else n.runT = Math.max(0, (n.runT || 0) - dt);
+      n.lastD = d;
+      return;
+    }
+    case 'chase': {
+      if (n.inside) n.inside = false;
+      const spd = n.riot ? 6.0 : 6.8;
+      if (n.sees || d < 5) { moveToward(n, p.x, p.z, spd, dt, true); n.path = null; }
+      else if (n.path) followPath(n, spd, dt);
+      else { n.repathT -= dt; if (n.repathT <= 0) { n.repathT = 1.5; requestPath(n); } }
+      if (d < 1.1 && Math.abs(p.gy - n.gy) < 1.2 && !G.scene) getCaught(n);
+      return;
+    }
+    case 'search': case 'investigate': {
+      const T = n.mode === 'investigate' ? n.investigate : Prison.lastSeen ? { x: Prison.lastSeen[0], z: Prison.lastSeen[1] } : null;
+      if (T && Math.hypot(T.x - n.x, T.z - n.z) > 1.2) {
+        if (n.path) followPath(n, 2.4, dt); else if (n.lod < 2 && Math.hypot(T.x - n.x, T.z - n.z) < 6) moveToward(n, T.x, T.z, 2.4, dt, true); else if (!n.queued) requestPath(n);
+        if (n.lod === 2) { n.x = T.x; n.z = T.z; }
+      } else { n.lookT = (n.lookT || 3) - dt; n.yaw += dt * 1.6; if (n.lookT <= 0) { n.mode = 'patrol'; n.investigate = null; n.lookT = 3; n.atGoal = false; n.path = null; if (n.goal) requestPath(n); } }
+      return;
+    }
+  }
+  // patrol / post / off duty
+  if (n.hold) return; // test hook: stand still where placed
+  const g = n.goal; if (!g) return;
+  if (n.atGoal) {
+    if (g.act === 'patrol') { n.waitT -= dt; n.yaw += Math.sin(G.simTime * 0.8 + n.id) * dt * 0.6; if (n.waitT <= 0) { const r = n.route, pts = r.alt && Prison.period && Prison.period.id !== 'yard' ? r.alt : r.pts; n.ri = r.loop ? (n.ri + 1) % pts.length : pingPong(n, pts.length); setGoal(n, guardGoal(n, Prison.period ? Prison.period.id : 'yard')); } }
+    else if (g.act === 'post') { n.yaw = angLerp(n.yaw, g.p[3] + Math.sin(G.simTime * 0.35 + n.id) * 0.9, Math.min(1, dt * 2)); }
+    else if (g.act === 'inside' && n.riot) { n.off = true; }
+    return;
+  }
+  if (n.lod === 2) { n.travelT -= dt; if (n.travelT <= 0) { crowdWarp(n); n.waitT = rnd(1.5, 4); } return; }
+  if (n.path) { if (followPath(n, n.spdW, dt)) { n.atGoal = true; n.waitT = rnd(1.5, 4); if (g.act === 'inside') n.inside = true; } }
+  else if (!n.queued) { const w = goalWalk(g); if (Math.hypot(w[0] - n.x, w[1] - n.z) < 0.8) { n.atGoal = true; n.waitT = rnd(1.5, 4); if (g.act === 'inside') n.inside = true; } else requestPath(n); }
+}
+function pingPong(n, L) { if (L < 2) return 0; let i = n.ri + n.rdir; if (i >= L || i < 0) { n.rdir *= -1; i = n.ri + n.rdir; } return i; }
+function towerStep(dt) {
+  const p = G.player, t = G.simTime;
+  for (const T of Crowd.towers) {
+    const a = T.base + Math.sin(t * 0.21 + T.phase) * 2.3, dist = 24 + Math.sin(t * 0.33 + T.phase * 2) * 11;
+    T.sx = T.x + Math.sin(a) * dist; T.sz = T.z + Math.cos(a) * dist; T.sy = groundAt(T.sx, T.sz, 30);
+    T.sees = false;
+    if (heatOff() || G.scene || Math.max(nightAt(Env.hour), Env.weather === 'fog' ? 0.6 : 0) < 0.15) continue; // spotlights only work in the dark (and fog)
+    const r = nightAt(Env.hour) > 0.5 || Env.weather === 'fog' ? 5 : 6;
+    if (Math.hypot(p.x - T.sx, p.z - T.sz) < r && sightClear(T.x, T.y + 1.2, T.z, p.x, p.gy + 1.2, p.z)) {
+      T.sus = Math.min(1, T.sus + dt * 2.5);
+      if (T.sus > 0.35) { T.sees = true; if (!T.alerted && (Prison.offense || G.heat >= 1)) { T.alerted = true; Bus.emit('spotted', { g: 'tower', why: Prison.offense ? Prison.offense.id : 'heat' }); Audio.whistle(); floatText(p.x, 2.8, p.z, '🔦 SPOTTED!', '#ffe14d'); Prison.stats.spotted++; } }
+      // radio the guards nearby
+      if (T.sees && (Prison.offense || G.heat >= 1)) for (const g of Crowd.guards) if (!g.off && !g.inside && !g.knows && Math.hypot(g.x - p.x, g.z - p.z) < 60) { g.investigate = { x: p.x, z: p.z }; g.mode = 'investigate'; g.lookT = 3; requestPath(g); }
+    } else { T.sus = Math.max(0, T.sus - dt); if (T.sus <= 0) T.alerted = false; }
+  }
+}
+
+/* ---------- player hits on crowd NPCs (Phase 3: they go down; full fights come later) ---------- */
+function crowdHitCheck(att, m, hx, hz, fx, fz) {
+  let any = false;
+  for (const n of Crowd.active) {
+    if (n.lod !== 0 || n.inside || n.downT > 0 || Math.abs(n.gy - att.gy) > 1.2) continue;
+    if (Math.hypot(n.x - hx, n.z - hz) > m.radius + 0.4) continue;
+    if ((n.x - att.x) * fx + (n.z - att.z) * fz < -0.2) continue;
+    npcHit(n, att, m); any = true;
+    if (!m.multi) break;
+  }
+  return any;
+}
+function npcHit(n, att, m) {
+  const guard = n.kind === 'guard';
+  n.downT = guard ? (m.pow ? 1.6 : 0.6) : m.pow ? 4 : 2.6; n.lie = guard && !m.pow ? 0 : 0.01; n.yaw = Math.atan2(att.x - n.x, att.z - n.z);
+  n.path = null; n.atGoal = false; n.snap = 0; n.inside = false;
+  if (guard) { n.lie = m.pow ? 0.01 : 0; addHeat(2, 5, 'hitGuard'); n.knows = true; toast('You hit a guard! +2 Heat'); }
+  else hurtGang(n.gang, m.pow ? 8 : 5);
+  Bus.emit('npcHit', { n: n.id, guard, x: n.x, y: n.gy + 1.3, z: n.z, pow: !!m.pow });
+}
+
+/* ---------- rendering: one instanced mesh per body part for the whole crowd ---------- */
+const CP = {}; // part name → { mesh, per (instances per NPC) }
+function crowdBuildMeshes() {
+  const W = 0xffffff, cap = Crowd.list.length;
+  const geo = {
+    body: new MB().box(0.52, 0.26, 0.34, W, { y: 1.0 }).box(0.54, 0.07, 0.36, 0x404040, { y: 1.1 }).box(0.66, 0.5, 0.4, W, { y: 1.33 }).box(0.6, 0.12, 0.42, 0xbfbfbf, { y: 1.55 }),
+    head: new MB().box(0.54, 0.52, 0.5, W, { y: 0.27 }).box(0.06, 0.08, 0.02, 0x101010, { x: 0.12, y: 0.3, z: 0.255 }).box(0.06, 0.08, 0.02, 0x101010, { x: -0.12, y: 0.3, z: 0.255 })
+      .box(0.1, 0.12, 0.08, 0xe0e0e0, { y: 0.21, z: 0.28 }).box(0.2, 0.04, 0.02, 0x502020, { y: 0.1, z: 0.255 }).box(0.06, 0.12, 0.1, 0xe6e6e6, { x: 0.29, y: 0.27 }).box(0.06, 0.12, 0.1, 0xe6e6e6, { x: -0.29, y: 0.27 }),
+    cap: new MB().box(0.6, 0.16, 0.56, W, { y: 0.58 }).box(0.5, 0.04, 0.24, W, { y: 0.5, z: 0.34 }).box(0.58, 0.14, 0.1, W, { y: 0.44, z: -0.24 }).box(0.14, 0.07, 0.02, 0xd8d8d8, { y: 0.6, z: 0.285 }), // gang colours (inmates) / navy (guards)
+    arm: new MB().box(0.21, 0.34, 0.21, W, { y: -0.15 }).box(0.18, 0.28, 0.18, W, { y: -0.44 }).sphere(0.15, 6, 4, 0xb0b0b0, { y: -0.64 }),
+    leg: new MB().box(0.25, 0.44, 0.27, W, { y: -0.21 }).box(0.23, 0.36, 0.25, W, { y: -0.6 }).box(0.26, 0.13, 0.4, 0x2a2a2a, { y: -0.84, z: 0.06 }),
+    baton: new MB().cyl(0.04, 0.04, 0.6, 6, 0x1a1c20, { y: -0.68, z: 0.22, rx: Math.PI / 2 }),
+    shield: new MB().box(0.75, 1.05, 0.06, 0x8fb0c8, { y: -0.35, z: 0.32 }).box(0.6, 0.1, 0.07, 0x222831, { y: -0.05, z: 0.33 })
+  };
+  const per = { body: 1, head: 1, cap: 1, arm: 2, leg: 2, baton: 1, shield: 1 };
+  const c = new THREE.Color();
+  for (const k in geo) {
+    const n = cap * per[k];
+    const im = new THREE.InstancedMesh(geo[k].build(), MAT.crowd, n);
+    im.frustumCulled = false; im.castShadow = false; im.receiveShadow = false;
+    for (let i = 0; i < n; i++) {
+      const npc = Crowd.list[Math.floor(i / per[k])];
+      const col = k === 'head' ? npc.skin : k === 'cap' ? (npc.gang ? GANGS[npc.gang].col : 0x1d2a48) : k === 'baton' || k === 'shield' ? 0xffffff : npc.suit;
+      c.setHex(col); im.setColorAt(i, c);
+    }
+    if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    scene.add(im); CP[k] = { mesh: im, per: per[k] };
+  }
+  // guard vision cones (floor light), tower spotlights and their beams
+  const fan = new MB(); const A = 35 * Math.PI / 180, seg = 10;
+  for (let i = 0; i < seg; i++) { const a0 = -A + 2 * A * i / seg, a1 = -A + 2 * A * (i + 1) / seg; fan.tri([0, 0, 0], [Math.sin(a0), 0, Math.cos(a0)], [Math.sin(a1), 0, Math.cos(a1)], [1, 1, 1], [0.15, 0.15, 0.15], [0.15, 0.15, 0.15], null); }
+  CP.cone = { mesh: new THREE.InstancedMesh(fan.build(), MAT.crowdAdd, Crowd.guards.length), per: 1 };
+  CP.spot = { mesh: new THREE.InstancedMesh(new MB().disc(1, 20, [1, 1, 1], [0, 0, 0]).build(), MAT.crowdAdd, Crowd.towers.length), per: 1 };
+  CP.beam = { mesh: new THREE.InstancedMesh(new MB().cyl(1, 0.12, 1, 10, 0xffffff, { y: 0.5 }).build(), MAT.crowdAdd, Crowd.towers.length), per: 1 };
+  for (const k of ['cone', 'spot', 'beam']) { const im = CP[k].mesh; im.frustumCulled = false; im.renderOrder = 2; for (let i = 0; i < im.count; i++) { c.setRGB(1, 1, 1); im.setColorAt(i, c); } scene.add(im); }
+  // cell doors (sliding bars), one instanced mesh
+  const bars = new MB(); for (let u = -0.55; u <= 0.56; u += 0.2) bars.box(0.05, 2.9, 0.05, 0x6d737d, { x: u, y: 1.48 }); bars.box(1.2, 0.08, 0.08, 0x5d636c, { y: 2.85 }).box(1.2, 0.08, 0.08, 0x5d636c, { y: 1.1 }).box(1.2, 0.08, 0.08, 0x5d636c, { y: 0.15 });
+  const cd = Prison.cells.filter((q) => q.d);
+  CP.cell = { mesh: new THREE.InstancedMesh(bars.build(), MAT.solid, Math.max(1, cd.length)), per: 1, list: cd };
+  CP.cell.mesh.frustumCulled = false; CP.cell.mesh.castShadow = false; scene.add(CP.cell.mesh);
+  // the solitary cell (off the map, only shown in the scene)
+  const R = { x: 508, z: -250 };
+  const sb = new MB();
+  sb.box(4, 0.1, 4, 0x3a3a3e, { x: R.x, y: -0.05, z: R.z }).box(4, 3, 0.2, 0x4a4a50, { x: R.x, y: 1.5, z: R.z - 2 }).box(4, 3, 0.2, 0x4a4a50, { x: R.x, y: 1.5, z: R.z + 2 })
+    .box(0.2, 3, 4, 0x44444a, { x: R.x - 2, y: 1.5, z: R.z }).box(0.2, 3, 4, 0x44444a, { x: R.x + 2, y: 1.5, z: R.z }).box(4, 0.2, 4, 0x2a2a2e, { x: R.x, y: 3, z: R.z })
+    .box(0.9, 0.45, 2, 0x5d646e, { x: R.x - 1.4, y: 0.22, z: R.z }).box(0.8, 0.1, 1.9, 0x8a8478, { x: R.x - 1.4, y: 0.5, z: R.z })
+    .box(1.0, 2.2, 0.1, 0x2a2d33, { x: R.x + 0.6, y: 1.1, z: R.z + 1.88 }).box(0.5, 0.12, 0.12, 0x101010, { x: R.x + 0.6, y: 1.6, z: R.z + 1.82 })
+    .cyl(0.2, 0.25, 0.35, 8, 0x6d737d, { x: R.x + 1.5, y: 0.17, z: R.z - 1.5 });
+  const sm = new THREE.Mesh(sb.build(), MAT.solid); sm.visible = false; scene.add(sm);
+  const bulb = new THREE.Mesh(new MB().sphere(0.12, 8, 5, 0xffe9a8).build(), MAT.glow); bulb.position.set(R.x, 2.7, R.z); sm.add(bulb); bulb.position.set(0, 0, 0); bulb.position.set(R.x, 2.7, R.z);
+  R.mesh = sm; Prison.solRoom = R;
+  addFloor(R.x - 2, R.x + 2, R.z - 2, R.z + 2, 0);
+  for (const w of [[R.x - 2.1, R.x + 2.1, R.z - 2.1, R.z - 1.9], [R.x - 2.1, R.x + 2.1, R.z + 1.9, R.z + 2.1], [R.x - 2.1, R.x - 1.9, R.z - 2.1, R.z + 2.1], [R.x + 1.9, R.x + 2.1, R.z - 2.1, R.z + 2.1]]) addCollider(w[0], w[1], w[2], w[3], 3, 'wall');
+}
+const _m4 = [], _q = [], _e = [], _v = [], _s = [];
+let CM = null;
+function crowdRender(alpha) {
+  if (!CP.body) return;
+  if (G.debug.hideCrowd) { for (const k in CP) CP[k].mesh.visible = false; return; }
+  if (!CM) CM = { root: new THREE.Matrix4(), part: new THREE.Matrix4(), out: new THREE.Matrix4(), rx: new THREE.Matrix4(), zero: new THREE.Matrix4().makeScale(0, 0, 0), q: new THREE.Quaternion(), e: new THREE.Euler(), v: new THREE.Vector3(), s: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0), dir: new THREE.Vector3(), c: new THREE.Color() };
+  const cx = camera.position.x, cz = camera.position.z, far = Math.min(80, QUALITY[G.quality].far), t = G.simTime;
+  const used = {}; for (const k in CP) used[k] = false;
+  const interiorShown = (z) => { const Z = world.zoneById[z]; return Z && Z.igroup && Z.igroup.visible; };
+  const chVis = interiorShown('cellhouse');
+  const P = (k, idx, m) => { CP[k].mesh.setMatrixAt(idx, m); };
+  for (let i = 0; i < Crowd.list.length; i++) {
+    const n = Crowd.list[i];
+    const x = lerp(n.px, n.x, alpha), z = lerp(n.pz, n.z, alpha), y = lerp(n.pgy, n.gy, alpha);
+    let vis = !n.off && !n.inside && n.lod < 2 && Math.hypot(x - cx, z - cz) < far;
+    if (vis && !chVis && Math.abs(x - 250) < 80 && Math.abs(z + 203) < 47) vis = false; // inside the cellhouse, roof on
+    const guard = n.kind === 'guard';
+    if (!vis) { for (const k of ['body', 'head', 'cap', 'baton', 'shield']) P(k, i, CM.zero); for (const k of ['arm', 'leg']) { P(k, i * 2, CM.zero); P(k, i * 2 + 1, CM.zero); } continue; }
+    // pose
+    const act = n.downT > 0 ? 'down' : n.atGoal && n.goal ? n.goal.act : n.walkAmt > 0.05 ? 'walk' : 'idle';
+    const simple = n.lod === 1;
+    let legS = 0, armS = 0, armL = 0, armR = 0, legL = 0, legR = 0, spreadL = 0, spreadR = 0, lie = 0, yOff = 0, bob = 0, yawA = n.yaw;
+    const ph = t * (n.mode === 'chase' ? 11 : 7) + n.phase;
+    if (act === 'walk' || n.walkAmt > 0.05 && act !== 'sleep' && act !== 'eat') { legS = Math.sin(ph) * 0.6 * Math.min(1, n.walkAmt * 1.5 + 0.3); armS = simple ? 0 : -legS * 0.8; bob = simple ? 0 : Math.abs(Math.sin(ph)) * 0.05; }
+    legL = legS; legR = -legS; armL = armS; armR = -armS;
+    switch (act) {
+      case 'eat': yOff = -0.3; legL = legR = -1.45; armL = -0.9; armR = simple ? -0.9 : -1.0 + Math.sin(t * 4 + n.phase) * 0.35; break;
+      case 'sit': yOff = (n.goal.p[2] || 0) - n.gy - 0.3; legL = legR = -1.45; armL = armR = -0.3; break;
+      case 'sleep': lie = 1; break;
+      case 'down': lie = n.lie; break;
+      case 'work': if (!simple) { armL = -1.1 + Math.sin(t * 5 + n.phase) * 0.35; armR = -1.1 - Math.sin(t * 5 + n.phase) * 0.35; } else armL = armR = -1.0; break;
+      case 'exercise': if (!simple) { const s = Math.sin(t * 3.2 + n.phase); spreadL = spreadR = 0.3 + (s * 0.5 + 0.5) * 2.4; bob = Math.max(0, s) * 0.12; legL = s * 0.15; legR = -s * 0.15; } break;
+      case 'chat': if (!simple) { armR = -0.5 + Math.sin(t * 2.3 + n.phase) * 0.35; spreadR = 0.15; } break;
+      case 'post': case 'stand': case 'idle': armL = armR = Math.sin(t * 1.3 + n.phase) * 0.03; break;
+    }
+    if (guard && n.mode === 'frisking') { armL = armR = -1.4; }
+    if (guard && n.mode === 'chase') { armR = -1.6 + Math.sin(ph) * 0.3; }
+    // root
+    const S = 0.92 * (n.build || 1);
+    CM.e.set(lie ? -Math.PI / 2 * lie : 0, yawA, 0, 'YXZ'); CM.q.setFromEuler(CM.e);
+    CM.v.set(x, y + yOff + bob + (lie ? 0.22 * lie + (act === 'down' ? 0 : 0) : 0), z); CM.s.set(S, S, S);
+    CM.root.compose(CM.v, CM.q, CM.s);
+    const part = (k, idx, px, py, pz, rx, rz) => { CM.e.set(rx, 0, rz, 'XYZ'); CM.q.setFromEuler(CM.e); CM.v.set(px, py, pz); CM.s.set(1, 1, 1); CM.part.compose(CM.v, CM.q, CM.s); CM.out.multiplyMatrices(CM.root, CM.part); P(k, idx, CM.out); used[k] = true; };
+    part('body', i, 0, 0, 0, 0, 0);
+    part('head', i, 0, 1.58, 0, 0, 0);
+    part('cap', i, 0, 1.58, 0, 0, 0);
+    const ax = 0.4 * (n.build || 1);
+    part('arm', i * 2, ax, 1.48, 0, armL, spreadL);
+    part('arm', i * 2 + 1, -ax, 1.48, 0, armR, -spreadR);
+    part('leg', i * 2, 0.15, 0.9, 0, legL, 0); part('leg', i * 2 + 1, -0.15, 0.9, 0, legR, 0);
+    if (guard && !n.riot) part('baton', i, -ax, 1.48, 0, armR, -spreadR); else P('baton', i, CM.zero);
+    if (n.riot) part('shield', i, ax, 1.48, 0, -1.2, 0.1); else P('shield', i, CM.zero);
+  }
+  for (const k of ['body', 'head', 'cap', 'arm', 'leg', 'baton', 'shield']) { const im = CP[k].mesh; im.visible = used[k]; if (used[k]) im.instanceMatrix.needsUpdate = true; }
+  // vision cones: faint by day, torch-bright at night, red when they know
+  {
+    const im = CP.cone.mesh; let any = false;
+    Crowd.guards.forEach((g, i) => {
+      const show = !g.off && !g.inside && g.lod < 2 && g.downT <= 0 && Math.hypot(g.x - cx, g.z - cz) < far && (Prison.on && !G.debug.noHeat || G.debug.cones);
+      if (!show) { im.setMatrixAt(i, CM.zero); return; }
+      any = true;
+      const R = visionRange(25), k = (0.1 + Env.night * 0.32 + (G.debug.cones ? 0.25 : 0)) * (g.knows ? 1.3 : 1);
+      CM.e.set(0, g.yaw, 0); CM.q.setFromEuler(CM.e); CM.v.set(lerp(g.px, g.x, alpha), lerp(g.pgy, g.gy, alpha) + 0.06, lerp(g.pz, g.z, alpha)); CM.s.set(R, 1, R);
+      CM.out.compose(CM.v, CM.q, CM.s); im.setMatrixAt(i, CM.out);
+      if (g.knows) CM.c.setRGB(k, k * 0.25, k * 0.15); else if (g.sus > 0.05) CM.c.setRGB(k, k * 0.8, k * 0.2); else CM.c.setRGB(k * 0.95, k * 0.9, k * 0.6);
+      im.setColorAt(i, CM.c);
+    });
+    im.visible = any; if (any) { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }
+  }
+  // tower spotlights
+  {
+    const sp = CP.spot.mesh, bm = CP.beam.mesh, lit = Math.max(Env.night, Env.weather === 'fog' ? 0.6 : 0), on = Prison.on;
+    let any = false;
+    Crowd.towers.forEach((T, i) => {
+      const d = Math.hypot(T.sx - cx, T.sz - cz);
+      if (!on || d > 140 || lit < 0.15) { sp.setMatrixAt(i, CM.zero); bm.setMatrixAt(i, CM.zero); return; }
+      any = true;
+      const r = lit > 0.5 ? 5 : 6;
+      CM.q.identity(); CM.v.set(T.sx, T.sy + 0.08, T.sz); CM.s.set(r, 1, r); CM.out.compose(CM.v, CM.q, CM.s); sp.setMatrixAt(i, CM.out);
+      const k = 0.12 + lit * 0.5 + (T.sees ? 0.3 : 0); CM.c.setRGB(k, k * 0.95, k * 0.75); sp.setColorAt(i, CM.c);
+      if (lit > 0.15) {
+        CM.dir.set(T.sx - T.x, T.sy - T.y, T.sz - T.z); const L = CM.dir.length(); CM.dir.normalize();
+        CM.q.setFromUnitVectors(CM.up, CM.dir.multiplyScalar(-1)); CM.v.set(T.sx, T.sy, T.sz); CM.s.set(r * 0.9, L, r * 0.9); CM.out.compose(CM.v, CM.q, CM.s); bm.setMatrixAt(i, CM.out);
+        const kb = lit * 0.16; CM.c.setRGB(kb, kb * 0.95, kb * 0.8); bm.setColorAt(i, CM.c);
+      } else bm.setMatrixAt(i, CM.zero);
+    });
+    sp.visible = any; bm.visible = any && lit > 0.15;
+    for (const im of [sp, bm]) if (im.visible) { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }
+  }
+  // cell doors
+  {
+    const im = CP.cell.mesh, L = CP.cell.list, show = chVis && Math.abs(cx - 282) < 60 && Math.abs(cz + 200) < 40;
+    im.visible = show;
+    if (show) { L.forEach((c, i) => { const d = c.d; CM.q.identity(); CM.v.set(d.x - ease(d.open) * 1.05, d.y, d.z); CM.s.set(1, 1, 1); CM.out.compose(CM.v, CM.q, CM.s); im.setMatrixAt(i, CM.out); }); im.instanceMatrix.needsUpdate = true; }
+  }
+}
+/* "?" / "!" over guards that are onto you */
+function alertsRender() {
+  const box = $('alerts'); if (!box) return;
+  if (!HUD.alerts) { HUD.alerts = []; for (let i = 0; i < 8; i++) { const d = document.createElement('div'); d.className = 'alert hidden'; box.appendChild(d); HUD.alerts.push(d); } }
+  let k = 0;
+  if (G.mode === 'play' && !G.scene) for (const g of Crowd.guards) {
+    if (k >= HUD.alerts.length) break;
+    if (g.off || g.inside || g.lod > 1 || (g.sus < 0.05 && !g.knows)) continue;
+    const pr = project(lerp(g.px, g.x, 1), g.gy + 2.55, g.z); if (!pr) continue;
+    const el = HUD.alerts[k++]; el.classList.remove('hidden');
+    el.style.left = pr[0] + 'px'; el.style.top = pr[1] + 'px';
+    const txt = g.knows ? '!' : '?'; if (el.textContent !== txt) el.textContent = txt;
+    el.style.color = g.knows ? '#ff4a3a' : '#ffe14d'; el.style.opacity = g.knows ? 1 : (0.35 + g.sus * 0.65).toFixed(2);
+    el.style.transform = 'translate(-50%,-100%) scale(' + (g.knows ? 1.15 : 0.7 + g.sus * 0.5).toFixed(2) + ')';
+  }
+  for (; k < HUD.alerts.length; k++) HUD.alerts[k].classList.add('hidden');
+}
+function prisonHUD() {
+  const p = G.player, per = periodAt(Env.hour), nx = nextPeriodOf(Env.hour), since = sincePeriod(Env.hour);
+  let mark = '', where = WHERE_NAME[per.where];
+  if (per.where === 'any') mark = '<b style="color:#7bd88f">✓</b>';
+  else if (Prison.inPlace) mark = '<b style="color:#7bd88f">✓</b>';
+  else if (since < GRACE) mark = '<b style="color:#ffe14d">… go</b>';
+  else mark = '<b style="color:#ff6a5a">✗ late</b>';
+  if (Prison.offense && Prison.offense.id === 'trespass') { where = 'back inside the walls'; mark = '<b style="color:#ff6a5a">✗ out of bounds</b>'; }
+  setText('sched', '<b>' + per.name.toUpperCase() + '</b> until ' + hhmm(periodEnd(Env.hour)) + '<br>Be: ' + where + ' ' + mark + '<br><span>Next: ' + nx.name + ' ' + hhmm(nx.h) + ' · Day ' + G.day + '</span>');
+  const h = G.heat || 0, el = $('heat');
+  if (el) {
+    const show = h > 0.02 && !G.debug.noHeat;
+    el.style.opacity = show ? 1 : 0;
+    if (show) {
+      let s = ''; for (let i = 0; i < 5; i++) s += '<i class="' + (h >= i + 1 ? 'on' : h > i ? 'half' : 'off') + '">★</i>';
+      const lbl = h >= 5 ? 'FULL LOCKDOWN' : h >= 4 ? 'CHASE: LOSE THEM' : h >= 3 ? 'FRISK ON SIGHT' : h >= 1 ? 'WATCHED' : Prison.seenBy && Prison.offense ? 'SEEN' : '';
+      setText('heat', s + '<small>' + lbl + (Prison.offense && Prison.lastSeenT < 0.5 ? ' · ' + Prison.offense.label : '') + '</small>');
+      el.classList.toggle('hot', h >= 4);
+    }
+  }
 }
 
 /* =====================================================================
@@ -4379,7 +5312,7 @@ function boot() {
     ['Raising Greystone Island…', genTerrain],
     ['Drawing up the prison…', layoutWorld],
     ['Planting the pines…', placeFlora],
-    ['Painting the sky and the sea…', () => { buildSky(); buildSea(); initRain(); Landmarks.build(); setWeather('clear', true); Env.hour = 12.5; }],
+    ['Painting the sky and the sea…', () => { buildSky(); buildSea(); initRain(); Landmarks.build(); setWeather('clear', true); Env.hour = 13; }],
     ['Pouring the yard…', () => { streamInit(); while (Stream.tasks.length && Stream.tasks[0].d < 70) streamRun(Stream.tasks.shift()); buildInteriorMesh(world.zoneById.cellhouse); }],
     ['Growing the island…', () => { buildFloraMeshes(); buildChair(); }],
     ['Waking up the inmates…', () => {
@@ -4391,6 +5324,7 @@ function boot() {
         G.fighters.push(f);
       }
       G.player = G.fighters[0]; G.inmates = G.fighters.slice(1);
+      crowdInit(); crowdBuildMeshes();
     }],
     ['Loading the punchlines…', () => { Pow.init(); Particles.init(); initHUD(); Debug.init(); }],
     ['Wiring the controls…', () => { setupInput(); setupMenus(); wireEvents(); }],
@@ -4499,6 +5433,29 @@ window.LOCKUP = {
     player: () => { const p = G.player; return { x: p.x, z: p.z, gy: p.gy, y: p.y, zone: currentZone(p.x, p.z).id, state: p.state }; },
     yard: () => ({ x: world.zoneById.yard.cx, z: world.zoneById.yard.cz }),
     look(yaw, pitch) { G.cam.yaw = yaw; G.cam.pitch = pitch == null ? 0.34 : pitch; G.cam.manualT = 999; }
+  },
+  pathCheck: () => { // every inmate, every period goal, from its cell and from the yard
+    const out = { fail: [], n: 0, maxExp: 0, ms: 0 }; const ids = ['night', 'rollAM', 'breakfast', 'work', 'yard', 'free'];
+    for (const n of Crowd.inmates) for (const pid of ids) { const g = inmateGoal(n, pid), w = goalWalk(g); for (const from of [n.cell.in, [world.zoneById.yard.cx, world.zoneById.yard.cz, 0]]) { const t = performance.now(); const q = navPath(from[0], from[1], from[2], w[0], w[1], w[2] || 0, 40000, 1.5); out.ms = Math.max(out.ms, performance.now() - t); out.n++; out.maxExp = Math.max(out.maxExp, Nav.lastExp); if (!q) out.fail.push(n.id + ' ' + pid + ' ' + g.key + ' to ' + w.map((v) => +(+v).toFixed(1)).join(',') + ' from ' + from.map((v) => +(+v).toFixed(1)).join(',') + ' exp ' + Nav.lastExp); } }
+    out.fail = out.fail.slice(0, 30); return out;
+  },
+  prison: {
+    period: () => { const P = periodAt(Env.hour); return { id: P.id, name: P.name, where: P.where, inPlace: Prison.inPlace, offense: Prison.offense ? Prison.offense.id : null }; },
+    heat: () => G.heat, setHeat: (v) => { G.heat = v; }, noHeat: (b) => { G.debug.noHeat = !!b; if (b) { G.heat = 0; if (Prison.alarm) endAlarm(); } },
+    scene: () => G.scene ? G.scene.type : null, day: () => G.day, rep: () => Object.assign({}, G.rep), alarm: () => Prison.alarm,
+    stats: () => Object.assign({}, Prison.stats), lod: () => Object.assign({}, Crowd.counts),
+    crowd: () => Crowd.list.map((n) => ({ id: n.id, kind: n.kind, gang: n.gang || null, riot: !!n.riot, off: n.off, x: n.x, z: n.z, gy: n.gy, lod: n.lod, inside: n.inside, atGoal: n.atGoal, goal: n.goal ? n.goal.key : null, gx: n.goal ? goalWalk(n.goal)[0] : null, gz: n.goal ? goalWalk(n.goal)[1] : null, zone: currentZone(n.x, n.z).id, mode: n.mode, knows: n.knows, down: n.downT > 0, inCell: n.cell ? inCell(n.cell, n.x, n.z, n.gy) : false })),
+    cells: () => Prison.cells.map((c) => ({ mine: c.mine, locked: !!(c.d && c.d.locked), owner: c.owner ? (c.owner.kind || 'brawler') : null, x: c.in[0], z: c.in[1], y: c.y })),
+    myCell: () => { const c = Prison.myCell; return { x: c.in[0], z: c.in[1], y: c.y, bunk: c.bunk.slice(0, 3), roll: c.roll.slice(0, 3) }; },
+    inOwnCell: () => inOwnCell(G.player),
+    guards: () => Crowd.guards.map((g) => ({ id: g.id, x: g.x, z: g.z, gy: g.gy, yaw: g.yaw, off: g.off, inside: g.inside, riot: !!g.riot, mode: g.mode, sees: g.sees, knows: g.knows, sus: g.sus, lod: g.lod, route: g.route ? g.route.name : 'riot' })),
+    canSee: (i, x, z, gy) => { const g = Crowd.guards[i]; return guardSees(g, { x, z, gy: gy == null ? groundAt(x, z, g.gy + 1) : gy }); },
+    placeGuard: (i, x, z, yaw) => { const g = Crowd.guards[i]; g.inside = false; g.off = false; g.downT = 0; g.x = g.px = x; g.z = g.pz = z; g.gy = g.pgy = groundAt(x, z, g.gy + 1); g.yaw = g.pyaw = yaw; g.path = null; g.atGoal = true; g.lod = 0; g.hold = true; },
+    releaseGuards: () => { for (const g of Crowd.guards) g.hold = false; },
+    caught: () => getCaught(null), sleep: () => trySleep(), morning: () => morning('api'),
+    settle: () => { Prison.period = periodAt(Env.hour); crowdRegoal(true); cellLocks(Prison.period); },
+    hideCrowd: (b) => { G.debug.hideCrowd = !!b; },
+    spotsOk: () => Prison.spots && Prison.cells.length
   },
   snapshot() {
     return {

@@ -1,4 +1,4 @@
-/* LOCKUP headless test harness (Phases 1–2).
+/* LOCKUP headless test harness (Phases 1–3).
    Boots the single-file game in headless Chromium with either a FAKE three.js (fast, logic-only)
    or the REAL three.js r128 (served locally in place of cdnjs) and checks:
    boot, every menu, every move, the AI fight, touch/iPad behaviour, the debug panel,
@@ -65,7 +65,7 @@ async function test(name, fn) {
 async function scenario(page) {
   await ev(page, () => {
     if (LOCKUP.G.mode !== 'play') LOCKUP.start();
-    LOCKUP.setManual(true); LOCKUP.reset(); LOCKUP.releaseAll();
+    LOCKUP.setManual(true); LOCKUP.reset(); LOCKUP.releaseAll(); LOCKUP.prison.noHeat(true); LOCKUP.world.freeze(true);
     const G = LOCKUP.G; if (!G.debug.passiveAI) LOCKUP.debug('passiveAI');
     if (G.debug.bot) LOCKUP.debug('bot');
     LOCKUP.test.setCamYaw(0);
@@ -334,7 +334,7 @@ async function scenario(page) {
   await test('fight: AI inmates fight back; bot plays 5 minutes against them', async (n) => {
     const o = await open({ three: 'fake' });
     const p = o.page;
-    await ev(p, () => { LOCKUP.start(); LOCKUP.setManual(true); LOCKUP.debug('bot'); });
+    await ev(p, () => { LOCKUP.start(); LOCKUP.setManual(true); LOCKUP.prison.noHeat(true); LOCKUP.world.freeze(true); LOCKUP.debug('bot'); });
     for (let i = 0; i < 30; i++) await steps(p, 600); // 5 min of 60 Hz steps
     const s = await snap(p);
     n.push('stats: ' + JSON.stringify(s.stats));
@@ -348,7 +348,7 @@ async function scenario(page) {
   await test('soak: ' + SOAK_MIN + ' simulated minutes of chaos, invariants every 10 s', async (n) => {
     const o = await open({ three: 'fake' });
     const p = o.page;
-    await ev(p, () => { LOCKUP.start(); LOCKUP.setManual(true); LOCKUP.debug('chaos'); });
+    await ev(p, () => { LOCKUP.start(); LOCKUP.setManual(true); LOCKUP.prison.noHeat(true); LOCKUP.world.freeze(true); LOCKUP.debug('chaos'); });
     await ev(p, () => window.gc && window.gc());
     const heap0 = await ev(p, () => performance.memory ? performance.memory.usedJSHeapSize : 0);
     const chunks = SOAK_MIN * 6, Q = ['low', 'medium', 'high', 'auto'];
@@ -583,6 +583,262 @@ async function scenario(page) {
     n.push('doors opened ' + (s.events.doorOpen || 0) + ', props broken ' + (s.events.propBroken || 0) + ', stuckRecovered ' + (s.events.stuckRecovered || 0) + ', heap ' + (heap0 / 1e6).toFixed(1) + ' → ' + (heap1 / 1e6).toFixed(1) + ' MB');
     assert(heap1 - heap0 < 12e6, 'heap grew by ' + ((heap1 - heap0) / 1e6).toFixed(1) + ' MB');
     assert(visits >= SOAK_MIN * 2, 'barely moved between zones: ' + visits);
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  /* ======================= PHASE 3: THE LIVING PRISON ======================= */
+  const prisonPage = async (extra) => {
+    const o = await open({ three: 'fake' });
+    await ev(o.page, (x) => { LOCKUP.start(); LOCKUP.setManual(true); LOCKUP.world.finish(); if (x !== 'heat') LOCKUP.prison.noHeat(true); if (!LOCKUP.G.debug.passiveAI) LOCKUP.debug('passiveAI'); }, extra || '');
+    return o;
+  };
+  const gotoHour = async (p, h) => { // run the clock forward (60 Hz steps) until the given hour
+    for (let k = 0; k < 400; k++) { const hr = await ev(p, () => LOCKUP.world.env().hour); const d = (h - hr + 24) % 24; if (d < 0.02 || d > 23.9) return; await steps(p, Math.max(1, Math.min(1800, Math.round(d * 30 * 60)))); }
+  };
+
+  await test('prison: schedule — every bell rings once a day, in order, with the right banner', async (n) => {
+    const o = await prisonPage(); const p = o.page;
+    await ev(p, () => { LOCKUP.world.setTime(5.9); LOCKUP.Bus.on('period', (d) => { (window.__per = window.__per || []).push(d.id + '@' + d.h.toFixed(2)); }); });
+    await steps(p, 30 * 60 * 24 + 60);
+    const per = await ev(p, () => window.__per || []);
+    n.push('bells: ' + per.join(' '));
+    const ids = per.map((x) => x.split('@')[0]);
+    const want = ['rollAM', 'breakfast', 'work', 'lunch', 'yard', 'free', 'dinner', 'rollPM', 'lockin', 'night'];
+    const at = ids.indexOf('rollAM'); assert(at >= 0, 'no morning roll call');
+    assert(JSON.stringify(ids.slice(at, at + want.length)) === JSON.stringify(want), 'schedule order ' + ids.join(','));
+    assert(ids.length === want.length + at, 'extra bells: ' + ids.join(','));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('prison: watch a full day — everyone goes where they should (inmates, guards, cells lock at night)', async (n) => {
+    const o = await prisonPage(); const p = o.page;
+    await ev(p, () => { LOCKUP.world.teleport('ablock'); LOCKUP.world.setTime(5.95); });
+    const checks = [[7.6, 'breakfast'], [10.5, 'work'], [14.5, 'yard'], [17.6, 'free'], [19.4, 'dinner'], [21.6, 'lockin'], [23.5, 'night'], [3.5, 'night']];
+    let worst = 1;
+    for (const [h, id] of checks) {
+      await gotoHour(p, h);
+      const r = await ev(p, () => {
+        const P = LOCKUP.prison, C = P.crowd(), per = P.period();
+        const inm = C.filter((c) => c.kind === 'inmate' && !c.off), gs = C.filter((c) => c.kind === 'guard' && !c.off);
+        const ok = inm.filter((c) => c.atGoal && Math.hypot(c.x - c.gx, c.z - c.gz) < 2.5);
+        const zones = {}; for (const c of inm) zones[c.zone] = (zones[c.zone] || 0) + 1;
+        const bad = C.filter((c) => !c.off && (!Number.isFinite(c.x) || !Number.isFinite(c.z) || !Number.isFinite(c.gy) || c.x < 0 || c.x > 520 || c.z > 0 || c.z < -520));
+        const cells = P.cells(); const locked = cells.filter((c) => c.locked).length;
+        const inCell = inm.filter((c) => c.inCell).length;
+        return { per: per.id, n: inm.length, ok: ok.length, zones, guards: gs.length, onDuty: gs.filter((g) => g.goal !== 'off' && !g.riot).length, bad: bad.length, locked, cells: cells.length, inCell, lod: P.lod(), mine: cells.find((c) => c.mine).locked };
+      });
+      const frac = r.ok / r.n; worst = Math.min(worst, frac);
+      n.push(String(h).padEnd(4) + ' ' + r.per.padEnd(9) + ' ' + r.ok + '/' + r.n + ' in place; ' + JSON.stringify(r.zones) + '; guards on duty ' + r.onDuty + '; cells locked ' + r.locked + '; LOD ' + JSON.stringify(r.lod));
+      assert(r.per === id, 'expected ' + id + ' at ' + h + ', got ' + r.per);
+      assert(frac >= 0.9, id + ': only ' + r.ok + '/' + r.n + ' inmates where they should be');
+      assert(r.bad === 0, r.bad + ' NPCs with bad positions');
+      assert(r.lod.full <= 40, 'too many fully active NPCs ' + r.lod.full);
+      if (id === 'breakfast' || id === 'dinner') assert((r.zones.mess || 0) >= 0.9 * r.n, 'mess hall not full at ' + id);
+      if (id === 'yard') assert((r.zones.yard || 0) >= 0.9 * r.n, 'yard not full');
+      if (id === 'lockin' || id === 'night') { assert(r.inCell >= 0.9 * r.n, 'only ' + r.inCell + ' in their cells'); assert(r.locked >= 36, 'only ' + r.locked + ' cells locked'); assert(!r.mine, 'your cell (D-7) locked'); }
+      else assert(r.locked === 0, r.locked + ' cells locked in the day');
+      assert(r.onDuty >= (id === 'lockin' || id === 'night' ? 6 : 9), 'guards on duty ' + r.onDuty);
+    }
+    n.push('worst: ' + (worst * 100).toFixed(0) + '% in place');
+    const pc = await ev(p, () => LOCKUP.pathCheck());
+    n.push('routes: ' + pc.n + ' A* checks (every inmate × every period, from its cell and from the yard), ' + pc.fail.length + ' failed, max ' + pc.maxExp + ' nodes, worst ' + pc.ms.toFixed(1) + ' ms');
+    assert(pc.fail.length === 0, 'unreachable goals: ' + pc.fail.join('; '));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('prison: guard vision cone — front, behind, too far, through a wall, darkness, fog, crowds', async (n) => {
+    const o = await prisonPage(); const p = o.page;
+    const look = (h, w, fn) => ev(p, ([h, w]) => { LOCKUP.world.setTime(h); LOCKUP.world.setWeather(w); LOCKUP.world.freeze(true); }, [h, w]).then(() => steps(p, 2)).then(() => ev(p, fn));
+    const r = {};
+    Object.assign(r, await look(12, 'clear', () => {
+      const P = LOCKUP.prison, Y = LOCKUP.world.yard(), out = {}, g = (x, z) => { P.placeGuard(4, Y.x - 5, Y.z - 10, 0); return P.canSee(4, x, z); };
+      out.front = g(Y.x - 5, Y.z + 5); out.side30 = g(Y.x, Y.z); out.side60 = g(Y.x + 4, Y.z - 3); out.behind = g(Y.x - 5, Y.z - 18); out.far = g(Y.x - 5, Y.z + 17); out.day20 = g(Y.x - 5, Y.z + 10);
+      // through the cellhouse wall: guard in the yard looking north at somebody inside the mess hall
+      P.placeGuard(4, 250, -258, Math.PI); out.wall = P.canSee(4, 250, -246, 0); out.open = P.canSee(4, 250, -262, 0);
+      return out; }));
+    Object.assign(r, await look(0, 'clear', () => { const P = LOCKUP.prison, Y = LOCKUP.world.yard(); P.placeGuard(4, Y.x - 5, Y.z - 10, 0); return { night20: P.canSee(4, Y.x - 5, Y.z + 10), night10: P.canSee(4, Y.x - 5, Y.z) }; }));
+    Object.assign(r, await look(12, 'fog', () => { const P = LOCKUP.prison, Y = LOCKUP.world.yard(); P.placeGuard(4, Y.x - 5, Y.z - 10, 0); return { fog20: P.canSee(4, Y.x - 5, Y.z + 10), fog10: P.canSee(4, Y.x - 5, Y.z) }; }));
+    n.push(JSON.stringify(r));
+    assert(r.front && r.side30 && r.day20, 'should see in front ' + JSON.stringify(r));
+    assert(!r.side60 && !r.behind && !r.far, 'saw outside the cone ' + JSON.stringify(r));
+    assert(!r.night20 && r.night10, 'darkness should shorten sight');
+    assert(!r.fog20 && r.fog10, 'fog should shorten sight');
+    assert(!r.wall && r.open, 'walls should block sight ' + JSON.stringify([r.wall, r.open]));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('prison: Heat — out of place → stars, frisk at 3★, chase at 4★, caught → solitary → 06:00 in your cell', async (n) => {
+    const o = await prisonPage('heat'); const p = o.page;
+    // night, out in the yard, a guard watching from 9 m
+    const s0 = await ev(p, () => { const Y = LOCKUP.world.yard(); LOCKUP.world.setTime(23); LOCKUP.world.freeze(true); LOCKUP.prison.settle(); LOCKUP.test.placeAbs(0, Y.x, Y.z); LOCKUP.prison.placeGuard(4, Y.x, Y.z - 9, 0); return LOCKUP.prison.period(); });
+    assert(s0.offense === null || s0.offense === 'night', 'offense ' + JSON.stringify(s0));
+    let h = 0; for (let i = 0; i < 40 && h < 1; i++) { await steps(p, 30); h = await ev(p, () => LOCKUP.prison.heat()); }
+    const g1 = await ev(p, () => LOCKUP.prison.guards()[4]);
+    n.push('spotted: heat ' + h.toFixed(2) + ', guard ' + g1.mode + (g1.knows ? ' (knows)' : ''));
+    assert(h >= 1, 'heat never rose while seen out of place');
+    // 3★ → the guard walks over and frisks you
+    await ev(p, () => { LOCKUP.world.setTime(10); LOCKUP.prison.setHeat(3.05); }); // work time: out of place tops out at 3.2★
+    let sc = null; for (let i = 0; i < 60 && sc !== 'frisk'; i++) { await steps(p, 15); sc = await ev(p, () => LOCKUP.prison.scene()); }
+    assert(sc === 'frisk', 'no frisk at 3 stars');
+    for (let i = 0; i < 40; i++) { await steps(p, 10); if (!(await ev(p, () => LOCKUP.prison.scene()))) break; }
+    const h2 = await ev(p, () => LOCKUP.prison.heat());
+    n.push('frisked; heat after ' + h2.toFixed(2));
+    assert(h2 <= 1.6, 'heat not lowered by a clean frisk');
+    // 4★ → chase → caught
+    await ev(p, () => { const Y = LOCKUP.world.yard(); LOCKUP.world.setTime(23); LOCKUP.prison.placeGuard(4, Y.x, Y.z - 12, 0); LOCKUP.prison.setHeat(4.5); });
+    const ev0 = await counts(p);
+    let seen = [];
+    for (let i = 0; i < 120; i++) { await steps(p, 15); const s = await ev(p, () => LOCKUP.prison.scene()); if (s && !seen.includes(s)) seen.push(s); if (s === 'solitary') break; }
+    const g2 = await ev(p, () => LOCKUP.prison.guards()[4]);
+    n.push('scenes: ' + seen.join(' → ') + '; guard mode ' + g2.mode);
+    assert(seen.includes('caught') && seen.includes('solitary'), 'not caught: ' + seen.join(','));
+    const inSol = await ev(p, () => LOCKUP.world.player());
+    assert(inSol.x > 500, 'not in the solitary room');
+    await ev(p, () => LOCKUP.press('use')); await steps(p, 100); await ev(p, () => LOCKUP.press('use'));
+    for (let i = 0; i < 40; i++) { await steps(p, 30); if (!(await ev(p, () => LOCKUP.prison.scene()))) break; }
+    const r = await ev(p, () => ({ hour: LOCKUP.world.env().hour, heat: LOCKUP.prison.heat(), day: LOCKUP.prison.day(), inCell: LOCKUP.prison.inOwnCell(), scene: LOCKUP.prison.scene(), st: LOCKUP.prison.stats(), riot: LOCKUP.prison.guards().filter((g) => g.riot && !g.off).length }));
+    const ev1 = await counts(p);
+    n.push('woke: ' + JSON.stringify(r) + '; caught ' + ((ev1.caught || 0) - (ev0.caught || 0)) + ', solitary ' + ((ev1.solitary || 0) - (ev0.solitary || 0)));
+    assert(Math.abs(r.hour - 6) < 0.05 && r.heat === 0 && r.day === 2 && r.inCell && !r.scene && r.riot === 0, 'bad morning ' + JSON.stringify(r));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('prison: 5★ = full lockdown (riot guards out), losing them drops Heat; hiding in your cell cools off fastest', async (n) => {
+    const o = await prisonPage('heat'); const p = o.page;
+    await ev(p, () => { LOCKUP.world.setTime(23); LOCKUP.world.freeze(true); LOCKUP.prison.settle(); LOCKUP.prison.setHeat(4.9); });
+    // nudge over 5: a guard sees you out in the yard after lock-in
+    await ev(p, () => { const Y = LOCKUP.world.yard(); LOCKUP.test.placeAbs(0, Y.x, Y.z); LOCKUP.prison.placeGuard(4, Y.x, Y.z - 6, 0); });
+    let alarm = false; for (let i = 0; i < 40 && !alarm; i++) { await steps(p, 30); alarm = await ev(p, () => LOCKUP.prison.alarm()); }
+    const riot = await ev(p, () => LOCKUP.prison.guards().filter((g) => g.riot && !g.off).length);
+    n.push('lockdown ' + alarm + ', riot guards out ' + riot);
+    assert(alarm && riot === 4, 'no lockdown at 5 stars');
+    // hide in your cell: guards lose you, heat falls
+    await ev(p, () => { const c = LOCKUP.prison.myCell(); LOCKUP.test.placeAbs(0, c.x, c.z, c.y); LOCKUP.prison.setHeat(3.5); for (let i = 0; i < 14; i++) LOCKUP.prison.placeGuard(i, 250, -125, 0); });
+    const h0 = await ev(p, () => LOCKUP.prison.heat());
+    await steps(p, 60 * 20);
+    const h1 = await ev(p, () => ({ h: LOCKUP.prison.heat(), alarm: LOCKUP.prison.alarm(), inCell: LOCKUP.prison.inOwnCell() }));
+    n.push('in your cell: heat ' + h0.toFixed(2) + ' → ' + h1.h.toFixed(2) + ' in 20 s; alarm ' + h1.alarm);
+    assert(h1.inCell && h1.h < h0 - 3, 'heat did not cool in the cell');
+    assert(!h1.alarm, 'lockdown never ended');
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('prison: sleep in your bunk (E) skips to 06:00 roll call; too early says why', async (n) => {
+    const o = await prisonPage(); const p = o.page;
+    const r = await ev(p, () => { const c = LOCKUP.prison.myCell(); LOCKUP.world.setTime(15); LOCKUP.test.placeAbs(0, c.bunk[0] + 0.6, c.bunk[1], c.y); LOCKUP.prison.settle(); return LOCKUP.prison.sleep(); });
+    assert(r === false, 'slept in the afternoon');
+    await ev(p, () => { LOCKUP.world.setTime(21); });
+    await steps(p, 2);
+    const prompt = await ev(p, () => document.getElementById('prompt').textContent);
+    n.push('prompt: ' + prompt);
+    assert(/sleep/.test(prompt), 'no sleep prompt at the bunk: ' + prompt);
+    await ev(p, () => LOCKUP.press('use'));
+    for (let i = 0; i < 20; i++) { await steps(p, 30); if (!(await ev(p, () => LOCKUP.prison.scene()))) break; }
+    const s = await ev(p, () => ({ hour: LOCKUP.world.env().hour, day: LOCKUP.prison.day(), inCell: LOCKUP.prison.inOwnCell(), per: LOCKUP.prison.period().id }));
+    n.push('after sleep: ' + JSON.stringify(s));
+    assert(Math.abs(s.hour - 6) < 0.05 && s.day === 2 && s.inCell && s.per === 'rollAM', 'bad wake ' + JSON.stringify(s));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('prison: gangs — eat at a table (+rep), punch a member (−rep, rivals like it), KO a brawler, friendly gangs leave you be', async (n) => {
+    const o = await prisonPage(); const p = o.page;
+    // lunch at the Kettle Boys' table
+    await ev(p, () => { LOCKUP.world.setTime(12.2); LOCKUP.world.freeze(true); LOCKUP.prison.settle(); LOCKUP.world.teleport('mess'); const M = LOCKUP.world.zones().find((z) => z.id === 'mess'); LOCKUP.test.placeAbs(0, M.x + 18, M.z + 8, 0); });
+    await steps(p, 60 * 9);
+    const r1 = await ev(p, () => LOCKUP.prison.rep());
+    n.push('after lunch: ' + JSON.stringify(r1));
+    assert(r1.kettle === 3, 'no rep for eating with the Kettle Boys');
+    // punch a Yard King in the yard
+    await ev(p, () => { LOCKUP.world.setTime(14); LOCKUP.prison.settle(); });
+    await steps(p, 20);
+    const tgt = await ev(p, () => { const c = LOCKUP.prison.crowd().find((q) => q.kind === 'inmate' && q.gang === 'kings' && !q.off && q.zone === 'yard'); return c; });
+    await ev(p, (t) => { LOCKUP.test.placeAbs(0, t.x, t.z - 1.0, 0); LOCKUP.G.player.yaw = 0; LOCKUP.G.player.focus = null; }, tgt);
+    await steps(p, 16);
+    await ev(p, (t) => { LOCKUP.test.placeAbs(0, t.x, t.z - 1.0, 0); LOCKUP.G.player.yaw = 0; LOCKUP.press('punch'); }, tgt);
+    await steps(p, 40);
+    const r2 = await ev(p, () => LOCKUP.prison.rep());
+    const down = await ev(p, (id) => LOCKUP.prison.crowd().find((q) => q.id === id).down, tgt.id);
+    n.push('after punching a Yard King: ' + JSON.stringify(r2) + (down ? ' (went down)' : ''));
+    assert(r2.kings < 0 && r2.ledger > 0 && r2.kettle > 3, 'rep did not move on a punch');
+    // KO Spud (The Ledger)
+    await ev(p, () => { LOCKUP.debug('koAll'); });
+    await steps(p, 30);
+    const r3 = await ev(p, () => LOCKUP.prison.rep());
+    n.push('after KO-ing the 3 brawlers: ' + JSON.stringify(r3));
+    assert(r3.ledger < r2.ledger, 'KO did not hurt rep');
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('prison: NPC level of detail — far NPCs hidden and on a timetable, ≤ 40 fully active, paths cheap', async (n) => {
+    const o = await prisonPage(); const p = o.page;
+    const out = [];
+    for (const [z, h] of [['yard', 14], ['mess', 12.4], ['ablock', 22.5], ['docks', 10], ['lighthouse', 3]]) {
+      const r = await ev(p, ([z, h]) => { LOCKUP.world.setTime(h); LOCKUP.world.teleport(z); LOCKUP.prison.settle(); return 0; }, [z, h]);
+      void r; await steps(p, 120);
+      const s = await ev(p, () => { const pl = LOCKUP.world.player(), C = LOCKUP.prison.crowd().filter((c) => !c.off); const wrong = C.filter((c) => { const d = Math.hypot(c.x - pl.x, c.z - pl.z) + (Math.abs(c.gy - pl.gy) > 6 ? 30 : 0); return d > 82 && c.lod !== 2 || d < 28 && c.lod === 2; }); return { lod: LOCKUP.prison.lod(), wrong: wrong.length, st: LOCKUP.prison.stats(), perf: LOCKUP.perf() }; });
+      out.push(z + ' ' + JSON.stringify(s.lod));
+      assert(s.wrong === 0, s.wrong + ' NPCs on the wrong LOD at ' + z);
+      assert(s.lod.full <= 40, 'full ' + s.lod.full);
+    }
+    n.push(out.join('; '));
+    // step cost with the whole crowd walking (period change at the mess)
+    await ev(p, () => { LOCKUP.world.setTime(12.9); LOCKUP.world.teleport('mess'); LOCKUP.prison.settle(); });
+    const t = await ev(p, () => { const t0 = performance.now(); LOCKUP.step(600); return (performance.now() - t0) / 600; });
+    n.push('avg sim step with the lunch → yard rush: ' + t.toFixed(2) + ' ms (fake three, incl. everything)');
+    assert(t < 4, 'sim step too slow ' + t);
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('prison: real three — crowd draw calls < 150 (mess at lunch, yard, A Block at night with cones), screenshots', async (n) => {
+    const o = await open({ three: 'real' }); const p = o.page;
+    await ev(p, () => { LOCKUP.world.finish(); LOCKUP.start(); LOCKUP.prison.noHeat(true); LOCKUP.debug('cones'); LOCKUP.world.freeze(true); });
+    for (const [z, h, yaw, q] of [['mess', 12.4, 3.14, 'high'], ['yard', 14, 0, 'high'], ['ablock', 23, 1.57, 'high'], ['yard', 23.5, 0.6, 'high'], ['mess', 12.4, 3.14, 'low'], ['yard', 14, 0, 'medium']]) {
+      await ev(p, ([z, h, yaw, q]) => { LOCKUP.setQuality(q); LOCKUP.world.setTime(h); LOCKUP.prison.settle(); LOCKUP.world.teleport(z); LOCKUP.world.look(yaw, 0.3); }, [z, h, yaw, q]);
+      await p.waitForTimeout(500);
+      const d = await ev(p, () => LOCKUP.measureDraw());
+      n.push(z + ' ' + h + ' ' + q + ': ' + d.calls + ' calls');
+      assert(d.calls < 150, z + ' draw calls ' + d.calls);
+      if (q === 'high') await p.screenshot({ path: path.join(OUT, 'prison-' + z + '-' + Math.floor(h) + '.png') });
+    }
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('soak: ' + SOAK_MIN + ' simulated minutes of prison life (Heat on, clock running, bot roams and fights)', async (n) => {
+    const o = await open({ three: 'fake' }); const p = o.page;
+    await ev(p, () => { LOCKUP.start(); LOCKUP.setManual(true); LOCKUP.world.finish(); LOCKUP.world.setTime(11.5); LOCKUP.debug('chaos'); });
+    await ev(p, () => window.gc && window.gc());
+    const heap0 = await ev(p, () => performance.memory ? performance.memory.usedJSHeapSize : 0);
+    const Z = ['mess', 'library', 'ablock', 'broadway', 'yard', 'docks', 'chapel'];
+    let maxHeat = 0;
+    for (let i = 0; i < SOAK_MIN * 6; i++) {
+      await steps(p, 600);
+      const s = await ev(p, () => ({ snap: LOCKUP.snapshot(), C: LOCKUP.prison.crowd(), heat: LOCKUP.prison.heat(), lod: LOCKUP.prison.lod() }));
+      maxHeat = Math.max(maxHeat, s.heat);
+      for (const f of s.snap.fighters) for (const k of ['x', 'y', 'z', 'gy', 'hp']) assert(Number.isFinite(f[k]), 'non-finite ' + k + ' on fighter ' + f.id);
+      for (const c of s.C) if (!c.off) assert(Number.isFinite(c.x) && Number.isFinite(c.z) && Number.isFinite(c.gy) && c.x > -20 && c.x < 520 && c.z < 20 && c.z > -520, 'NPC ' + c.id + ' bad ' + [c.x, c.z, c.gy]);
+      assert(s.lod.full <= 40, 'LOD full ' + s.lod.full);
+      assert(s.heat >= 0 && s.heat <= 5, 'heat ' + s.heat);
+      if (i % 4 === 1) await ev(p, (z) => LOCKUP.world.teleport(z), Z[(i / 4 | 0) % Z.length]);
+      if (i % 9 === 4) await ev(p, () => LOCKUP.prison.setHeat(3.2));
+    }
+    await ev(p, () => window.gc && window.gc());
+    const heap1 = await ev(p, () => performance.memory ? performance.memory.usedJSHeapSize : 0);
+    const r = await ev(p, () => ({ st: LOCKUP.prison.stats(), day: LOCKUP.prison.day(), hour: LOCKUP.world.env().hour, rep: LOCKUP.prison.rep(), ev: LOCKUP.Bus.counts }));
+    n.push('day ' + r.day + ' ' + r.hour.toFixed(1) + 'h; prison stats ' + JSON.stringify(r.st));
+    n.push('max heat ' + maxHeat.toFixed(2) + '; rep ' + JSON.stringify(r.rep) + '; events frisk ' + (r.ev.frisk || 0) + ', caught ' + (r.ev.caught || 0) + ', spotted ' + (r.ev.spotted || 0) + ', period ' + (r.ev.period || 0) + ', npcHit ' + (r.ev.npcHit || 0));
+    n.push('heap ' + (heap0 / 1e6).toFixed(1) + ' → ' + (heap1 / 1e6).toFixed(1) + ' MB');
+    assert(heap1 - heap0 < 10e6, 'heap grew by ' + ((heap1 - heap0) / 1e6).toFixed(1) + ' MB');
+    assert((r.ev.period || 0) >= 6, 'the clock did not run through the schedule');
     assert(o.errors.length === 0, o.errors.join('; '));
     await close(o);
   });
