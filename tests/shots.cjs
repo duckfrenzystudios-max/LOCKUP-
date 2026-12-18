@@ -16,6 +16,7 @@ const hour = Number(process.argv[3] || 12.5), weather = process.argv[4] || 'clea
   await page.evaluate(([h, w]) => { LOCKUP.world.finish(); LOCKUP.start(); LOCKUP.setQuality('high'); LOCKUP.world.setTime(h); LOCKUP.world.setWeather(w); LOCKUP.world.freeze(true); if (!LOCKUP.G.debug.passiveAI) LOCKUP.debug('passiveAI'); }, [hour, weather]);
   for (const id of ids) {
     const [zid, yaw, pitch] = id.split(':');
+    if (zid === 'map') { await page.evaluate(() => { LOCKUP.world.teleport('yard'); }); await page.waitForTimeout(300); await page.keyboard.press('KeyM'); await page.waitForTimeout(600); await page.screenshot({ path: path.join(__dirname, 'out/shot-map.png') }); await page.keyboard.press('Escape'); await page.waitForTimeout(300); continue; }
     await page.evaluate(([z, y, p]) => { if (z.includes('@')) { const [x, zz] = z.slice(1).split('/').map(Number); LOCKUP.test.placeAbs(0, x, zz); } else LOCKUP.world.teleport(z); LOCKUP.world.look(Number(y || 0), p == null ? 0.34 : Number(p)); }, [zid, yaw, pitch]);
     await page.waitForTimeout(900);
     const info = await page.evaluate(() => Object.assign(LOCKUP.measureDraw(), LOCKUP.world.player(), { fps: LOCKUP.G.fps | 0 }));

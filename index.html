@@ -465,14 +465,16 @@ const fbm = (x, z) => vnoise(x, z) * 0.55 + vnoise(x * 2.1 + 17, z * 2.1 - 9) * 
 const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 /* flattened pads (GDD coords): rect {x0,x1,z0,z1} or circle {cx,cz,r}; h = world height; m = blend margin */
 const PADS = [
-  { x0: 300, x1: 360, z0: -30, z1: 18, h: SEA - 3.5, m: 6 },      // harbour basin
-  { x0: 124, x1: 376, z0: 54, z1: 376, h: 0, m: 24 },             // prison plateau
-  { x0: 296, x1: 364, z0: 20, z1: 58, h: 0, m: 7 },               // supply docks
-  { x0: 204, x1: 256, z0: 380, z1: 422, h: 4, m: 16 },            // warden tower knoll
-  { cx: 380, cz: 440, r: 15, h: 9, m: 12 },                       // lighthouse headland
-  { x0: 44, x1: 96, z0: 378, z1: 422, h: -3.2, m: 12 },           // old quarry pit (floor stays above the sea)
-  { cx: 466, cz: 396, r: 13, h: SEA + 0.7, m: 9 },                // sea-cave cove
-  { cx: 58, cz: 44, r: 20, h: SEA + 0.9, m: 18 }                  // cove beach
+  { x0: 212, x1: 288, z0: -12, z1: 24, h: SEA - 3.5, m: 6 },      // harbour basin
+  { x0: 218, x1: 282, z0: 26, z1: 70, h: 0, m: 8 },               // supply docks apron
+  { x0: 144, x1: 356, z0: 94, z1: 336, h: 0, m: 10 },             // prison plateau
+  { x0: 244, x1: 256, z0: 68, z1: 96, h: 0, m: 8 },               // docks road cutting
+  { x0: 182, x1: 218, z0: 366, z1: 402, h: 4, m: 14 },            // warden tower knoll
+  { cx: 250, cz: 464, r: 15, h: 9, m: 12 },                       // lighthouse headland
+  { x0: 292, x1: 344, z0: 370, z1: 414, h: -3.2, m: 12 },         // old quarry pit (floor stays above the sea)
+  { cx: 368, cz: 432, r: 13, h: SEA + 0.7, m: 20 },               // sea-cave cove
+  { cx: 150, cz: 50, r: 18, h: SEA + 0.9, m: 16 },                // cove beach
+  { cx: 128, cz: 215, r: 10, h: SEA + 1, m: 12 }                  // shipwreck beach
 ];
 function padW(p, gx, gz) {
   let d;
@@ -480,13 +482,23 @@ function padW(p, gx, gz) {
   else { const dx = Math.max(p.x0 - gx, 0, gx - p.x1), dz = Math.max(p.z0 - gz, 0, gz - p.z1); d = Math.hypot(dx, dz); }
   return d <= 0 ? 1 : 1 - sstep(0, p.m, d);
 }
+/* the island: a tall, rugged rectangle (x ~122..378, z ~26..482) with a jagged coast and cliffs */
+function coastDist(gx, gz) {
+  const w = (fbm(gz * 0.018, 3.1) - 0.5) * 30 + (vnoise(gz * 0.09, 7.7) - 0.5) * 14 + (vnoise(gz * 0.3, 1.3) - 0.5) * 6; // jagged west coast
+  const e = (fbm(gz * 0.018, 11.3) - 0.5) * 30 + (vnoise(gz * 0.09, 2.2) - 0.5) * 14 + (vnoise(gz * 0.3, 4.1) - 0.5) * 6;
+  const sN = (fbm(gx * 0.02, 5.5) - 0.5) * 22, sS = (fbm(gx * 0.02, 9.4) - 0.5) * 16;
+  return Math.min(gx - (122 + w), (378 + e) - gx, gz - (26 + sS), (482 + sN) - gz);
+}
 function rawHeight(gx, gz) {
-  const n1 = fbm(gx * 0.011, gz * 0.011), n2 = fbm(gx * 0.04 + 50, gz * 0.04 - 20);
-  const d = Math.min(gx, ISL - gx, gz, ISL - gz) + (n1 - 0.5) * 26;
-  const cliff = Math.max(sstep(420, 458, gz), sstep(440, 472, gx) * sstep(290, 330, gz));
-  const t = sstep(6, 6 + lerp(30, 6, cliff), d);
-  let h = lerp(SEA - 3.2, -1.6 + (n2 - 0.5) * 2.6, t);
-  h += t * ((sstep(370, 440, gz) * 8.5 + sstep(400, 460, gx) * sstep(240, 330, gz) * 3.5) * (0.8 + n1 * 0.45) + cliff * 3);
+  const n1 = fbm(gx * 0.011, gz * 0.011), n2 = fbm(gx * 0.04 + 50, gz * 0.04 - 20), n3 = fbm(gx * 0.09 - 7, gz * 0.09 + 3);
+  const d = coastDist(gx, gz) + (n1 - 0.5) * 10;
+  // rugged: cliffs nearly everywhere, gentler where the beaches are
+  const beach = Math.max(1 - sstep(10, 40, Math.hypot(gx - 150, gz - 50)), 1 - sstep(8, 34, Math.hypot(gx - 128, gz - 215)), 1 - sstep(10, 34, Math.hypot(gx - 368, gz - 432)));
+  const cliff = 1 - beach;
+  const t = sstep(2, 2 + lerp(26, 5, cliff), d);
+  let h = lerp(SEA - 3.4, -0.8 + (n2 - 0.5) * 3.2, t);
+  // highlands rise to the north, crags and knuckles everywhere
+  h += t * (sstep(330, 450, gz) * 9 * (0.8 + n1 * 0.45) + cliff * (2.2 + (n3 - 0.5) * 3.5) * sstep(4, 24, d));
   for (const p of PADS) { const w = padW(p, gx, gz); if (w > 0) h = lerp(h, p.h, w); }
   return h;
 }
@@ -772,38 +784,36 @@ function buildSky() {
 
 /* ---------- prison walkways (GDD coords: x0,z0 → x1,z1, width) ---------- */
 const WALKS = [
-  [250, 56, 250, 75, 10], [210, 64, 210, 362, 5], [290, 64, 290, 362, 5], [140, 140, 360, 140, 5], [140, 205, 360, 205, 5],
-  [140, 290, 360, 290, 5], [140, 356, 360, 356, 5], [250, 105, 250, 162, 5], [244, 187, 244, 210, 4], [262, 270, 262, 305, 4],
-  [330, 60, 330, 102, 6], [290, 100, 330, 100, 5], [190, 110, 210, 110, 4], [195, 160, 210, 160, 4], [290, 180, 305, 180, 4],
-  [190, 245, 215, 240, 4], [285, 230, 315, 248, 4], [250, 335, 250, 356, 4], [170, 245, 170, 220, 3], [340, 335, 340, 356, 4],
-  [230, 64, 270, 64, 6]
+  [250, 60, 250, 156, 8], [166, 151, 334, 151, 7], [166.5, 151, 166.5, 318, 6], [333.5, 151, 333.5, 254, 6],
+  [166, 252.5, 296, 252.5, 5], [262, 250, 262, 272, 4], [242, 275, 296, 275, 4], [290, 275, 290, 321, 4]
 ];
 /* outer dirt tracks (GDD coords polyline segments) */
 const TRACKS = [
-  [116, 44, 384, 44], [384, 44, 386, 384], [386, 384, 116, 386], [116, 386, 116, 44], [250, 44, 250, 58], [330, 44, 330, 56],
-  [116, 386, 72, 398], [232, 386, 230, 386], [386, 384, 380, 428], [386, 300, 430, 236], [116, 200, 42, 192], [386, 384, 452, 396],
-  [116, 60, 64, 48], [300, 386, 300, 458], [116, 120, 60, 110]
+  [250, 58, 250, 110], [150, 100, 350, 100], [350, 100, 350, 334], [350, 334, 150, 334], [150, 334, 150, 100],
+  [150, 200, 136, 214], [160, 100, 152, 62], [200, 334, 200, 368], [318, 334, 318, 368], [250, 334, 250, 452],
+  [200, 368, 176, 444], [350, 334, 362, 420], [350, 200, 356, 210]
 ];
 function segDist(px, pz, s) { const ax = s[0], az = s[1], bx = s[2], bz = s[3], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1; const t = clamp(((px - ax) * dx + (pz - az) * dz) / l2, 0, 1); return Math.hypot(px - ax - dx * t, pz - az - dz * t); }
 function trackDist(gx, gz) { let d = 1e9; for (const s of TRACKS) d = Math.min(d, segDist(gx, gz, s)); return d; }
-function inPrison(gx, gz) { return gx > 131.5 && gx < 368.5 && gz > 61.5 && gz < 368.5; }
+const WALL = { x0: 162, x1: 338, z0: 110, z1: 322, H: 9, T: 1.8 };
+function inPrison(gx, gz) { return gx > WALL.x0 + 1.5 && gx < WALL.x1 - 1.5 && gz > WALL.z0 + 1.5 && gz < WALL.z1 - 1.5; }
 
 /* ---------- terrain chunk meshes (100 m squares), walkway decals merged in ---------- */
 function terrainCol(gx, gz, h, slope) {
   const n = hash2(Math.floor(gx * 0.5), Math.floor(gz * 0.5)) * 0.06 - 0.03;
   if (inPrison(gx, gz)) {
-    const nearWall = Math.min(gx - 131.5, 368.5 - gx, gz - 61.5, 368.5 - gz) < 5;
-    if (nearWall) return [0.33 + n, 0.42 + n, 0.25 + n];
+    const nearWall = Math.min(gx - WALL.x0, WALL.x1 - gx, gz - WALL.z0, WALL.z1 - gz) < 4;
+    if (nearWall) return [0.36 + n, 0.35 + n, 0.33 + n];
     return [0.47 + n, 0.47 + n, 0.455 + n];
   }
-  if (gx > 40 && gx < 100 && gz > 372 && gz < 428) return slope > 0.6 ? [0.42 + n, 0.38 + n, 0.33 + n] : [0.5 + n, 0.44 + n, 0.36 + n]; // quarry
-  if (gx > 298 && gx < 362 && gz > 22 && gz < 60 && h > SEA + 1) return [0.45 + n, 0.45 + n, 0.43 + n]; // docks apron
+  if (gx > 288 && gx < 348 && gz > 366 && gz < 418) return slope > 0.6 ? [0.42 + n, 0.38 + n, 0.33 + n] : [0.5 + n, 0.44 + n, 0.36 + n]; // quarry
+  if (gx > 216 && gx < 284 && gz > 24 && gz < 70 && h > SEA + 1) return [0.45 + n, 0.45 + n, 0.43 + n]; // docks apron
   if (h < SEA - 0.1) return [0.47 + n, 0.43 + n, 0.33 + n];
   if (h < SEA + 1.3) return [0.66 + n, 0.6 + n, 0.44 + n];
-  if (slope > 0.75) return [0.42 + n, 0.41 + n, 0.4 + n];
+  if (slope > 0.55) { const k = sstep(0.55, 1.2, slope) * 0.08; return [0.4 - k + n, 0.39 - k + n, 0.38 - k + n]; } // bare rock
   if (trackDist(gx, gz) < 3) return [0.52 + n, 0.44 + n, 0.32 + n];
-  const hi = sstep(2, 9, h);
-  return [lerp(0.35, 0.4, hi) + n, lerp(0.47, 0.44, hi) + n, lerp(0.26, 0.31, hi) + n];
+  const hi = sstep(2, 9, h), m = hash2(Math.floor(gx * 0.12), Math.floor(gz * 0.12)) < 0.3 ? 0.05 : 0; // patchy scrub and stone
+  return [lerp(0.36, 0.42, hi) + m + n, lerp(0.43, 0.42, hi) + m * 0.6 + n, lerp(0.28, 0.33, hi) + m + n];
 }
 function buildTerrainChunk(ci, ck) {
   const m = new MB(), Q = 25, i0 = ci * Q, k0 = ck * Q;
@@ -1091,10 +1101,10 @@ function placeFlora() {
   };
   for (let i = 0; i < 2600 && Flora.trees.length < 420; i++) {
     let gx, gz;
-    if (i % 3 === 0) { const a = r() * TAU, d = Math.sqrt(r()) * 62; gx = 432 + Math.cos(a) * d; gz = 220 + Math.sin(a) * d * 1.3; }
-    else { gx = 14 + r() * 472; gz = 14 + r() * 472; if (r() < 0.6 && !(gz > 380 || gx < 110 || gx > 390)) continue; }
+    if (i % 3 === 0) { gx = 358 + (r() - 0.5) * 30; gz = 215 + (r() - 0.5) * 130; }
+    else { gx = 14 + r() * 472; gz = 14 + r() * 472; if (r() < 0.6 && !(gz > 340 || gz < 90)) continue; }
     if (!ok(gx, gz, 4)) continue;
-    if (Math.hypot(gx - 432, gz - 228) < 9) continue; // grove clearing
+    if (Math.hypot(gx - 358, gz - 219) < 7) continue; // grove clearing
     let near = false; for (const t of Flora.trees) if (Math.abs(t[0] - gx) < 3.2 && Math.abs(t[1] + gz) < 3.2) { near = true; break; }
     if (near) continue;
     const s = 0.8 + r() * 0.7, x = gx, z = -gz, y = terrainH(x, z) - 0.2;
@@ -1170,12 +1180,145 @@ function books(B, x0, x1, z, y0, levels, face) {
   }
 }
 
+/* ---------- the prison complex (GDD coords): one walled block, packed tight ---------- */
+const CH = { gx: 250, gz: 203, w: 160, d: 94, H: 10 }; // main cellhouse
+const IWALL = 0x8f877b, IWALL2 = 0x7a7368;
+function withRoom(B, gx, gz, fn) { const ox = B.cx, oz = B.cz; B.cx = gx; B.cz = -gz; fn(B); B.cx = ox; B.cz = oz; }
+/* interior wall + door helpers in GDD coords (for the cellhouse builder) */
+function chWallX(B, gz, a, b, gaps, col) { const Z = B.z; B.wall('x', a - Z.gx, b - Z.gx, -(gz - Z.gz), CH.H, 0.5, col || IWALL, (gaps || []).map((g) => ({ c: g.c - Z.gx, w: g.w, h: g.h }))); }
+function chWallZ(B, gx, a, b, gaps, col) { const Z = B.z; B.wall('z', -(b - Z.gz), -(a - Z.gz), gx - Z.gx, CH.H, 0.5, col || IWALL, (gaps || []).map((g) => ({ c: -(g.c - Z.gz), w: g.w, h: g.h }))); }
+function chDoor(B, gx, gz, axis, w, h, kind, locked, label) {
+  const Z = B.z, x = gx - Z.gx, z = -(gz - Z.gz), fc = 0x2f3238;
+  B.door({ x, z, axis, w, h, kind, locked, label });
+  if (axis === 'x') { B.box(w + 0.5, 0.3, 0.7, fc, { x, y: h + 0.15, z }); B.box(0.2, h, 0.7, fc, { x: x - w / 2 - 0.1, y: h / 2, z }).box(0.2, h, 0.7, fc, { x: x + w / 2 + 0.1, y: h / 2, z }); for (const s of [-1, 1]) B.glow(0.22, 0.22, 0.22, locked ? [1, 0.25, 0.2] : [0.3, 1, 0.45], { x, y: h + 0.5, z: z + s * 0.4 }); }
+  else { B.box(0.7, 0.3, w + 0.5, fc, { x, y: h + 0.15, z }); B.box(0.7, h, 0.2, fc, { x, y: h / 2, z: z - w / 2 - 0.1 }).box(0.7, h, 0.2, fc, { x, y: h / 2, z: z + w / 2 + 0.1 }); for (const s of [-1, 1]) B.glow(0.22, 0.22, 0.22, locked ? [1, 0.25, 0.2] : [0.3, 1, 0.45], { x: x + s * 0.4, y: h + 0.5, z }); }
+}
+function guardTower(B, x, z, h, col) { // tall concrete gun tower with a lit cab
+  h = h || 14;
+  B.solid(3.4, h, 3.4, col || 0x55585e, { x, y: h / 2, z }, 'tower', 0.03);
+  B.box(5.2, 0.5, 5.2, 0x2f3238, { x, y: h + 0.25, z }); B.box(4.4, 2.4, 4.4, 0x5d6066, { x, y: h + 1.7, z });
+  B.glow(4.5, 0.9, 3.4, [0.95, 0.78, 0.45], { x, y: h + 1.9, z }).glow(3.4, 0.9, 4.5, [0.95, 0.78, 0.45], { x, y: h + 1.9, z });
+  B.box(5.6, 0.45, 5.6, 0x2b2d33, { x, y: h + 3.1, z }); B.cyl(0.35, 0.5, 0.7, 8, 0x2a2d33, { x: x + 1.6, y: h + 3.6, z: z + 1.6, rx: 0.6 });
+  B.glow(0.5, 0.5, 0.2, [1, 0.95, 0.75], { x: x + 1.6, y: h + 3.7, z: z + 2 });
+}
+
+function fillABlock(B) {
+  const T1 = 3.3, CW = 3.2, X0 = -19;
+  B.box(49, 0.04, 29, 0x8f8a80, { y: 0.02 });
+  B.box(49, 6.9, 0.06, 0xb7b0a2, { y: 3.6, z: -14.72 }).box(49, 6.9, 0.06, 0xb7b0a2, { y: 3.6, z: 14.72 });
+  // vestibule
+  B.solid(1.2, 1.0, 2.8, 0x5a4a3a, { x: -22, y: 0.5, z: -6 }, 'table'); B.box(0.6, 0.35, 0.5, 0x2a2d33, { x: -22, y: 1.18, z: -6.5 });
+  B.glow(0.4, 0.3, 0.05, COOL, { x: -22, y: 1.25, z: -6.24 });
+  B.sign(-24.4, 5, Math.PI / 2, 'A BLOCK RULES', '1. Lights out at 22:00.\n2. No pets (that means you, Spud).\n3. Keep your cell tidy.', { wall: true });
+  // cells, two tiers, both sides
+  for (const side of [-1, 1]) for (let tier = 0; tier < 2; tier++) {
+    const y0 = tier * T1, ch = tier ? 3.0 : 3.05, zf = side * 10.5;
+    for (let k = 0; k <= 11; k++) B.solid(0.2, ch, 4, 0xa49e92, { x: X0 + k * CW, y: y0 + ch / 2, z: side * 12.5 });
+    for (let k = 0; k < 11; k++) {
+      const a = X0 + k * CW, mine = side === 1 && tier === 0 && k === 2, open = mine || k % 3 === 2;
+      const base = tier ? y0 : null;
+      B.col(a + 0.1, a + 1.0, zf - 0.06, zf + 0.06, y0 + ch, base, 'bars'); B.col(a + 2.2, a + 3.1, zf - 0.06, zf + 0.06, y0 + ch, base, 'bars');
+      for (let u = a + 0.2; u < a + 3.05; u += 0.2) if (u < a + 1.0 || u > a + 2.2 || !open) B.box(0.05, ch - 0.1, 0.05, 0x6d737d, { x: u, y: y0 + ch / 2, z: zf });
+      B.box(3.0, 0.1, 0.1, 0x5d636c, { x: a + 1.6, y: y0 + ch - 0.1, z: zf }).box(3.0, 0.08, 0.08, 0x5d636c, { x: a + 1.6, y: y0 + 1.1, z: zf });
+      if (!open) B.col(a + 1.0, a + 2.2, zf - 0.06, zf + 0.06, y0 + ch, base, 'bars');
+      else { B.box(0.06, ch - 0.2, 1.2, 0x6d737d, { x: a + 1.0, y: y0 + ch / 2, z: zf - side * 0.6 }); }
+      // bunk, toilet, shelf, poster
+      B.solid(0.9, 0.5, 2.0, 0x5d646e, { x: a + 0.65, y: y0 + 0.25, z: side * 13.2 }, 'bunk');
+      B.box(0.8, 0.14, 1.9, mine ? 0xd8c8a8 : 0xb8b0a0, { x: a + 0.65, y: y0 + 0.57, z: side * 13.2 }).box(0.5, 0.12, 0.35, 0xf2f2ee, { x: a + 0.65, y: y0 + 0.69, z: side * 14.0 });
+      B.box(0.9, 0.08, 2.0, 0x5d646e, { x: a + 0.65, y: y0 + 1.75, z: side * 13.2 }).box(0.8, 0.12, 1.9, 0xb8b0a0, { x: a + 0.65, y: y0 + 1.85, z: side * 13.2 });
+      B.solid(0.45, 0.5, 0.5, 0xe8e8e8, { x: a + 2.75, y: y0 + 0.25, z: side * 14.05 }, 'toilet');
+      B.box(0.8, 0.06, 0.3, 0x6b4a32, { x: a + 2.3, y: y0 + 1.6, z: side * 14.3 });
+      if (B.rand() < 0.6) B.box(0.05, 0.7, 0.5, [0xd8262b, 0x2b6bd8, 0xffd34d, 0x2f6b3a][Math.floor(B.rand() * 4)], { x: a + CW - 0.13, y: y0 + 1.6, z: side * 12.6 });
+      if (mine) { B.box(0.05, 0.8, 0.6, 0xff7a1a, { x: a + CW - 0.13, y: y0 + 1.6, z: side * 12.6 }); B.sign(a + 1.6, zf - side * 0.25, side > 0 ? Math.PI : 0, 'CELL D-7', 'That one\'s yours. Cosy, isn\'t it?', { wall: true, at: 2.7, w: 0.9, h: 0.4, color: 0xff7a1a }); }
+    }
+  }
+  // galleries, bridge, rails
+  for (const s of [-1, 1]) {
+    B.floor(X0, 17, s < 0 ? -14.5 : 8.5, s < 0 ? -8.5 : 14.5, T1, { layer: 1 });
+    B.box(36, 0.25, 6, 0x7d7a74, { x: -1, y: T1 - 0.125, z: s * 11.5 });
+    const ze = s * 8.5;
+    for (const r of [[X0, -10.4], [-8.4, -1], [1, 17]]) { B.col(r[0], r[1], ze - 0.06, ze + 0.06, T1 + 1.1, T1); railBox(B, r[0], r[1], ze, ze, T1, 1.05); }
+    B.col(X0 - 0.06, X0 + 0.06, s < 0 ? -10.5 : 8.5, s < 0 ? -8.5 : 10.5, T1 + 1.1, T1);
+  }
+  B.floor(-1, 1, -8.5, 8.5, T1, { layer: 1 }); B.box(2, 0.25, 17, 0x7d7a74, { x: 0, y: T1 - 0.125, z: 0 });
+  for (const x of [-1, 1]) { B.col(x - 0.06, x + 0.06, -8.5, 8.5, T1 + 1.1, T1); railBox(B, x, x, -8.5, 8.5, T1, 1.05); }
+  // stairs (ramps) up to both galleries
+  for (const s of [-1, 1]) {
+    const zi = s * 6.4, zo = s * 8.4, zl = s * 8.5, zmn = Math.min(zi, zo), zmx = Math.max(zi, zo);
+    B.floor(-17, -10.4, zmn, zmx, 0, { y1: T1, ramp: 'x', layer: 1 });
+    B.floor(-10.4, -8.4, Math.min(zi, zl), Math.max(zi, zl), T1, { layer: 1 });
+    const L = Math.hypot(6.6, T1), ang = Math.atan2(T1, 6.6);
+    B.box(L, 0.22, 2, 0x6d6a64, { x: -13.7, y: T1 / 2 - 0.11, z: s * 7.4, rz: ang });
+    for (let i = 0; i < 12; i++) B.box(0.5, 0.06, 1.9, 0x8f8a80, { x: -16.7 + i * 0.55, y: (i + 0.5) * T1 / 12, z: s * 7.4 });
+    B.box(2, 0.25, 2.1, 0x7d7a74, { x: -9.4, y: T1 - 0.125, z: s * 7.45 });
+    B.col(-17, -8.4, zi - 0.05, zi + 0.05, T1 + 1.1); B.col(-17, -10.4, zo - 0.05, zo + 0.05, T1 + 1.1); B.col(-8.45, -8.35, zmn, zmx, T1 + 1.1);
+    railBox(B, -17, -8.4, zi, zi, T1, 1.05); railBox(B, -8.4, -8.4, zmn, zmx, T1, 1.05);
+    B.box(6.6, 1.2, 0.08, 0x6d6a64, { x: -13.7, y: 0.6, z: zi });
+  }
+  // shower room
+  B.wall('z', -14.5, 14.5, 17, 7.2, 0.3, 0xa8c8d8, [{ c: 0, w: 3, h: 2.6 }]);
+  B.box(7.4, 0.04, 29, 0xc8dde8, { x: 20.9, y: 0.04 }); B.box(0.06, 2.4, 29, 0xd8e8f0, { x: 24.4, y: 1.2 });
+  for (let z = -12; z <= 12; z += 3) { B.cyl(0.05, 0.05, 0.4, 5, 0xb8bec8, { x: 24.2, y: 2.3, z, rz: Math.PI / 2 }); B.cyl(0.14, 0.06, 0.12, 8, 0xb8bec8, { x: 23.95, y: 2.25, z }); }
+  bench(B, 19.5, -6, true); bench(B, 19.5, 6, true);
+  B.sign(16.75, 3, -Math.PI / 2, 'SHOWER ROOM', 'Three minutes max.\nYes, Spud, that includes singing.', { wall: true, color: 0x2b6b8a });
+  // common area + lights
+  for (const x of [-6, 6]) { B.solid(2.4, 0.8, 1.1, 0x8b939e, { x, y: 0.4, z: 3 }, 'table'); for (const sz of [-1, 1]) B.solid(0.4, 0.45, 0.4, 0x5d646e, { x: x + 0.6 * sz, y: 0.225, z: 3 + sz * 0.95 }, 'stool'); }
+  for (let x = -20; x <= 14; x += 6) { B.glow(1.2, 0.1, 0.4, COOL, { x, y: 6.9, z: 0 }); B.pool(4, [0.12, 0.14, 0.18], x, 0); }
+  B.prop('bin', -23.5, 9); B.prop('bin', 15.5, 4.5); B.prop('crate', 22.5, -13);
+}
+function fillMess(B) {
+  B.box(49, 0.04, 34, 0x9c8f7a, { y: 0.02 });
+  for (let x = -24; x < 24; x += 2) B.box(1, 0.005, 34, 0x8a7d6a, { x: x + 0.5, y: 0.045 });
+  // serving counter + sneeze guard
+  B.solid(1.2, 1.0, 22, 0x8b939e, { x: -10, y: 0.5, z: 0 }, 'counter');
+  B.box(0.06, 0.5, 22, 0xaee0ff, { x: -10.4, y: 1.3 });
+  for (let z = -9; z <= 9; z += 3) B.box(0.8, 0.06, 1.6, 0x3a3d44, { x: -10, y: 1.03, z });
+  for (let i = 0; i < 6; i++) B.box(0.45, 0.04, 0.35, 0xb8bec8, { x: -9.3, y: 1.04 + i * 0.05, z: 10.5 });
+  // kitchen
+  B.solid(1.4, 0.95, 22, 0x5d646e, { x: -23.6, y: 0.475, z: 0 }, 'stove');
+  for (let z = -9; z <= 9; z += 3) { B.cyl(0.45, 0.45, 0.7, 10, 0xb8bec8, { x: -23.6, y: 1.3, z }); B.cyl(0.2, 0.2, 0.02, 8, 0xff6a2a, { x: -23.2, y: 0.96, z: z + 1.2 }); }
+  B.box(1.8, 0.8, 22, 0x8b939e, { x: -23.6, y: 4.6 });
+  for (let i = 0; i < 4; i++) B.solid(1.2, 2.2, 1, 0xd8dde3, { x: -21 + i * 1.4, y: 1.1, z: -16.4 }, 'fridge');
+  B.solid(3, 0.9, 6, 0x8b939e, { x: -16.5, y: 0.45, z: 0 }, 'table');
+  B.box(0.7, 0.2, 0.4, 0xe8c070, { x: -16.5, y: 1.0, z: -1.5 }).box(0.6, 0.3, 0.6, 0x8a2b2b, { x: -16, y: 1.05, z: 1.5 });
+  B.solid(6, 1.8, 0.6, 0x6b4a32, { x: -18, y: 0.9, z: 16.6 }, 'shelf');
+  for (let i = 0; i < 9; i++) B.box(0.45, 0.4, 0.4, [0xc8b070, 0xd8d0b0, 0x8a6a3a][i % 3], { x: -20.5 + i * 0.6, y: 1.95, z: 16.6 });
+  B.sign(-14, -16.9, 0, 'KITCHEN', 'Wash your hands.\nThen wash them again.', { wall: true, color: 0x2f6b3a });
+  // dining tables
+  for (const x of [-2, 8, 18]) for (const z of [-12.5, -5.5, 4.5, 11.5]) {
+    const kettle = x === 18 && z === -12.5;
+    B.solid(6, 0.8, 1.1, kettle ? 0xd96a1a : 0x8b939e, { x, y: 0.4, z }, 'table');
+    B.solid(6, 0.45, 0.45, 0x5d646e, { x, y: 0.225, z: z - 0.95 }, 'bench'); B.solid(6, 0.45, 0.45, 0x5d646e, { x, y: 0.225, z: z + 0.95 }, 'bench');
+    for (let i = -2; i <= 2; i += 2) B.box(0.45, 0.03, 0.35, 0xb8bec8, { x: x + i, y: 0.82, z });
+    if (kettle) { B.cyl(0.18, 0.22, 0.3, 8, 0xb8bec8, { x, y: 0.95, z }).box(0.1, 0.06, 0.25, 0xb8bec8, { x: x + 0.22, y: 1.02, z }); }
+  }
+  B.sign(18, -17.1, 0, 'KETTLE BOYS', 'This table is taken.\nIt has always been taken.', { wall: true, color: 0xd96a1a });
+  B.sign(4, -17.1, 0, 'TODAY\'S MENU', 'Grey stew.\nTomorrow: grey stew (warmer).', { wall: true, color: 0x2b2d33 });
+  for (let x = -20; x <= 20; x += 8) for (const z of [-8, 8]) { B.glow(1.4, 0.1, 0.5, WARM, { x, y: 5.9, z }); B.pool(4.5, [0.18, 0.13, 0.07], x, z); }
+  B.prop('bin', 23.5, 14); B.prop('bin', 12.5, 16.5); B.prop('barrel', -12.5, -16); B.prop('crate', -6, 16.2);
+}
+function fillLibrary(B) {
+  B.box(29, 0.04, 24, 0x7a5a3c, { y: 0.02 }); B.box(10, 0.02, 6, 0x8a2b2b, { y: 0.05, z: 6 });
+  for (const bx of [-8, 8]) for (const z of [-9.5, -6, -2.5]) {
+    B.solid(10, 2.4, 0.6, 0x5a3e28, { x: bx, y: 1.2, z }, 'shelf');
+    books(B, bx - 5, bx + 5, z, 0, 4, 1); books(B, bx - 5, bx + 5, z, 0, 4, -1);
+  }
+  for (const x of [-7, 7]) { B.solid(3, 0.8, 1.4, 0x6b4a32, { x, y: 0.4, z: 4 }, 'table'); for (const sx of [-1, 1]) B.solid(0.5, 0.5, 0.5, 0x4a3a2a, { x: x + sx * 0.9, y: 0.25, z: 5.2 }, 'chair'); B.glow(0.25, 0.25, 0.25, WARM, { x, y: 1.1, z: 4 }); }
+  B.solid(2.4, 0.85, 1.0, 0x5a3e28, { x: 0, y: 0.425, z: 9 }, 'desk'); B.box(0.6, 0.25, 0.4, 0x2a2d33, { x: -0.5, y: 0.98, z: 9 }); B.glow(0.3, 0.3, 0.3, WARM, { x: 0.7, y: 1.15, z: 9 });
+  B.solid(1.1, 0.9, 1.0, 0x8a2b2b, { x: -11, y: 0.45, z: 9 }, 'chair');
+  B.cyl(0.06, 0.06, 1, 6, 0x5a3e28, { x: 11, y: 0.5, z: 9 }).sphere(0.45, 10, 7, 0x2b6b8a, { x: 11, y: 1.3, z: 9 }); B.col(10.6, 11.4, 8.6, 9.4, 1.6);
+  B.solid(0.8, 1.3, 2.2, 0x6b4a32, { x: 13.5, y: 0.65, z: 7 }, 'catalogue');
+  B.sign(0, 12.1, Math.PI, 'QUIET PLEASE', '— Pops\n(He can hear you thinking.)', { wall: true, at: 3, color: 0x5a3e28 });
+  for (let x = -9; x <= 9; x += 6) { B.glow(0.6, 0.3, 0.6, WARM, { x, y: 4.9, z: 0 }); B.pool(4, [0.2, 0.14, 0.07], x, 0); }
+  B.prop('bin', -13.5, 11); B.prop('crate', 13.5, -11); B.prop('barrel', -13.5, -11);
+  B.sign(-14.2, -4, Math.PI / 2, 'OVERDUE', 'Library books are due back in 14 days.\nYou are due back in 15 years.', { wall: true, color: 0x5a3e28 });
+}
 function zoneDefs() {
   const Z = [];
   const add = (o) => { o.cx = o.gx; o.cz = -o.gz; o.seed = 1000 + Z.length * 97; o.y = o.ground ? terrainH(o.cx, o.cz) : (o.y || 0); Z.push(o); return o; };
 
-  /* ---------------- THE YARD (outdoor "interior": built first) ---------------- */
-  add({ id: 'yard', name: 'The Yard', gx: 250, gz: 240, w: 70, d: 60, kind: 'outdoor', opens: 'Mission 3', map: '#c98a3a', tp: [0, -8], first: true,
+  /* ---------------- THE YARD (north-west corner, the only open-air space inside) ---------------- */
+  add({ id: 'yard', name: 'The Yard', gx: 207, gz: 285, w: 70, d: 60, kind: 'outdoor', opens: 'Mission 3', map: '#c98a3a', tp: [0, -8], first: true,
     build(B) {
       if (B.msh) { // painted lines and ring (Phase 1 layout)
         const paint = [0.78, 0.7, 0.38];
@@ -1184,25 +1327,21 @@ function zoneDefs() {
         B.s.box(0.22, 0.002, 44, () => paint, B.T({ y: 0.04 }));
         for (const z of [-22, 22]) B.s.box(44, 0.002, 0.22, () => paint, B.T({ y: 0.04, z }));
         for (const x of [-22, 22]) B.s.box(0.22, 0.002, 44, () => paint, B.T({ y: 0.04, x }));
-        // basketball half court
         B.s.box(14, 0.002, 12, () => [0.55, 0.32, 0.22], B.T({ x: 18, y: 0.035, z: -15 }));
         B.s.ring(1.7, 1.85, 24, [0.95, 0.95, 0.9], B.T({ x: 18, y: 0.045, z: -17 }));
         for (const x of [11.1, 24.9]) B.s.box(0.12, 0.002, 12, () => [0.95, 0.95, 0.9], B.T({ x, y: 0.045, z: -15 }));
         B.s.box(14, 0.002, 0.12, () => [0.95, 0.95, 0.9], B.T({ x: 18, y: 0.045, z: -9.1 }));
-        // gym mat
         B.s.box(11, 0.03, 8, () => [0.18, 0.19, 0.22], B.T({ x: -22, y: 0.03, z: 15 }));
       }
       fenceRun(B, 'x', -35, 35, -30, 4, [{ c: 12, w: 4 }]);
       fenceRun(B, 'x', -35, 35, 30, 4, [{ c: -12, w: 4 }]);
       fenceRun(B, 'z', -30, 30, -35, 4, [{ c: 0, w: 4 }]);
       fenceRun(B, 'z', -30, 30, 35, 4, [{ c: 10, w: 4 }]);
-      // Phase 1 steel table (chair is the dynamic prop)
       const T = { x: 6, z: -2, w: 2.4, d: 1.1, h: 0.82 };
       B.box(T.w, 0.09, T.d, 0x8b939e, { x: T.x, y: T.h, z: T.z }).box(T.w - 0.1, 0.04, T.d - 0.1, 0x9aa3ae, { x: T.x, y: T.h + 0.06, z: T.z });
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.box(0.09, T.h, 0.09, 0x5d646e, { x: T.x + sx * (T.w / 2 - 0.15), y: T.h / 2, z: T.z + sz * (T.d / 2 - 0.12) });
       B.col(T.x - T.w / 2, T.x + T.w / 2, T.z - T.d / 2, T.z + T.d / 2, T.h, null, 'table');
       for (const l of [[-24, -24], [24, -24], [-24, 24], [24, 24]]) B.lamp(l[0], l[1], 6.6);
-      // fight ring (raised, ropes on three sides, open on the south)
       const rx = -20, rz = -16;
       B.floor(rx - 4.3, rx + 4.3, rz - 4.3, rz + 4.3, 0.5);
       B.box(8.6, 0.5, 8.6, 0x2d4f8a, { x: rx, y: 0.25, z: rz }).box(8, 0.04, 8, 0x3d6fb8, { x: rx, y: 0.52, z: rz });
@@ -1211,12 +1350,10 @@ function zoneDefs() {
       B.col(rx - 4.1, rx + 4.1, rz - 4.1, rz - 3.9, 2.2, 0.5); B.col(rx - 4.1, rx - 3.9, rz - 4.1, rz + 4.1, 2.2, 0.5); B.col(rx + 3.9, rx + 4.1, rz - 4.1, rz + 4.1, 2.2, 0.5);
       B.box(3, 0.25, 0.6, 0x4a4f57, { x: rx, y: 0.125, z: rz + 4.6 });
       B.sign(rx - 6.5, rz + 5.5, 0, 'FIGHT RING', 'Yard tournaments start soon.\nUntil then: practise on the walls.');
-      // basketball hoop
       B.solid(0.25, 3.6, 0.25, 0x4a4f57, { x: 18, y: 1.8, z: -21.9 }, 'post');
       B.box(0.12, 0.12, 0.7, 0x4a4f57, { x: 18, y: 3.5, z: -21.5 }).box(1.8, 1.1, 0.08, 0xf2f2ee, { x: 18, y: 3.45, z: -21.1 }).box(0.6, 0.45, 0.09, 0xd8262b, { x: 18, y: 3.3, z: -21.08 });
       if (B.msh) B.s.ring(0.22, 0.27, 12, [1, 0.45, 0.1], B.T({ x: 18, y: 3.05, z: -20.75 }));
       B.sphere(0.12, 8, 5, 0xe86a1a, { x: 15.5, y: 0.12, z: -13 });
-      // gym
       B.solid(0.5, 0.45, 1.4, 0x2a2d33, { x: -24, y: 0.225, z: 13 }, 'bench');
       B.box(0.08, 1.2, 0.08, 0x8b939e, { x: -24.3, y: 0.6, z: 12.4 }).box(0.08, 1.2, 0.08, 0x8b939e, { x: -23.7, y: 0.6, z: 12.4 });
       B.cyl(0.04, 0.04, 2.0, 6, 0xb8bec8, { x: -24, y: 1.15, z: 12.4, rz: Math.PI / 2 }).cyl(0.26, 0.26, 0.1, 10, 0x22252b, { x: -24.95, y: 1.15, z: 12.4, rz: Math.PI / 2 }).cyl(0.26, 0.26, 0.1, 10, 0x22252b, { x: -23.05, y: 1.15, z: 12.4, rz: Math.PI / 2 });
@@ -1224,258 +1361,179 @@ function zoneDefs() {
       for (let i = 0; i < 5; i++) B.cyl(0.11, 0.11, 0.42, 8, 0x22252b, { x: -20 + i * 0.5, y: 1.0, z: 18.5, rx: Math.PI / 2 });
       for (const x of [-27, -25]) B.solid(0.12, 2.5, 0.12, 0x6d737d, { x, y: 1.25, z: 16 }, 'post');
       B.box(2.1, 0.06, 0.06, 0xb8bec8, { x: -26, y: 2.45, z: 16 });
-      // bleachers (walkable steps)
       for (let s = 0; s < 3; s++) { const y = 0.45 * (s + 1); B.floor(11, 25, 21.5 + s, 22.5 + s, y); B.box(14, y, 1, 0x7d838c, { x: 18, y: y / 2, z: 22 + s }); B.box(14, 0.06, 1, 0x9aa3ae, { x: 18, y: y + 0.03, z: 22 + s }); }
       B.col(11, 25, 24.5, 24.8, 1.35); B.col(10.8, 11, 21.5, 24.8, 1.35); B.col(25, 25.2, 21.5, 24.8, 1.35);
-      // flagpole (landmark)
       B.box(1.6, 0.5, 1.6, 0x6a6c70, { x: 0, y: 0.25, z: -27 }); B.col(-0.8, 0.8, -27.8, -26.2, 0.5);
       B.cyl(0.14, 0.09, 20, 6, 0xb8bec8, { x: 0, y: 10, z: -27 }).sphere(0.25, 8, 5, 0xffd34d, { x: 0, y: 20.2, z: -27 });
       B.box(3.2, 1.9, 0.06, 0xff7a1a, { x: 1.7, y: 18.6, z: -27 }).box(1.2, 0.5, 0.07, 0x15181f, { x: 1.6, y: 18.6, z: -27 });
-      // guard booth
       B.solid(3, 2.8, 3, 0x6a7360, { x: 29, y: 1.4, z: -25.5 }, 'wall'); B.box(3.4, 0.25, 3.4, 0x3a3f48, { x: 29, y: 2.92, z: -25.5 });
       B.glow(2.2, 0.8, 0.06, WARM, { x: 29, y: 1.8, z: -23.97 });
-      // benches, fountain, bins
       bench(B, -33.5, -10, true); bench(B, -33.5, 8, true); bench(B, 6, 28.5, false); bench(B, -24, 28.5, false);
       B.solid(0.6, 1.0, 0.6, 0x9aa3ae, { x: 33.5, y: 0.5, z: -6 }, 'fountain');
       B.prop('bin', -31, -27); B.prop('bin', 31.5, 27); B.prop('crate', -30, 26); B.prop('barrel', 30, -16);
-      B.sign(-17, 28.6, Math.PI, 'THE YARD', 'Yard time 13:00–17:00.\nNo digging. We mean it, Spud.');
+      B.sign(-17, 28.6, Math.PI, 'THE YARD', 'Yard time 13:00–17:00.\nThe only sky you get. Enjoy it.');
     } });
 
-  /* ---------------- A BLOCK (two tiers, shower room) ---------------- */
-  add({ id: 'ablock', name: 'A Block', gx: 330, gz: 180, w: 50, d: 30, kind: 'interior', opens: 'Mission 2', map: '#b2a48a', tp: [-12, 0], H: 7.2, cast: false,
+  /* ---------------- MAIN CELLHOUSE: one huge building, rooms linked by indoor doors ---------------- */
+  add({ id: 'cellhouse', name: 'Main Cellhouse', gx: CH.gx, gz: CH.gz, w: CH.w, d: CH.d, kind: 'interior', opens: 'Mission 2', map: '#6f6a62', H: CH.H, cast: false, noLabel: true,
     build(B) {
-      B.shell({ x0: -25, x1: 25, z0: -15, z1: 15, H: 7.2, wall: 0x9a8a76, roof: 0x3d434c, roofType: 'gable', interior: true, rise: 3,
-        win: { rows: [2.2, 5.4], every: 4, col: COOL, bars: true, lit: 0.85 },
-        doors: [{ side: 'w', at: 0, w: 3, h: 3, kind: 'double', label: 'A Block' }, { side: 'e', at: -10, w: 1.6, h: 2.4, locked: 'Staff only — shower service door', label: 'Service door' }] });
-      B.sign(-27, 3.6, -Math.PI / 2, 'A BLOCK', 'Cell blocks A1–A2.\nYour home for the next 15 years.', { color: 0x8a3a2b });
-      B.lamp(-28, -8, 5); B.lamp(-28, 8, 5); B.prop('bin', -27.5, 5.5);
+      B.shell({ x0: -80, x1: 80, z0: -47, z1: 47, H: CH.H, wall: 0x7a7369, roof: 0x2c2f35, roofType: 'gable', interior: true, rise: 6,
+        win: { rows: [3, 6.8], every: 5, col: COOL, bars: true, lit: 0.6, w: 0.9, h: 1.8 },
+        doors: [{ side: 's', at: 0, w: 4, h: 3.6, kind: 'double', label: 'Main Cellhouse' }, { side: 'n', at: 12, w: 2.6, h: 3, label: 'Mess Hall courtyard door' }] });
+      // facade: name board, floodlights, roof vents and the gun-gallery lantern
+      B.box(18, 1.6, 0.3, 0x2b2d33, { y: 5.2, z: 47.3 }); B.glow(16, 0.5, 0.06, [1, 0.86, 0.5], { y: 5.2, z: 47.47 });
+      B.sign(6, 49.5, 0, 'MAIN CELLHOUSE', 'Greystone Penitentiary, est. 1912.\nBroadway, A & B Blocks, Library, Mess Hall.', { color: 0x8a3a2b });
+      for (const x of [-60, -30, 30, 60]) { B.box(0.8, 0.5, 0.8, 0x2e3137, { x, y: 8.6, z: 47.4 }); B.glow(0.6, 0.15, 0.6, WARM, { x, y: 8.3, z: 47.6 }); B.pool(7, [0.26, 0.18, 0.09], x, 51); }
+      for (const x of [-50, -10, 30, 70]) B.box(4, 2, 4, 0x4a4f57, { x, y: CH.H + 6.6, z: 0 });
+      B.box(14, 3, 14, 0x5d6066, { y: CH.H + 6.5, z: -6 }); B.box(15, 0.5, 15, 0x2a2d33, { y: CH.H + 8.2, z: -6 });
+      B.glow(14.1, 1.2, 14.1, [0.9, 0.76, 0.45], { y: CH.H + 7, z: -6 });
     },
     interior(B) {
-      const T1 = 3.3, CW = 3.2, X0 = -19;
-      B.box(49, 0.04, 29, 0x8f8a80, { y: 0.02 });
-      B.box(49, 6.9, 0.06, 0xb7b0a2, { y: 3.6, z: -14.72 }).box(49, 6.9, 0.06, 0xb7b0a2, { y: 3.6, z: 14.72 });
-      // vestibule
-      B.solid(1.2, 1.0, 2.8, 0x5a4a3a, { x: -22, y: 0.5, z: -6 }, 'table'); B.box(0.6, 0.35, 0.5, 0x2a2d33, { x: -22, y: 1.18, z: -6.5 });
-      B.glow(0.4, 0.3, 0.05, COOL, { x: -22, y: 1.25, z: -6.24 });
-      B.sign(-24.4, 5, Math.PI / 2, 'A BLOCK RULES', '1. Lights out at 22:00.\n2. No pets (that means you, Spud).\n3. Keep your cell tidy.', { wall: true });
-      // cells, two tiers, both sides
-      for (const side of [-1, 1]) for (let tier = 0; tier < 2; tier++) {
-        const y0 = tier * T1, ch = tier ? 3.0 : 3.05, zf = side * 10.5;
-        for (let k = 0; k <= 11; k++) B.solid(0.2, ch, 4, 0xa49e92, { x: X0 + k * CW, y: y0 + ch / 2, z: side * 12.5 });
-        for (let k = 0; k < 11; k++) {
-          const a = X0 + k * CW, mine = side === 1 && tier === 0 && k === 2, open = mine || k % 3 === 2;
-          const base = tier ? y0 : null;
-          B.col(a + 0.1, a + 1.0, zf - 0.06, zf + 0.06, y0 + ch, base, 'bars'); B.col(a + 2.2, a + 3.1, zf - 0.06, zf + 0.06, y0 + ch, base, 'bars');
-          for (let u = a + 0.2; u < a + 3.05; u += 0.2) if (u < a + 1.0 || u > a + 2.2 || !open) B.box(0.05, ch - 0.1, 0.05, 0x6d737d, { x: u, y: y0 + ch / 2, z: zf });
-          B.box(3.0, 0.1, 0.1, 0x5d636c, { x: a + 1.6, y: y0 + ch - 0.1, z: zf }).box(3.0, 0.08, 0.08, 0x5d636c, { x: a + 1.6, y: y0 + 1.1, z: zf });
-          if (!open) B.col(a + 1.0, a + 2.2, zf - 0.06, zf + 0.06, y0 + ch, base, 'bars');
-          else { B.box(0.06, ch - 0.2, 1.2, 0x6d737d, { x: a + 1.0, y: y0 + ch / 2, z: zf - side * 0.6 }); }
-          // bunk, toilet, shelf, poster
-          B.solid(0.9, 0.5, 2.0, 0x5d646e, { x: a + 0.65, y: y0 + 0.25, z: side * 13.2 }, 'bunk');
-          B.box(0.8, 0.14, 1.9, mine ? 0xd8c8a8 : 0xb8b0a0, { x: a + 0.65, y: y0 + 0.57, z: side * 13.2 }).box(0.5, 0.12, 0.35, 0xf2f2ee, { x: a + 0.65, y: y0 + 0.69, z: side * 14.0 });
-          B.box(0.9, 0.08, 2.0, 0x5d646e, { x: a + 0.65, y: y0 + 1.75, z: side * 13.2 }).box(0.8, 0.12, 1.9, 0xb8b0a0, { x: a + 0.65, y: y0 + 1.85, z: side * 13.2 });
-          B.solid(0.45, 0.5, 0.5, 0xe8e8e8, { x: a + 2.75, y: y0 + 0.25, z: side * 14.05 }, 'toilet');
-          B.box(0.8, 0.06, 0.3, 0x6b4a32, { x: a + 2.3, y: y0 + 1.6, z: side * 14.3 });
-          if (B.rand() < 0.6) B.box(0.05, 0.7, 0.5, [0xd8262b, 0x2b6bd8, 0xffd34d, 0x2f6b3a][Math.floor(B.rand() * 4)], { x: a + CW - 0.13, y: y0 + 1.6, z: side * 12.6 });
-          if (mine) { B.box(0.05, 0.8, 0.6, 0xff7a1a, { x: a + CW - 0.13, y: y0 + 1.6, z: side * 12.6 }); B.sign(a + 1.6, zf - side * 0.25, side > 0 ? Math.PI : 0, 'CELL D-7', 'That one\'s yours. Cosy, isn\'t it?', { wall: true, at: 2.7, w: 0.9, h: 0.4, color: 0xff7a1a }); }
-        }
-      }
-      // galleries, bridge, rails
-      for (const s of [-1, 1]) {
-        B.floor(X0, 17, s < 0 ? -14.5 : 8.5, s < 0 ? -8.5 : 14.5, T1, { layer: 1 });
-        B.box(36, 0.25, 6, 0x7d7a74, { x: -1, y: T1 - 0.125, z: s * 11.5 });
-        const ze = s * 8.5;
-        for (const r of [[X0, -10.4], [-8.4, -1], [1, 17]]) { B.col(r[0], r[1], ze - 0.06, ze + 0.06, T1 + 1.1, T1); railBox(B, r[0], r[1], ze, ze, T1, 1.05); }
-        B.col(X0 - 0.06, X0 + 0.06, s < 0 ? -10.5 : 8.5, s < 0 ? -8.5 : 10.5, T1 + 1.1, T1);
-      }
-      B.floor(-1, 1, -8.5, 8.5, T1, { layer: 1 }); B.box(2, 0.25, 17, 0x7d7a74, { x: 0, y: T1 - 0.125, z: 0 });
-      for (const x of [-1, 1]) { B.col(x - 0.06, x + 0.06, -8.5, 8.5, T1 + 1.1, T1); railBox(B, x, x, -8.5, 8.5, T1, 1.05); }
-      // stairs (ramps) up to both galleries
-      for (const s of [-1, 1]) {
-        const zi = s * 6.4, zo = s * 8.4, zl = s * 8.5, zmn = Math.min(zi, zo), zmx = Math.max(zi, zo);
-        B.floor(-17, -10.4, zmn, zmx, 0, { y1: T1, ramp: 'x', layer: 1 });
-        B.floor(-10.4, -8.4, Math.min(zi, zl), Math.max(zi, zl), T1, { layer: 1 });
-        const L = Math.hypot(6.6, T1), ang = Math.atan2(T1, 6.6);
-        B.box(L, 0.22, 2, 0x6d6a64, { x: -13.7, y: T1 / 2 - 0.11, z: s * 7.4, rz: ang });
-        for (let i = 0; i < 12; i++) B.box(0.5, 0.06, 1.9, 0x8f8a80, { x: -16.7 + i * 0.55, y: (i + 0.5) * T1 / 12, z: s * 7.4 });
-        B.box(2, 0.25, 2.1, 0x7d7a74, { x: -9.4, y: T1 - 0.125, z: s * 7.45 });
-        B.col(-17, -8.4, zi - 0.05, zi + 0.05, T1 + 1.1); B.col(-17, -10.4, zo - 0.05, zo + 0.05, T1 + 1.1); B.col(-8.45, -8.35, zmn, zmx, T1 + 1.1);
-        railBox(B, -17, -8.4, zi, zi, T1, 1.05); railBox(B, -8.4, -8.4, zmn, zmx, T1, 1.05);
-        B.box(6.6, 1.2, 0.08, 0x6d6a64, { x: -13.7, y: 0.6, z: zi });
-      }
-      // shower room
-      B.wall('z', -14.5, 14.5, 17, 7.2, 0.3, 0xa8c8d8, [{ c: 0, w: 3, h: 2.6 }]);
-      B.box(7.4, 0.04, 29, 0xc8dde8, { x: 20.9, y: 0.04 }); B.box(0.06, 2.4, 29, 0xd8e8f0, { x: 24.4, y: 1.2 });
-      for (let z = -12; z <= 12; z += 3) { B.cyl(0.05, 0.05, 0.4, 5, 0xb8bec8, { x: 24.2, y: 2.3, z, rz: Math.PI / 2 }); B.cyl(0.14, 0.06, 0.12, 8, 0xb8bec8, { x: 23.95, y: 2.25, z }); }
-      bench(B, 19.5, -6, true); bench(B, 19.5, 6, true);
-      B.sign(16.75, 3, -Math.PI / 2, 'SHOWER ROOM', 'Three minutes max.\nYes, Spud, that includes singing.', { wall: true, color: 0x2b6b8a });
-      // common area + lights
-      for (const x of [-6, 6]) { B.solid(2.4, 0.8, 1.1, 0x8b939e, { x, y: 0.4, z: 3 }, 'table'); for (const sz of [-1, 1]) B.solid(0.4, 0.45, 0.4, 0x5d646e, { x: x + 0.6 * sz, y: 0.225, z: 3 + sz * 0.95 }, 'stool'); }
-      for (let x = -20; x <= 14; x += 6) { B.glow(1.2, 0.1, 0.4, COOL, { x, y: 6.9, z: 0 }); B.pool(4, [0.12, 0.14, 0.18], x, 0); }
-      B.prop('bin', -23.5, 9); B.prop('bin', 15.5, 4.5); B.prop('crate', 22.5, -13);
+      // ceiling with skylights over Broadway (no open sky indoors)
+      B.box(159, 0.3, 93, 0x3d4046, { y: CH.H - 0.15 });
+      for (let gz = 160; gz <= 212; gz += 8) B.glow(6, 0.06, 4, [0.78, 0.86, 0.95], { x: 0, y: CH.H - 0.32, z: -(gz - CH.gz) });
+      // ---- BROADWAY: the central corridor; every room opens off it ----
+      chWallZ(B, 243, 156.6, 215, [{ c: 170.5, w: 2.6, h: 3 }, { c: 200, w: 3, h: 3.2 }]);
+      chWallZ(B, 257, 156.6, 215, [{ c: 170.5, w: 2.6, h: 3 }, { c: 200, w: 3, h: 3.2 }]);
+      chDoor(B, 243, 170.5, 'z', 2.6, 3, 'door', null, 'Library');
+      chDoor(B, 243, 200, 'z', 3, 3.2, 'bars', 'B Block — ' + OPENS('Mission 8'), 'B Block');
+      chDoor(B, 257, 170.5, 'z', 2.6, 3, 'door', 'Infirmary — ' + OPENS('Mission 7'), 'Infirmary');
+      chDoor(B, 257, 200, 'z', 3, 3.2, 'double', null, 'A Block');
+      chDoor(B, 250, 184.5, 'x', 13.4, 4, 'gate', null, 'Broadway checkpoint');
+      withRoom(B, 250, 185.5, (R) => {
+        R.box(13.5, 0.04, 58.5, 0x837e75, { y: 0.02 }); R.box(0.3, 0.005, 58, 0xc9a24a, { y: 0.045 });
+        // checkpoint: a barred gate across Broadway with a cage above it
+        R.box(14, 0.4, 0.5, 0x2f3238, { y: 4.2, z: 1 }); for (let x = -6.6; x <= 6.6; x += 0.35) R.box(0.07, CH.H - 4.4, 0.07, 0x5d636c, { x, y: 4.4 + (CH.H - 4.4) / 2, z: 1 });
+        R.sign(-4.5, 3.5, 0, 'CHECKPOINT', 'Inmates past this line: walk, don\'t run.\nGuards past this line: run, don\'t walk.', { color: 0xd8362b });
+        // gun gallery: a barred catwalk along the west wall
+        R.box(1.6, 0.2, 56, 0x4a4f57, { x: -5.9, y: 4.6, z: 0 }); for (let z = -27; z <= 27; z += 0.5) R.box(0.05, 2.4, 0.05, 0x5d636c, { x: -5.1, y: 5.9, z });
+        R.box(0.08, 0.08, 56, 0x5d636c, { x: -5.1, y: 7.1, z: 0 }); R.box(0.08, 0.08, 56, 0x5d636c, { x: -5.1, y: 4.75, z: 0 });
+        for (let z = -24; z <= 24; z += 12) R.solid(0.3, 4.5, 0.3, 0x4a4f57, { x: -5.2, y: 2.25, z }, 'post');
+        R.sign(0, 27.6, Math.PI, 'BROADWAY', '← Library · B Block     A Block · Infirmary →\n↑ Mess Hall', { wall: true, at: 4.2, w: 2.6, color: 0x2b2d33 });
+        R.sign(-6.7, -10, Math.PI / 2, 'NO TALKING', 'Silence is golden.\nSo is the guard\'s whistle.', { wall: true, color: 0x8a3a2b });
+        for (let z = -24; z <= 24; z += 8) R.pool(4, [0.14, 0.15, 0.18], 2, z);
+        R.prop('bin', 6.2, 22); R.prop('bin', -6.2, 10); R.prop('crate', 6.2, -24);
+      });
+      // ---- LIBRARY (south-west of Broadway) ----
+      chWallX(B, 158.6, 213, 243); chWallX(B, 183, 213, 243); chWallZ(B, 213, 158.6, 183);
+      withRoom(B, 228, 170.5, fillLibrary);
+      // ---- INFIRMARY (locked) ----
+      chWallX(B, 158.6, 257, 287, null, 0xd8d8d0); chWallX(B, 183, 257, 287, null, 0xd8d8d0); chWallZ(B, 287, 158.6, 183, null, 0xd8d8d0);
+      withRoom(B, 272, 170.5, (R) => { R.box(29.5, 0.04, 24, 0xc8ccc8, { y: 0.02 }); for (const x of [-8, 0, 8]) { R.box(2, 0.6, 1, 0xf2f2ee, { x, y: 0.3, z: -9 }); R.box(0.6, 0.2, 0.9, 0xbfd8ee, { x: x - 0.7, y: 0.7, z: -9 }); } });
+      // ---- B BLOCK (locked: cells behind the bars) ----
+      chWallX(B, 186, 193, 243, null, IWALL2); chWallX(B, 214, 193, 243, null, IWALL2); chWallZ(B, 193, 186, 214, null, IWALL2);
+      withRoom(B, 218, 200, (R) => {
+        R.box(49.5, 0.04, 27.5, 0x7d786e, { y: 0.02 });
+        for (const side of [-1, 1]) for (let k = 0; k < 11; k++) { const a = -20 + k * 3.6; R.box(0.2, 3, 3.6, 0x9a9284, { x: a, y: 1.5, z: side * 11.5 }); for (let u = a + 0.3; u < a + 3.5; u += 0.25) R.box(0.05, 2.9, 0.05, 0x6d737d, { x: u, y: 1.45, z: side * 9.7 }); }
+        R.box(40, 0.25, 4, 0x7d7a74, { x: -2, y: 3.2, z: -11.5 }).box(40, 0.25, 4, 0x7d7a74, { x: -2, y: 3.2, z: 11.5 });
+      });
+      // ---- A BLOCK (east of Broadway: two tiers of cells, showers) ----
+      chWallX(B, 185, 257, 307); chWallX(B, 215, 257, 307); chWallZ(B, 307, 185, 215, [{ c: 210, w: 1.6, h: 2.4 }]);
+      chDoor(B, 307, 210, 'z', 1.6, 2.4, 'door', 'Staff only — shower service door', 'Service door');
+      withRoom(B, 282, 200, fillABlock);
+      // ---- MESS HALL & KITCHEN (north end; Broadway runs straight into it) ----
+      chWallX(B, 215, 225, 257, [{ c: 253, w: 4, h: 3.2 }]); chWallZ(B, 225, 215, 249.4); chWallZ(B, 275, 215.3, 249.4);
+      chDoor(B, 253, 215, 'x', 4, 3.2, 'double', null, 'Mess Hall');
+      withRoom(B, 250, 232.5, fillMess);
+    } });
+  // rooms inside the cellhouse (names, map, teleports; the cellhouse builds them)
+  const room = (o) => add(Object.assign({ kind: 'room', parent: 'cellhouse', build() {} }, o));
+  room({ id: 'broadway', name: 'Broadway', gx: 250, gz: 185.5, w: 14, d: 59, map: '#8f877b', tp: [0, 20] });
+  room({ id: 'library', name: 'Library', gx: 228, gz: 170.5, w: 30, d: 25, map: '#7a8ac8', tp: [0, 4], opens: 'Mission 6' });
+  room({ id: 'infirmary', name: 'Infirmary', gx: 272, gz: 170.5, w: 30, d: 25, map: '#e0e0d8', lockedRoom: true, opens: 'Mission 7' });
+  room({ id: 'bblock', name: 'B Block', gx: 218, gz: 200, w: 50, d: 28, map: '#9a8a7a', lockedRoom: true, opens: 'Mission 8' });
+  room({ id: 'ablock', name: 'A Block', gx: 282, gz: 200, w: 50, d: 30, map: '#b2a48a', tp: [-12, 0], opens: 'Mission 2' });
+  room({ id: 'mess', name: 'Mess Hall & Kitchen', gx: 250, gz: 232.5, w: 50, d: 35, map: '#c86a4a', tp: [5, -0.5], opens: 'Mission 2' });
+
+  /* ---------------- SALLY PORT: the only way in (two gates, never both open… officially) ---------------- */
+  add({ id: 'sally', name: 'Sally Port', gx: 250, gz: 131, w: 12, d: 40, kind: 'outdoor', opens: 'Mission 1', map: '#a08a5a', tp: [0, 7],
+    build(B) {
+      fenceRun(B, 'z', -19.5, 19.5, -6, 5); fenceRun(B, 'z', -19.5, 19.5, 6, 5);
+      B.door({ x: 0, z: -1, axis: 'x', w: 11.6, h: 4.5, kind: 'gate', label: 'Sally Port inner gate' });
+      for (const x of [-6.2, 6.2]) B.solid(0.6, 6, 0.6, 0x4a4f57, { x, y: 3, z: -1 }, 'post');
+      B.box(13, 0.8, 0.6, 0x2f3238, { y: 5.6, z: -1 }); B.glow(4, 0.4, 0.06, [1, 0.85, 0.4], { y: 5.6, z: -0.68 });
+      if (B.msh) { for (const z of [-3, 6]) B.s.box(11, 0.002, 0.3, () => [0.85, 0.72, 0.2], B.T({ y: 0.045, z })); B.s.box(11.4, 0.02, 39, () => [0.38, 0.38, 0.37], B.T({ y: 0.02 })); }
+      // guard catwalk bridging the sally port between Intake and the Barracks roofs
+      B.box(12, 0.3, 2, 0x4a4f57, { y: 7.2, z: 9 }); B.box(12, 0.08, 0.08, 0x8d939c, { y: 8.2, z: 8 }).box(12, 0.08, 0.08, 0x8d939c, { y: 8.2, z: 10 });
+      B.box(0.6, 0.6, 0.6, 0x2e3137, { x: 0, y: 6.8, z: 9 }); B.glow(0.5, 0.15, 0.5, WARM, { x: 0, y: 6.45, z: 9 }); B.pool(6, [0.26, 0.18, 0.09], 0, 9);
+      B.sign(-3.5, 14, 0, 'SALLY PORT', 'One gate opens at a time.\nSmile for the tower.', { color: 0x8a3a2b });
+      B.sign(3.5, -8, Math.PI, 'INNER GATE', '↑ Main Cellhouse · Broadway\nKeep your hands where we can see them.', { color: 0x2b2d33 });
     } });
 
-  /* ---------------- MESS HALL & KITCHEN ---------------- */
-  add({ id: 'mess', name: 'Mess Hall & Kitchen', gx: 170, gz: 170, w: 50, d: 35, kind: 'interior', opens: 'Mission 2', map: '#c86a4a', tp: [5, -0.5], H: 6,
+  /* ---------------- SOUTH STRIP: Laundry · Intake · [Sally Port] · Barracks · Workshop ---------------- */
+  add({ id: 'laundry', name: 'Laundry', gx: 182, gz: 131, w: 36, d: 30, kind: 'bld', opens: 'Mission 5', map: '#8ab8c8', tp: [6, -19],
     build(B) {
-      B.shell({ x0: -25, x1: 25, z0: -17.5, z1: 17.5, H: 6, wall: 0xa89070, roof: 0x5a3a2e, roofType: 'gable', interior: true, rise: 3.2,
-        win: { rows: [2.4], every: 4, col: WARM, lit: 0.9 },
-        doors: [{ side: 'e', at: -0.5, w: 3, h: 3, kind: 'double', label: 'Mess Hall' }, { side: 's', at: 10, w: 2.4 }, { side: 'n', at: 12, w: 2.4 }] });
-      B.sign(27.2, -4.5, Math.PI / 2, 'MESS HALL', 'Breakfast 06:30 · Lunch 12:00 · Dinner 18:00.\nFood fights: not on the menu. Yet.', { color: 0x8a5a2b });
-      B.cyl(0.4, 0.4, 3, 8, 0x8b939e, { x: -20, y: 7.5, z: -8 }).cyl(0.4, 0.4, 3, 8, 0x8b939e, { x: -16, y: 7.5, z: -8 });
-      B.lamp(28, 6, 5); B.lamp(8, 20.5, 5); B.prop('barrel', -27, 10); B.prop('crate', -27, 12); B.prop('bin', 27.5, 9);
-    },
-    interior(B) {
-      B.box(49, 0.04, 34, 0x9c8f7a, { y: 0.02 });
-      for (let x = -24; x < 24; x += 2) B.box(1, 0.005, 34, 0x8a7d6a, { x: x + 0.5, y: 0.045 });
-      // serving counter + sneeze guard
-      B.solid(1.2, 1.0, 22, 0x8b939e, { x: -10, y: 0.5, z: 0 }, 'counter');
-      B.box(0.06, 0.5, 22, 0xaee0ff, { x: -10.4, y: 1.3 });
-      for (let z = -9; z <= 9; z += 3) B.box(0.8, 0.06, 1.6, 0x3a3d44, { x: -10, y: 1.03, z });
-      for (let i = 0; i < 6; i++) B.box(0.45, 0.04, 0.35, 0xb8bec8, { x: -9.3, y: 1.04 + i * 0.05, z: 10.5 });
-      // kitchen
-      B.solid(1.4, 0.95, 22, 0x5d646e, { x: -23.6, y: 0.475, z: 0 }, 'stove');
-      for (let z = -9; z <= 9; z += 3) { B.cyl(0.45, 0.45, 0.7, 10, 0xb8bec8, { x: -23.6, y: 1.3, z }); B.cyl(0.2, 0.2, 0.02, 8, 0xff6a2a, { x: -23.2, y: 0.96, z: z + 1.2 }); }
-      B.box(1.8, 0.8, 22, 0x8b939e, { x: -23.6, y: 4.6 });
-      for (let i = 0; i < 4; i++) B.solid(1.2, 2.2, 1, 0xd8dde3, { x: -21 + i * 1.4, y: 1.1, z: -16.4 }, 'fridge');
-      B.solid(3, 0.9, 6, 0x8b939e, { x: -16.5, y: 0.45, z: 0 }, 'table');
-      B.box(0.7, 0.2, 0.4, 0xe8c070, { x: -16.5, y: 1.0, z: -1.5 }).box(0.6, 0.3, 0.6, 0x8a2b2b, { x: -16, y: 1.05, z: 1.5 });
-      B.solid(6, 1.8, 0.6, 0x6b4a32, { x: -18, y: 0.9, z: 16.6 }, 'shelf');
-      for (let i = 0; i < 9; i++) B.box(0.45, 0.4, 0.4, [0xc8b070, 0xd8d0b0, 0x8a6a3a][i % 3], { x: -20.5 + i * 0.6, y: 1.95, z: 16.6 });
-      B.sign(-14, -16.9, 0, 'KITCHEN', 'Wash your hands.\nThen wash them again.', { wall: true, color: 0x2f6b3a });
-      // dining tables
-      for (const x of [-2, 8, 18]) for (const z of [-12.5, -5.5, 4.5, 11.5]) {
-        const kettle = x === 18 && z === -12.5;
-        B.solid(6, 0.8, 1.1, kettle ? 0xd96a1a : 0x8b939e, { x, y: 0.4, z }, 'table');
-        B.solid(6, 0.45, 0.45, 0x5d646e, { x, y: 0.225, z: z - 0.95 }, 'bench'); B.solid(6, 0.45, 0.45, 0x5d646e, { x, y: 0.225, z: z + 0.95 }, 'bench');
-        for (let i = -2; i <= 2; i += 2) B.box(0.45, 0.03, 0.35, 0xb8bec8, { x: x + i, y: 0.82, z });
-        if (kettle) { B.cyl(0.18, 0.22, 0.3, 8, 0xb8bec8, { x, y: 0.95, z }).box(0.1, 0.06, 0.25, 0xb8bec8, { x: x + 0.22, y: 1.02, z }); }
-      }
-      B.sign(18, -17.1, 0, 'KETTLE BOYS', 'This table is taken.\nIt has always been taken.', { wall: true, color: 0xd96a1a });
-      B.sign(4, -17.1, 0, 'TODAY\'S MENU', 'Grey stew.\nTomorrow: grey stew (warmer).', { wall: true, color: 0x2b2d33 });
-      for (let x = -20; x <= 20; x += 8) for (const z of [-8, 8]) { B.glow(1.4, 0.1, 0.5, WARM, { x, y: 5.9, z }); B.pool(4.5, [0.18, 0.13, 0.07], x, z); }
-      B.prop('bin', 23.5, 14); B.prop('bin', 12.5, 16.5); B.prop('barrel', -12.5, -16); B.prop('crate', -6, 16.2);
+      B.shell({ x0: -18, x1: 18, z0: -15, z1: 15, H: 7, wall: 0x8f989d, roof: 0x3a3f46, win: { rows: [2.6], every: 4, col: WARM, lit: 0.6, bars: true },
+        doors: [{ side: 'n', at: 6, w: 2.6, h: 3, kind: 'double', locked: OPENS('Mission 5') }] });
+      for (const x of [-9, 0, 9]) B.cyl(0.6, 0.6, 2.4, 8, 0x8b939e, { x, y: 8.2, z: 4 });
+      B.cyl(0.5, 0.6, 5, 8, 0x5a5048, { x: -12, y: 9.5, z: 8 });
+      B.sign(-4, -16.2, Math.PI, 'LAUNDRY', 'Orange is the new orange.', { color: 0x2b6b8a });
+      for (let i = 0; i < 3; i++) B.solid(1.2, 1, 0.8, 0x3d6fb8, { x: -14 + i * 1.6, y: 0.5, z: -17 }, 'cart');
+      B.prop('bin', 15, -17.5);
+    } });
+  add({ id: 'intake', name: 'Intake', gx: 223, gz: 131, w: 38, d: 30, kind: 'bld', opens: 'Mission 1', map: '#9a9a8a', tp: [0, -19],
+    build(B) {
+      B.shell({ x0: -19, x1: 19, z0: -15, z1: 15, H: 7, wall: 0x9d968a, roof: 0x3a3f48, win: { rows: [2.6], every: 4, col: COOL, bars: true, lit: 0.5 },
+        doors: [{ side: 'n', at: 4, w: 3, h: 3, kind: 'double', locked: OPENS('Mission 1') }] });
+      B.box(8, 0.3, 3, 0x3a3f48, { x: 4, y: 3.6, z: -16.5 });
+      B.sign(-6, -16.2, Math.PI, 'INTAKE', 'Welcome to Greystone.\nPlease leave your freedom at the desk.', { color: 0x8a3a2b });
+      B.prop('crate', -16, -17.5);
+    } });
+  add({ id: 'barracks', name: 'Guard Barracks', gx: 277, gz: 131, w: 38, d: 30, kind: 'bld', opens: 'Mission 9', map: '#6a7a5a', tp: [0, -19],
+    build(B) {
+      B.shell({ x0: -19, x1: 19, z0: -15, z1: 15, H: 7, wall: 0x667060, roof: 0x3a3f48, win: { rows: [2.6], every: 4, col: COOL, bars: true, lit: 0.8 },
+        doors: [{ side: 'n', at: -4, w: 2.6, h: 2.8, kind: 'double', locked: 'Keycard only — ' + OPENS('Mission 9') }] });
+      B.cyl(0.12, 0.08, 14, 5, 0x8b939e, { x: 14, y: 14, z: 8 }); B.glow(0.35, 0.35, 0.35, [1, 0.2, 0.15], { x: 14, y: 21.1, z: 8 });
+      B.sign(6, -16.2, Math.PI, 'GUARD BARRACKS', 'Staff only.\nKnock first. Then run.', { color: 0x3a4a2a });
+      B.prop('barrel', 16, -17.5);
+    } });
+  add({ id: 'workshop', name: 'Workshop', gx: 318, gz: 131, w: 36, d: 30, kind: 'bld', opens: 'Mission 5', map: '#a8784a', tp: [-6, -19],
+    build(B) {
+      B.shell({ x0: -18, x1: 18, z0: -15, z1: 15, H: 8, wall: 0x7e5646, roof: 0x3a3f48, win: { rows: [2.8], every: 4, col: WARM, lit: 0.6 },
+        doors: [{ side: 'n', at: -6, w: 2.6, h: 3, locked: OPENS('Mission 5') }] });
+      for (let i = 0; i < 4; i++) B.box(9.2, 0.3, 4, 0x4a5058, { x: -13.5 + i * 9, y: 9.1, z: 0, rz: 0.45 }).glow(0.1, 1.6, 26, [0.75, 0.82, 0.9], { x: -9.8 + i * 9, y: 9.1, z: 0 });
+      B.cyl(0.7, 0.7, 7, 8, 0x5a3e30, { x: 12, y: 11.5, z: 9 });
+      B.sign(4, -16.2, Math.PI, 'WORKSHOP', 'Licence plates made with love.\nAnd a very big press.', { color: 0x8a5a2b });
+      for (let i = 0; i < 3; i++) B.prop('crate', 10 + i * 1.3, -17.5);
     } });
 
-  /* ---------------- LIBRARY ---------------- */
-  add({ id: 'library', name: 'Library', gx: 250, gz: 175, w: 30, d: 25, kind: 'interior', opens: 'Mission 6', map: '#7a8ac8', tp: [0, 4], H: 5.5,
+  /* ---------------- NORTH COURTYARD: chapel, water tower, C Block compound ---------------- */
+  add({ id: 'chapel', name: 'Chapel', gx: 264, gz: 290, w: 18, d: 30, kind: 'bld', opens: 'Mission 8', map: '#c8b890', tp: [0, 17.5],
     build(B) {
-      B.shell({ x0: -15, x1: 15, z0: -12.5, z1: 12.5, H: 5.5, wall: 0x8a6a58, roof: 0x3a4a5a, roofType: 'gable', interior: true, rise: 2.6,
-        win: { rows: [2.4], every: 3.5, col: WARM, lit: 0.95 },
-        doors: [{ side: 's', at: 0, w: 2.6, h: 3, kind: 'double', label: 'Library' }, { side: 'n', at: -6, w: 2.4 }] });
-      for (const x of [-3, 3]) B.solid(0.5, 3.4, 0.5, 0xc9c2b0, { x, y: 1.7, z: 13.4 }, 'pillar');
-      B.box(7, 0.3, 1.6, 0xc9c2b0, { y: 3.55, z: 13.4 });
-      B.sign(6, 14.2, 0, 'LIBRARY', 'Open daily. Books due back in 14 days\n(or 15 years, whichever comes first).', { color: 0x2b4f8a });
-      B.lamp(-8, 15, 5); B.lamp(9, -15, 5); B.prop('bin', 4.5, 14.5);
-    },
-    interior(B) {
-      B.box(29, 0.04, 24, 0x7a5a3c, { y: 0.02 }); B.box(10, 0.02, 6, 0x8a2b2b, { y: 0.05, z: 6 });
-      for (const bx of [-8, 8]) for (const z of [-9.5, -6, -2.5]) {
-        B.solid(10, 2.4, 0.6, 0x5a3e28, { x: bx, y: 1.2, z }, 'shelf');
-        books(B, bx - 5, bx + 5, z, 0, 4, 1); books(B, bx - 5, bx + 5, z, 0, 4, -1);
-      }
-      for (const x of [-7, 7]) { B.solid(3, 0.8, 1.4, 0x6b4a32, { x, y: 0.4, z: 4 }, 'table'); for (const sx of [-1, 1]) B.solid(0.5, 0.5, 0.5, 0x4a3a2a, { x: x + sx * 0.9, y: 0.25, z: 5.2 }, 'chair'); B.glow(0.25, 0.25, 0.25, WARM, { x, y: 1.1, z: 4 }); }
-      B.solid(2.4, 0.85, 1.0, 0x5a3e28, { x: 0, y: 0.425, z: 9 }, 'desk'); B.box(0.6, 0.25, 0.4, 0x2a2d33, { x: -0.5, y: 0.98, z: 9 }); B.glow(0.3, 0.3, 0.3, WARM, { x: 0.7, y: 1.15, z: 9 });
-      B.solid(1.1, 0.9, 1.0, 0x8a2b2b, { x: -11, y: 0.45, z: 9 }, 'chair');
-      B.cyl(0.06, 0.06, 1, 6, 0x5a3e28, { x: 11, y: 0.5, z: 9 }).sphere(0.45, 10, 7, 0x2b6b8a, { x: 11, y: 1.3, z: 9 }); B.col(10.6, 11.4, 8.6, 9.4, 1.6);
-      B.solid(0.8, 1.3, 2.2, 0x6b4a32, { x: 13.5, y: 0.65, z: 3 }, 'catalogue');
-      B.sign(0, 12.1, Math.PI, 'QUIET PLEASE', '— Pops\n(He can hear you thinking.)', { wall: true, at: 3, color: 0x5a3e28 });
-      for (let x = -9; x <= 9; x += 6) { B.glow(0.6, 0.3, 0.6, WARM, { x, y: 4.9, z: 0 }); B.pool(4, [0.2, 0.14, 0.07], x, 0); }
-      B.prop('bin', -13.5, 11); B.prop('crate', 13.5, -11);
-    } });
-
-  /* ---------------- OTHER PRISON BUILDINGS (exteriors; doors locked until their mission) ---------------- */
-  add({ id: 'intake', name: 'Intake', gx: 250, gz: 90, w: 40, d: 30, kind: 'bld', opens: 'Mission 1', map: '#9a9a8a', tp: [6, -18],
-    build(B) {
-      B.shell({ x0: -20, x1: 20, z0: -15, z1: 15, H: 6, wall: 0xa7a091, roof: 0x3a3f48, win: { rows: [2.3], every: 4, col: COOL, bars: true, lit: 0.6 },
-        doors: [{ side: 's', at: 0, w: 3.2, h: 3, kind: 'double', locked: OPENS('Mission 1') }, { side: 'n', at: 0, w: 2.4, locked: OPENS('Mission 1') }] });
-      B.box(8, 0.3, 3, 0x3a3f48, { y: 3.6, z: 16.5 }); for (const x of [-3.8, 3.8]) B.solid(0.2, 3.6, 0.2, 0x3a3f48, { x, y: 1.8, z: 17.8 }, 'post');
-      B.sign(-6, 16, 0, 'INTAKE', 'Welcome to Greystone.\nPlease leave your freedom at the desk.', { color: 0x8a3a2b });
-      B.solid(3, 3.2, 10, 0xd8d0b0, { x: -12, y: 1.6, z: 22 }, 'bus'); B.box(3.1, 0.8, 8, 0x2b4f8a, { x: -12, y: 2.3, z: 21.8 });
-      for (const z of [18.5, 25.5]) for (const s of [-1, 1]) B.cyl(0.45, 0.45, 0.35, 8, 0x22252b, { x: -12 + s * 1.5, y: 0.45, z, rz: Math.PI / 2 });
-      B.lamp(10, 18, 5); B.lamp(-10, -18, 5); bench(B, 12, 22, false); B.prop('crate', 16, 18.5); B.prop('bin', -4, -17.5);
-    } });
-  add({ id: 'laundry', name: 'Laundry', gx: 170, gz: 110, w: 40, d: 30, kind: 'bld', opens: 'Mission 5', map: '#8ab8c8', tp: [24, 4],
-    build(B) {
-      B.shell({ x0: -20, x1: 20, z0: -15, z1: 15, H: 6.5, wall: 0x9aa3a8, roof: 0x4a5058, win: { rows: [2.4], every: 4, col: WARM, lit: 0.7 },
-        doors: [{ side: 'e', at: 0, w: 2.4, locked: OPENS('Mission 5') }, { side: 'w', at: 4, w: 5, h: 4.2, kind: 'gate', locked: 'Truck bay — ' + OPENS('Mission 5') }] });
-      for (const x of [-10, 0, 10]) B.cyl(0.6, 0.6, 2.4, 8, 0x8b939e, { x, y: 7.7, z: 4 });
-      B.solid(3, 3, 7, 0xe8e8e0, { x: -26, y: 1.5, z: 4 }, 'truck'); B.box(3, 2.2, 2.4, 0x2b6bd8, { x: -26, y: 1.1, z: -0.8 });
-      for (let i = 0; i < 3; i++) B.solid(1.2, 1, 0.8, 0x3d6fb8, { x: 23, y: 0.5, z: 8 + i * 1.6 }, 'cart');
-      for (const x of [-14, 14]) B.solid(0.15, 2.6, 0.15, 0x6d737d, { x, y: 1.3, z: -20 }, 'post');
-      B.box(28, 0.03, 0.03, 0xdddddd, { y: 2.5, z: -20 });
-      for (let i = 0; i < 7; i++) B.box(2.2, 1.4, 0.04, [0xf2f2ee, 0xff9a4a, 0xbfd8ee][i % 3], { x: -12 + i * 4, y: 1.8, z: -20 });
-      B.sign(23, -6, Math.PI / 2, 'LAUNDRY', 'Orange is the new orange.', { color: 0x2b6b8a });
-      B.lamp(24, -12, 5); B.prop('barrel', 23, 13); B.prop('bin', -23, -13);
-    } });
-  add({ id: 'workshop', name: 'Workshop', gx: 330, gz: 120, w: 40, d: 30, kind: 'bld', opens: 'Mission 5', map: '#a8784a', tp: [-24, 0],
-    build(B) {
-      B.shell({ x0: -20, x1: 20, z0: -15, z1: 15, H: 7, wall: 0x8a5a48, roof: 0x3a3f48, win: { rows: [2.6], every: 4, col: WARM, lit: 0.6 },
-        doors: [{ side: 'w', at: 0, w: 2.4, locked: OPENS('Mission 5') }, { side: 's', at: 8, w: 6, h: 4.5, kind: 'gate', locked: 'Loading door — ' + OPENS('Mission 5') }] });
-      for (let i = 0; i < 5; i++) B.box(8.2, 0.3, 4, 0x4a5058, { x: -16 + i * 8, y: 8.1, z: 0, rz: 0.45 }).glow(0.1, 1.6, 26, [0.75, 0.82, 0.9], { x: -12.3 + i * 8, y: 8.1, z: 0 });
-      B.cyl(0.7, 0.7, 6, 8, 0x5a3e30, { x: 14, y: 10, z: -9 });
-      B.sign(-23, 6, -Math.PI / 2, 'WORKSHOP', 'Licence plates made with love.\nAnd a very big press.', { color: 0x8a5a2b });
-      for (let i = 0; i < 4; i++) B.prop('crate', -23.5, -12 + i * 1.3);
-      B.prop('barrel', 22.5, 12); B.lamp(-24, 12, 5);
-    } });
-  add({ id: 'bblock', name: 'B Block', gx: 170, gz: 245, w: 40, d: 50, kind: 'bld', opens: 'Mission 8', map: '#9a8a7a', tp: [24, 0],
-    build(B) {
-      B.shell({ x0: -20, x1: 20, z0: -25, z1: 25, H: 11, wall: 0x8d8478, roof: 0x3a3f48, win: { rows: [2.2, 5.6, 9], every: 4, col: COOL, bars: true, lit: 0.7 },
-        doors: [{ side: 'e', at: 0, w: 3, h: 3, kind: 'double', locked: OPENS('Mission 8') }] });
-      for (const z of [-12, 12]) B.box(3, 1.4, 3, 0x6d737d, { x: -8, y: 11.9, z });
-      B.sign(22.5, -4, Math.PI / 2, 'B BLOCK', 'Medium security.\nThree tiers of snoring.', { color: 0x8a3a2b });
-      B.lamp(24, 12, 5); B.lamp(24, -14, 5); B.prop('bin', 22.5, 6);
-    } });
-  add({ id: 'infirmary', name: 'Infirmary', gx: 330, gz: 250, w: 30, d: 25, kind: 'bld', opens: 'Mission 7', map: '#e0e0d8', tp: [-19, 0],
-    build(B) {
-      B.shell({ x0: -15, x1: 15, z0: -12.5, z1: 12.5, H: 5, wall: 0xe6e6e0, roof: 0x8b939e, win: { rows: [2.3], every: 3.5, col: COOL, lit: 0.9 },
-        doors: [{ side: 'w', at: 0, w: 2.6, h: 2.8, kind: 'double', locked: OPENS('Mission 7') }] });
-      B.glow(0.1, 2.0, 0.6, [0.3, 0.95, 0.45], { x: -15.1, y: 3.6, z: -5 }).glow(0.1, 0.6, 2.0, [0.3, 0.95, 0.45], { x: -15.1, y: 3.6, z: -5 });
-      B.solid(1.6, 1.4, 3, 0xf2f2ee, { x: -19, y: 0.7, z: 7 }, 'cart'); B.box(1.65, 0.3, 3.05, 0x2f9a4a, { x: -19, y: 1.1, z: 7 });
-      B.sign(-17.5, -3, -Math.PI / 2, 'INFIRMARY', 'Nurse Okafor will see you now.\n(Not now. Later. Mission 7.)', { color: 0x2f9a4a });
-      bench(B, -18, -8, true); B.lamp(-19, 10.5, 5); B.prop('bin', -17.5, 3.5);
-    } });
-  add({ id: 'barracks', name: 'Guard Barracks', gx: 250, gz: 320, w: 40, d: 30, kind: 'bld', opens: 'Mission 9', map: '#6a7a5a', tp: [0, 19],
-    build(B) {
-      B.shell({ x0: -20, x1: 20, z0: -15, z1: 15, H: 6, wall: 0x6a7360, roof: 0x3a3f48, win: { rows: [2.3], every: 4, col: COOL, bars: true, lit: 0.8 },
-        doors: [{ side: 's', at: 0, w: 2.6, h: 2.8, kind: 'double', locked: 'Keycard only — ' + OPENS('Mission 9') }] });
-      B.cyl(0.12, 0.08, 14, 5, 0x8b939e, { x: 14, y: 13, z: -8 }); B.glow(0.35, 0.35, 0.35, [1, 0.2, 0.15], { x: 14, y: 20.1, z: -8 });
-      B.solid(2.4, 1.6, 4.2, 0x4a5a3a, { x: -14, y: 0.8, z: 19 }, 'jeep'); B.box(2.2, 0.9, 1.8, 0x3a4a2a, { x: -14, y: 2.05, z: 19.6 });
-      B.sign(6, 16, 0, 'GUARD BARRACKS', 'Staff only.\nKnock first. Then run.', { color: 0x3a4a2a });
-      B.lamp(10, 19, 5); B.lamp(-6, -19, 5); B.prop('crate', 17, 18); B.prop('barrel', -18, 16.5);
-    } });
-  add({ id: 'cblock', name: 'C Block "The Pit"', gx: 152, gz: 330, w: 36, d: 40, kind: 'bld', opens: 'Mission 9', map: '#5a5a62', tp: [22, -4],
-    build(B) {
-      B.shell({ x0: -18, x1: 18, z0: -20, z1: 20, H: 9, wall: 0x4f5157, roof: 0x2a2d33, win: { rows: [3, 6.5], every: 3, w: 0.3, h: 1.4, col: [0.85, 0.5, 0.3], lit: 0.5 },
-        doors: [{ side: 'e', at: 4, w: 2.4, h: 2.8, kind: 'gate', locked: OPENS('Mission 9') }] });
-      for (let u = -18; u <= 18; u += 0.8) { B.box(0.06, 0.5, 0.06, 0x8d939c, { x: u, y: 9.8, z: -20 }).box(0.06, 0.5, 0.06, 0x8d939c, { x: u, y: 9.8, z: 20 }); }
-      B.sign(20, -3, Math.PI / 2, 'C BLOCK — "THE PIT"', 'Maximum security.\nMinimum sunshine.', { color: 0x2a2d33 });
-      B.lamp(22, 10, 5); B.prop('barrel', 21, 16);
-    } });
-  add({ id: 'chapel', name: 'Chapel', gx: 340, gz: 320, w: 30, d: 30, kind: 'bld', opens: 'Mission 8', map: '#c8b890', tp: [0, 19.5],
-    build(B) {
-      B.shell({ x0: -8, x1: 8, z0: -13, z1: 10, H: 7, wall: 0xc9c2b0, roof: 0x7a3b30, roofType: 'gable', rise: 4,
+      B.shell({ x0: -8, x1: 8, z0: -13, z1: 10, H: 7, wall: 0xb9b2a0, roof: 0x6a3328, roofType: 'gable', rise: 4,
         win: { rows: [3.2], every: 3.5, w: 0.9, h: 2.2, col: [0.6, 0.4, 0.9], lit: 1 }, doors: [] });
-      B.solid(5, 17, 5, 0xc9c2b0, { x: 0, y: 8.5, z: 12.5 }, 'wall'); B.cyl(3.4, 0, 7, 4, 0x7a3b30, { x: 0, y: 20.5, z: 12.5, ry: Math.PI / 4 });
+      B.solid(5, 17, 5, 0xb9b2a0, { x: 0, y: 8.5, z: 12.5 }, 'wall'); B.cyl(3.4, 0, 7, 4, 0x6a3328, { x: 0, y: 20.5, z: 12.5, ry: Math.PI / 4 });
       B.cyl(0.6, 0.8, 0.9, 8, 0xc9a24a, { x: 0, y: 14.5, z: 12.5 }); B.glow(1.2, 1.6, 0.08, [1, 0.8, 0.4], { x: 0, y: 12, z: 15.05 });
       B.door({ x: 0, z: 15.1, axis: 'x', w: 2.2, h: 3, kind: 'double', locked: OPENS('Mission 8'), label: 'Chapel' });
       B.box(2.8, 0.3, 0.4, 0x2f3238, { y: 3.15, z: 15.1 });
-      for (const x of [-11, 11]) { B.solid(1, 1, 10, 0x2f6b3a, { x, y: 0.5, z: 0 }, 'hedge'); bench(B, x, 8, true); }
-      B.sign(4, 18, 0, 'CHAPEL', 'Choir practice: Sundays.\nOrgan: haunted (allegedly).', { color: 0x5a3a7a });
-      B.lamp(-6, 17, 5); B.prop('bin', 9, 17);
+      B.sign(4, 17, 0, 'CHAPEL', 'Choir practice: Sundays.\nOrgan: haunted (allegedly).', { color: 0x5a3a7a });
+      B.prop('bin', -5.5, 16.5);
     } });
-  add({ id: 'water', name: 'Water Tower', gx: 200, gz: 280, w: 14, d: 14, kind: 'landmark', map: '#8b939e', tp: [0, 8],
+  add({ id: 'water', name: 'Water Tower', gx: 285, gz: 263, w: 14, d: 14, kind: 'landmark', map: '#8b939e', tp: [0, -8.5],
     build(B) {
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.solid(0.5, 19, 0.5, 0x5d646e, { x: sx * 4, y: 9.5, z: sz * 4 }, 'leg');
       for (const y of [6, 12]) { B.box(8.4, 0.2, 0.2, 0x5d646e, { y, z: -4 }).box(8.4, 0.2, 0.2, 0x5d646e, { y, z: 4 }).box(0.2, 0.2, 8.4, 0x5d646e, { y, x: -4 }).box(0.2, 0.2, 8.4, 0x5d646e, { y, x: 4 }); }
       B.cyl(5.5, 5.5, 6.5, 14, 0x8b939e, { y: 22.2 }, 0.02).cyl(5.6, 5.6, 1.2, 14, 0xff7a1a, { y: 22.6 }).cyl(6.2, 0, 2.6, 14, 0x5d646e, { y: 26.7 });
       B.cyl(6.4, 6.4, 0.15, 14, 0x4a4f57, { y: 19 });
-      for (let y = 0.5; y < 19; y += 0.6) B.box(0.6, 0.05, 0.05, 0x8b939e, { x: 0, y, z: 4.3 });
-      B.sign(3.5, 6.5, 0, 'WATER TOWER', 'Do not climb.\n(Seriously. Not until a later update.)');
+      for (let y = 0.5; y < 19; y += 0.6) B.box(0.6, 0.05, 0.05, 0x8b939e, { x: 0, y, z: -4.3 });
+      B.sign(-3.5, -6.5, Math.PI, 'WATER TOWER', 'Do not climb.\n(Seriously. Not until a later update.)');
+    } });
+  add({ id: 'cblock', name: 'C Block "The Pit"', gx: 316, gz: 287, w: 38, d: 62, kind: 'bld', opens: 'Mission 9', map: '#4a4a52', tp: [-22, 0],
+    build(B) {
+      // its own razor-wire compound inside the walls: maximum security
+      fenceRun(B, 'z', -34.5, 31, -19, 5.5, [{ c: 0, w: 4 }]); fenceRun(B, 'x', -19, 21, 31, 5.5);
+      B.door({ x: -19, z: 0, axis: 'z', w: 4, h: 4, kind: 'gate', locked: 'C Block compound — ' + OPENS('Mission 9'), label: 'C Block gate' });
+      for (let u = -34; u <= 31; u += 0.9) B.box(0.05, 0.6, 0.05, 0xb8bec8, { x: -19, y: 5.9, z: u });
+      B.shell({ x0: -12, x1: 12, z0: -16, z1: 16, H: 11, wall: 0x45474d, roof: 0x22252b, win: { rows: [3.4, 7.4], every: 3, w: 0.3, h: 1.4, col: [0.85, 0.5, 0.3], lit: 0.5 },
+        doors: [{ side: 'w', at: 4, w: 2.4, h: 2.8, kind: 'gate', locked: OPENS('Mission 9') }] });
+      for (let u = -12; u <= 12; u += 0.8) B.box(0.06, 0.5, 0.06, 0x8d939c, { x: u, y: 11.8, z: -16 }).box(0.06, 0.5, 0.06, 0x8d939c, { x: u, y: 11.8, z: 16 });
+      guardTower(B, 14, 26, 12);
+      B.sign(-21.5, 5, -Math.PI / 2, 'C BLOCK — "THE PIT"', 'Maximum security.\nMinimum sunshine.', { color: 0x2a2d33 });
+      B.prop('barrel', -21, -8);
     } });
 
   /* ---------------- OUTSIDE THE WALLS ---------------- */
-  add({ id: 'docks', name: 'Supply Docks', gx: 330, gz: 40, w: 60, d: 40, kind: 'outdoor', opens: 'Mission 12', map: '#6a8aa0', tp: [-8, 10],
+  add({ id: 'docks', name: 'Supply Docks', gx: 250, gz: 46, w: 60, d: 40, kind: 'outdoor', opens: 'Mission 12', map: '#6a8aa0', tp: [-8, 10],
     build(B) {
       for (const p of [[-12, -4, 17, 38], [10, 14, 17, 34]]) {
         B.floor(p[0], p[1], p[2], p[3], 0);
@@ -1504,7 +1562,7 @@ function zoneDefs() {
       B.sign(-14, -17, Math.PI, 'SUPPLY DOCKS', 'Boat day: Tuesday.\nStowaways: never. (Yet.)', { color: 0x2b4f8a });
       B.lamp(-14, 16, 6); B.lamp(16, 14, 6); B.lamp(0, -16, 6);
     } });
-  add({ id: 'warden', name: 'Warden Tower', gx: 230, gz: 400, w: 30, d: 30, y: 4, kind: 'bld', opens: 'Mission 11', map: '#5a4a6a', tp: [-4, 19],
+  add({ id: 'warden', name: 'Warden Tower', gx: 200, gz: 384, w: 30, d: 30, y: 4, kind: 'bld', opens: 'Mission 11', map: '#5a4a6a', tp: [-4, 19],
     build(B) {
       B.shell({ x0: -15, x1: 15, z0: -15, z1: 15, H: 5, wall: 0x6a6470, roof: 0x2a2d33, win: { rows: [2.4], every: 4, col: WARM, lit: 0.8 },
         doors: [{ side: 's', at: 0, w: 3, h: 3, kind: 'double', locked: OPENS('Mission 11') }] });
@@ -1515,7 +1573,7 @@ function zoneDefs() {
       B.sign(6, 17, 0, 'WARDEN TOWER', 'Warden H. Voss.\nAppointments: never.', { color: 0x4a2a5a });
       B.lamp(-8, 18, 5); B.prop('barrel', 12, 18);
     } });
-  add({ id: 'lighthouse', name: 'Lighthouse', gx: 380, gz: 440, w: 15, d: 15, y: 9, kind: 'bld', opens: 'Mission 12', map: '#e05a4a', tp: [0, 7],
+  add({ id: 'lighthouse', name: 'Lighthouse', gx: 250, gz: 464, w: 15, d: 15, y: 9, kind: 'bld', opens: 'Mission 12', map: '#e05a4a', tp: [0, 7],
     build(B) {
       const bands = 8;
       for (let i = 0; i < bands; i++) { const r0 = lerp(3.6, 2.8, i / bands), r1 = lerp(3.6, 2.8, (i + 1) / bands); B.cyl(r0, r1, 22 / bands, 12, i % 2 ? 0xf2f2ee : 0xd8362b, { y: (i + 0.5) * 22 / bands }); }
@@ -1527,7 +1585,7 @@ function zoneDefs() {
       B.sign(-4, 6, 0, 'GREYSTONE LIGHT', 'Est. 1891. Still blinking.\nThe zipline anchor is coming (Mission 12).', { color: 0xd8362b });
       B.prop('barrel', -5, 4); B.prop('crate', 5.5, 6);
     } });
-  add({ id: 'quarry', name: 'Old Quarry', gx: 70, gz: 400, w: 60, d: 50, y: -3.2, kind: 'outdoor', opens: 'Sandbox', map: '#8a7a6a', tp: [4, 10],
+  add({ id: 'quarry', name: 'Old Quarry', gx: 318, gz: 392, w: 60, d: 50, y: -3.2, kind: 'outdoor', opens: 'Sandbox', map: '#8a7a6a', tp: [4, 10],
     build(B) {
       for (let x = -20; x <= 16; x += 0.9) B.box(0.25, 0.12, 1.6, 0x5a3e28, { x, y: 0.06, z: 4 });
       for (const z of [3.4, 4.6]) B.box(36, 0.12, 0.1, 0x7a4a2a, { x: -2, y: 0.16, z });
@@ -1543,17 +1601,16 @@ function zoneDefs() {
       B.box(32.4, 0.4, 0.4, 0x5a3e28, { y: 8, z: -10 });
       B.prop('crate', -18, 12); B.prop('barrel', 10, -14); B.prop('crate', 20, 0);
     } });
-  add({ id: 'wreck', name: 'Shipwreck', gx: 30, gz: 192, w: 30, d: 30, ground: true, kind: 'outdoor', opens: 'Sandbox', map: '#7a5a3a', tp: [10, 0],
+  add({ id: 'wreck', name: 'Shipwreck', gx: 134, gz: 215, w: 26, d: 30, y: SEA + 1, kind: 'outdoor', opens: 'Sandbox', map: '#7a5a3a', tp: [9, 0],
     build(B) {
-      const by = 0;
-      for (let i = 0; i < 8; i++) B.box(6 - Math.abs(i - 3.5) * 0.6, 3.2, 2.6, 0x5a3e28, { x: -1, y: by + 1.2, z: -9 + i * 2.6, rz: 0.32 }, 0.06);
-      B.box(5, 0.3, 18, 0x6b4a32, { x: -0.5, y: by + 2.6, z: 0, rz: 0.32 });
-      B.col(-4, 2.5, -11, 11, by + 3.5);
-      B.cyl(0.3, 0.25, 12, 6, 0x4a3a2a, { x: 6, y: by + 0.4, z: 2, rx: Math.PI / 2, ry: 0.6 });
-      B.sign(7, -6, Math.PI / 2, 'S.S. HALDEN', 'Ran aground 1952.\nLunch still on board. Do not eat it.', { color: 0x5a3e28 });
-      B.prop('crate', 8, 5); B.prop('barrel', 9, -3); B.prop('crate', 5, 9);
+      for (let i = 0; i < 8; i++) B.box(6 - Math.abs(i - 3.5) * 0.6, 3.2, 2.6, 0x5a3e28, { x: -4, y: 1.2, z: -9 + i * 2.6, rz: 0.32 }, 0.06);
+      B.box(5, 0.3, 18, 0x6b4a32, { x: -3.5, y: 2.6, z: 0, rz: 0.32 });
+      B.col(-7, -0.5, -11, 11, 3.5);
+      B.cyl(0.3, 0.25, 12, 6, 0x4a3a2a, { x: 3, y: 0.4, z: 2, rx: Math.PI / 2, ry: 0.6 });
+      B.sign(4, -6, Math.PI / 2, 'S.S. HALDEN', 'Ran aground 1952.\nLunch still on board. Do not eat it.', { color: 0x5a3e28 });
+      B.prop('crate', 5, 5); B.prop('barrel', 6, -3); B.prop('crate', 3, 9);
     } });
-  add({ id: 'caves', name: 'Sea Caves', gx: 466, gz: 396, w: 26, d: 26, y: SEA + 0.7, kind: 'outdoor', opens: 'Sandbox', map: '#4a5a6a', tp: [-6, 4],
+  add({ id: 'caves', name: 'Sea Caves', gx: 366, gz: 432, w: 26, d: 26, y: SEA + 0.7, kind: 'outdoor', opens: 'Sandbox', map: '#4a5a6a', tp: [-6, 4],
     build(B) {
       for (const p of [[8, -8, 5, 7, 5], [-2, -12, 6, 9, 4], [11, 4, 4, 10, 6], [4, -14, 3, 6, 3]]) B.solid(p[2], p[3], p[4], 0x4a4c50, { x: p[0], y: p[3] / 2, z: p[1] }, 'rock', 0.08);
       B.box(3, 3.4, 0.3, 0x050608, { x: -2, y: 1.7, z: -9.3 }).box(0.3, 3.4, 3, 0x050608, { x: 8.8, y: 1.7, z: 4 });
@@ -1562,7 +1619,7 @@ function zoneDefs() {
       B.sign(-8, -2, Math.PI / 2, 'SEA CAVES', 'The tide is in.\nCome back in Sandbox mode.', { color: 0x2b4f6a });
       B.prop('crate', -4, 2); B.prop('barrel', 2, 6);
     } });
-  add({ id: 'cove', name: 'Cove Beach', gx: 58, gz: 44, w: 40, d: 40, y: SEA + 0.9, kind: 'outdoor', opens: 'Sandbox', map: '#d8c890', tp: [6, -8],
+  add({ id: 'cove', name: 'Cove Beach', gx: 152, gz: 50, w: 36, d: 36, y: SEA + 0.9, kind: 'outdoor', opens: 'Sandbox', map: '#d8c890', tp: [6, -8],
     build(B) {
       for (const p of [[-6, 2, 0.4], [4, -6, 1.2], [-10, -8, 2.2]]) B.solid(4, 0.5, 0.5, 0x8a7a5a, { x: p[0], y: 0.25, z: p[1], ry: p[2] }, 'log');
       for (let a = 0; a < 8; a++) B.box(0.4, 0.3, 0.4, 0x5a5650, { x: Math.cos(a / 8 * TAU) * 1.1, y: 0.15, z: 4 + Math.sin(a / 8 * TAU) * 1.1 });
@@ -1570,33 +1627,30 @@ function zoneDefs() {
       B.sign(-2, -12, 0, 'NO SWIMMING', 'The sea is 4°C\nand full of opinions.', { color: 0xd8362b });
       B.prop('crate', 12, -4); B.prop('barrel', -12, 6);
     } });
-  add({ id: 'grove', name: 'Pine Grove', gx: 432, gz: 228, w: 70, d: 90, ground: true, kind: 'outdoor', opens: 'Sandbox', map: '#2f6b3a', tp: [0, 4],
+  add({ id: 'grove', name: 'Pine Grove', gx: 358, gz: 215, w: 26, d: 110, ground: true, kind: 'outdoor', opens: 'Sandbox', map: '#2f6b3a', tp: [0, 4],
     build(B) {
-      const by = 0;
-      for (let a = 0; a < 8; a++) B.box(0.4, 0.3, 0.4, 0x5a5650, { x: Math.cos(a / 8 * TAU) * 1.1, y: by + 0.15, z: Math.sin(a / 8 * TAU) * 1.1 });
-      B.glow(0.6, 0.5, 0.6, [1, 0.5, 0.15], { y: by + 0.3 });
-      for (const a of [0.4, 2.3, 4.2]) B.solid(2.6, 0.5, 0.5, 0x6b4a32, { x: Math.cos(a) * 3.4, y: by + 0.25, z: Math.sin(a) * 3.4, ry: -a + Math.PI / 2 }, 'log');
+      for (let a = 0; a < 8; a++) B.box(0.4, 0.3, 0.4, 0x5a5650, { x: Math.cos(a / 8 * TAU) * 1.1, y: 0.15, z: Math.sin(a / 8 * TAU) * 1.1 });
+      B.glow(0.6, 0.5, 0.6, [1, 0.5, 0.15], { y: 0.3 });
+      for (const a of [0.4, 2.3, 4.2]) B.solid(2.6, 0.5, 0.5, 0x6b4a32, { x: Math.cos(a) * 3.4, y: 0.25, z: Math.sin(a) * 3.4, ry: -a + Math.PI / 2 }, 'log');
       B.sign(4.5, -5, 0, 'PINE GROVE', 'Mind the pine cones.\nThey bite. (They don\'t.)', { color: 0x2f6b3a });
       B.prop('crate', -5, 4); B.prop('barrel', 6, 5);
     } });
-  add({ id: 'lookout', name: 'North Cliffs', gx: 300, gz: 456, w: 20, d: 14, ground: true, kind: 'outdoor', opens: 'Sandbox', map: '#6a7a8a', tp: [0, 4],
+  add({ id: 'lookout', name: 'North Cliffs', gx: 174, gz: 450, w: 20, d: 14, ground: true, kind: 'outdoor', opens: 'Sandbox', map: '#6a7a8a', tp: [0, 4],
     build(B) {
-      const by = 0;
-      bench(B, 0, 0, false); B.box(0.1, 1.2, 0.1, 0x2a2d33, { x: 3, y: by + 0.6, z: -1 }).cyl(0.12, 0.18, 0.9, 8, 0xc9a24a, { x: 3, y: by + 1.35, z: -1.2, rx: 1.2 });
-      B.col(2.8, 3.2, -1.2, -0.8, by + 1.5);
-      B.sign(-3, 1, 0, 'PORT HALDEN', '1 hour by ferry.\n15 years by sentence.');
+      bench(B, 0, 0, false); B.box(0.1, 1.2, 0.1, 0x2a2d33, { x: 3, y: 0.6, z: -1 }).cyl(0.12, 0.18, 0.9, 8, 0xc9a24a, { x: 3, y: 1.35, z: -1.2, rx: 1.2 });
+      B.col(2.8, 3.2, -1.2, -0.8, 1.5);
+      B.sign(-3, 1, 0, 'PORT HALDEN', 'Way down south, past the prison.\n1 hour by ferry. 15 years by sentence.');
       B.prop('crate', 6, 3);
     } });
-  // lookout bench sits on the terrain
-  // prison walls (four sides; towers at the corners)
+  // the wall: taller, towers on every corner and along the long sides
   const wallDef = (id, x0, x1, z0, z1, gates) => add({ id, name: 'Prison wall', gx: (x0 + x1) / 2, gz: (z0 + z1) / 2, w: Math.max(2, x1 - x0), d: Math.max(2, z1 - z0), kind: 'wall', gates,
     build(B) { buildWallSide(B, x0, x1, z0, z1, gates); } });
-  wallDef('wallS', 130, 370, 60, 60, [{ c: 250, w: 10, h: 6, kind: 'gate', label: 'South Gate' }, { c: 330, w: 8, h: 5.5, kind: 'gate', label: 'Service Gate (docks)' }]);
-  wallDef('wallN', 130, 370, 370, 370, [{ c: 230, w: 6, h: 5, kind: 'gate', locked: 'Warden\'s Gate — keycard (Mission 11)', label: 'Warden\'s Gate' }]);
-  wallDef('wallW', 130, 130, 60, 370, []);
-  wallDef('wallE', 370, 370, 60, 370, []);
-  // prison grounds (walkway lamps, benches, bins, signposts), four quarters
-  for (const q of [[130, 250, 60, 215, 'gSW'], [250, 370, 60, 215, 'gSE'], [130, 250, 215, 370, 'gNW'], [250, 370, 215, 370, 'gNE']]) {
+  wallDef('wallS', WALL.x0, WALL.x1, WALL.z0, WALL.z0, [{ c: 250, w: 8, h: 7, kind: 'gate', label: 'Sally Port' }]);
+  wallDef('wallN', WALL.x0, WALL.x1, WALL.z1, WALL.z1, [{ c: 290, w: 5, h: 5, kind: 'gate', locked: 'Warden\'s Gate — keycard (Mission 11)', label: 'Warden\'s Gate' }]);
+  wallDef('wallW', WALL.x0, WALL.x0, WALL.z0, WALL.z1, []);
+  wallDef('wallE', WALL.x1, WALL.x1, WALL.z0, WALL.z1, []);
+  const mx = 250, mz = 216;
+  for (const q of [[WALL.x0, mx, WALL.z0, mz, 'gSW'], [mx, WALL.x1, WALL.z0, mz, 'gSE'], [WALL.x0, mx, mz, WALL.z1, 'gNW'], [mx, WALL.x1, mz, WALL.z1, 'gNE']]) {
     add({ id: q[4], name: 'Prison grounds', gx: (q[0] + q[1]) / 2, gz: (q[2] + q[3]) / 2, w: q[1] - q[0], d: q[3] - q[2], kind: 'grounds', q,
       build(B) { buildGrounds(B, q); } });
   }
@@ -1604,11 +1658,11 @@ function zoneDefs() {
 }
 
 function buildWallSide(B, x0, x1, z0, z1, gates) {
-  const H = 7, T = 1.6, horiz = z0 === z1, A0 = horiz ? x0 : z0, A1 = horiz ? x1 : z1, fixed = horiz ? z0 : x0;
+  const H = WALL.H, T = WALL.T, horiz = z0 === z1, A0 = horiz ? x0 : z0, A1 = horiz ? x1 : z1, fixed = horiz ? z0 : x0;
   // local frame: zone centre is the wall midpoint; convert GDD → local
   const L = (gx, gz) => [gx - B.z.gx, -(gz - B.z.gz)];
   const gaps = gates.map((g) => ({ c: g.c, w: g.w, h: g.h }));
-  const out = horiz ? (fixed < 200 ? 1 : -1) : (fixed < 200 ? -1 : 1); // outward direction (local z for horiz, local x for vert)
+  const out = horiz ? (fixed < (WALL.z0 + WALL.z1) / 2 ? 1 : -1) : (fixed < (WALL.x0 + WALL.x1) / 2 ? -1 : 1); // outward direction (local z for horiz, local x for vert)
   const seg = (a, b, y0, y1, jit) => {
     if (b - a < 0.05) return;
     const m = (a + b) / 2, len = b - a, h = y1 - y0;
@@ -1643,16 +1697,13 @@ function buildWallSide(B, x0, x1, z0, z1, gates) {
     const p = horiz ? L(g.c, fixed) : L(fixed, g.c);
     B.door({ x: p[0], z: p[1], axis: horiz ? 'x' : 'z', w: g.w, h: g.h, kind: g.kind || 'gate', locked: g.locked || null, label: g.label });
     if (horiz) { B.box(g.w + 4, 2, T + 1.2, 0x4f5258, { x: p[0], y: H + 1, z: p[1] }); B.glow(g.w * 0.6, 0.7, 0.1, g.locked ? [1, 0.3, 0.2] : WARM, { x: p[0], y: H + 1, z: p[1] + out * (T / 2 + 0.66) }); }
-    if (!g.locked) { const sp = horiz ? L(g.c + g.w / 2 + 3, fixed) : L(fixed, g.c + g.w / 2 + 3); B.sign(sp[0], sp[1] + (horiz ? -out * 2.2 : 0), horiz ? (out > 0 ? Math.PI : 0) : Math.PI / 2, g.label.toUpperCase(), g.label === 'South Gate' ? 'Free roam: the gate is open.\nThe rest of the island is yours to explore.' : 'Docks this way. Mind the forklifts.', {}); }
+    if (!g.locked) { const sp = horiz ? L(g.c + g.w / 2 + 3, fixed) : L(fixed, g.c + g.w / 2 + 3); B.sign(sp[0], sp[1] + (horiz ? -out * 2.2 : 0), horiz ? (out > 0 ? Math.PI : 0) : Math.PI / 2, g.label.toUpperCase(), 'Free roam: the gate is open.\nThe docks road runs south; the rest of the island is yours.', {}); }
   }
-  // corner towers on the horizontal walls
-  if (horiz) for (const gx of [x0, x1]) {
-    const p = L(gx, fixed);
-    B.solid(5, 13, 5, 0x55585e, { x: p[0], y: 6.5, z: p[1] }, 'tower', 0.03);
-    B.box(6, 0.5, 6, 0x2f3238, { x: p[0], y: 13.25 }); B.box(5, 2.6, 5, 0x5d6066, { x: p[0], y: 14.8, z: p[1] });
-    B.glow(5.1, 0.9, 4, [0.95, 0.75, 0.42], { x: p[0], y: 14.9, z: p[1] }).glow(4, 0.9, 5.1, [0.95, 0.75, 0.42], { x: p[0], y: 14.9, z: p[1] });
-    B.box(6.4, 0.5, 6.4, 0x2b2d33, { x: p[0], y: 16.4, z: p[1] });
-  }
+  // gun towers: every corner (on the horizontal walls) and the middle of each long side
+  const towers = horiz ? [x0, x1] : [(z0 + z1) / 2];
+  for (const u of towers) { const p = horiz ? L(u, fixed) : L(fixed, u); guardTower(B, p[0], p[1], 15, 0x55585e); }
+  // gatehouse over the sally port: a squat block straddling the gate
+  for (const g of gates) if (!g.locked && horiz) { const p = L(g.c, fixed); B.box(g.w + 10, 4, T + 5, 0x55585e, { x: p[0], y: H + 2, z: p[1] }); B.box(g.w + 11, 0.5, T + 6, 0x2b2d33, { x: p[0], y: H + 4.25, z: p[1] }); for (const sx of [-1, 1]) B.glow(1.2, 0.7, 0.1, WARM, { x: p[0] + sx * (g.w / 2 + 2.5), y: H + 2.2, z: p[1] + out * (T / 2 + 2.56) }); }
 }
 
 function inZoneRect(gx, gz, pad) {
@@ -1681,25 +1732,16 @@ function buildGrounds(B, q) {
   }
   // signposts at the main crossings
   const posts = [
-    [212.5, 142.5, 'CROSSROADS', '↑ The Yard · Library\n← Mess Hall · Laundry  → A Block'],
-    [292.5, 142.5, 'EAST AVENUE', '↑ A Block · Infirmary\n↓ Workshop · Docks (Service Gate)'],
-    [212.5, 207.5, 'WEST AVENUE', '↑ B Block · Water Tower\n↓ Mess Hall · Laundry'],
-    [292.5, 207.5, 'YARD CORNER', '← The Yard  → A Block\n↑ Infirmary · Chapel'],
-    [212.5, 292.5, 'NORTH-WEST', '← C Block "The Pit"\n→ Guard Barracks'],
-    [292.5, 292.5, 'NORTH-EAST', '→ Chapel  ← Barracks\n↓ Infirmary'],
-    [212.5, 353.5, 'NORTH WALL', 'Warden\'s Gate is keycard only.\nWalk round the outside to see the tower.'],
-    [292.5, 353.5, 'NORTH WALL', 'Lighthouse: outside the walls, north-east.\nTake the South Gate.'],
-    [252.5, 78, 'SOUTH GATE ROAD', '↓ South Gate (open) · Cove Beach\n↑ Intake · Library · The Yard'],
-    [150, 75, 'QUIET CORNER', 'Nothing to see here.\n(Except this sign.)'],
-    [355, 75, 'BEHIND THE WORKSHOP', 'Smells like hot metal\nand broken dreams.'],
-    [145, 195, 'WEST LAWN', 'Keep off the grass.\nThere is barely any grass.'],
-    [355, 215, 'EAST LAWN', 'A Block → \nYard ← (watch for flying chairs)'],
-    [145, 360, 'C BLOCK FENCE', 'Do not feed the inmates of C Block.'],
-    [358, 360, 'CHAPEL GARDEN', 'Bloom where you are planted.\n(You are planted here for 15 years.)']
+    [258, 148, 'SERVICE LANE', '← Intake · Laundry   Barracks · Workshop →\n↑ Main Cellhouse (Broadway)'],
+    [170, 200, 'WEST ALLEY', 'Tight squeeze. Keep moving.\n↑ The Yard'],
+    [330, 200, 'EAST ALLEY', '↑ North courtyard · C Block\n↓ Service lane'],
+    [246, 262, 'NORTH COURTYARD', '← The Yard   Chapel · Water Tower →\n↓ Mess Hall door'],
+    [294, 312, 'WARDEN\'S GATE', 'Keycard only.\nThe Warden\'s tower is just past it, up the hill.'],
+    [170, 150, 'SOUTH-WEST CORNER', 'Nothing to see here.\n(Except this sign.)']
   ];
   for (const s of posts) if (inQ(s[0], s[1])) { const p = L(s[0], s[1]); B.sign(p[0], p[1], 0, s[2], s[3], { color: 0x2b5a3a }); }
   // benches and grass beds along the walls
-  for (let u = q[0] + 14; u < q[1] - 8; u += 34) for (const gz of [64.5, 365.5]) if (inQ(u, gz) && !inZoneRect(u, gz, 2)) { const p = L(u, gz); bench(B, p[0], p[1], false); }
+  for (let u = q[0] + 14; u < q[1] - 8; u += 34) for (const gz of [WALL.z1 - 3.5]) if (inQ(u, gz) && !inZoneRect(u, gz, 2) && inPrison(u, gz)) { const p = L(u, gz); bench(B, p[0], p[1], false); }
 }
 
 /* =====================================================================
@@ -2077,17 +2119,17 @@ const Landmarks = {
   build() {
     const b = new MB();
     const add = (gx, gz, fn) => { this.list.push({ gx, gz }); fn(b, gx, -gz); };
-    add(230, 400, (m, x, z) => { m.box(30, 9, 30, 0xffffff, { x, y: 4 + 4.5, z }); m.box(14, 22, 14, 0xffffff, { x, y: 9 + 16, z }); m.box(17, 5, 17, 0xffffff, { x, y: 4 + 29.5, z }); m.cyl(0.4, 0.1, 6, 4, 0xffffff, { x, y: 4 + 35.6, z }); });
-    add(380, 440, (m, x, z) => { m.cyl(3.8, 2.9, 23, 8, 0xffffff, { x, y: 9 + 11.5, z }); m.cyl(3, 0, 2.6, 8, 0xffffff, { x, y: 9 + 25.6, z }); });
-    add(250, 267, (m, x, z) => { m.cyl(0.25, 0.15, 20.5, 4, 0xffffff, { x, y: 10.2, z }); m.box(3.2, 1.9, 0.3, 0xffffff, { x: x + 1.7, y: 18.6, z }); });
-    add(200, 280, (m, x, z) => { for (const sx of [-1, 1]) for (const sz of [-1, 1]) m.box(0.8, 19, 0.8, 0xffffff, { x: x + sx * 4, y: 9.5, z: z + sz * 4 }); m.cyl(5.6, 5.6, 6.5, 10, 0xffffff, { x, y: 22.2, z }); m.cyl(6.2, 0, 2.6, 10, 0xffffff, { x, y: 26.7, z }); });
+    add(200, 384, (m, x, z) => { m.box(30, 9, 30, 0xffffff, { x, y: 4 + 4.5, z }); m.box(14, 22, 14, 0xffffff, { x, y: 9 + 16, z }); m.box(17, 5, 17, 0xffffff, { x, y: 4 + 29.5, z }); m.cyl(0.4, 0.1, 6, 4, 0xffffff, { x, y: 4 + 35.6, z }); });
+    add(250, 464, (m, x, z) => { m.cyl(3.8, 2.9, 23, 8, 0xffffff, { x, y: 9 + 11.5, z }); m.cyl(3, 0, 2.6, 8, 0xffffff, { x, y: 9 + 25.6, z }); });
+    add(207, 312, (m, x, z) => { m.cyl(0.25, 0.15, 20.5, 4, 0xffffff, { x, y: 10.2, z }); m.box(3.2, 1.9, 0.3, 0xffffff, { x: x + 1.7, y: 18.6, z }); });
+    add(285, 263, (m, x, z) => { for (const sx of [-1, 1]) for (const sz of [-1, 1]) m.box(0.8, 19, 0.8, 0xffffff, { x: x + sx * 4, y: 9.5, z: z + sz * 4 }); m.cyl(5.6, 5.6, 6.5, 10, 0xffffff, { x, y: 22.2, z }); m.cyl(6.2, 0, 2.6, 10, 0xffffff, { x, y: 26.7, z }); });
     this.mat = new THREE.MeshBasicMaterial({ color: 0x303844, fog: false }); materials.push(this.mat);
     this.mesh = new THREE.Mesh(b.build(), this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = -5; scene.add(this.mesh);
     // lighthouse beam (night)
     const bm = new MB(); bm.cyl(0.6, 7, 60, 10, 0xffffff, { x: 30, rz: Math.PI / 2 }); bm.cyl(0.6, 7, 60, 10, 0xffffff, { x: -30, rz: -Math.PI / 2 });
     const bmat = new THREE.MeshBasicMaterial({ color: 0xfff2c0, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide });
     materials.push(bmat);
-    this.beam = new THREE.Mesh(bm.build(), bmat); this.beam.position.set(380, 9 + 23.4, -440); this.beam.frustumCulled = false; scene.add(this.beam);
+    this.beam = new THREE.Mesh(bm.build(), bmat); this.beam.position.set(250, 9 + 23.4, -464); this.beam.frustumCulled = false; scene.add(this.beam);
   },
   update(fogc, day) {
     if (!this.mesh) return;
@@ -2174,11 +2216,15 @@ function zoneVisibility() {
   }
 }
 function currentZone(x, z) {
-  let best = null, bs = 1e9;
+  let best = null, bs = 1e9, inside = null, ia = 1e9;
   for (const q of world.zones) {
     if (q.kind === 'wall' || q.kind === 'grounds') continue;
-    const d = zoneDist(q, x, z), s = d + q.w * q.d * 1e-5; if (d < 4 && s < bs) { bs = s; best = q; }
+    const d = zoneDist(q, x, z), a = q.w * q.d;
+    if (d <= 0) { if (a < ia) { ia = a; inside = q; } continue; }
+    const s = d + a * 1e-5; if (d < 4 && s < bs) { bs = s; best = q; }
   }
+  if (inside) return inside;
+  if (best && best.parent) best = world.zoneById[best.parent] || best;
   if (best) return best;
   const gx = x, gz = -z;
   return inPrison(gx, gz) ? { id: 'grounds', name: 'Prison Grounds' } : { id: 'coast', name: 'Outer Coast' };
@@ -2209,13 +2255,13 @@ const Minimap = {
     g.fillStyle = '#2f5a36'; for (const t of Flora.trees) g.fillRect(t[0] - 1.5, ISL + t[1] - 1.5, 3, 3);
     for (const z of world.zones) {
       if (z.kind === 'wall' || z.kind === 'grounds') continue;
-      if (z.kind === 'outdoor' && z.id !== 'yard') continue;
+      if (z.kind === 'outdoor' && z.id !== 'yard' && z.id !== 'sally') continue;
       g.fillStyle = z.map || '#666'; g.strokeStyle = '#15181f'; g.lineWidth = 1.5;
       const x = z.gx - z.w / 2, y = ISL - z.gz - z.d / 2;
       if (z.id === 'yard') { g.globalAlpha = 0.55; g.fillRect(x, y, z.w, z.d); g.globalAlpha = 1; g.strokeRect(x, y, z.w, z.d); }
       else { g.fillRect(x, y, z.w, z.d); g.strokeRect(x, y, z.w, z.d); }
     }
-    g.strokeStyle = '#3a3d44'; g.lineWidth = 3; g.strokeRect(130, ISL - 370, 240, 310);
+    g.strokeStyle = '#3a3d44'; g.lineWidth = 3; g.strokeRect(WALL.x0, ISL - WALL.z1, WALL.x1 - WALL.x0, WALL.z1 - WALL.z0);
     g.fillStyle = '#7bd88f'; for (const d of Doors.list) if (d.kind === 'gate' && !d.locked && d.zone.kind === 'wall') g.fillRect(d.x - d.w / 2, ISL + d.z - 2, d.w, 4);
     g.fillStyle = '#ff5a4a'; for (const d of Doors.list) if (d.kind === 'gate' && d.locked && d.zone.kind === 'wall') g.fillRect(d.x - d.w / 2, ISL + d.z - 2, d.w, 4);
     this.base = c;
@@ -2248,10 +2294,10 @@ const Minimap = {
     g.fillStyle = '#1f3440'; g.fillRect(0, 0, S, S); g.imageSmoothingEnabled = true; g.drawImage(this.base, 0, 0, S, S);
     g.textAlign = 'center'; g.font = '800 ' + Math.max(10, Math.round(S / 46)) + 'px system-ui';
     for (const z of world.zones) {
-      if (z.kind === 'wall' || z.kind === 'grounds') continue;
-      const x = z.gx * k, y = (ISL - z.gz) * k, locked = Doors.list.some((d) => d.zone === z && d.locked) && !z.interior;
+      if (z.kind === 'wall' || z.kind === 'grounds' || z.noLabel) continue;
+      const x = z.gx * k, y = (ISL - z.gz) * k, locked = z.lockedRoom || Doors.list.some((d) => d.zone === z && d.locked) && !z.interior;
       const label = z.name + (locked ? ' 🔒' : '');
-      g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.8)'; g.strokeText(label, x, y + 4); g.fillStyle = z.interior || z.id === 'yard' ? '#ffe14d' : '#fff'; g.fillText(label, x, y + 4);
+      g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.8)'; g.strokeText(label, x, y + 4); g.fillStyle = (z.interior || z.kind === 'room' && !z.lockedRoom || z.id === 'yard') ? '#ffe14d' : '#fff'; g.fillText(label, x, y + 4);
     }
     const p = G.player; g.save(); g.translate(p.x * k, (ISL + p.z) * k); g.rotate(Math.PI - p.yaw);
     g.fillStyle = '#ffe14d'; g.strokeStyle = '#111'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, -11); g.lineTo(8, 8); g.lineTo(0, 4); g.lineTo(-8, 8); g.closePath(); g.fill(); g.stroke(); g.restore();
@@ -3936,7 +3982,7 @@ function updateHUD(dt) {
   setText('clock', clockText() + ' ' + WEATHER[Env.weather].icon + ' ' + (G.indoors ? 'Indoors' : WEATHER[Env.weather].name));
   HUD.zoneT = (HUD.zoneT || 0) - dt;
   const zn = currentZone(p.x, p.z);
-  if (zn.id !== HUD.zoneId) { HUD.zoneId = zn.id; if (G.playTime > 0.5 && zn.id !== 'grounds') { const locked = Doors.list.some((d) => d.zone === zn && d.locked) && !zn.interior; setText('zonecard', zn.name + '<small>' + (locked ? 'Inside: ' + OPENS(zn.opens || 'a later mission').toLowerCase() : zn.interior ? 'Come on in' : zn.id === 'coast' ? 'Free roam' : '') + '</small>'); $('zonecard').style.opacity = 1; HUD.zoneT = 2.4; Bus.emit('zoneEntered', { id: zn.id }); } }
+  if (zn.id !== HUD.zoneId) { HUD.zoneId = zn.id; if (G.playTime > 0.5 && zn.id !== 'grounds') { const locked = zn.lockedRoom || Doors.list.some((d) => d.zone === zn && d.locked) && !zn.interior && zn.kind !== 'room'; setText('zonecard', zn.name + '<small>' + (locked ? (zn.kind === 'room' ? 'Locked: ' : 'Inside: ') + OPENS(zn.opens || 'a later mission').toLowerCase() : zn.interior || zn.kind === 'room' ? 'Come on in' : zn.id === 'coast' ? 'Free roam' : '') + '</small>'); $('zonecard').style.opacity = 1; HUD.zoneT = 2.4; Bus.emit('zoneEntered', { id: zn.id }); } }
   if (HUD.zoneT <= 0) $('zonecard').style.opacity = 0;
   Minimap.draw(dt);
   // hint for the first 45 s
@@ -4334,7 +4380,7 @@ function boot() {
     ['Drawing up the prison…', layoutWorld],
     ['Planting the pines…', placeFlora],
     ['Painting the sky and the sea…', () => { buildSky(); buildSea(); initRain(); Landmarks.build(); setWeather('clear', true); Env.hour = 12.5; }],
-    ['Pouring the yard…', () => { streamInit(); while (Stream.tasks.length && Stream.tasks[0].d < 70) streamRun(Stream.tasks.shift()); buildInteriorMesh(world.zoneById.ablock); }],
+    ['Pouring the yard…', () => { streamInit(); while (Stream.tasks.length && Stream.tasks[0].d < 70) streamRun(Stream.tasks.shift()); buildInteriorMesh(world.zoneById.cellhouse); }],
     ['Growing the island…', () => { buildFloraMeshes(); buildChair(); }],
     ['Waking up the inmates…', () => {
       const y = world.zoneById.yard;
@@ -4436,7 +4482,7 @@ window.LOCKUP = {
   },
   world: {
     ready: () => world.ready, finish: () => finishWorld(), progress: () => ({ done: Stream.done, total: Stream.total }),
-    zones: () => world.zones.map((z) => ({ id: z.id, name: z.name, kind: z.kind, tris: z.tris || 0, itris: z.itris || 0, x: z.cx, z: z.cz, w: z.w, d: z.d, y: z.y, tp: z.tp ? [z.cx + z.tp[0], z.cz + z.tp[1], z.y + (z.tpY || 0)] : null, interior: !!z.interior, built: !!z.built, ibuilt: !!z.ibuilt })),
+    zones: () => world.zones.map((z) => ({ id: z.id, name: z.name, kind: z.kind, tris: z.tris || 0, itris: z.itris || 0, x: z.cx, z: z.cz, w: z.w, d: z.d, y: z.y, tp: z.tp ? [z.cx + z.tp[0], z.cz + z.tp[1], z.y + (z.tpY || 0)] : null, interior: !!z.interior, built: !!z.built, ibuilt: !!(z.parent ? world.zoneById[z.parent].ibuilt : z.ibuilt), parent: z.parent || null })),
     ground: (x, z, feet) => groundAt(x, z, feet == null ? 100 : feet), terrain: (x, z) => terrainH(x, z),
     path(ax, az, ay, bx, bz, by) { const p = navPath(ax, az, ay, bx, bz, by); return p ? { n: p.length, len: p.reduce((s, w, i) => i ? s + Math.hypot(w[0] - p[i - 1][0], w[1] - p[i - 1][1]) : 0, 0) } : null; },
     navInfo: () => ({ ready: Nav.ready, layers: Nav.layers.map((L) => ({ w: L.w, d: L.d })), total: Nav.total, reach: Nav.reachCount || 0 }),
@@ -4444,12 +4490,12 @@ window.LOCKUP = {
     teleport: (id) => teleportTo(id), zoneAt: (x, z) => currentZone(x, z).id,
     doors: () => Doors.list.map((d) => ({ id: d.id, zone: d.zone.id, x: d.x, z: d.z, y: d.y, axis: d.axis, w: d.w, h: d.h, kind: d.kind, locked: d.locked, open: d.open, label: d.label })),
     setTime: (h) => { Env.hour = ((h % 24) + 24) % 24; }, setWeather: (w) => setWeather(w, true), freeze: (b) => { Env.frozen = !!b; },
-    env: () => ({ hour: Env.hour, weather: Env.weather, night: Env.night, rain: Rain.mesh ? Rain.mesh.count : 0, indoors: G.indoors, inside: G.insideZone ? G.insideZone.id : null, fogFar: scene.fog.far }),
+    env: () => ({ hour: Env.hour, weather: Env.weather, night: Env.night, rain: Rain.mesh ? Rain.mesh.count : 0, indoors: G.indoors, inside: G.insideZone ? (() => { const c = currentZone(G.player.x, G.player.z); return c.parent === G.insideZone.id ? c.id : G.insideZone.id; })() : null, fogFar: scene.fog.far }),
     tour: (ids) => { if (!world.ready) finishWorld(); G.debug.passiveAI = true; tourStart(ids); }, tourState: () => ({ on: Tour.on, i: Tour.i, n: Tour.list.length, visited: Tour.visited.slice(), failed: Tour.failed.slice(), log: Tour.log.slice(), target: (Tour.list[Tour.i] || {}).id }),
     props: () => ({ n: Props.list.length, broken: Props.list.filter((p) => p.broken).length }),
     counts: () => ({ zones: world.zones.length, built: world.zones.filter((z) => z.built).length, colliders: colliders.length, doors: Doors.list.length, props: Props.list.length, trees: Flora.trees ? Flora.trees.length : 0, treeCells: world.treeCells ? world.treeCells.length : 0 }),
     visibleRoofs: () => world.zones.filter((z) => z.roof && z.roof.visible).map((z) => z.id),
-    interiorVisible: (id) => !!(world.zoneById[id] && world.zoneById[id].igroup && world.zoneById[id].igroup.visible),
+    interiorVisible: (id) => { let z = world.zoneById[id]; if (z && z.parent) z = world.zoneById[z.parent]; return !!(z && z.igroup && z.igroup.visible); },
     player: () => { const p = G.player; return { x: p.x, z: p.z, gy: p.gy, y: p.y, zone: currentZone(p.x, p.z).id, state: p.state }; },
     yard: () => ({ x: world.zoneById.yard.cx, z: world.zoneById.yard.cz }),
     look(yaw, pitch) { G.cam.yaw = yaw; G.cam.pitch = pitch == null ? 0.34 : pitch; G.cam.manualT = 999; }

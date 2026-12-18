@@ -76,3 +76,35 @@
 - **Inmates only fight in the yard.** Elsewhere on the island it's quiet until Phase 3 adds guards and schedules.
 - **Real-device fps is still unverified** (Chromebook, iPad). Auto quality drops a tier if a device struggles.
 - **Safari edge swipe:** iPhone Safari's back-navigation edge swipe still can't be blocked by a web page (unchanged from Phase 1).
+
+## Map redesign (Phase 2 rework, on request)
+
+The user asked for a tighter, Alcatraz-style prison and a tall, rugged island instead of square grids.
+
+**Island:** a tall rugged rectangle (about 256 m wide × 456 m long, x 122–378, z 26–482). The coastline is jagged and noisy, with cliffs nearly all the way round and three small beaches (Cove Beach, the Shipwreck and the Sea Caves). The land rises into highlands at the north end (Warden Tower, Quarry, Lighthouse, North Cliffs). The Supply Docks sit at the south tip, and a single road climbs from them to the prison.
+
+**Prison:** one packed, walled block (176 × 212 m), with walls 9 m high. There are gun towers on every corner and in the middle of each long side.
+- **Sally Port:** the only way in. A fenced cage runs between two gates, with a gatehouse and a catwalk overhead.
+- **South service strip:** Laundry, Intake, Guard Barracks and Workshop sit shoulder to shoulder along a narrow service lane.
+- **Main Cellhouse:** one huge building (160 × 94 m, 10 m ceiling, skylights) holding indoor halls:
+  - **Broadway:** the central corridor, with a barred checkpoint gate and a gun-gallery catwalk.
+  - **Library:** open.
+  - **Infirmary:** locked until Mission 7.
+  - **B Block:** cells visible behind the bars; locked until Mission 8.
+  - **A Block:** open, with two tiers of cells.
+  - **Mess Hall & Kitchen:** open; its north door leads out to the courtyard.
+- **North courtyard (the only open-air space inside):** the Yard sits in the north-west corner, with the Chapel and the Water Tower beside it. **C Block "The Pit"** has its own razor-wire compound and its own gun tower. The Warden's Gate (locked) is in the north wall.
+- **Alleys:** narrow alleys (about 6 m) run between the cellhouse and the outer wall.
+
+**Small decisions:**
+- Rooms inside the cellhouse are sub-zones of one interior. Its roof lifts as soon as you step inside.
+- The mess door sits 3 m east of Broadway's centre line so it doesn't open straight onto a dining table.
+- The old South and Service gates are replaced by the single Sally Port.
+- Unused space inside the cellhouse is sealed off as staff areas (you can't reach it).
+
+**Tests:** 23/23 pass.
+- Longest A* walk: 699 m.
+- POI coverage: worst gap 21.2 m.
+- Draw calls: worst 137 (boot, High at night); island sweep worst 94.
+- Real-time tour: worst CPU frame 1.24 ms.
+- File size: 304 KB.

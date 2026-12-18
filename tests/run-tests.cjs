@@ -361,8 +361,8 @@ async function scenario(page) {
       for (const f of s.fighters) {
         for (const k of ['x', 'y', 'z', 'hp', 'stamina', 'yaw']) assert(Number.isFinite(f[k]), 'non-finite ' + k + ' on fighter ' + f.id + ' at chunk ' + i);
         assert(f.pose.every(Number.isFinite), 'non-finite pose on ' + f.id);
-        // inside the prison walls (GDD x 130–370, z 60–370 → world z −60…−370), on the ground or in the air
-        assert(f.x > 130 && f.x < 370 && f.z < -60 && f.z > -370 && f.y > -0.5 && f.y < 12 && Number.isFinite(f.gy), 'fighter ' + f.id + ' out of bounds ' + f.x + ',' + f.y + ',' + f.z);
+        // inside the prison walls (GDD x 162–338, z 110–322 → world z −110…−322), on the ground or in the air
+        assert(f.x > 162 && f.x < 338 && f.z < -110 && f.z > -322 && f.y > -0.5 && f.y < 12 && Number.isFinite(f.gy), 'fighter ' + f.id + ' out of bounds ' + f.x + ',' + f.y + ',' + f.z);
         assert(f.hp >= 0 && f.hp <= 100 && f.stamina >= -1 && f.stamina <= 100, 'bad stats ' + JSON.stringify([f.hp, f.stamina]));
       }
       assert(Number.isFinite(s.chair.x) && Math.abs(s.chair.x - s.yard.x) < 36 && Math.abs(s.chair.z - s.yard.z) < 31, 'chair out of the yard');
@@ -465,21 +465,21 @@ async function scenario(page) {
     await close(o);
   });
 
-  await test('island: interiors (A Block, mess hall, library) build, show inside, roofs lift', async (n) => {
+  await test('island: interiors (cellhouse: A Block, mess hall, library, Broadway) build, show inside, roofs lift', async (n) => {
     const o = await open({ three: 'real' });
     const p = o.page;
     await ev(p, () => { LOCKUP.world.finish(); LOCKUP.start(); LOCKUP.setManual(true); if (!LOCKUP.G.debug.passiveAI) LOCKUP.debug('passiveAI'); });
-    for (const id of ['ablock', 'mess', 'library']) {
+    for (const id of ['ablock', 'mess', 'library', 'broadway']) {
       const r = await ev(p, (id) => { LOCKUP.world.teleport(id); LOCKUP.step(2); LOCKUP.renderFrame(); LOCKUP.renderFrame(); return { env: LOCKUP.world.env(), iv: LOCKUP.world.interiorVisible(id), roofs: LOCKUP.world.visibleRoofs(), z: LOCKUP.world.zones().find((z) => z.id === id), d: LOCKUP.measureDraw() }; }, id);
       assert(r.env.indoors && r.env.inside === id, id + ': not indoors ' + JSON.stringify(r.env));
       assert(r.iv && r.z.ibuilt, id + ': interior not shown');
-      assert(!r.roofs.includes(id), id + ': roof still on');
+      assert(!r.roofs.includes(r.z.parent || id), id + ': roof still on');
       assert(r.d.calls < 150, id + ' draw calls ' + r.d.calls);
       n.push(id + ': interior ' + (r.z.itris || r.z.tris) + ' tris, ' + r.d.calls + ' draw calls');
       await p.screenshot({ path: path.join(OUT, 'interior-' + id + '.png') });
     }
     const y = await ev(p, () => { LOCKUP.world.teleport('yard'); LOCKUP.step(2); LOCKUP.renderFrame(); return { env: LOCKUP.world.env(), roofs: LOCKUP.world.visibleRoofs(), iv: LOCKUP.world.interiorVisible('mess') }; });
-    assert(!y.env.indoors && !y.iv && y.roofs.includes('mess'), 'back outside: ' + JSON.stringify(y));
+    assert(!y.env.indoors && !y.iv && y.roofs.includes('cellhouse'), 'back outside: ' + JSON.stringify(y));
     assert(o.errors.length === 0, o.errors.join('; '));
     await close(o);
   });
@@ -568,7 +568,7 @@ async function scenario(page) {
       for (const f of s.snap.fighters) {
         for (const k of ['x', 'y', 'z', 'gy', 'hp', 'stamina']) assert(Number.isFinite(f[k]), 'non-finite ' + k + ' on fighter ' + f.id + ' at chunk ' + i);
         assert(f.x > -20 && f.x < 520 && f.z < 20 && f.z > -520 && f.gy > -4.6, 'fighter ' + f.id + ' off the island ' + [f.x, f.gy, f.z]);
-        if (f.id > 0) assert(f.x > 130 && f.x < 370 && f.z < -60 && f.z > -370, 'inmate ' + f.id + ' left the prison ' + [f.x, f.z]);
+        if (f.id > 0) assert(f.x > 162 && f.x < 338 && f.z < -110 && f.z > -322, 'inmate ' + f.id + ' left the prison ' + [f.x, f.z]);
       }
       visits += Math.max(0, s.tour.visited.length - lastVisited); lastVisited = s.tour.visited.length;
       if (!s.tour.on) { tours++; lastVisited = 0; await ev(p, () => LOCKUP.world.tour()); }
