@@ -3,7 +3,7 @@
 Third-person prison brawler and escape game set on Greystone Island, for Chromebooks and iPads.
 One HTML file, three.js r128 from cdnjs, all art and audio generated in code.
 
-**Current build: Phase 5 — Items, crafting and money** (6 pockets + a frisk-proof sock + a stash under your bunk, 71 items, 30 recipes, searchable containers, lockpick and digging mini-games, guard disguise and kitchen whites, the commissary, gang shops and daily gang jobs, bribing Officer Pratt, kitchen/library work shifts, head counts and a bed dummy, the pipe chase and staff room, save/load with Continue), on top of Phase 4's full fighting and Phase 3's living prison on the 500 m × 500 m island.
+**Current build: Phase 6 — The opening hour** (the story: **New game** plays Missions 1–6 with in-engine cutscenes, objectives, a yellow marker, control hints, checkpoints and retries. Missions: The Ferry, Lights Out, Roll Call, Wrong Table, Spoon to Sap, The Old Man. The cast: Milo, Pops, Warden Voss, Sgt. Reyes, Officer Pratt, Mama Kettle, King Dez, the Accountant. Plus the ferry, the Intake hall, and the Laundry and Workshop interiors). **Sandbox** (the whole prison open, no story) unlocks after Mission 4. Built on Phase 5's items and money, Phase 4's fighting and Phase 3's living prison.
 
 ## Play
 Open `index.html` in Chrome, Edge or Safari (needs internet the first time for three.js from cdnjs).
@@ -25,6 +25,7 @@ Open `index.html` in Chrome, Edge or Safari (needs internet the first time for t
 | Pockets (pauses; use, wear, stash, craft) | I / Tab | 🎒 | D-pad down |
 | Quick-use pocket 1–6 | 1–6 | Tap the pocket bar → pockets | — |
 | Mini-games (lockpick, dig) | E / J / Space in the green · K stops | Use / 👊 | B / X |
+| Cutscenes: next line · skip | E / Space / click · ⏭ or pause menu | Tap the text box · ⏭ | B / A |
 | Pause (Save game) | Esc / P | II button | Start |
 | Debug panel | ` (backquote) | Triple-tap the FPS counter or the top-left corner | — |
 
@@ -36,6 +37,7 @@ Open `index.html` in Chrome, Edge or Safari (needs internet the first time for t
 - `docs/PHASE3_REPORT.md` — Phase 3 (the living prison) checklist, test report, decisions and known issues.
 - `docs/PHASE4_REPORT.md` — Phase 4 (full fighting) checklist, test report, bugs fixed, decisions and known issues.
 - `docs/PHASE5_REPORT.md` — Phase 5 (items, crafting and money) checklist, the heist walkthrough, test report, bugs fixed, decisions and known issues.
+- `docs/PHASE6_REPORT.md` — Phase 6 (the opening hour: missions 1–6) walkthrough, test report, bugs fixed, decisions and known issues.
 
 ## Tests
 ```

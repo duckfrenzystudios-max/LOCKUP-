@@ -1,4 +1,4 @@
-/* LOCKUP headless test harness (Phases 1–5).
+/* LOCKUP headless test harness (Phases 1–6).
    Boots the single-file game in headless Chromium with either a FAKE three.js (fast, logic-only)
    or the REAL three.js r128 (served locally in place of cdnjs) and checks:
    boot, every menu, every move, the AI fight, touch/iPad behaviour, the debug panel,
@@ -131,7 +131,7 @@ async function scenario(page) {
     const vis = (id) => p.isVisible('#scr-' + id);
     assert(await vis('title'), 'title hidden');
     // keyboard: down to Settings, Enter
-    await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown');
+    await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown');
     await p.keyboard.press('ArrowUp');
     await p.keyboard.press('Enter');
     assert(await vis('settings'), 'settings not opened by keyboard');
@@ -623,11 +623,11 @@ async function scenario(page) {
         const P = LOCKUP.prison, C = P.crowd(), per = P.period();
         const inm = C.filter((c) => c.kind === 'inmate' && !c.off), gs = C.filter((c) => c.kind === 'guard' && !c.off);
         const ok = inm.filter((c) => c.atGoal && Math.hypot(c.x - c.gx, c.z - c.gz) < 2.5);
-        const zones = {}; for (const c of inm) zones[c.zone] = (zones[c.zone] || 0) + 1;
+        const zones = {}; for (const c of inm) if (!c.actor) zones[c.zone] = (zones[c.zone] || 0) + 1; const crowdN = inm.filter((c) => !c.actor).length;
         const bad = C.filter((c) => !c.off && (!Number.isFinite(c.x) || !Number.isFinite(c.z) || !Number.isFinite(c.gy) || c.x < 0 || c.x > 520 || c.z > 0 || c.z < -520));
         const cells = P.cells(); const locked = cells.filter((c) => c.locked).length;
         const inCell = inm.filter((c) => c.inCell).length;
-        return { per: per.id, n: inm.length, ok: ok.length, zones, guards: gs.length, onDuty: gs.filter((g) => g.goal !== 'off' && !g.riot).length, bad: bad.length, locked, cells: cells.length, inCell, lod: P.lod(), mine: cells.find((c) => c.mine).locked };
+        return { per: per.id, n: inm.length, crowdN, ok: ok.length, zones, guards: gs.length, onDuty: gs.filter((g) => g.goal !== 'off' && !g.riot).length, bad: bad.length, locked, cells: cells.length, inCell, lod: P.lod(), mine: cells.find((c) => c.mine).locked };
       });
       const frac = r.ok / r.n; worst = Math.min(worst, frac);
       n.push(String(h).padEnd(4) + ' ' + r.per.padEnd(9) + ' ' + r.ok + '/' + r.n + ' in place; ' + JSON.stringify(r.zones) + '; guards on duty ' + r.onDuty + '; cells locked ' + r.locked + '; LOD ' + JSON.stringify(r.lod));
@@ -635,8 +635,8 @@ async function scenario(page) {
       assert(frac >= 0.9, id + ': only ' + r.ok + '/' + r.n + ' inmates where they should be');
       assert(r.bad === 0, r.bad + ' NPCs with bad positions');
       assert(r.lod.full <= 40, 'too many fully active NPCs ' + r.lod.full);
-      if (id === 'breakfast' || id === 'dinner') assert((r.zones.mess || 0) >= 0.9 * r.n, 'mess hall not full at ' + id);
-      if (id === 'yard') assert((r.zones.yard || 0) >= 0.9 * r.n, 'yard not full');
+      if (id === 'breakfast' || id === 'dinner') assert((r.zones.mess || 0) >= 0.9 * r.crowdN, 'mess hall not full at ' + id);
+      if (id === 'yard') assert((r.zones.yard || 0) >= 0.9 * r.crowdN, 'yard not full');
       if (id === 'lockin' || id === 'night') { assert(r.inCell >= 0.9 * r.n, 'only ' + r.inCell + ' in their cells'); assert(r.locked >= 36, 'only ' + r.locked + ' cells locked'); assert(!r.mine, 'your cell (D-7) locked'); }
       else assert(r.locked === 0, r.locked + ' cells locked in the day');
       assert(r.onDuty >= (id === 'lockin' || id === 'night' ? 6 : 9), 'guards on duty ' + r.onDuty);
@@ -861,7 +861,7 @@ async function scenario(page) {
     assert(prot.touchAction === 'none', 'touch-action ' + prot.touchAction); assert(/user-scalable=no/.test(prot.vp), 'viewport scalable');
     n.push('touchmove/gesture prevented, touch-action:none, overscroll ' + prot.overscroll);
     // start the game with a tap
-    await p.tap('#scr-title [data-act="play"]');
+    await p.evaluate(() => { LOCKUP.story.unlockSandbox(); LOCKUP.toTitle(); }); await p.tap('#scr-title [data-act="sandbox"]');
     let s = await snap(p); assert(s.mode === 'play', 'tap on Fight! did not start'); assert(s.touchVisible, 'touch controls hidden on iPad');
     await ev(p, () => { if (!LOCKUP.G.debug.passiveAI) LOCKUP.debug('passiveAI'); LOCKUP.test.place(1, -12, 12); LOCKUP.test.place(2, -14, 12); LOCKUP.test.place(3, -16, 12); });
     const vp = p.viewportSize();
@@ -921,7 +921,7 @@ async function scenario(page) {
     const dev = devices['iPhone 13 landscape'] || devices['iPhone 12 landscape'];
     const o = await open({ three: 'fake', device: dev });
     const p = o.page;
-    await p.tap('#scr-title [data-act="play"]');
+    await p.evaluate(() => { LOCKUP.story.unlockSandbox(); LOCKUP.toTitle(); }); await p.tap('#scr-title [data-act="sandbox"]');
     const rects = await p.$$eval('#touch .tb, #pausebtn, #fps, #mapwrap, #pockbar', (els) => els.map((e) => { const r = e.getBoundingClientRect(); return { id: e.id || e.dataset.act, l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
     const W = p.viewportSize().width, H = p.viewportSize().height;
     for (const r of rects) assert(r.l >= 0 && r.t >= 0 && r.r <= W && r.b <= H, r.id + ' off screen ' + JSON.stringify(r));
@@ -989,7 +989,7 @@ async function scenario(page) {
   await test('real three on iPad: touch UI screenshot', async () => {
     const o = await open({ three: 'real', device: devices['iPad Pro 11 landscape'] || devices['iPad Pro 11'] });
     const p = o.page;
-    await p.tap('#scr-title [data-act="play"]');
+    await p.evaluate(() => { LOCKUP.story.unlockSandbox(); LOCKUP.toTitle(); }); await p.tap('#scr-title [data-act="sandbox"]');
     await p.waitForTimeout(1500);
     await p.screenshot({ path: path.join(OUT, 'ipad-touch.png') });
     assert(o.errors.length === 0, o.errors.join('; '));
@@ -1691,7 +1691,7 @@ async function scenario(page) {
     // migration + bad saves
     const m = await ev(p, () => {
       const P = LOCKUP.p5, out = {};
-      const v0 = P.migrate({ day: 3, caps: 12, items: ['wire', 'gum', 'nope'] }); out.v0 = v0 && v0.v === 1 && v0.data.inv.pockets.map((s) => s && s.id);
+      const v0 = P.migrate({ day: 3, caps: 12, items: ['wire', 'gum', 'nope'] }); out.v0 = v0 && v0.v === 2 && v0.data.inv.pockets.map((s) => s && s.id);
       out.newer = P.migrate({ v: 99, t: 0, data: {} });
       localStorage.setItem('lockup.save', '{oops'); out.corrupt = P.readSave();
       localStorage.setItem('lockup.save', JSON.stringify({ day: 4, caps: 9, items: ['file'] })); out.loadV0 = P.load(); out.day = LOCKUP.G.day; out.caps = LOCKUP.G.caps; out.pk = P.inv().pockets.filter(Boolean);
@@ -1734,7 +1734,7 @@ async function scenario(page) {
     // touch: the 🎒 button
     const dev = devices['iPad Pro 11'] || devices['iPad (gen 7)'];
     const t = await open({ three: 'fake', device: dev }); const tp = t.page;
-    await tp.tap('#scr-title [data-act="play"]'); await tp.waitForTimeout(300);
+    await tp.evaluate(() => { LOCKUP.story.unlockSandbox(); LOCKUP.toTitle(); }); await tp.tap('#scr-title [data-act="sandbox"]'); await tp.waitForTimeout(300);
     const vis = await tp.$eval('#tb-inv', (b) => getComputedStyle(b).display !== 'none');
     await tp.tap('#tb-inv'); const ts = await ev(tp, () => LOCKUP.G.screen);
     n.push('iPad 🎒 visible ' + vis + ' → ' + ts);
@@ -1840,6 +1840,168 @@ async function scenario(page) {
     await p.waitForTimeout(400); await p.screenshot({ path: path.join(OUT, 'p5-pockets.png') });
     await ev(p, () => { LOCKUP.p5.close(); LOCKUP.p5.tp('servicein'); LOCKUP.p5.give('lockpick'); LOCKUP.p5.interact(); });
     await p.waitForTimeout(500); await p.screenshot({ path: path.join(OUT, 'p5-lockpick.png') });
+    n.push(rows.join('; '));
+    assert(worst < 150, 'draw calls ' + worst);
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  /* ===================== PHASE 6: the story ===================== */
+  const storyPage = async (opts) => { const o = await open(opts || {}); await ev(o.page, () => { localStorage.removeItem('lockup.progress'); localStorage.removeItem('lockup.save'); LOCKUP.setManual(true); LOCKUP.world.finish(); }); return o; };
+  const runUntil = async (p, cond, maxSec) => { // steps the sim in 10 s slices until cond(story) is true
+    for (let k = 0; k < (maxSec || 600) / 10; k++) { const r = await ev(p, (c) => { LOCKUP.step(600); const g = LOCKUP.story.get(); return { g, ok: new Function('g', 'return ' + c)(g) }; }, cond); if (r.ok) return r.g; }
+    return ev(p, () => LOCKUP.story.get());
+  };
+
+  await test('p6 menus: New game starts the story (Mission 1 cutscene), E/Space/tap advance lines, ⏭ and the pause menu skip, objective HUD + marker, Sandbox locked until Mission 4', async (n) => {
+    const o = await storyPage(); const p = o.page;
+    await ev(p, () => LOCKUP.toTitle()); await p.waitForTimeout(200);
+    const sb = await p.$eval('#scr-title [data-act="sandbox"]', (b) => [b.textContent, b.classList.contains('locked')]);
+    await p.click('#scr-title [data-act="sandbox"]'); const still = await ev(p, () => [LOCKUP.G.mode, LOCKUP.Bus.counts.sandboxLocked || 0]);
+    await p.click('#scr-title [data-act="play"]'); await p.waitForTimeout(100);
+    const g0 = await ev(p, () => LOCKUP.story.get());
+    const cutVis = await p.$eval('#cut', (e) => !e.classList.contains('hidden'));
+    const card = await p.$eval('#cuttxt', (e) => e.textContent);
+    await steps(p, 40); await p.keyboard.press('KeyE'); await steps(p, 3); const i1 = await ev(p, () => LOCKUP.story.get().cutI);
+    await steps(p, 40); await p.keyboard.press('Space'); await steps(p, 3); const i2 = await ev(p, () => LOCKUP.story.get().cutI);
+    await steps(p, 40); await p.click('#cutbox'); await steps(p, 3); const i3 = await ev(p, () => LOCKUP.story.get().cutI);
+    await p.keyboard.press('Escape'); const pz = await ev(p, () => [LOCKUP.G.mode, !document.querySelector('#scr-pause [data-act="skipcut"]').classList.contains('hidden')]);
+    await p.click('#scr-pause [data-act="skipcut"]'); await steps(p, 2);
+    const g1 = await ev(p, () => LOCKUP.story.get());
+    await ev(p, () => LOCKUP.renderFrame(1 / 60, true));
+    const hud = await ev(p, () => ({ obj: !document.getElementById('obj').classList.contains('hidden'), head: document.getElementById('objhead').textContent, txt: document.getElementById('objtxt').textContent, hint: document.getElementById('ohint').textContent, cut: !document.getElementById('cut').classList.contains('hidden') }));
+    // the ⏭ button on the next cutscene
+    await ev(p, () => { LOCKUP.story.auto(true); for (let k = 0; k < 7200 && !LOCKUP.story.get().cut; k++) LOCKUP.step(1); LOCKUP.story.auto(false); LOCKUP.renderFrame(1 / 60, true); }); await ev(p, () => document.getElementById('cutskip').click()); await steps(p, 2); const g2 = await ev(p, () => LOCKUP.story.get());
+    n.push('sandbox button "' + sb[0] + '"; cut lines ' + [i1, i2, i3].join('→') + '; HUD "' + hud.head + ' · ' + hud.txt + '" hint "' + hud.hint + '"; after ⏭ step ' + g2.step + ' (' + g2.type + ')');
+    assert(sb[1] && still[0] === 'title' && still[1] === 1, 'sandbox should be locked ' + JSON.stringify([sb, still]));
+    assert(g0.on && g0.cur === 1 && g0.cut && cutVis && /PORT HALDEN/i.test(card), 'story did not open on the ferry cutscene ' + JSON.stringify(g0) + card);
+    assert(i1 === 1 && i2 === 2 && i3 === 3, 'E / Space / tap should each advance one line: ' + [i1, i2, i3]);
+    assert(pz[0] === 'paused' && pz[1], 'pause menu skip button ' + pz);
+    assert(!g1.cut && g1.step === 1 && g1.mark && /bow/.test(g1.obj), 'skip → first objective ' + JSON.stringify(g1));
+    assert(hud.obj && /MISSION 1/.test(hud.head) && !hud.cut && /WASD|move/i.test(hud.hint), 'objective HUD ' + JSON.stringify(hud));
+    assert(!g2.cut && g2.type === 'fight', 'skip button ' + JSON.stringify(g2));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p6 STORY PLAYTHROUGH: New game → the autopilot plays missions 1–6 in order (ferry, lights out, roll call, wrong table, spoon to sap, the old man), chained starts, every mechanic step', async (n) => {
+    const o = await storyPage(); const p = o.page;
+    await ev(p, () => { window.__ev = []; for (const e of ['missionDone', 'missionFail', 'storyKO', 'rollKey', 'crafted', 'foodFightEnd', 'talk']) LOCKUP.Bus.on(e, (d) => __ev.push(e + (d && d.n ? d.n : d && d.who ? ':' + d.who : d && d.id ? ':' + d.id : ''))); LOCKUP.story.newGame(); LOCKUP.story.auto(true); });
+    const t0 = Date.now();
+    const g = await runUntil(p, 'g.done >= 6', 1500);
+    const ev6 = await ev(p, () => __ev);
+    const after = await ev(p, () => ({ sandbox: LOCKUP.story.sandboxUnlocked(), doors: ['Mess Hall', 'Main Cellhouse', 'Library', 'Laundry', 'Workshop', 'Intake'].map((l) => LOCKUP.story.doorLocked(l) || null), rep: Object.assign({}, LOCKUP.G.rep), errors: 0 }));
+    n.push(g.log.map((m) => 'M' + m.n + ' ' + m.t + 's' + (m.fails ? ' (' + m.fails + ' retries)' : '')).join(' · ') + ' — ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s real');
+    n.push('events: ' + ['storyKO', 'rollKey', 'crafted:dig_tool', 'crafted:sap', 'talk:kettle', 'talk:kings', 'talk:ledger', 'talk:pops'].map((k) => k + '×' + ev6.filter((e) => e === k).length).join(' '));
+    assert(g.done === 6 && g.log.length === 6, 'story not finished ' + JSON.stringify(g));
+    assert(g.log.map((m) => m.n).join() === '1,2,3,4,5,6', 'missions out of order ' + JSON.stringify(g.log));
+    assert(ev6.filter((e) => e === 'storyKO').length >= 6 && ev6.includes('rollKey') && ev6.includes('crafted:dig_tool') && ev6.includes('crafted:sap') && ev6.includes('talk:pops'), 'mechanic steps missing ' + ev6.join());
+    assert(after.sandbox && after.doors.every((d) => d == null), 'unlocks after the story ' + JSON.stringify(after));
+    assert(after.rep.kings > 0 && after.rep.kettle > 0, 'gang rep from the story ' + JSON.stringify(after.rep));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p6 every mission from the debug skip: each one finishes on its own with the autopilot (no earlier progress needed)', async (n) => {
+    const o = await storyPage(); const p = o.page; const rows = [];
+    for (let m = 1; m <= 6; m++) {
+      await ev(p, (m) => { LOCKUP.story.skipTo(m); LOCKUP.story.auto(true); }, m);
+      const g = await runUntil(p, 'g.done >= ' + m, 600);
+      rows.push('M' + m + (g.done >= m ? ' ✓ ' + g.log[g.log.length - 1].t + 's' + (g.fails ? ' (' + g.fails + ' retries)' : '') : ' ✗ stuck at step ' + g.step + ' "' + g.obj + '"'));
+      assert(g.done >= m, rows.join(' · '));
+    }
+    n.push(rows.join(' · '));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p6 fail + retry: a failed step returns to its checkpoint with pockets restored; getting caught in a mission retries (no solitary); the Mission 2 timer runs out; KO in a story fight', async (n) => {
+    const o = await storyPage(); const p = o.page; const r = {};
+    // the note timer (Mission 2): do nothing for 60 s
+    await ev(p, () => { LOCKUP.story.skipTo(2); LOCKUP.story.cutSkip(); }); await steps(p, 5);
+    r.m2 = await ev(p, () => { const g = LOCKUP.story.get(); return [g.step, Math.round(g.timer), LOCKUP.p5.inv().pockets.filter(Boolean)]; });
+    await steps(p, 61 * 60); r.m2fail = await ev(p, () => LOCKUP.story.get()); await steps(p, 160); r.m2retry = await ev(p, () => [LOCKUP.story.get(), LOCKUP.p5.inv().pockets.filter(Boolean)]);
+    // caught in Mission 5 → mission failed, not the Pit; stolen items come back out of your pockets
+    await ev(p, () => { LOCKUP.story.skipTo(5); LOCKUP.story.cutSkip(); }); await steps(p, 5);
+    await ev(p, () => { LOCKUP.p5.give('spoon'); LOCKUP.debug('caught'); }); await steps(p, 2);
+    r.caught = await ev(p, () => [LOCKUP.story.get().failing, LOCKUP.G.scene && LOCKUP.G.scene.type]);
+    await steps(p, 160); r.after = await ev(p, () => [LOCKUP.story.get(), LOCKUP.p5.inv().pockets.filter(Boolean), LOCKUP.G.scene && LOCKUP.G.scene.type]);
+    // knocked out in the Mission 1 fight
+    await ev(p, () => { LOCKUP.story.skipTo(1); LOCKUP.story.cutSkip(); const C = LOCKUP.story.ctx(); C.storyPut(232, -22, Math.PI); }); await steps(p, 30); await ev(p, () => LOCKUP.story.cutSkip()); await steps(p, 5);
+    r.f0 = await ev(p, () => LOCKUP.story.get());
+    await ev(p, () => { LOCKUP.G.player.hp = 0; LOCKUP.G.player.setState('ko'); LOCKUP.G.player.koTime = 9; }); await steps(p, 100);
+    r.ko = await ev(p, () => LOCKUP.story.get()); await steps(p, 160); r.koRetry = await ev(p, () => [LOCKUP.story.get(), LOCKUP.G.player.hp, LOCKUP.story.foes().map((f) => f.hp)]);
+    n.push('M2 timer → "' + (r.m2fail.failing ? 'failed' : '?') + '", retry step ' + r.m2retry[0].step + ' with ' + r.m2retry[1].join() + '; caught in M5 → failing ' + r.caught[0] + ', scene ' + r.caught[1] + ', back to step ' + r.after[0].step + ' pockets [' + r.after[1].join() + ']; KO → retry step ' + r.koRetry[0].step + ' foes ' + r.koRetry[2].join('/'));
+    assert(r.m2[0] === 1 && r.m2[1] === 60 && r.m2[2].includes('note'), 'note step ' + JSON.stringify(r.m2));
+    assert(r.m2fail.failing && r.m2retry[0].step === 1 && !r.m2retry[0].failing && Math.round(r.m2retry[0].timer) >= 58 && r.m2retry[1].includes('note'), 'M2 retry ' + JSON.stringify(r.m2retry));
+    assert(r.caught[0] && r.caught[1] !== 'caught' && r.after[0].step === 1 && !r.after[1].includes('spoon') && r.after[2] !== 'solitary', 'caught in a mission ' + JSON.stringify(r));
+    assert(r.f0.type === 'fight' && r.ko.failing && r.koRetry[0].type === 'fight' && r.koRetry[1] === 100 && r.koRetry[2][0] === 40, 'KO retry ' + JSON.stringify([r.f0, r.ko, r.koRetry]));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p6 story locks, the cast and saves: doors open as missions finish, dealers refuse before Mission 4, the cast has names/places, save v2 mid-mission + v1 → sandbox migration, Sandbox ignores story locks', async (n) => {
+    const o = await storyPage(); const p = o.page; const r = {};
+    await ev(p, () => { LOCKUP.story.skipTo(2); LOCKUP.story.cutSkip(); });
+    r.l2 = await ev(p, () => ['Mess Hall', 'Main Cellhouse', 'Library', 'Intake'].map((l) => LOCKUP.story.doorLocked(l)));
+    await ev(p, () => LOCKUP.story.skipTo(4)); r.l4 = await ev(p, () => ['Mess Hall', 'Main Cellhouse', 'Library'].map((l) => LOCKUP.story.doorLocked(l)));
+    await ev(p, () => { LOCKUP.story.skipTo(3); LOCKUP.story.cutSkip(); }); await ev(p, () => { const X = LOCKUP.p5.ctx(); const d = X.Crowd.dealers[0]; LOCKUP.p5.tp && 0; window.__d = d; }); 
+    r.refuse = await ev(p, () => { const c0 = LOCKUP.Bus.counts.dealerRefused || 0; const X = LOCKUP.p5.ctx(); const d = X.Crowd.dealers[0]; const C = LOCKUP.story.ctx(); C.Story.cur = null; C.Story.done = 2; LOCKUP.world.setTime(X.DEALERS[d.dealer].open[0] + 0.5); C.storyPut(d.x + 1, d.z, -Math.PI / 2); LOCKUP.step(2); X.interact(LOCKUP.G.player); const res = [(LOCKUP.Bus.counts.dealerRefused || 0) - c0, LOCKUP.G.screen]; LOCKUP.story.skipTo(3); LOCKUP.story.cutSkip(); return res; });
+    r.cast = await ev(p, () => LOCKUP.story.cast());
+    // save mid-Mission 3, reload the page, continue
+    await ev(p, () => { LOCKUP.story.cutSkip(); LOCKUP.p5.give('gum'); LOCKUP.p5.save(); });
+    r.saved = await ev(p, () => JSON.parse(localStorage.getItem('lockup.save')));
+    await p.reload(); await p.waitForFunction(() => window.LOCKUP && LOCKUP.G.mode === 'title'); await ev(p, () => { LOCKUP.setManual(true); LOCKUP.world.finish(); LOCKUP.toTitle(); });
+    r.cont = await p.$eval('#scr-title [data-act="continue"]', (b) => b.textContent);
+    await p.click('#scr-title [data-act="continue"]'); await steps(p, 2);
+    r.loaded = await ev(p, () => [LOCKUP.story.get(), LOCKUP.p5.inv().pockets.filter(Boolean)]);
+    // a Phase 5 (v1) save loads as a sandbox game
+    await ev(p, () => localStorage.setItem('lockup.save', JSON.stringify({ v: 1, t: 1, data: { day: 7, caps: 31, hour: 14 } })));
+    r.v1 = await ev(p, () => { LOCKUP.p5.load(); return [LOCKUP.story.get().on, LOCKUP.G.day, LOCKUP.G.caps, ['Mess Hall', 'Library'].map((l) => LOCKUP.story.doorLocked(l) || null)]; });
+    // Sandbox after unlocking
+    await ev(p, () => { LOCKUP.story.unlockSandbox(); LOCKUP.toTitle(); }); await p.click('#scr-title [data-act="sandbox"]'); await steps(p, 2);
+    r.sb = await ev(p, () => [LOCKUP.G.mode, LOCKUP.story.get().on, LOCKUP.story.doorLocked('Mess Hall') || null, LOCKUP.story.doorLocked('Intake')]);
+    n.push('M2 locks ' + JSON.stringify(r.l2.map((x) => (x ? '🔒' : 'open'))) + '; M4 locks ' + JSON.stringify(r.l4.map((x) => (x ? '🔒' : 'open'))) + '; "' + r.cont + '" → M' + r.loaded[0].cur + '; v1 → story ' + r.v1[0] + ' day ' + r.v1[1]);
+    assert(r.l2[0] && /Mission 2/.test(r.l2[0]) && r.l2[1] && r.l2[2] && !r.l2[3], 'M2 locks ' + JSON.stringify(r.l2));
+    assert(!r.l4[0] && !r.l4[1] && r.l4[2], 'M4 locks ' + JSON.stringify(r.l4));
+    assert(r.refuse[0] === 1 && !r.refuse[1], 'dealer before M4 ' + JSON.stringify(r.refuse));
+    assert(r.cast.length === 10 && r.cast.every((c) => c.x != null), 'cast ' + JSON.stringify(r.cast));
+    assert(r.saved.v === 2 && r.saved.data.story.on && r.saved.data.story.cur === 3, 'save v2 ' + JSON.stringify(r.saved.data.story));
+    assert(/Mission 3/.test(r.cont) && r.loaded[0].cur === 3 && r.loaded[0].done === 2 && r.loaded[1].includes('gum'), 'continue ' + JSON.stringify(r.loaded) + r.cont);
+    assert(r.v1[0] === false && r.v1[1] === 7 && r.v1[2] === 31 && r.v1[3].every((x) => x == null), 'v1 save ' + JSON.stringify(r.v1));
+    assert(r.sb[0] === 'play' && r.sb[1] === false && r.sb[2] == null && r.sb[3], 'sandbox ' + JSON.stringify(r.sb));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('soak: Phase 6 story — ' + SOAK_MIN + ' simulated minutes: the autopilot plays the story, then the bot roams with the clock running', async (n) => {
+    const o = await storyPage(); const p = o.page;
+    await ev(p, () => { LOCKUP.story.newGame(); LOCKUP.story.auto(true); });
+    let g = null, k = 0;
+    for (; k < SOAK_MIN * 6; k++) { g = await ev(p, () => { LOCKUP.step(600); return LOCKUP.story.get(); }); if (g.done >= 6) break; }
+    await ev(p, () => { LOCKUP.story.auto(false); LOCKUP.G.debug.bot = true; });
+    for (; k < SOAK_MIN * 6; k++) await steps(p, 600);
+    const s = await ev(p, () => { const pl = LOCKUP.G.player; return { fin: [pl.x, pl.z, pl.gy, pl.hp].every(Number.isFinite), day: LOCKUP.G.day, story: LOCKUP.story.get() }; });
+    n.push('story ' + s.story.done + '/6 in ' + s.story.log.reduce((a, m) => a + m.t, 0) + ' s, then free roam to day ' + s.day);
+    assert(s.fin && s.story.done >= 6, 'soak ' + JSON.stringify(s));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p6 real three: draw calls < 150 on the ferry, in the intake hall, the laundry, a cutscene, the cast; screenshots', async (n) => {
+    const o = await open({ three: 'real' }); const p = o.page;
+    await ev(p, () => { LOCKUP.setManual(true); LOCKUP.world.finish(); localStorage.removeItem('lockup.progress'); });
+    const rows = []; let worst = 0;
+    const m = async (label, shot) => { for (let i = 0; i < 8; i++) await ev(p, () => LOCKUP.renderFrame(1 / 30)); const d = await ev(p, () => LOCKUP.measureDraw()); rows.push(label + ' ' + d.calls); worst = Math.max(worst, d.calls); if (shot) await p.screenshot({ path: path.join(OUT, shot) }); };
+    await ev(p, () => LOCKUP.story.newGame()); await ev(p, () => LOCKUP.step(150)); await m('intro cut', 'p6-intro.png');
+    await ev(p, () => { LOCKUP.story.cutSkip(); LOCKUP.step(2); }); await m('ferry deck', 'p6-ferry.png');
+    await ev(p, () => { const C = LOCKUP.story.ctx(); C.storyPut(232, -22, Math.PI); LOCKUP.step(40); LOCKUP.step(150); }); await m('bully cut', 'p6-cut.png');
+    await ev(p, () => LOCKUP.story.skipTo(1)); await ev(p, () => { const S = LOCKUP.story; for (let i = 0; i < 9; i++) { S.cutSkip(); LOCKUP.step(2); } const C = S.ctx(); C.storyPut(229, -146.6, 0); LOCKUP.step(30); });
+    await ev(p, () => { const C = LOCKUP.story.ctx(); C.Story.st.done = () => false; C.storyPut(227, -140, Math.PI); LOCKUP.G.cam.yaw = Math.PI; LOCKUP.step(20); }); await m('intake hall', 'p6-intake.png');
+    await ev(p, () => { LOCKUP.story.skipTo(2); LOCKUP.step(100); }); await m('cell with Milo (cut)', 'p6-milo.png');
+    await ev(p, () => { LOCKUP.story.skipTo(6); LOCKUP.step(100); }); await m('Pops (cut)', 'p6-pops.png');
+    await ev(p, () => { LOCKUP.story.skipTo(4); LOCKUP.story.cutSkip(); LOCKUP.step(2); LOCKUP.G.cam.yaw = Math.PI; LOCKUP.step(30); }); await m('mess objective', 'p6-objective.png');
+    await ev(p, () => { LOCKUP.story.skipTo(6); LOCKUP.story.cutSkip(); LOCKUP.world.teleport('laundry'); LOCKUP.step(20); }); await m('laundry', null);
     n.push(rows.join('; '));
     assert(worst < 150, 'draw calls ' + worst);
     assert(o.errors.length === 0, o.errors.join('; '));
