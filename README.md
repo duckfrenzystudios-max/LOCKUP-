@@ -3,7 +3,7 @@
 Third-person prison brawler and escape game set on Greystone Island, for Chromebooks and iPads.
 One HTML file, three.js r128 from cdnjs, all art and audio generated in code.
 
-**Current build: v1.0.0 — Phase 10, ship it** (new: **music**, 8 tracks generated in code: the aggressive LOCKUP theme, fight, chase, yard, cellhouse, night, mine and a sea shanty, crossfading with what you're doing. Also a **full sound pass** (footsteps, doors, coins, jingles, alarms, ambience) and **accessibility**: ⌨️ **remap any key** (Settings → Remap keys; hints follow your keys), **sound captions**, **colour-blind markers** (red–green / blue–yellow palettes plus shapes on the map), **text size** and **reduce flashing & motion**. There are separate music and sound-effects volumes, a performance fix for riots on low-end Chromebooks, and a bug bash.) Phase 9 added the 📓 **Journal** (O) with 51 side activities, 8 escape challenges, cart racing, Top Dog, collectibles, cosmetics and photo mode. Phase 8 finished the story: **New game** plays Missions 1–12, ending in Greystone Falls and 3 endings. **Sandbox** unlocks after Mission 4.
+**Current build: v1.0.0 — Phase 10, ship it** (new: **music**, 8 tracks generated in code: the aggressive LOCKUP theme, fight, chase, yard, cellhouse, night, mine and a sea shanty, crossfading with what you're doing. Also a **full sound pass** (footsteps, doors, coins, jingles, alarms, ambience) and **accessibility**: ⌨️ **remap any key** (Settings → Remap keys; hints follow your keys), **a yellow route line** to your objective and **📍 waypoints** you drop on the full map, **sound captions**, **colour-blind markers** (red–green / blue–yellow palettes plus shapes on the map), **text size** and **reduce flashing & motion**. There are separate music and sound-effects volumes, a performance fix for riots on low-end Chromebooks, and a bug bash.) Phase 9 added the 📓 **Journal** (O) with 51 side activities, 8 escape challenges, cart racing, Top Dog, collectibles, cosmetics and photo mode. Phase 8 finished the story: **New game** plays Missions 1–12, ending in Greystone Falls and 3 endings. **Sandbox** unlocks after Mission 4.
 
 ## Play
 Open `index.html` in Chrome, Edge or Safari (needs internet the first time for three.js from cdnjs).
@@ -20,6 +20,7 @@ Keyboard keys below are the defaults; every one except Esc/Tab/arrows/1–6 can 
 | Dodge roll | Space | 💨 Dodge button, or quick swipe-and-release on the stick side | A / ✕ |
 | Pick up / throw chair, open doors, read signs, sleep in your bunk | E | Use | B / ○ |
 | Map | M | Tap the minimap | Back / Select |
+| Route + waypoint: a yellow line on the minimap leads to your objective; on the full map tap/click to drop a 📍 waypoint (tap it again to remove) | M, then click | Tap the minimap, then tap the map | — |
 | Taunt / finisher (meter full) | T | 😜 / ⭐ | D-pad up |
 | Weapons: pick up · swing · throw · drop | E · J · E · L | Use · 👊 · Use · ✋ | B · X · B · Y |
 | Food fight: throw · jello bomb | J · L | 👊 · ✋ | X · Y |

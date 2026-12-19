@@ -2598,6 +2598,45 @@ async function scenario(page) {
     await close(c);
   });
 
+  await test('p10 map route + waypoints: a yellow route along the walkable path to the objective, tap the full map to drop a 📍 waypoint (snapped to walkable ground, a light beam in the world), tap again or arrive to clear', async (n) => {
+    const o = await open(); const p = o.page;
+    const r = await ev(p, () => { const L = LOCKUP, A = L.p10, o = {}; localStorage.clear(); L.p9.reset(); L.setManual(true); L.world.finish(); L.start(); L.step(60);
+      L.p9.start('f_book'); L.step(10); for (let i = 0; i < 3; i++) L.renderFrame(1 / 30); o.job = A.route(); L.p9.quit(); L.step(5);
+      L.world.teleport('yard'); L.step(5); o.way = A.way(150, -40); for (let i = 0; i < 3; i++) L.renderFrame(1 / 30); o.r = A.route();
+      return o; });
+    n.push('job route ' + r.job.pts + ' points to ' + JSON.stringify(r.job.tgt) + '; waypoint route ' + r.r.pts + ' points, beam ' + r.r.beam);
+    assert(r.job.tgt && r.job.pts >= 2, 'job route');
+    assert(r.r.pts > 10 && r.r.beam, 'waypoint route');
+    await p.keyboard.press('KeyM'); await p.waitForTimeout(150);
+    const m = await ev(p, () => { const A = LOCKUP.p10; const w = A.route().way; const off = A.mapTap(w[0], w[1]); const on = A.mapTap(150, -60); const vis = !document.getElementById('wayclear').classList.contains('hidden'); return { off, on, vis, hint: !!document.getElementById('maphint') }; });
+    n.push('map taps: on the pin → ' + m.off + ', elsewhere → ' + JSON.stringify(m.on));
+    assert(m.off === null && m.on && m.vis && m.hint, 'map taps ' + JSON.stringify(m));
+    await p.click('#wayclear'); assert(await ev(p, () => LOCKUP.p10.route().way) === null, 'remove button');
+    await p.keyboard.press('Escape');
+    const arrive = await ev(p, () => { const L = LOCKUP, pl = L.G.player; L.p10.way(pl.x + 3, pl.z); L.step(3); L.renderFrame(1 / 30); return L.p10.route().way; });
+    assert(arrive === null, 'arriving clears the waypoint');
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p10 touch: the stick never sticks: drag, the app goes to the background (no finger-up), come back, a new drag moves you; a menu opened mid-drag too', async (n) => {
+    const o = await open({ device: require('playwright').devices['iPad (gen 7) landscape'] }); const p = o.page;
+    await ev(p, () => { LOCKUP.world.finish(); LOCKUP.start(); }); await p.waitForTimeout(300);
+    const cdp = await p.context().newCDPSession(p);
+    const T = (type, id, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id }] });
+    const sx = () => ev(p, () => +LOCKUP.Input.touch.sx.toFixed(2));
+    await T('touchStart', 1, 150, 600); await T('touchMove', 1, 220, 560); const a = await sx();
+    await ev(p, () => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('blur')); Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); });
+    const b = await sx(); await ev(p, () => document.querySelector('#scr-pause [data-act="resume"]').click()); await p.waitForTimeout(150);
+    await T('touchStart', 2, 160, 600); await T('touchMove', 2, 90, 600); const c = await sx();
+    await ev(p, () => LOCKUP.p9.open('jobs')); await ev(p, () => LOCKUP.p9.close()); await p.waitForTimeout(150); // a menu mid-drag
+    await T('touchStart', 3, 160, 600); await T('touchMove', 3, 230, 600); const d = await sx(); await T('touchEnd', 3, 0, 0); const e = await sx();
+    n.push('drag ' + a + ' → background ' + b + ' → new drag ' + c + ' → after a menu ' + d + ' → let go ' + e);
+    assert(a > 0.5 && b === 0 && c < -0.5 && d > 0.5 && e === 0, 'stick');
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
   await test('file budget: one HTML file under 1.5 MB, no asset files', async (n) => {
     const size = fs.statSync(path.join(ROOT, 'index.html')).size;
     n.push('index.html ' + (size / 1024).toFixed(1) + ' KB');

@@ -249,6 +249,7 @@ body.cb #mg .zone{background:repeating-linear-gradient(45deg,#56b4e9 0 6px,#0072
 body.ts1 #obj,body.ts1 #prompt,body.ts1 #toast,body.ts1 #banner,body.ts1 #cutbox,body.ts1 #captions,body.ts1 #hint,body.ts1 #readbox,body.ts1 #ohint{zoom:1.2}
 body.ts2 #obj,body.ts2 #prompt,body.ts2 #toast,body.ts2 #banner,body.ts2 #cutbox,body.ts2 #captions,body.ts2 #hint,body.ts2 #readbox,body.ts2 #ohint{zoom:1.4}
 #remapbtn .v::before,#remapbtn .v::after,#keyrows .srow span.v::before,#keyrows .srow span.v::after{content:none!important;display:none!important}#keyrows .srow span.v{background:#0d1015;border:2px solid #3a4150;border-radius:6px;padding:1px 9px;min-width:2.2em;text-align:center;white-space:nowrap}#keyrows .srow span.v.wait{background:#ffd23a;color:#111;border-color:#fff}
+#maphint{margin:0;color:#cfd6e2;text-align:center;max-width:min(560px,92vw)}
 @media (min-width:820px) and (min-aspect-ratio:4/3){#scr-settings .panel{width:min(880px,94vw)}#setrows{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}}
 body.calm #cutflash{display:none}body.calm .screen:not(.hidden) .panel{animation:none}
 </style>
@@ -2577,6 +2578,7 @@ const Minimap = {
     // other fighters (inmates), doors nearby
     for (const n of Crowd.active) { if (n.inside || n.kind !== 'inmate') continue; const dx = (n.x - p.x) * sc + S / 2, dy = (n.z - p.z) * sc + S / 2; if (dx < 0 || dy < 0 || dx > S || dy > S) continue; g.fillStyle = n.gang ? GANGS[n.gang].css : '#ffd23a'; g.fillRect(dx - 1.5, dy - 1.5, 3, 3); }
     for (const f of G.inmates) { const dx = (f.x - p.x) * sc + S / 2, dy = (f.z - p.z) * sc + S / 2; g.fillStyle = f.alive ? (f.gang ? GANGS[f.gang].css : '#ff9a4a') : '#777'; g.strokeStyle = '#111'; g.lineWidth = 1; g.beginPath(); g.arc(dx, dy, 3, 0, TAU); g.fill(); g.stroke(); }
+    p10RouteMini(g, p, sc, S);
     if (!G.debug.noHeat) for (const n of Crowd.guards) {
       if (n.off || n.inside || n.lod > 1) continue;
       const dx = (n.x - p.x) * sc + S / 2, dy = (n.z - p.z) * sc + S / 2; if (dx < -30 || dy < -30 || dx > S + 30 || dy > S + 30) continue;
@@ -2588,6 +2590,7 @@ const Minimap = {
     }
     { const per = Prison.period, o = P9.mark ? P9.mark : Story.on && Story.mark ? Story.mark : per && !Prison.inPlace ? objectivePoint(per.where) : null; // where you should be (the story marker first)
       if (o) { let dx = (o[0] - p.x) * sc, dy = (o[1] - p.z) * sc; const L = Math.hypot(dx, dy), m = S / 2 - 12; if (L > m) { dx *= m / L; dy *= m / L; } g.fillStyle = CBC().obj; g.strokeStyle = '#111'; g.lineWidth = 2; if (cbOn()) cbMark(g, S / 2 + dx, S / 2 + dy, 6, 'obj'); else { g.beginPath(); g.arc(S / 2 + dx, S / 2 + dy, 5, 0, TAU); g.fill(); g.stroke(); } } }
+    p10PinMini(g, p, sc, S);
     // camera view wedge + player arrow
     const cy = G.cam.yaw;
     g.fillStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.moveTo(S / 2, S / 2); g.arc(S / 2, S / 2, S * 0.42, -Math.PI / 2 - (Math.PI - cy) - 0.55 + Math.PI, -Math.PI / 2 - (Math.PI - cy) + 0.55 + Math.PI); g.closePath(); g.fill();
@@ -2619,6 +2622,7 @@ const Minimap = {
       let hs = ''; for (let i = 0; i < 5; i++) hs += G.heat >= i + 1 ? '★' : '☆'; g.fillText('Heat ' + hs, x0 + 8, 8 + fs * 4);
       GANG_IDS.forEach((gid, i) => { const y = 8 + fs * (5.3 + i * 1.3), v = G.rep[gid], bx = x0 + PW * 0.4, bw = PW * 0.3; g.fillStyle = GANGS[gid].css; g.fillText(GANGS[gid].name, x0 + 8, y); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(bx, y - fs * 0.75, bw, fs * 0.8); g.fillStyle = GANGS[gid].css; g.fillRect(bx, y - fs * 0.75, bw * (v + 100) / 200, fs * 0.8); g.fillStyle = '#fff'; g.fillText(repLevel(v), bx + bw + 6, y); });
     }
+    p10RouteFull(g, k, S);
     const p = G.player; g.save(); g.translate(p.x * k, (ISL + p.z) * k); g.rotate(Math.PI - p.yaw);
     g.fillStyle = '#ffe14d'; g.strokeStyle = '#111'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, -11); g.lineTo(8, 8); g.lineTo(0, 4); g.lineTo(-8, 8); g.closePath(); g.fill(); g.stroke(); g.restore();
     g.fillStyle = 'rgba(10,12,16,.75)'; g.fillRect(8, 8, S * 0.36, S / 13);
@@ -3869,7 +3873,7 @@ function setupInput() {
   window.addEventListener('keyup', (e) => { Input.keys.delete(e.code); if (e.code === 'Space' || e.code === 'Enter') e.preventDefault(); }, { passive: false });
   window.addEventListener('blur', () => { Input.keys.clear(); Input.mouseL = Input.mouseR = false; releaseAllTouch(); if (G.mode === 'play') pauseGame(); });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { if (G.mode === 'play') pauseGame(); Audio.suspend(); } else Audio.resume();
+    if (document.hidden) { if (G.mode === 'play') pauseGame(); Input.keys.clear(); releaseAllTouch(); Audio.suspend(); } else Audio.resume();
   });
   const cv = renderer.domElement;
   cv.addEventListener('mousedown', (e) => {
@@ -3915,7 +3919,7 @@ function setupTouch() {
   const R = () => Math.max(40, Math.min(innerWidth, innerHeight) * 0.1);
   const stick = { id: null, ox: 0, oy: 0, t0: 0, lx: 0, ly: 0, maxD: 0 };
   zone.addEventListener('pointerdown', (e) => {
-    if (stick.id !== null) return;
+    if (stick.id === e.pointerId) return; // a new finger always takes the stick (an old one may never have said goodbye)
     e.preventDefault(); G.touchActive = true; Audio.unlock();
     stick.id = e.pointerId; stick.ox = e.clientX; stick.oy = e.clientY; stick.t0 = performance.now(); stick.lx = e.clientX; stick.ly = e.clientY; stick.maxD = 0;
     try { zone.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ }
@@ -3945,23 +3949,24 @@ function setupTouch() {
     void sw;
   };
   zone.addEventListener('pointermove', stickMove); zone.addEventListener('pointerup', stickUp); zone.addEventListener('pointercancel', stickUp);
+  zone.addEventListener('lostpointercapture', (e) => { if (e.pointerId === stick.id) { stick.id = null; T.sx = T.sy = 0; base.classList.add('hidden'); knob.classList.add('hidden'); } });
   Input._stick = stick;
   // camera drag on the right side
-  const cam = { id: null, x: 0, y: 0 };
+  const cam = { id: null, x: 0, y: 0 }; Input._cam = cam;
   camz.addEventListener('pointerdown', (e) => { if (cam.id !== null) return; e.preventDefault(); cam.id = e.pointerId; cam.x = e.clientX; cam.y = e.clientY; try { camz.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } });
   camz.addEventListener('pointermove', (e) => { if (e.pointerId !== cam.id) return; Input.mdx += (e.clientX - cam.x) * 1.6; Input.mdy += (e.clientY - cam.y) * 1.2; cam.x = e.clientX; cam.y = e.clientY; });
   const camUp = (e) => { if (e.pointerId === cam.id) cam.id = null; };
   camz.addEventListener('pointerup', camUp); camz.addEventListener('pointercancel', camUp);
   // buttons
   document.querySelectorAll('#touch .tb:not(.tbx)').forEach((el) => {
-    const act = el.dataset.act; const ids = new Set();
+    const act = el.dataset.act; const ids = new Set(); (Input._tbIds = Input._tbIds || []).push(ids);
     const down = (e) => { e.preventDefault(); e.stopPropagation(); G.touchActive = true; Audio.unlock(); ids.add(e.pointerId); try { el.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } T.held[act] = true; Input.press(act); el.classList.add('on'); };
     const up = (e) => { if (!ids.has(e.pointerId)) return; ids.delete(e.pointerId); if (ids.size === 0) { T.held[act] = false; el.classList.remove('on'); } };
     el.addEventListener('pointerdown', down); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
   });
   $('pausebtn').addEventListener('click', () => { if (G.mode === 'play') pauseGame(); });
 }
-function releaseAllTouch() { const T = Input.touch; for (const k in T.held) T.held[k] = false; T.sx = T.sy = 0; document.querySelectorAll('#touch .tb.on').forEach((e) => e.classList.remove('on')); }
+function releaseAllTouch() { const T = Input.touch; for (const k in T.held) T.held[k] = false; T.sx = T.sy = 0; document.querySelectorAll('#touch .tb.on').forEach((e) => e.classList.remove('on')); p10TouchReset(); }
 
 function pollPad() {
   const P = Input.pad;
@@ -4500,6 +4505,7 @@ function applySetting(k) {
   if (k === 'mouseLook' && !s.mouseLook && document.pointerLockElement) document.exitPointerLock();
 }
 function showScreen(name) {
+  if (name) releaseAllTouch();
   for (const s of ['title', 'pause', 'settings', 'controls', 'map', 'inv', 'deal', 'p9', 'keys']) $('scr-' + s).classList.toggle('hidden', s !== name);
   G.screen = name;
   if (name === 'title') { p5TitleRefresh(); p6TitleRefresh(); }
@@ -4529,6 +4535,7 @@ function menuAction(act) {
     case 'closemap': closeMap(); break;
     case 'quit': toTitle(); break;
     case 'continue': case 'save': case 'closeinv': p5MenuAction(act); break;
+    case 'wayclear': p10Waypoint(null); Minimap.drawFull(); break;
     case 'keysreset': keysReset(); p10KeysRender(); toast('Keys reset to defaults'); break;
     default: p9MenuAction(act);
   }
@@ -12180,22 +12187,42 @@ function mTone(st, type, f, t, dur, g, opt) { // a note with a real sustain (Aud
 }
 const mDrum = {
   kick(st, t, g) { Audio.osc('sine', 155, 42, t, 0.22, 0.9 * g, st.g); Audio.osc('triangle', 90, 40, t, 0.08, 0.3 * g, st.g); Music.notes++; },
-  snare(st, t, g) { Audio.nz(t, 0.16, 0.55 * g, 'bandpass', 2000, 1200, 0.7, st.g); Audio.osc('triangle', 210, 160, t, 0.08, 0.25 * g, st.g); Music.notes++; },
+  snare(st, t, g) { Audio.nz(t, 0.16, 0.55 * g, 'bandpass', 2000, 1200, 0.7, st.g); Audio.osc('triangle', 247, 196, t, 0.08, 0.25 * g, st.g); Music.notes++; }, // body tuned B→G: in key for every track
   rim(st, t, g) { Audio.nz(t, 0.03, 0.35 * g, 'highpass', 3500, 0, 0.8, st.g); Music.notes++; },
   hat(st, t, g, open) { Audio.nz(t, open ? 0.18 : 0.035, (open ? 0.18 : 0.12) * g, 'highpass', 8500, 0, 0.7, st.g); Music.notes++; },
   clap(st, t, g) { for (let i = 0; i < 3; i++) Audio.nz(t + i * 0.012, 0.06, 0.25 * g, 'bandpass', 1500, 0, 1.2, st.g); Music.notes++; }
 };
 const MTRACKS = {
-  /* LOCKUP — the theme: E phrygian, 150 bpm, chugging saw bass, power-chord stabs, a hook on top */
-  theme: { bpm: 150, bars: 8, vol: 0.5, note: (st, s, bar, t, q, full) => {
-    const B = bar >= 4, D = mDrum;
-    if ([0, 3, 6, 8, 11].includes(s) || B && s === 14) D.kick(st, t, 1);
-    if (s === 4 || s === 12) D.snare(st, t, 1); if (bar === 7 && s >= 12) D.snare(st, t, 0.5 + (s - 12) * 0.15);
-    if (s % 2 === 0) D.hat(st, t, 0.8, s === 14);
-    const riff = [40, 40, 0, 40, 0, 40, 41, 0, 40, 40, 0, 43, 0, 41, 40, 0], rootB = [40, 43, 45, 41][bar % 4], root = B ? rootB : [40, 40, 36, 38][bar % 4];
-    const r = riff[s]; if (r) { const f = MN(r - 40 + root - 12); mTone(st, 'sawtooth', f, t, q * 0.9, 0.16, { lp: 900 }); mTone(st, 'square', f / 2, t, q * 0.9, 0.1, { lp: 500 }); }
-    if (s === 0 || B && s === 8) for (const iv of [0, 7, 12]) { mTone(st, 'sawtooth', MN(root + 12 + iv), t, q * 3.5, 0.06, { det: -8, lp: 2400 }); mTone(st, 'sawtooth', MN(root + 12 + iv), t, q * 3.5, 0.06, { det: 8, lp: 2400 }); }
-    if (B && full) { const hook = [64, 0, 64, 67, 0, 69, 0, 67, 65, 0, 64, 0, 62, 0, 64, 0], h2 = [67, 0, 69, 71, 0, 72, 0, 71, 69, 0, 67, 0, 65, 0, 64, 0], m = (bar % 2 ? h2 : hook)[s]; if (m) mTone(st, 'square', MN(m), t, q * 1.6, 0.05, { lp: 3200, det: 5 }); }
+  /* LOCKUP — the theme: E minor, 152 bpm. Em C D Em | Em C G D. A galloping bass, power-chord stabs on
+     the off-beats, a crash every 4 bars and a hook built from one shout-along motif (E E G E D B) moved
+     through the chords, so every note sits in the chord under it */
+  theme: { bpm: 152, bars: 8, vol: 0.5, note: (st, s, bar, t, q, full) => {
+    const D = mDrum, B = bar >= 4, root = [40, 36, 38, 40, 40, 36, 43, 38][bar];
+    // drums: four-on-the-floor feel with a push on the "and" of 2, a snare roll into the loop
+    if (s === 0 || s === 6 || s === 8 || (B && s === 14) || (s === 11 && bar % 2)) D.kick(st, t, 1);
+    if (s === 4 || s === 12) D.snare(st, t, 1.15);
+    if (bar === 7 && s >= 8) D.snare(st, t, 0.45 + (s - 8) * 0.09);
+    if (s % 2 === 0) D.hat(st, t, s % 4 === 2 ? 0.95 : 0.6); else if (B) D.hat(st, t, 0.35);
+    if (s === 0 && bar % 4 === 0) Audio.nz(t, 1.3, 0.3, 'highpass', 4800, 0, 0.5, st.g);
+    // galloping bass (x.xx x.xx): the root, an octave jump on the last 16th
+    if (s % 4 !== 1) { const up = s % 4 === 3 && s > 8; mTone(st, 'sawtooth', MN(root - 12 + (up ? 12 : 0)), t, q * 0.8, s % 4 === 0 ? 0.2 : 0.14, { lp: 760, q: 1.2 }); if (s % 4 === 0) mTone(st, 'sine', MN(root - 24), t, q * 1.6, 0.22); }
+    // power chords: root + fifth + octave, a long hit on the 1 and short stabs on the off-beats
+    if (s === 0 || s === 7 || s === 10 || (B && s === 14)) { const L = s === 0 ? q * 3.2 : q * 1.2, gn = s === 0 ? 0.055 : 0.045; for (const iv of [0, 7, 12]) { mTone(st, 'sawtooth', MN(root + iv), t, L, gn, { det: -9, lp: 2300 }); mTone(st, 'sawtooth', MN(root + iv), t, L, gn, { det: 9, lp: 2300 }); } }
+    // the hook: every bar on the title, the back half in fights
+    if (full || B) {
+      const H = {
+        e: [64, 0, 0, 64, 0, 67, 0, 0, 64, 0, 62, 0, 59, 0, 0, 0], c: [60, 0, 0, 60, 0, 64, 0, 0, 60, 0, 59, 0, 55, 0, 0, 0],
+        d: [62, 0, 0, 62, 0, 66, 0, 0, 62, 0, 60, 0, 57, 0, 0, 0], e2: [67, 0, 0, 67, 0, 71, 0, 0, 67, 0, 66, 0, 64, 0, 0, 0],
+        g: [67, 0, 0, 67, 0, 71, 0, 0, 67, 0, 66, 0, 62, 0, 0, 0], d2: [62, 0, 0, 62, 0, 66, 0, 0, 69, 0, 0, 0, 71, 0, 0, 0]
+      }, line = H[['e', 'c', 'd', 'e2', 'e', 'c', 'g', 'd2'][bar]], m = line[s];
+      if (m) {
+        let gap = 1; while (s + gap < 16 && !line[s + gap]) gap++;
+        const L = q * Math.min(4, gap) * 0.92, hi = B ? 12 : 0;
+        mTone(st, 'square', MN(m + hi - 12), t, L, 0.05, { lp: 3600, det: 6, a: 0.005 });
+        mTone(st, 'sawtooth', MN(m + hi - 12), t, L, 0.035, { lp: 3000, det: -7, a: 0.005 });
+        if (B) mTone(st, 'sawtooth', MN(m - 12), t, L, 0.03, { lp: 1600 }); // the octave below doubles it in the back half
+      }
+    }
   } },
   /* FIGHT — the theme, harder: same riff, double-time hats, no breathing room */
   fight: { bpm: 150, bars: 8, vol: 0.46, note: (st, s, bar, t, q) => {
@@ -12479,7 +12506,7 @@ function p10RemapBtn(box) { // rebuilt with the rows, so it never goes missing
    ===================================================================== */
 const P10 = { frameMs: 0, slowT: 0, dropped: 0, lowRes: false };
 function p10Init() {
-  keysApply(); p10SettingsRows(); p10Apply(); p10WrapCaptions(); sfxWire();
+  p10RouteInit(); keysApply(); p10SettingsRows(); p10Apply(); p10WrapCaptions(); sfxWire();
   window.addEventListener('keydown', p10KeyCapture, true);
   document.addEventListener('focusin', (e) => { if (G.screen && e.target && e.target.tagName === 'BUTTON' && G.lastInput !== 'mouse') Audio.uiMove(); });
   // a lost WebGL context (GPU reset, iPad memory pressure) pauses instead of freezing on a black screen
@@ -12524,7 +12551,7 @@ function p10TrickPick() { // the autopilot's Lockdown hand
 function p10Frame(rdt) {
   if (NavC.busy && Nav.ready) navCompStep(1.5);
   if (Audio.ctx && !Audio.sfx) sfxInit();
-  musicTick(rdt); sfxAmbience(rdt); sfxSteps(rdt); p10CapsTick();
+  routeTick(rdt); musicTick(rdt); sfxAmbience(rdt); sfxSteps(rdt); p10CapsTick();
 }
 function p10Calm() { return !!G.settings.calm; }
 
@@ -12541,8 +12568,112 @@ const P10API = {
   cbc: () => Object.assign({}, CBC()), body: () => document.body.className,
   nav: (re) => { let ms = 0; if (re) { const t0 = performance.now(); navReach(); ms = +(performance.now() - t0).toFixed(1); } return { ms, comps: Nav.comps, total: Nav.total, unreach: Nav.unreach || 0 }; },
   hour: (h) => { if (h != null) { Env.hour = h; } return Env.hour; }, trickPick: () => p10TrickPick(),
+  route: () => ({ tgt: Route.tgt, pts: Route.pts ? Route.pts.length : 0, i0: Route.i0, way: Route.way, beam: !!(Route.bm && Route.bm.visible) }), way: (x, z) => { p10Waypoint(x == null ? null : [x, z]); return Route.way; }, mapTap: (x, z) => { const k = $('bigmap').width / ISL, r = $('bigmap').getBoundingClientRect(); p10MapTap({ clientX: r.left + x * k * r.width / $('bigmap').width, clientY: r.top + (ISL + z) * k * r.height / $('bigmap').height }); return Route.way; },
   sfx: (n) => { if (typeof Audio[n] === 'function') { Audio[n](); return true; } return false; }
 };
+
+/* =====================================================================
+   PHASE 10 · ROUTE LINE + WAYPOINTS, TOUCH RESET
+   A yellow line on the minimap and the full map follows the walkable
+   path to where you should be (a waypoint you dropped on the full map
+   first, then the story / job / schedule marker). Tap the full map to
+   drop a 📍 waypoint (a light beam marks it in the world); tap it again
+   to remove it.
+   ===================================================================== */
+const Route = { pts: null, i0: 0, tgt: null, key: '', t: 0, way: null, bm: null, off: 0 };
+const WAY_CSS = '#ff4fd8';
+function routeTarget() {
+  if (Route.way) return Route.way;
+  const per = Prison.period;
+  return P9.mark ? P9.mark : Story.on && Story.mark ? Story.mark : per && !Prison.inPlace ? objectivePoint(per.where) : null;
+}
+function routeSegD(px, pz, a, b) { const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz; let t = L ? ((px - a[0]) * dx + (pz - a[1]) * dz) / L : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - a[0] - dx * t, pz - a[1] - dz * t); }
+function routeTick(dt) {
+  const p = G.player; if (!p) return;
+  routeBeacon();
+  if (G.mode !== 'play') return;
+  if (Route.way && Math.hypot(Route.way[0] - p.x, Route.way[1] - p.z) < 3.5) { p10Waypoint(null, true); }
+  const tg = routeTarget(); Route.tgt = tg;
+  if (!tg || !Nav.ready) { Route.pts = null; Route.key = ''; return; }
+  const key = Math.round(tg[0]) + ',' + Math.round(tg[1]);
+  if (key !== Route.key) { Route.key = key; Route.pts = null; Route.t = 0; }
+  // follow progress along the current path; only re-plan when you leave it
+  if (Route.pts) {
+    const P = Route.pts; let best = 1e9, bi = Route.i0;
+    for (let i = Route.i0; i < Math.min(P.length - 1, Route.i0 + 12); i++) { const d = routeSegD(p.x, p.z, P[i], P[i + 1]); if (d < best) { best = d; bi = i; } }
+    Route.i0 = bi; Route.off = best;
+    if (best < 4) return;
+  }
+  Route.t -= dt; if (Route.t > 0) return;
+  const path = navPath(p.x, p.z, p.gy, tg[0], tg[1], tg.length > 2 ? tg[2] : null, 15000, 1.6);
+  Route.pts = path && path.length > 1 ? path : null; Route.i0 = 0; Route.t = Route.pts ? 0.8 : 2;
+}
+function routeLine(g, X, Y, w) { // the yellow line from you along the path (straight if there's no path)
+  const p = G.player, tg = Route.tgt; if (!p || !tg) return;
+  g.save(); g.lineJoin = g.lineCap = 'round';
+  const pts = [[X(p.x), Y(p.z)]];
+  if (Route.pts) { const P = Route.pts; for (let i = Route.i0 + 1; i < P.length && pts.length < 220; i++) pts.push([X(P[i][0]), Y(P[i][1])]); }
+  else { g.setLineDash([w * 2, w * 1.6]); pts.push([X(tg[0]), Y(tg[1])]); }
+  for (const [lw, col] of [[w + 3, 'rgba(0,0,0,.55)'], [w, Route.way ? '#ffe14d' : '#ffd23a']]) { g.lineWidth = lw; g.strokeStyle = col; g.beginPath(); pts.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke(); }
+  g.restore();
+}
+function wayPin(g, x, y, r) {
+  g.save(); g.fillStyle = WAY_CSS; g.strokeStyle = '#fff'; g.lineWidth = Math.max(1.5, r * 0.3);
+  g.beginPath(); g.moveTo(x, y); g.arc(x, y - r * 1.6, r, Math.PI * 0.75, Math.PI * 0.25); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y - r * 1.6, r * 0.38, 0, TAU); g.fill(); g.restore();
+}
+function p10RouteMini(g, p, sc, S) { routeLine(g, (x) => (x - p.x) * sc + S / 2, (z) => (z - p.z) * sc + S / 2, 3); }
+function p10PinMini(g, p, sc, S) {
+  const w = Route.way; if (!w) return;
+  let dx = (w[0] - p.x) * sc, dy = (w[1] - p.z) * sc; const L = Math.hypot(dx, dy), m = S / 2 - 14; if (L > m) { dx *= m / L; dy *= m / L; }
+  wayPin(g, S / 2 + dx, S / 2 + dy + 6, 5);
+}
+function p10RouteFull(g, k, S) {
+  routeLine(g, (x) => x * k, (z) => (ISL + z) * k, Math.max(3, S / 160));
+  if (Route.way) wayPin(g, Route.way[0] * k, (ISL + Route.way[1]) * k, Math.max(6, S / 70));
+  const b = $('wayclear'); if (b) b.classList.toggle('hidden', !Route.way);
+}
+function p10Waypoint(w, reached) {
+  Route.way = w; Route.key = ''; Route.pts = null; Audio.click();
+  toast(w ? '📍 Waypoint set: follow the yellow line' : reached ? '📍 Waypoint reached' : '📍 Waypoint removed');
+  Bus.emit('waypoint', { on: !!w, reached: !!reached, at: w });
+}
+function p10MapTap(e) {
+  if (G.screen !== 'map' || !Minimap.base) return;
+  const cv = $('bigmap'), r = cv.getBoundingClientRect(), k = cv.width / ISL;
+  const sx = (e.clientX - r.left) * cv.width / r.width, sy = (e.clientY - r.top) * cv.height / r.height, x = sx / k, z = sy / k - ISL;
+  if (Route.way && Math.hypot(Route.way[0] - x, Route.way[1] - z) * k < 18) p10Waypoint(null);
+  else { const n = Nav.ready ? navNearest(x, z, null, 10) : -1; if (n < 0) { toast("📍 You can't walk there"); return; } const q = navPos(n); p10Waypoint([q[0], q[1]]); }
+  Minimap.drawFull();
+}
+function routeBeacon() {
+  const w = Route.way, show = !!w && G.mode !== 'title' && !G.scene;
+  if (!show) { if (Route.bm) Route.bm.visible = false; return; }
+  if (!Route.bm && scene && typeof THREE !== 'undefined') {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 40, 8, 1, true), new THREE.MeshBasicMaterial({ color: 0xff4fd8, transparent: true, opacity: 0.45, depthWrite: false, fog: false }));
+    m.renderOrder = 5; scene.add(m); Route.bm = m;
+  }
+  if (!Route.bm) return;
+  const gy = groundAt(w[0], w[1], G.player ? G.player.gy : 0);
+  Route.bm.position.set(w[0], (gy > -1e8 ? gy : 0) + 20, w[1]); Route.bm.visible = true;
+  if (Route.bm.material) Route.bm.material.opacity = 0.32 + 0.14 * Math.sin(performance.now() / 280);
+}
+function p10RouteInit() {
+  const cv = $('bigmap'); if (cv) cv.addEventListener('pointerdown', p10MapTap);
+  const box = document.querySelector('#scr-map .mapbox');
+  if (box && !$('maphint')) {
+    const h = document.createElement('p'); h.id = 'maphint'; h.className = 'tsmall'; h.textContent = 'Tap the map to drop a 📍 waypoint, and the yellow line leads you there. Tap it again to remove it.';
+    const b = document.createElement('button'); b.className = 'mbtn hidden'; b.id = 'wayclear'; b.dataset.act = 'wayclear'; b.textContent = '📍 Remove waypoint';
+    box.insertBefore(h, box.querySelector('[data-act="closemap"]')); box.insertBefore(b, box.querySelector('[data-act="closemap"]'));
+  }
+  Bus.on('gameStarted', () => { Route.way = null; Route.pts = null; Route.key = ''; });
+}
+/* ---------- touch: a menu, the app switcher or a lost finger never leaves the stick stuck ---------- */
+function p10TouchReset() {
+  const s = Input._stick; if (s && s.id !== null) { s.id = null; const b = $('stickbase'), k = $('stickknob'); if (b) b.classList.add('hidden'); if (k) k.classList.add('hidden'); }
+  if (Input._cam) Input._cam.id = null;
+  if (Input._tbIds) for (const ids of Input._tbIds) ids.clear();
+}
 
 /* =====================================================================
    BOOT: build in slices so the page never freezes

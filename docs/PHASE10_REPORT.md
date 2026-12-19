@@ -8,6 +8,17 @@
 ![Sound captions (with text size Large)](phase10-captions.png)
 ![Minimap, normal vs colour-blind (red–green safe): guards become blue squares, objectives become stars](phase10-colourblind.png)
 
+## Owner feedback round (after the first v1.0 build)
+![A waypoint: the yellow route on the minimap and a light beam in the world](phase10-waypoint.png)
+![The full map: tap to drop a 📍 waypoint](phase10-map-waypoint.png)
+
+| You asked | Done |
+|---|---|
+| The thumbstick can get stuck if you open another app while moving | **Fixed.** The stick ignored new touches while it still thought an old finger was down, and that finger's "lift" never arrives when the app goes to the background or a menu covers the stick. Now going to the background, a pause, or any menu releases the stick, camera and buttons, and a new finger always takes the stick. A test drags, backgrounds the app, comes back and drags again (it reproduced the bug on the old build) |
+| A yellow line to where you're supposed to go on the minimap | **Added.** A yellow route follows the walkable path to your story, job or schedule objective. It re-plans only when you leave it, so it's cheap on Chromebooks. It's on the full map too. If there's no walkable way (a locked door), it shows a dashed straight line instead |
+| Be able to set waypoints | **Added.** On the full map (M, or tap the minimap), tap or click anywhere to drop a 📍 waypoint. It snaps to the nearest walkable ground and gets a pink light beam in the world. The yellow line leads there first. Tap the pin again, press "Remove waypoint", or walk up to it to clear it |
+| Theme music: catchier, more aggressive, less off-key | **Rewritten** in plain E minor, 152 bpm: Em–C–D–Em, then Em–C–G–D. It has a galloping bass, power-chord stabs on the off-beats, a crash every 4 bars and a snare roll into the loop. The hook is one shout-along motif (E E G E D B) moved through the chords, so every note sits in the chord under it; the old phrygian riff was moved onto other roots, and that's what clashed. The second half doubles the hook an octave higher. A pitch analysis of a recording shows only E-minor notes in the melody and chords. The snare's pitched body is now tuned to B→G, in key for every track |
+
 ## Music: 8 tracks, all generated in code
 The music has its own volume (Settings → Music volume, default 60%).
 - Tracks crossfade over 2 seconds.
@@ -16,7 +27,7 @@ The music has its own volume (Settings → Music volume, default 60%).
 
 | Track | When it plays | Feel |
 |---|---|---|
-| 🔒 **LOCKUP** (the theme) | Title screen, the credits | 150 bpm, E phrygian, chugging saw bass, power-chord stabs, a hook in the second half |
+| 🔒 **LOCKUP** (the theme) | Title screen, the credits | 152 bpm, E minor, galloping bass, power chords, a shout-along hook |
 | 🥊 **Fight** | You hit or get hit (7 s), tournament fights, ladder duels, food fights, the riot, Mission 12 | The theme with double-time hats and claps |
 | 🚨 **Chase** | Heat ★★★ or more, cart rides, kart races | 162 bpm, driving |
 | 🏀 **Yard** | Outdoors in the prison by day | 94 bpm boom-bap, Am–F–C–G |
@@ -111,7 +122,7 @@ I couldn't test on physical Chromebooks or iPads from here. I used CPU-throttled
 - The tips that said "press E", "press M" and "(I / 🎒)" now show your keys.
 
 ## Test report
-`cd tests && npm test` runs the full suite: **88 tests**. That's the 84 earlier tests plus 4 new Phase 10 tests:
+`cd tests && npm test` runs the full suite: **90 tests**. That's the 84 earlier tests plus 6 new Phase 10 tests (route + waypoints and touch are listed in the feedback section above):
 | Test | Result |
 |---|---|
 | p10 music: theme on the title, 8 tracks, the right one for yard / fight / chase / cellhouse / mine / night / coast, real Web Audio playing without clipping, 13 new sounds | ✅ 112 notes in ~4 s, peak 0.22; crossfade to coast confirmed |
@@ -119,7 +130,7 @@ I couldn't test on physical Chromebooks or iPads from here. I used CPU-throttled
 | p10 performance: riot step cost and nav islands | ✅ median 0.20 ms, p99 1.4 ms |
 | p10 bug bash: fuzz, storage blocked, 6 resizes, context loss | ✅ 0 errors |
 
-- **File:** about 1,008 KB, still one HTML file (limit 1.5 MB).
+- **File:** about 1,018 KB, still one HTML file (limit 1.5 MB).
 - **Changed tests:**
   - The settings test now only cycles `data-set` rows, so it skips the Remap button.
   - The side-job test gives card games 8 tries.
