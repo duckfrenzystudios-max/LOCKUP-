@@ -425,6 +425,12 @@ body.touchui #readbox{bottom:auto;top:calc(150px + var(--sat))}
     <button data-dbg="mission:4">Story: M4 Wrong Table</button>
     <button data-dbg="mission:5">Story: M5 Spoon to Sap</button>
     <button data-dbg="mission:6">Story: M6 The Old Man</button>
+    <button data-dbg="mission:7">Story: M7 King of the Yard</button>
+    <button data-dbg="mission:8">Story: M8 Blueprints</button>
+    <button data-dbg="mission:9">Story: M9 Riot</button>
+    <button data-dbg="mission:10">Story: M10 The Night Shift</button>
+    <button data-dbg="mission:11">Story: M11 The Fixer</button>
+    <button data-dbg="tp7:mine">Teleport: the mine</button>
     <button data-dbg="storyAuto">Story autoplay</button>
     <button data-dbg="weapon">Give weapon (cycle)</button>
     <button data-dbg="tourney">Yard tournament / win match</button>
@@ -478,7 +484,7 @@ if (typeof THREE === 'undefined' || window.__threeFailed) {
    LOCKUP — Phase 2: Greystone Island
    One file. three.js r128. All art and audio generated in code.
    ===================================================================== */
-const VERSION = '0.6.0 · Phase 6';
+const VERSION = '0.7.0 · Phase 7';
 const STEP = 1 / 60;
 const TAU = Math.PI * 2;
 const $ = (id) => document.getElementById(id);
@@ -564,7 +570,7 @@ function hashQuery(grid, x0, x1, z0, z1, out) {
 }
 /* collider: axis-aligned box from y0 (base) to h (top, absolute) */
 function addCollider(x0, x1, z0, z1, h, tag, y0) {
-  const c = { x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), h, y0: y0 == null ? -50 : y0, tag: tag || 'wall', off: false, _q: 0 };
+  const c = { x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1), h, y0: y0 == null ? -10 : y0, tag: tag || 'wall', off: false, _q: 0 };
   colliders.push(c); hashAdd(CG, c); return c;
 }
 /* walkable floor (flat, or a ramp rising along x or z from y at the low edge to y1 at the high edge) */
@@ -595,6 +601,7 @@ let groundIsTerrain = true;
 /* highest walkable surface at (x,z) that a body with its feet at `feet` can stand on */
 function groundAt(x, z, feet) {
   let g = terrainH(x, z); groundIsTerrain = true;
+  if (feet < g - 1.2 && underRect(x, z)) { g = -1e9; groundIsTerrain = false; } // below the surface (the mine, the chapel basement): only floors count
   const l = FG[hcx(x) + hcz(z) * HN];
   if (l) for (let n = 0; n < l.length; n++) {
     const f = l[n]; if (x < f.x0 || x > f.x1 || z < f.z0 || z > f.z1) continue;
@@ -685,7 +692,7 @@ function moveCode(ox, oz, x, z, feet) {
   const g = groundAt(x, z, feet), rise = g - feet;
   if (rise > STEP_UP) return 1;
   if (groundIsTerrain && rise > 0.03 && rise > Math.hypot(x - ox, z - oz) * 1.15) return 1;
-  if (g < SEA - 0.35) return 2;
+  if (g < SEA - 0.35 && (groundIsTerrain || g < -60)) return 2;
   if (x < 1 || x > ISL - 1 || z > -1 || z < -ISL + 1) return 2;
   return 0;
 }
@@ -1689,12 +1696,13 @@ function zoneDefs() {
     interior(B) { fillIntake(B); } });
   add({ id: 'barracks', name: 'Guard Barracks', gx: 277, gz: 131, w: 38, d: 30, kind: 'bld', opens: 'Mission 9', map: '#6a7a5a', tp: [0, -19],
     build(B) {
-      B.shell({ x0: -19, x1: 19, z0: -15, z1: 15, H: 7, wall: 0x667060, roof: 0x3a3f48, win: { rows: [2.6], every: 4, col: COOL, bars: true, lit: 0.8 },
+      B.shell({ x0: -19, x1: 19, z0: -15, z1: 15, H: 7, wall: 0x667060, roof: 0x3a3f48, interior: true, win: { rows: [2.6], every: 4, col: COOL, bars: true, lit: 0.8 },
         doors: [{ side: 'n', at: -4, w: 2.6, h: 2.8, kind: 'double', locked: 'Keycard only — ' + OPENS('Mission 9') }] });
       B.cyl(0.12, 0.08, 14, 5, 0x8b939e, { x: 14, y: 14, z: 8 }); B.glow(0.35, 0.35, 0.35, [1, 0.2, 0.15], { x: 14, y: 21.1, z: 8 });
       B.sign(6, -16.2, Math.PI, 'GUARD BARRACKS', 'Staff only.\nKnock first. Then run.', { color: 0x3a4a2a });
       B.prop('barrel', 16, -17.5);
-    } });
+    },
+    interior(B) { barracksInterior(B); } });
   add({ id: 'workshop', name: 'Workshop', gx: 318, gz: 131, w: 36, d: 30, kind: 'bld', opens: 'Mission 5', map: '#a8784a', tp: [-6, -19],
     build(B) {
       B.shell({ x0: -18, x1: 18, z0: -15, z1: 15, H: 8, wall: 0x7e5646, roof: 0x3a3f48, interior: true, win: { rows: [2.8], every: 4, col: WARM, lit: 0.6 },
@@ -1708,16 +1716,8 @@ function zoneDefs() {
 
   /* ---------------- NORTH COURTYARD: chapel, water tower, C Block compound ---------------- */
   add({ id: 'chapel', name: 'Chapel', gx: 264, gz: 290, w: 18, d: 30, kind: 'bld', opens: 'Mission 8', map: '#c8b890', tp: [0, 17.5],
-    build(B) {
-      B.shell({ x0: -8, x1: 8, z0: -13, z1: 10, H: 7, wall: 0xb9b2a0, roof: 0x6a3328, roofType: 'gable', rise: 4,
-        win: { rows: [3.2], every: 3.5, w: 0.9, h: 2.2, col: [0.6, 0.4, 0.9], lit: 1 }, doors: [] });
-      B.solid(5, 17, 5, 0xb9b2a0, { x: 0, y: 8.5, z: 12.5 }, 'wall'); B.cyl(3.4, 0, 7, 4, 0x6a3328, { x: 0, y: 20.5, z: 12.5, ry: Math.PI / 4 });
-      B.cyl(0.6, 0.8, 0.9, 8, 0xc9a24a, { x: 0, y: 14.5, z: 12.5 }); B.glow(1.2, 1.6, 0.08, [1, 0.8, 0.4], { x: 0, y: 12, z: 15.05 });
-      B.door({ x: 0, z: 15.1, axis: 'x', w: 2.2, h: 3, kind: 'double', locked: OPENS('Mission 8'), label: 'Chapel' });
-      B.box(2.8, 0.3, 0.4, 0x2f3238, { y: 3.15, z: 15.1 });
-      B.sign(4, 17, 0, 'CHAPEL', 'Choir practice: Sundays.\nOrgan: haunted (allegedly).', { color: 0x5a3a7a });
-      B.prop('bin', -5.5, 16.5);
-    } });
+    build(B) { chapelBuild(B); },
+    interior(B) { chapelInterior(B); } });
   add({ id: 'water', name: 'Water Tower', gx: 285, gz: 263, w: 14, d: 14, kind: 'landmark', map: '#8b939e', tp: [0, -8.5],
     build(B) {
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.solid(0.5, 19, 0.5, 0x5d646e, { x: sx * 4, y: 9.5, z: sz * 4 }, 'leg');
@@ -1733,13 +1733,14 @@ function zoneDefs() {
       fenceRun(B, 'z', -34.5, 31, -19, 5.5, [{ c: 0, w: 4 }]); fenceRun(B, 'x', -19, 21, 31, 5.5);
       B.door({ x: -19, z: 0, axis: 'z', w: 4, h: 4, kind: 'gate', locked: 'C Block compound — ' + OPENS('Mission 9'), label: 'C Block gate' });
       for (let u = -34; u <= 31; u += 0.9) B.box(0.05, 0.6, 0.05, 0xb8bec8, { x: -19, y: 5.9, z: u });
-      B.shell({ x0: -12, x1: 12, z0: -16, z1: 16, H: 11, wall: 0x45474d, roof: 0x22252b, win: { rows: [3.4, 7.4], every: 3, w: 0.3, h: 1.4, col: [0.85, 0.5, 0.3], lit: 0.5 },
+      B.shell({ x0: -12, x1: 12, z0: -16, z1: 16, H: 11, wall: 0x45474d, roof: 0x22252b, interior: true, win: { rows: [3.4, 7.4], every: 3, w: 0.3, h: 1.4, col: [0.85, 0.5, 0.3], lit: 0.5 },
         doors: [{ side: 'w', at: 4, w: 2.4, h: 2.8, kind: 'gate', locked: OPENS('Mission 9') }] });
       for (let u = -12; u <= 12; u += 0.8) B.box(0.06, 0.5, 0.06, 0x8d939c, { x: u, y: 11.8, z: -16 }).box(0.06, 0.5, 0.06, 0x8d939c, { x: u, y: 11.8, z: 16 });
       guardTower(B, 14, 26, 12);
       B.sign(-21.5, 5, -Math.PI / 2, 'C BLOCK — "THE PIT"', 'Maximum security.\nMinimum sunshine.', { color: 0x2a2d33 });
       B.prop('barrel', -21, -8);
-    } });
+    },
+    interior(B) { cblockInterior(B); } });
 
   /* ---------------- OUTSIDE THE WALLS ---------------- */
   add({ id: 'docks', name: 'Supply Docks', gx: 250, gz: 46, w: 60, d: 40, kind: 'outdoor', opens: 'Mission 12', map: '#6a8aa0', tp: [-8, 10],
@@ -1772,9 +1773,9 @@ function zoneDefs() {
       B.sign(-14, -17, Math.PI, 'SUPPLY DOCKS', 'Boat day: Tuesday.\nStowaways: never. (Yet.)', { color: 0x2b4f8a });
       B.lamp(-14, 16, 6); B.lamp(16, 14, 6); B.lamp(0, -16, 6);
     } });
-  add({ id: 'warden', name: 'Warden Tower', gx: 200, gz: 384, w: 30, d: 30, y: 4, kind: 'bld', opens: 'Mission 11', map: '#5a4a6a', tp: [-4, 19],
+  add({ id: 'warden', name: 'Warden Tower', gx: 200, gz: 384, w: 30, d: 30, y: 4, H: 33, kind: 'bld', opens: 'Mission 11', map: '#5a4a6a', tp: [-4, 19],
     build(B) {
-      B.shell({ x0: -15, x1: 15, z0: -15, z1: 15, H: 5, wall: 0x6a6470, roof: 0x2a2d33, win: { rows: [2.4], every: 4, col: WARM, lit: 0.8 },
+      B.shell({ x0: -15, x1: 15, z0: -15, z1: 15, H: 5, wall: 0x6a6470, roof: 0x2a2d33, interior: true, win: { rows: [2.4], every: 4, col: WARM, lit: 0.8 },
         doors: [{ side: 's', at: 0, w: 3, h: 3, kind: 'double', locked: OPENS('Mission 11') }] });
       B.box(14, 22, 14, 0x5a5462, { y: 16 }, 0.02);
       for (const y of [8, 12, 16, 20]) for (let u = -5; u <= 5; u += 2.5) { B.glow(1.2, 1.6, 0.1, WARM, { x: u, y, z: 7.05 }).glow(1.2, 1.6, 0.1, WARM, { x: u, y, z: -7.05 }).glow(0.1, 1.6, 1.2, WARM, { x: 7.05, y, z: u }).glow(0.1, 1.6, 1.2, WARM, { x: -7.05, y, z: u }); }
@@ -1782,7 +1783,8 @@ function zoneDefs() {
       B.box(19, 0.6, 19, 0x2a2d33, { y: 32.3 }); B.cyl(0.1, 0.1, 6, 5, 0xb8bec8, { y: 35.6 }); B.glow(0.4, 0.4, 0.4, [1, 0.2, 0.15], { y: 38.7 });
       B.sign(6, 17, 0, 'WARDEN TOWER', 'Warden H. Voss.\nAppointments: never.', { color: 0x4a2a5a });
       B.lamp(-8, 18, 5); B.prop('barrel', 12, 18);
-    } });
+    },
+    interior(B) { wardenInterior(B); } });
   add({ id: 'lighthouse', name: 'Lighthouse', gx: 250, gz: 464, w: 15, d: 15, y: 9, kind: 'bld', opens: 'Mission 12', map: '#e05a4a', tp: [0, 7],
     build(B) {
       const bands = 8;
@@ -1999,7 +2001,7 @@ function nearestInteract(f, r) {
   for (const s of Signs) { const dd = Math.hypot(f.x - s.x, f.z - s.z); if (dd < bd - 0.3 && Math.abs(f.gy - s.y) < 2.5) { bd = dd + 0.3; best = { kind: 'sign', s }; } }
   if (f.isPlayer) { const q = p5Near(f, bd); if (q) { best = q; bd = q.dist; } }
   const c = f.isPlayer && Prison.myCell; if (c && inCell(c, f.x, f.z, f.gy) && Math.hypot(f.x - c.bunk[0], f.z - c.bunk[1]) < 1.6 && !(best && best.kind === 'p5' && best.dist < 0.9)) best = { kind: 'bunk' };
-  if (f.isPlayer && world.zoneById.yard && !Tourney.on && !G.scene) { const ts = tourneySpot(); if (Math.hypot(f.x - ts[0], f.z - ts[1]) < 2.2 && f.gy < 1.2) best = { kind: 'tourney' }; }
+  if (f.isPlayer && world.zoneById.yard && !Tourney.on && !G.scene) { const ts = tourneySpot(); if (Math.hypot(f.x - ts[0], f.z - ts[1]) < 2.2 && f.gy < 1.2 && !(best && best.kind === 'p5' && best.t === 'p6' && best.a === 'start')) best = { kind: 'tourney' }; } // a story mission that starts at the ring wins over a normal sign-up
   if (f.isPlayer && !best && canFoodFight() && nearMessTable(f)) best = { kind: 'food' };
   return best;
 }
@@ -2024,11 +2026,11 @@ function interact(f) {
 const Nav = { layers: [], ready: false, row: 0, links: new Map(), reach: null };
 function navInit() {
   const L0 = { x0: 0, z0: -ISL, w: ISL, d: ISL };
-  const up = floors.filter((f) => f.layer === 1);
   const layers = [L0];
-  if (up.length) {
+  for (const fl of [1, 2, 3]) {
+    const up = floors.filter((f) => f.layer === fl); if (!up.length) continue;
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const f of up) { x0 = Math.min(x0, f.x0); x1 = Math.max(x1, f.x1); z0 = Math.min(z0, f.z0); z1 = Math.max(z1, f.z1); }
-    layers.push({ x0: Math.floor(x0) - 1, z0: Math.floor(z0) - 1, w: Math.ceil(x1 - x0) + 3, d: Math.ceil(z1 - z0) + 3 });
+    layers.push({ fl, x0: Math.floor(x0) - 1, z0: Math.floor(z0) - 1, w: Math.ceil(x1 - x0) + 3, d: Math.ceil(z1 - z0) + 3 });
   }
   let off = 0;
   for (const L of layers) { L.off = off; L.n = L.w * L.d; L.walk = new Uint8Array(L.n); L.h = new Float32Array(L.n); L.ter = new Uint8Array(L.n); off += L.n; }
@@ -2061,14 +2063,14 @@ function navRows(Li, k0, k1) {
       L.h[j] = g; L.walk[j] = (!low && g >= SEA - 0.35 && !navBlocked(x, z, g, 0.45)) ? 1 : 0;
     } else {
       g = -1e9;
-      if (lst) for (const f of lst) { if (f.layer !== 1 || x < f.x0 || x > f.x1 || z < f.z0 || z > f.z1) continue; g = Math.max(g, floorTop(f, x, z)); }
+      if (lst) for (const f of lst) { if (f.layer !== L.fl || x < f.x0 || x > f.x1 || z < f.z0 || z > f.z1) continue; g = Math.max(g, floorTop(f, x, z)); }
       L.h[j] = g; L.walk[j] = (g > -1e8 && !navBlocked(x, z, g, 0.45)) ? 1 : 0;
     }
   }
 }
 function navLinks() {
   Nav.links.clear();
-  if (Nav.layers.length < 2) return;
+  if (Nav.layers.length < 2 || Nav.layers[1].fl !== 1) return;
   const L0 = Nav.layers[0], L1 = Nav.layers[1];
   for (let k = 0; k < L1.d; k++) for (let i = 0; i < L1.w; i++) {
     const j = i + k * L1.w; if (!L1.walk[j]) continue;
@@ -2090,7 +2092,7 @@ function navStepBuild(budgetMs) { // sliced build; returns true when done
     if (Nav.row >= L.d) { Nav.layerI++; Nav.row = 0; }
     if (performance.now() - t0 > budgetMs) return false;
   }
-  navLinks(); Nav.ready = true; navReach();
+  navLinks(); Nav.ready = true; navReach(); for (const d of Doors.list) d.navL = !!d.locked; // what the grid was baked with (navDoorSync re-bakes on changes)
   return true;
 }
 function navCell(x, z, y) { // → node id (or -1)
@@ -2305,6 +2307,7 @@ function envApply(rdt) {
   world.mainland.material.color.setRGB(lerp(fogc[0], 0.12, 0.35), lerp(fogc[1], 0.14, 0.35), lerp(fogc[2], 0.17, 0.35));
   world.mainlandLights.material.opacity = Env.night * (Env.weather === 'fog' ? 0.2 : 0.9);
   Landmarks.update(fogc, day);
+  p7EnvDark();
 }
 
 /* ---------- rain (instanced streaks around the camera) ---------- */
@@ -3939,10 +3942,11 @@ function updateCamera(dt, alpha) {
   }
   C.yaw = wrapA(C.yaw);
   const gyy = lerp(p.pgy, p.gy, alpha);
-  const tx = px, ty = gyy + py * 0.5 + 1.45, tz = pz;
+  const tx = px, ty = gyy + py * 0.5 + (P7.crawl ? 0.55 : 1.45), tz = pz;
   C.tx = damp(C.tx, tx, 14, dt); C.ty = damp(C.ty, ty, 8, dt); C.tz = damp(C.tz, tz, 14, dt);
   const sprint = Math.hypot(p.vx, p.vz) > 7.6;
-  C.dist = damp(C.dist, sprint ? 7.2 : 6.4, 2, dt);
+  const tight = P7.crawl ? 2.2 : P7.ride && P7.ride.kind === 'ladder' ? 3.4 : P7.capY != null ? 4.6 : 0; // vents, ladders, tunnels: a closer camera
+  C.dist = damp(C.dist, tight || (sprint ? 7.2 : 6.4), tight ? 6 : 2, dt);
   const fx = Math.sin(C.yaw), fz = Math.cos(C.yaw), cp = Math.cos(C.pitch), sp = Math.sin(C.pitch);
   let cx = C.tx - fx * C.dist * cp, cy = C.ty + C.dist * sp, cz = C.tz - fz * C.dist * cp;
   // keep the camera out of walls (ray against the box colliders) and above the ground
@@ -3952,6 +3956,7 @@ function updateCamera(dt, alpha) {
   cx = C.tx + dx * t; cz = C.tz + dz * t; cy = C.ty + (cy - C.ty) * t;
   cy = Math.max(groundAt(cx, cz, cy) + 0.45, cy);
   if (G.indoors && G.insideZone) cy = Math.min(cy, G.insideZone.y + (G.insideZone.H || 6) - 0.4);
+  if (P7.capY != null) cy = Math.min(cy, Math.max(P7.capY, C.ty + 0.05));
   // shake
   C.trauma = Math.max(0, C.trauma - dt * 1.6);
   const sh = G.settings.shake ? C.trauma * C.trauma : 0, tm = performance.now() / 1000;
@@ -4367,7 +4372,7 @@ function updateHUD(dt) {
   if (G.readT > 0) setText('readbox', '<b>' + G.reading.title + '</b>' + G.reading.text.replace(/</g, '&lt;'));
   setText('clock', clockText() + ' ' + WEATHER[Env.weather].icon + ' ' + (G.indoors ? 'Indoors' : WEATHER[Env.weather].name));
   HUD.zoneT = (HUD.zoneT || 0) - dt;
-  const zn = currentZone(p.x, p.z);
+  const zn = P7.under ? { id: 'mine', name: 'The Mine', opens: '' } : currentZone(p.x, p.z);
   if (zn.id !== HUD.zoneId) { HUD.zoneId = zn.id; if (G.playTime > 0.5 && zn.id !== 'grounds') { const locked = zn.lockedRoom || Doors.list.some((d) => d.zone === zn && d.locked) && !zn.interior && zn.kind !== 'room'; setText('zonecard', zn.name + '<small>' + (locked ? (zn.kind === 'room' ? 'Locked: ' : 'Inside: ') + OPENS(zn.opens || 'a later mission').toLowerCase() : zn.interior || zn.kind === 'room' ? 'Come on in' : zn.id === 'coast' ? 'Free roam' : '') + '</small>'); $('zonecard').style.opacity = 1; HUD.zoneT = 2.4; Bus.emit('zoneEntered', { id: zn.id }); } }
   if (HUD.zoneT <= 0) $('zonecard').style.opacity = 0;
   prisonHUD(); alertsRender(); p4HUD(); p5HUD();
@@ -4478,7 +4483,7 @@ function menuPad(edges) {
 function setupMenus() {
   document.querySelectorAll('#menus .mbtn').forEach((b) => b.addEventListener('click', () => menuAction(b.dataset.act)));
   buildSettingsRows();
-  $('verfoot').textContent = 'v' + VERSION + ' · Phase 6 test build · ' + (isTouchDevice() ? 'touch' : 'keyboard') + ' detected';
+  $('verfoot').textContent = 'v' + VERSION + ' · Phase 7 test build · ' + (isTouchDevice() ? 'touch' : 'keyboard') + ' detected';
   $('minimap').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (G.mode === 'play' && !G.screen) openMap(); });
   $('bigmap').addEventListener('pointerdown', (e) => { e.preventDefault(); closeMap(); });
   window.addEventListener('resize', () => { if (G.screen === 'map') Minimap.drawFull(); });
@@ -4578,7 +4583,7 @@ const Debug = {
       case 'freezeTime': Env.frozen = !Env.frozen; break;
       case 'weather': setWeather(WORDER[(WORDER.indexOf(Env.weather) + 1) % WORDER.length], true); break;
       case 'buildAll': finishWorld(); toast('Whole island built'); break;
-      default: if (k.startsWith('mission:')) p6DebugMission(+k.slice(8)); else if (k === 'storyAuto') { Story.auto = !Story.auto; Auto.path = null; if (Story.auto && !Story.on) p6DebugMission(1); } else if (k.startsWith('tp:')) teleportTo(k.slice(3));
+      default: if (k.startsWith('tp7:')) p7Teleport(k.slice(4)); else if (k.startsWith('mission:')) p6DebugMission(+k.slice(8)); else if (k === 'storyAuto') { Story.auto = !Story.auto; Auto.path = null; if (Story.auto && !Story.on) p6DebugMission(1); } else if (k.startsWith('tp:')) teleportTo(k.slice(3));
     }
     this.refresh();
     Bus.emit('debugAction', { k });
@@ -4628,7 +4633,7 @@ const Debug = {
     s += 'time ' + clockText() + ' ' + Env.weather + (Env.frozen ? ' (frozen)' : '') + '  island ' + (world.ready ? 'ready' : 'building ' + Stream.done + '/' + Stream.total) + '\n';
     if (Tour.on) s += 'tour → ' + (Tour.list[Tour.i] || {}).id + '  visited ' + Tour.visited.length + '/' + Tour.list.length + '\n';
     if (Prison.period) s += 'period ' + Prison.period.id + '  heat ' + G.heat.toFixed(2) + (Prison.offense ? ' (' + Prison.offense.id + ')' : '') + '  day ' + G.day + (G.scene ? '  scene ' + G.scene.type : '') + '\n  npcs full ' + Crowd.counts.full + ' simple ' + Crowd.counts.simple + ' hidden ' + Crowd.counts.hidden + '  pathQ ' + Crowd.pathQ.length + '  paths ' + Prison.stats.paths + '\n  rep K ' + G.rep.kettle + ' Y ' + G.rep.kings + ' L ' + G.rep.ledger + '\n';
-    s += p4DebugInfo(); s += p5DebugInfo(); s += p6DebugInfo();
+    s += p4DebugInfo(); s += p5DebugInfo(); s += p6DebugInfo(); s += p7DebugInfo();
     for (const f of G.inmates) s += (f.name.split(' ')[1] || f.name) + ' ' + f.state + ' hp ' + f.hp.toFixed(0) + ' ai ' + f.ai.mode + (G.token === f ? ' *' : '') + '\n';
     s += 'input ' + G.lastInput + '  touch ' + (G.touchActive ? 'yes' : 'no');
     $('dbginfo').textContent = s;
@@ -4656,8 +4661,8 @@ function simStep() {
     p.intent.mx = Math.sin(yaw) * d[1] - Math.cos(yaw) * d[0]; p.intent.mz = Math.cos(yaw) * d[1] + Math.sin(yaw) * d[0]; p.intent.mag = 1;
   }
   Input.virt.dodgeDir = null;
-  p5Intent(p);
-  if (G.scene) { const I = p.intent; G.sceneIn = { use: I.use || Input.edges.has('use'), punch: I.punch, block: I.block, dodge: I.dodge, grab: I.grab }; const u = G.sceneIn.use; clearIntent(p.intent); if (u) p.intent.use = true; }
+  p5Intent(p); p7Intent(p);
+  if (G.scene) { const I = p.intent; G.sceneIn = { use: I.use || Input.edges.has('use'), punch: I.punch, block: I.block, dodge: I.dodge, grab: I.grab, mx: I.mx, mz: I.mz, mag: I.mag }; const u = G.sceneIn.use; clearIntent(p.intent); if (u) p.intent.use = true; }
   if (Tourney.on && Tourney.state !== 'fight') clearIntent(p.intent);
   Input.edges.clear();
   // combat awareness
@@ -4667,26 +4672,26 @@ function simStep() {
   }
   tokenManager(dt);
   for (const f of G.inmates) aiUpdate(f, dt);
-  for (const f of G.fighters) fighterStep(f, dt);
+  for (const f of G.fighters) if (!(f.isPlayer && P7.ride)) fighterStep(f, dt); // riding a lift / ladder / cart: the ride moves you
   separateFighters();
   chairStep(G.chair, dt);
   doorStep(dt); propStep(dt); envStep(dt);
   prisonStep(dt); towerStep(dt);
-  p4Step(dt); p5Step(dt); p6Step(dt);
+  p4Step(dt); p5Step(dt); p6Step(dt); p7Step(dt);
   Particles.update(dt);
   stuckRecovery(dt);
   Perf.step = lerp(Perf.step, performance.now() - t0, 0.05);
 }
 function yardSpot(dx, dz) { const y = world.zoneById.yard; return [y.cx + (dx || 0), y.cz + (dz || -8), 0]; }
 function safeSpot(x, z, gy) { // nearest walkable nav cell that connects to the yard, else the yard spawn
-  if (Nav.ready && fin(x) && fin(z)) for (const r of [3, 8, 20]) { const n = navNearest(x, z, fin(gy) ? gy : null, r); if (n >= 0 && Nav.reach[n]) return navPos(n); }
+  if (Nav.ready && fin(x) && fin(z)) for (const r of [3, 8, 20]) { const n = navNearest(x, z, fin(gy) ? gy : null, r); if (n >= 0 && (Nav.reach[n] || fin(gy) && gy < -2)) return navPos(n); }
   return yardSpot();
 }
 function offIsland(x, z) { return x < -20 || x > 520 || z > 20 || z < -520; }
 function stuckRecovery(dt) {
   for (const f of G.fighters) {
     const bad = !fin(f.x) || !fin(f.z) || !fin(f.y) || !fin(f.gy) || !fin(f.vx) || !fin(f.vz) || !fin(f.vy);
-    const out = bad || offIsland(f.x, f.z) || f.y < -1 || f.y > 30 || f.gy < SEA - 1.5 || (!f.heldBy && f.state !== 'air' && insideSolid(f.x, f.z, f.gy + 0.3));
+    const out = bad || offIsland(f.x, f.z) || f.y < -1 || f.y > 30 || f.gy < SEA - 1.5 && !underHere(f.x, f.z, f.gy) || (!f.heldBy && f.state !== 'air' && insideSolid(f.x, f.z, f.gy + 0.3));
     f.outT = out ? f.outT + dt : 0;
     if (bad || f.outT > (f.isPlayer ? 1.5 : 3)) {
       const best = safeSpot(fin(f.x) ? f.x : NaN, fin(f.z) ? f.z : NaN, f.gy);
@@ -4698,7 +4703,7 @@ function stuckRecovery(dt) {
     }
   }
   const c = G.chair;
-  const cbad = !fin(c.x) || !fin(c.z) || !fin(c.y) || offIsland(c.x, c.z) || c.y < SEA - 1 || (c.state === 'rest' && insideSolid(c.x, c.z, c.y + 0.3));
+  const cbad = !fin(c.x) || !fin(c.z) || !fin(c.y) || offIsland(c.x, c.z) || c.y < SEA - 1 && !underHere(c.x, c.z, c.y) || (c.state === 'rest' && insideSolid(c.x, c.z, c.y + 0.3));
   if (cbad) { c.outT = (c.outT || 0) + dt; if (c.outT > 3 || !fin(c.x)) { c.x = c.px = c.home[0]; c.z = c.pz = c.home[1]; c.y = c.py = groundAt(c.x, c.z, 2); c.state = 'rest'; c.vx = c.vy = c.vz = 0; c.outT = 0; if (c.holder) { c.holder.carry = null; c.holder = null; } Bus.emit('stuckRecovered', { f: null }); } }
   else c.outT = 0;
 }
@@ -4754,7 +4759,7 @@ function render(rdt, alpha) {
   if (G.mode === 'play' || G.mode === 'paused') updateCamera(G.mode === 'play' ? rdt : 0, alpha);
   else { titleCamera(rdt); G.simTime += rdt; for (const f of G.fighters) animate(f, Math.min(rdt, 0.05)); }
   envApply(rdt);
-  zoneVisibility(); doorRender(); rainRender(rdt); crowdRender(alpha); p4Render(alpha); p6Render(rdt);
+  zoneVisibility(); doorRender(); rainRender(rdt); crowdRender(alpha); p4Render(alpha); p6Render(rdt); p7Render(rdt);
   { const C = Env.cur || WEATHER.clear, edge = Math.min(pp0().x, 500 - pp0().x, -pp0().z, 500 + pp0().z); Audio.bedTick(rdt, G.mode === 'play' ? C.rain * (G.indoors ? 0.35 : 1) : 0, G.mode === 'play' ? clamp((90 - edge) / 90, 0, 1) * (G.indoors ? 0.3 : 1) * (0.6 + C.wind * 0.6) : 0); }
   world.sky.position.copy(camera.position);
   world.clouds.rotation.y += rdt * 0.004;
@@ -4915,7 +4920,7 @@ function crowdInit() {
     const x = t[0], z = -t[1], base = Math.atan2(250 - x, -216 - z);
     return { x, z, y: i === 6 ? 15 : 18, base, phase: i * 1.7, sx: x, sz: z, sy: 0, sees: false, sus: 0 };
   });
-  p5CrowdInit(); p6CrowdInit();
+  p5CrowdInit(); p6CrowdInit(); p7CrowdInit();
   crowdApplyQuality();
   rng = mulberry32(20261217);
 }
@@ -4946,10 +4951,10 @@ function inmateGoal(n, pid) {
   }
   return { p: c.in, act: 'idle', key: 'cell' };
 }
-function guardOnDuty(g, pid) { if (g.riot) return Prison.alarm; return lockPeriod(pid) ? !!g.route.n : !!g.route.d; }
+function guardOnDuty(g, pid) { if (g.night) return false; if (g.riot) return Prison.alarm; return lockPeriod(pid) ? !!g.route.n : !!g.route.d; }
 function guardGoal(g, pid) {
   if (g.actorGoal) return g.actorGoal;
-  if (g.riot) return null;
+  if (g.riot || g.night) return null;
   if (g.brick) { const r = g.route; return { p: [r.post[0], -r.post[1], 0, r.post[2], 'post'], act: 'post', key: 'post' }; }
   if (!guardOnDuty(g, pid)) return { p: Prison.spots.barracks, act: 'inside', key: 'off' };
   const r = g.route;
@@ -5017,6 +5022,7 @@ function guardSees(g, p) {
   if (g.downT > 0 || g.inside || g.off || p5Blind(g, p)) return false;
   const dx = p.x - g.x, dz = p.z - g.z, d = Math.hypot(dx, dz);
   let R = visionRange(25); if (crowdAround(p.x, p.z, 2.6) >= 3) R *= 0.7;
+  if (p.isPlayer && P7.crawl) return false; if (p.isPlayer && P7.under) R = Math.min(R, p7DarkRange(p)); // vents hide you; the mine is dark except under the lamps
   if (d > R || Math.abs(p.gy - g.gy) > 3.2) return false;
   if (d > 1.3 && (Math.sin(g.yaw) * dx + Math.cos(g.yaw) * dz) / d < COS_HALF_FOV) return false;
   return sightClear(g.x, g.gy + 1.65, g.z, p.x, p.gy + 1.1, p.z);
@@ -5781,7 +5787,7 @@ function weaponStep(w, dt) {
     else { w.vy = 0; w.vx *= 0.8; w.vz *= 0.8; if (Math.hypot(w.vx, w.vz) < 0.6) { w.state = 'rest'; w.thrower = null; w.lastHit = null; w.vx = w.vz = 0; } }
     if (Dog.handler) dogSmell(w.x, w.z, w.type === 'tray');
   }
-  if (!fin(w.x) || !fin(w.y) || !fin(w.z) || offIsland(w.x, w.z) || w.y < SEA - 1) weaponHome(w);
+  if (!fin(w.x) || !fin(w.y) || !fin(w.z) || offIsland(w.x, w.z) || w.y < SEA - 1 && !underHere(w.x, w.z, w.y)) weaponHome(w);
 }
 function projectileHit(w, o, sp) {
   const th = w.thrower, ux = w.vx / sp, uz = w.vz / sp;
@@ -6315,6 +6321,7 @@ const Tourney = { on: false, state: null, t: 0, slots: [], round: 0, oppF: null,
 function ringCenter() { const Y = world.zoneById.yard; return [Y.cx - 20, Y.cz - 16]; }
 function tourneyAvailable() {
   const per = Prison.period ? Prison.period.id : 'yard';
+  if (Story.cur && Story.cur.n === 7 && Story.flags.m7open) return !Tourney.on && !FF.on && !G.scene; // the night tournament (Mission 7)
   return !Tourney.on && !FF.on && !G.scene && (per === 'yard' || per === 'free') && G.heat < 3 && Tourney.doneDay !== G.day;
 }
 function tourneySpot() { const c = ringCenter(); return [c[0] - 0.5, c[1] + 5.6]; }
@@ -7165,12 +7172,13 @@ function p5Near(f, bd) {
   // people: gang bosses, Officer Pratt
   for (const n of Crowd.dealers || []) if (!n.off && n.lod === 0) { const d = near([n.x, n.z], 2.0); if (d < 9) cand(d, 'trade with ' + n.boss, { t: 'dealer', n }); }
   const pr = Crowd.pratt; if (pr && !pr.off && pr.lod === 0 && !pr.inside && pr.downT <= 0) { const d = near([pr.x, pr.z], 2.0); if (d < 9 && pr.mode !== 'chase') cand(d, 'talk to Officer Pratt 😎', { t: 'pratt' }); }
-  p6Near(f, cand, near);
+  p6Near(f, cand, near); p7Near(f, cand, near);
   return best;
 }
 function p5Use(it) {
   const p = G.player;
   if (it.t === 'p6') return p6Use(it);
+  if (it.t === 'p7') return p7Use(it);
   switch (it.t) {
     case 'ground': { const i = P5.ground.indexOf(it.g); if (i >= 0) { P5.ground.splice(i, 1); const w = p5Give(it.g.s); Audio.pickup(); toast(IT(it.g.s.id).icon + ' ' + IT(it.g.s.id).name + (w === 'floor' ? '' : ' → ' + w)); } return true; }
     case 'cont': {
@@ -7210,6 +7218,7 @@ function mgStart(type, o) {
   const easy = (DIFFS[G.settings.difficulty] || DIFFS.pro).npc < 0.8 ? 1.25 : 1;
   const m = Object.assign({ type, t: 0, u: 0, dir: 1, pin: 0, miss: 0, hits: 0, presses: 0, flash: 0, res: null, endT: 0, seenHeat: false }, o);
   if (type === 'pick') { m.pins = m.lock === 'hard' ? 5 : 3; m.spd = m.lock === 'hard' ? 1.05 : 0.85; m.w = (m.lock === 'hard' ? 0.15 : 0.2) * easy; m.maxMiss = 2; }
+  else if (m.gen) { m.pins = m.pinsN; m.spd = m.spdN; m.w = m.wN * easy; m.maxMiss = m.maxMissN; }
   else { m.pins = 6; m.spd = 0.95; m.w = 0.22 * easy; m.tool = p5Has('trowel') ? 'trowel' : 'dig_tool'; m.maxMiss = 99; }
   mgZone(m); P5.mg = m; G.player.vx = G.player.vz = 0;
   Bus.emit('mgStart', { type, lock: m.lock || null });
@@ -7227,7 +7236,8 @@ function mgStep(dt, press, cancel) {
   if (!press || m.t < 0.25) return;
   m.presses++; m.t = 0.1;
   const good = m.u >= m.z0 && m.u <= m.z0 + m.w;
-  if (m.type === 'pick') {
+  if (m.gen) p7MgPress(m, good);
+  else if (m.type === 'pick') {
     if (good) { m.pin++; m.flash = 0.25; Audio.click(); m.spd += 0.12; if (m.pin >= m.pins) m.res = 'win'; else mgZone(m); }
     else { m.miss++; Audio.clang(); m.flash = -0.25; if (m.miss > m.maxMiss) m.res = 'lose'; }
   } else {
@@ -7238,6 +7248,7 @@ function mgStep(dt, press, cancel) {
 }
 function mgFinish(m) {
   const p = G.player;
+  if (m.gen) { p7MgFinish(m); return; }
   if (m.type === 'pick') {
     const T = m.door ? { door: m.door } : { cont: m.cont };
     if (m.res === 'win') { P5.stats.picked++; toast('🔓 Pins set. It\'s open'); p5Unlocked(T); }
@@ -7854,9 +7865,9 @@ function p5HUD() {
   el.classList.toggle('hidden', !m || G.mode !== 'play');
   if (m) {
     const T = touchUIWanted();
-    setText('mgt', m.type === 'pick' ? '🔓 PICKING ' + (m.lock === 'hard' ? 'A HARD LOCK' : 'THE LOCK') : '⛏️ DIGGING · wall ' + Math.round(P5.dig) + '%');
-    setText('mgpins', m.type === 'pick' ? '📍'.repeat(m.pin) + '⚪'.repeat(m.pins - m.pin) + (m.miss ? '  ' + '❌'.repeat(m.miss) : '') : 'Strokes left: ' + (m.pins - m.presses));
-    setText('mgh', m.res ? (m.res === 'win' ? 'GOT IT!' : m.res === 'lose' ? 'SLIPPED!' : 'Phew. Take a breather') : (T ? 'Tap USE in the green · ✋ to stop' : 'Press E / J / Space in the green · K to stop'));
+    setText('mgt', m.gen ? m.title : m.type === 'pick' ? '🔓 PICKING ' + (m.lock === 'hard' ? 'A HARD LOCK' : 'THE LOCK') : '⛏️ DIGGING · wall ' + Math.round(P5.dig) + '%');
+    setText('mgpins', m.gen ? '✅'.repeat(m.pin) + '⚪'.repeat(Math.max(0, m.pins - m.pin)) + (m.miss ? '  ' + '❌'.repeat(m.miss) : '') : m.type === 'pick' ? '📍'.repeat(m.pin) + '⚪'.repeat(m.pins - m.pin) + (m.miss ? '  ' + '❌'.repeat(m.miss) : '') : 'Strokes left: ' + (m.pins - m.presses));
+    setText('mgh', m.gen && !m.res ? m.help + (T ? ' · tap USE in the green' : ' · E / J / Space in the green') : m.res ? (m.res === 'win' ? 'GOT IT!' : m.res === 'lose' ? 'SLIPPED!' : 'Phew. Take a breather') : (T ? 'Tap USE in the green · ✋ to stop' : 'Press E / J / Space in the green · K to stop'));
     $('mgz').style.left = (m.z0 * 100).toFixed(1) + '%'; $('mgz').style.width = (m.w * 100).toFixed(1) + '%';
     $('mgn').style.left = (m.u * 100).toFixed(1) + '%';
     el.classList.toggle('good', m.flash > 0); el.classList.toggle('bad', m.flash < 0);
@@ -8014,6 +8025,7 @@ function p6CrowdInit() { // called from crowdInit, right after p5CrowdInit (befo
 }
 function actorGoal(n, pid) { // where the cast spend their day when no mission is moving them
   if (n.actorGoal) return n.actorGoal;
+  { const g7 = p7ActorGoal(n, pid); if (g7) return g7; }
   const c = Prison.myCell, S = Prison.spots, W = world.zoneById;
   if (n.actor === 'voss') { const z = W.warden; return { p: [z.cx, z.cz + 4, z.y || 0, 0, 'inside'], act: 'inside', key: 'office' }; }
   if (n.actor === 'pops') {
@@ -8050,7 +8062,7 @@ function castWalk(id, x, z, yaw, act) { // send a cast member walking somewhere
   return n;
 }
 function castFree(id) { const n = castNpc(id); if (!n) return; n.actorGoal = null; if (n.kind === 'guard') n.hold = false; const g = n.kind === 'inmate' ? inmateGoal(n, periodAt(Env.hour).id) : guardGoal(n, periodAt(Env.hour).id); if (g) setGoal(n, g); }
-function castFreeAll() { for (const id of ['milo', 'pops', 'voss', 'reyes', 'brick', 'pratt', 'kettle', 'kings', 'ledger']) { const n = castNpc(id); if (n && (n.actorGoal || n.hold)) castFree(id); } }
+function castFreeAll() { for (const id of ['milo', 'pops', 'voss', 'reyes', 'brick', 'pratt', 'kettle', 'kings', 'ledger', 'tobias', 'quill', 'sparrow', 'okafor', 'mercer', 'chaplain']) { const n = castNpc(id); if (n && (n.actorGoal || n.hold)) castFree(id); } }
 
 /* ---------- cutscenes: camera shots + text lines; E / Space / tap = next line, ⏭ or pause menu = skip ---------- */
 const Cut = { on: false, list: null, i: 0, t: 0, end: null, cam: null, shot: null, last: 0, pressT: 0, played: 0 };
@@ -8145,7 +8157,7 @@ function storyApplyLocks() {
   for (const L of STORY_LOCKS) for (const d of Doors.list) {
     if (d.label !== L[0] || d.cell) continue;
     if (!Story.on) { d.locked = d.baseLocked; continue; }
-    const builtLocked = L[0] === 'Intake' || L[0] === 'Laundry' || L[0] === 'Workshop'; // locked in the sandbox build until the story opens them
+    const builtLocked = L[3] || L[0] === 'Intake' || L[0] === 'Laundry' || L[0] === 'Workshop'; // locked in the sandbox build until the story opens them
     d.locked = Story.done >= L[1] ? (builtLocked ? null : d.baseLocked) : '🔒 ' + L[2] + ' opens after Mission ' + L[1] + ': ' + MISSIONS[L[1] - 1].name;
     if (d.locked) d.hold = false;
   }
@@ -8283,7 +8295,7 @@ function missionComplete() {
 function storyIdle(dt) { // between missions: the next one waits at its start marker
   if (Story.chainT > 0) { Story.chainT -= dt; if (Story.chainT <= 0 && !Cut.on && !G.scene) missionStart(Story.done + 1); return; }
   const nx = MISSIONS[Story.done];
-  if (!nx) { Story.mark = null; Story.availObj = 'That\'s the story so far. Explore the Stone: more missions soon'; Story.hint = ''; return; }
+  if (!nx) { Story.mark = null; Story.availObj = 'That\'s the story so far: Mission 12 comes in the next update. The mine is open under C Block'; Story.hint = ''; return; }
   Story.mark = Cut.on ? null : v3(nx.start.at);
   Story.availObj = nx.start.text; Story.hint = nx.start.hint || '';
   G.clockHold = false; Story.noHeat = false;
@@ -8306,6 +8318,7 @@ function storyFail(msg) {
 function storyRestore() {
   const C = Story.cp, p = G.player, M = Story.cur;
   Story.failing = null; G.scene = null; G.heat = 0; if (Prison.alarm) endAlarm();
+  P7.ride = null; P7.seenT = 0; riotEnd(); nightOff();
   storyFoesRelease(true); if (FF.on) ffCleanup(); Story.ffEnd = null;
   if (P5.mg) P5.mg = null; P5.act = null; if (p.weapon) dropWeapon(p); if (p.carry) dropCarry(p); if (p.holdTarget) releaseHold(p);
   if (C) {
@@ -8726,7 +8739,7 @@ const MISSIONS = [
         ],
         auto: (p, I) => { for (const id of ['dig_tool', 'sap']) if (!has(id)) { const c = CELL(); if (autoGo(p, I, c.in[0], c.in[1], null, 0.7)) { const j = P5.stash.findIndex((s) => s && s.id === id), k = p5Free(P5.pockets); if (j >= 0 && k >= 0) { P5.pockets[k] = P5.stash[j]; P5.stash[j] = null; p5Changed(); } } return true; } return false; } }
     ] },
-  { n: 6, name: 'The Old Man', blurb: 'Pops wants a favour', hold: true, noHeat: false, unlocks: 'Pops\' side jobs (coming soon)',
+  { n: 6, name: 'The Old Man', blurb: 'Pops wants a favour', hold: true, noHeat: false, unlocks: 'the Infirmary · Pops\' side jobs (coming soon)',
     start: { at: () => { const n = castNpc('pops'); return n ? [n.x, n.z] : [220, -174.75]; }, text: 'Find Pops in the Library', hint: 'The note said "Ask for Pops". Talk to him with {use}' },
     setup() { setHour(13.1); if (G.caps < 6) G.caps = 6; },
     steps: [
@@ -8850,13 +8863,19 @@ function storyApplySave(S) {
   Story.flags = S.flags && typeof S.flags === 'object' ? S.flags : {}; Story.met = S.met && typeof S.met === 'object' ? S.met : {};
   storyApplyLocks(); p5Dress();
   const cur = Math.round(+S.cur || 0);
-  if (cur >= 1 && cur <= MISSIONS.length && cur > Story.done) missionStart(cur, true); // mid-mission saves restart that mission
+  if (cur >= 1 && cur <= MISSIONS.length && cur > Story.done) { // mid-mission saves restart that mission, from its start point (not from a vent, the mine or a tower floor)
+    const M = MISSIONS[cur - 1], a = M.start && M.start.at, s0 = typeof a === 'function' ? a() : a;
+    if (s0 && Nav.ready) { const s = safeSpot(s0[0], s0[1] + 1.4, s0[2]); storyPut(s[0], s[1], G.player.yaw, s[2] != null ? s[2] : undefined); }
+    missionStart(cur, true);
+  }
 }
 function p6DebugMission(n) { // skip straight to any mission (earlier ones count as done)
   if (G.mode === 'title') startGame();
   if (G.mode === 'paused') resumeGame();
   Story.on = true; Story.done = n - 1; Story.flags = {}; Story.flags.greys = n === 1; if (n > 3 && !hasAny('supply_key') && n === 5) p5Give('supply_key', null, true);
-  storyApplyLocks(); p5Dress(); missionStart(n);
+  storyApplyLocks(); p5Dress();
+  const zIn = G.insideZone; if (zIn && Doors.list.some((d) => d.zone === zIn && typeof d.locked === 'string' && d.locked.startsWith('🔒'))) { const y = yardSpot(); storyPut(y[0], y[1], 0); } // don't leave you shut inside a building the story just re-locked
+  missionStart(n);
   Bus.emit('debugMission', { n });
 }
 function p6DebugInfo() {
@@ -8879,12 +8898,880 @@ const P6API = {
 };
 
 /* =====================================================================
+   PHASE 7 — STORY PART 2 (world): the mine level under the prison, the
+   chapel nave + vestry + basement, C Block's cells and the Pit hatch, the
+   barracks armory and holding cells, the warden tower's lobby, vent shaft,
+   duct and office; vents (crawling), ladders, cage lifts and rail carts
+   ===================================================================== */
+const P7 = { crawl: false, capY: null, under: false, ride: null, lamps: [], rail: [], cart: null, cartM: null, vents: [], lifts: [], ladders: [], spots: {}, brickLook: 0, riot: null, recT: 0 };
+const MINE_Y = -24;
+// underground areas: below these rects the terrain doesn't count as ground (gx/gz, like the GDD map)
+const UNDER = [[180, 342, 284, 404], [255.5, 271.5, 286, 303.5]];
+function underRect(x, z) { const gz = -z; for (const r of UNDER) if (x > r[0] && x < r[1] && gz > r[2] && gz < r[3]) return true; return false; }
+function underHere(x, z, y) { return underRect(x, z) && y < terrainH(x, z) - 1.2; }
+function inMine(x, z, y) { return y < -12 && underRect(x, z); }
+
+/* the mine's tunnels and chambers (gx0, gx1, gz0, gz1), floor at MINE_Y */
+const MINE_RECTS = [
+  ['hub', 304, 328, 290, 336], ['drift', 244, 304, 326, 332], ['camp', 218, 244, 316, 342], ['flood', 196, 218, 326, 332],
+  ['south', 226, 232, 342, 372], ['link', 210, 232, 372, 378], ['seven', 186, 214, 378, 402], ['adit', 316, 322, 336, 388], ['quarrylift', 312, 328, 388, 400], ['niche', 232, 236.5, 349.5, 354.5]
+];
+const MINE_LAMPS = [[316, 300], [322, 330], [290, 329], [262, 329], [222, 320], [240, 338], [229, 356], [318, 360], [320, 394], [200, 390]];
+const RAIL = [[200, 392], [200, 375], [229, 375], [229, 329], [262, 329], [310, 329]]; // Shaft Seven → the hub (the cart line)
+function mineRectAt(gx, gz) { for (const r of MINE_RECTS) if (gx >= r[1] - 0.01 && gx <= r[2] + 0.01 && gz >= r[3] - 0.01 && gz <= r[4] + 0.01) return r; return null; }
+function buildMine(B) { // zone 'mine' (gx 260, gz 344, y −24): everything is interior (shown only when you're down here)
+  const L = (gx, gz) => [gx - B.cx, -gz - B.cz], H = 4.4, rock = 0x4a4038, rock2 = 0x3c342e, beam = 0x5a3e28;
+  for (const r of MINE_RECTS) {
+    const [, x0, x1, z0, z1] = r, a = L(x0, z0), b = L(x1, z1), cx = (a[0] + b[0]) / 2, cz = (a[1] + b[1]) / 2, w = x1 - x0, d = z1 - z0;
+    B.floor(Math.min(a[0], b[0]), Math.max(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[1], b[1]), 0, { layer: 2 });
+    B.box(w, 0.3, d, r[0] === 'flood' ? 0x2a3a44 : 0x5a5048, { x: cx, y: -0.15, z: cz }, 0.06);
+    B.box(w + 0.6, 0.8, d + 0.6, rock2, { x: cx, y: H + 0.4, z: cz }, 0.08); // ceiling
+    // walls: every stretch of the rect's edge that doesn't open into another tunnel
+    const edge = (horiz, fixed, s0, s1, out) => {
+      let run = null; const flush = (e) => { if (run == null) return; const m = (run + e) / 2, len = e - run; if (len > 0.05) { const p = horiz ? L(m, fixed + out * 0.35) : L(fixed + out * 0.35, m); if (horiz) { B.box(len, H, 0.7, rock, { x: p[0], y: H / 2, z: p[1] }, 0.1); B.col(p[0] - len / 2, p[0] + len / 2, p[1] - 0.35, p[1] + 0.35, H + 0.6, -0.5); } else { B.box(0.7, H, len, rock, { x: p[0], y: H / 2, z: p[1] }, 0.1); B.col(p[0] - 0.35, p[0] + 0.35, p[1] - len / 2, p[1] + len / 2, H + 0.6, -0.5); } } run = null; };
+      for (let s = s0; s < s1 + 0.001; s += 0.5) {
+        const gx = horiz ? s : fixed + out * 0.3, gz = horiz ? fixed + out * 0.3 : s;
+        const open = MINE_RECTS.some((q) => q !== r && gx >= q[1] && gx <= q[2] && gz >= q[3] && gz <= q[4]);
+        if (open) flush(s); else if (run == null) run = s;
+      }
+      flush(s1);
+    };
+    edge(true, z0, x0, x1, -1); edge(true, z1, x0, x1, 1); edge(false, x0, z0, z1, -1); edge(false, x1, z0, z1, 1);
+    // timber sets along the tunnels
+    if (w <= 8 || d <= 8) {
+      const along = w > d;
+      for (let s = (along ? x0 : z0) + 2; s < (along ? x1 : z1) - 1; s += 5) {
+        if (along) { for (const zz of [z0 + 0.25, z1 - 0.25]) { const p = L(s, zz); B.box(0.3, H, 0.3, beam, { x: p[0], y: H / 2, z: p[1] }); } const p = L(s, (z0 + z1) / 2); B.box(0.3, 0.35, d, beam, { x: p[0], y: H - 0.2, z: p[1] }); }
+        else { for (const xx of [x0 + 0.25, x1 - 0.25]) { const p = L(xx, s); B.box(0.3, H, 0.3, beam, { x: p[0], y: H / 2, z: p[1] }); } const p = L((x0 + x1) / 2, s); B.box(w, 0.35, 0.3, beam, { x: p[0], y: H - 0.2, z: p[1] }); }
+      }
+    }
+  }
+  // lamps: a warm bulb and a pool of light (everything else is dark)
+  for (const m of MINE_LAMPS) { const p = L(m[0], m[1]); B.box(0.1, 0.6, 0.1, 0x2a2d33, { x: p[0], y: H - 0.3, z: p[1] }); B.glow(0.35, 0.35, 0.35, [1, 0.78, 0.42], { x: p[0], y: H - 0.75, z: p[1] }); B.pool(5.5, [0.42, 0.3, 0.12], p[0], p[1]); }
+  // rails (the cart line)
+  for (let i = 0; i < RAIL.length - 1; i++) {
+    const a = RAIL[i], b = RAIL[i + 1], pa = L(a[0], a[1]), pb = L(b[0], b[1]), len = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]), mx = (pa[0] + pb[0]) / 2, mz = (pa[1] + pb[1]) / 2, along = Math.abs(pb[0] - pa[0]) > Math.abs(pb[1] - pa[1]);
+    for (const o of [-0.45, 0.45]) B.box(along ? len : 0.08, 0.08, along ? 0.08 : len, 0x6a6e76, { x: mx + (along ? 0 : o), y: 0.06, z: mz + (along ? o : 0) });
+    for (let s = 0; s < len; s += 0.9) { const t = s / len; B.box(along ? 0.18 : 1.2, 0.05, along ? 1.2 : 0.18, beam, { x: pa[0] + (pb[0] - pa[0]) * t, y: 0.02, z: pa[1] + (pb[1] - pa[1]) * t }); }
+  }
+  // the hub: the Pit's cage lift (up to C Block), crates, a rusty sign
+  { const p = L(316, 298); B.box(3, 0.15, 3, 0x6a6e76, { x: p[0], y: 0.08, z: p[1] }); for (const s of [[-1.5, 0], [1.5, 0], [0, -1.5]]) B.box(s[0] ? 0.08 : 3, H, s[0] ? 3 : 0.08, 0x8b939e, { x: p[0] + s[0], y: H / 2, z: p[1] + s[1] }); B.glow(0.3, 0.3, 0.3, [1, 0.3, 0.2], { x: p[0] + 1.4, y: 2, z: p[1] + 1.5 }); }
+  { const p = L(310, 318); B.sign(p[0], p[1], Math.PI / 2, 'SHAFT 1–6: SEALED 1961', 'By order of the Greystone Iron Co.\n(Somebody crossed out "sealed".)', { color: 0x5a3a2a }); }
+  for (const c of [[324, 314], [325, 316], [306, 322]]) { const p = L(c[0], c[1]); solB(B, 1.2, 1.0, 1.2, 0x6b4a32, { x: p[0], y: 0.5, z: p[1] }, 'crate'); }
+  // the work camp: drills, ore carts, a guard table, the night lamps
+  { const p = L(226, 334); solB(B, 1.6, 1.1, 1, 0x8a6a2b, { x: p[0], y: 0.55, z: p[1] }, 'drill'); B.cyl(0.12, 0.12, 1.6, 6, 0x8b939e, { x: p[0] - 1.2, y: 1.3, z: p[1], rz: Math.PI / 2 }); }
+  { const p = L(222, 324); solB(B, 2, 0.9, 1.1, 0x5a4a3a, { x: p[0], y: 0.45, z: p[1] }, 'table'); B.box(0.3, 0.3, 0.3, 0xffd34d, { x: p[0] + 0.5, y: 1.05, z: p[1] }); }
+  for (const c of [[236, 320], [238, 322]]) { const p = L(c[0], c[1]); solB(B, 1.3, 0.9, 0.9, 0x4a4f57, { x: p[0], y: 0.45, z: p[1] }, 'cart'); B.box(1.1, 0.3, 0.7, 0x9aa3b0, { x: p[0], y: 1.0, z: p[1] }); }
+  { const p = L(214, 329); B.box(8, 0.06, 5.6, 0x3a5a6a, { x: p[0], y: 0.18, z: p[1] }, 0.05); B.sign(p[0] + 3.6, p[1] + 2.7, Math.PI, 'FLOODED', 'Keep out.\n(Good place to hide. Wet socks.)', { color: 0x2a3a4a }); }
+  // Shaft Seven: the silver seam, the names on the wall, the shaft going up (the finale)
+  { const p = L(200, 397); B.glow(10, 0.5, 0.2, [0.85, 0.9, 1], { x: p[0], y: 2.2, z: p[1] + 4.4 }); B.glow(6, 0.3, 0.2, [0.85, 0.9, 1], { x: p[0] + 2, y: 3.1, z: p[1] + 4.4 }); B.glow(4, 0.25, 0.2, [0.85, 0.9, 1], { x: p[0] - 3, y: 1.5, z: p[1] + 4.4 }); }
+  { const p = L(190, 390); B.box(0.1, 3, 6, 0x2a2420, { x: p[0] - 3.6, y: 1.8, z: p[1] }); for (let i = 0; i < 12; i++) B.box(0.02, 0.12, 0.6 + (i * 37 % 5) * 0.25, 0xd8d0c0, { x: p[0] - 3.53, y: 1.0 + (i % 6) * 0.35, z: p[1] - 2.2 + Math.floor(i / 6) * 2.6 }); }
+  { const p = L(206, 386); B.cyl(2.2, 2.2, 0.3, 12, 0x2a2d33, { x: p[0], y: H + 0.1, z: p[1] }); B.glow(1.6, 0.05, 1.6, [0.6, 0.6, 0.65], { x: p[0], y: H - 0.02, z: p[1] }); for (let y = 0.4; y < H; y += 0.45) B.box(0.8, 0.05, 0.05, 0x8b939e, { x: p[0], y, z: p[1] + 1.9 }); for (const s of [-0.42, 0.42]) B.box(0.06, H, 0.06, 0x8b939e, { x: p[0] + s, y: H / 2, z: p[1] + 1.9 }); }
+  { const p = L(196, 382); B.sign(p[0], p[1], Math.PI, 'SHAFT SEVEN', '"Sealed 1961."\nIt isn\'t.', { color: 0x3a3f48 }); }
+  for (const c of [[190, 396], [191, 398], [210, 398]]) { const p = L(c[0], c[1]); solB(B, 0.9, 1.4, 0.9, 0x7a2a22, { x: p[0], y: 0.7, z: p[1] }, 'crate'); }
+  // the quarry adit's cage lift (up to the Old Quarry)
+  { const p = L(320, 395); B.box(3, 0.15, 3, 0x6a6e76, { x: p[0], y: 0.08, z: p[1] }); B.box(3, H, 0.08, 0x8b939e, { x: p[0], y: H / 2, z: p[1] + 1.5 }); }
+}
+
+/* ---------- chapel: nave, pews, the organ, the vestry (locked), the floor vent, the basement ---------- */
+function solB(B, w, h, d, col, t, tag) { B.box(w, h, d, col, t); B.col((t.x || 0) - w / 2, (t.x || 0) + w / 2, (t.z || 0) - d / 2, (t.z || 0) + d / 2, (t.y || 0) + h / 2, (t.y || 0) - h / 2, tag); } // a solid with a real base (nothing reaches down into a basement)
+function chapelBuild(B) {
+  B.shell({ x0: -8, x1: 8, z0: -13, z1: 10, H: 7, wall: 0xb9b2a0, roof: 0x6a3328, roofType: 'gable', rise: 4, interior: true,
+    win: { rows: [3.2], every: 3.5, w: 0.9, h: 2.2, col: [0.6, 0.4, 0.9], lit: 1 }, doors: [{ side: 's', at: 0, w: 2.2, h: 3 }] });
+  // the bell tower: hollow at the bottom (a porch), solid above
+  B.solid(0.5, 4, 5, 0xb9b2a0, { x: -2.25, y: 2, z: 12.5 }, 'wall'); B.solid(0.5, 4, 5, 0xb9b2a0, { x: 2.25, y: 2, z: 12.5 }, 'wall');
+  B.box(5, 13, 5, 0xb9b2a0, { x: 0, y: 10.5, z: 12.5 }); B.cyl(3.4, 0, 7, 4, 0x6a3328, { x: 0, y: 20.5, z: 12.5, ry: Math.PI / 4 });
+  B.cyl(0.6, 0.8, 0.9, 8, 0xc9a24a, { x: 0, y: 14.5, z: 12.5 }); B.glow(1.2, 1.6, 0.08, [1, 0.8, 0.4], { x: 0, y: 12, z: 15.05 });
+  B.door({ x: 0, z: 15.1, axis: 'x', w: 2.2, h: 3, kind: 'double', locked: OPENS('Mission 8'), label: 'Chapel' });
+  B.box(2.8, 0.3, 0.4, 0x2f3238, { y: 3.15, z: 15.1 });
+  B.sign(4, 17, 0, 'CHAPEL', 'Choir practice: Sundays.\nOrgan: haunted (allegedly).', { color: 0x5a3a7a });
+  B.prop('bin', -5.5, 16.5);
+}
+function chapelInterior(B) {
+  B.box(15.4, 0.04, 22.4, 0x7a5a3a, { y: 0.02, z: -1.5 }); B.box(2.2, 0.01, 20, 0x8a2a2a, { y: 0.05, z: -0.5 }); // floor + red aisle carpet
+  for (let k = 0; k < 6; k++) for (const s of [-1, 1]) solB(B, 4.6, 0.5, 0.6, 0x5a3a22, { x: s * 3.9, y: 0.45, z: 6 - k * 2.2 }, 'pew');
+  for (let k = 0; k < 6; k++) for (const s of [-1, 1]) B.box(4.6, 0.6, 0.12, 0x4a2e1a, { x: s * 3.9, y: 0.9, z: 6.33 - k * 2.2 });
+  solB(B, 4, 0.9, 1.4, 0xe8e0d0, { x: 0, y: 0.45, z: -10.6 }, 'altar'); B.box(4.2, 0.06, 1.6, 0xc9a24a, { x: 0, y: 0.93, z: -10.6 });
+  B.box(0.12, 1.4, 0.12, 0xc9a24a, { x: 0, y: 1.6, z: -10.8 }); B.box(0.7, 0.12, 0.12, 0xc9a24a, { x: 0, y: 1.95, z: -10.8 });
+  solB(B, 1.2, 1.2, 1.0, 0x5a3a22, { x: 3, y: 0.6, z: -8.4 }, 'pulpit');
+  // the organ (east wall)
+  solB(B, 2.6, 1.6, 1.2, 0x3a2418, { x: 6.4, y: 0.8, z: -10 }, 'organ'); for (let i = 0; i < 9; i++) B.cyl(0.08, 0.08, 1.6 + (i % 4) * 0.5, 6, 0xc9a24a, { x: 5.4 + i * 0.25, y: 2.2 + (i % 4) * 0.25, z: -10.5 });
+  // the vestry: a small room in the north-west corner with a locked door
+  solB(B, 0.3, 3, 4.9, 0xa39c8a, { x: -3.2, y: 1.5, z: -10.55 }, 'wall'); solB(B, 4.8, 3, 0.3, 0xa39c8a, { x: -5.6, y: 1.5, z: -6.15 }, 'wall');
+  B.door({ x: -3.2, z: -7.4, axis: 'z', w: 1.4, h: 2.5, kind: 'door', locked: 'Vestry — locked. A basic lock: a lockpick would open it', label: 'Vestry door', y: 0.01 });
+  solB(B, 0.3, 3, 0.55, 0xa39c8a, { x: -3.2, y: 1.5, z: -6.425 }, 'wall');
+  B.box(1.2, 0.04, 1.0, 0x2a2d33, { x: -6, y: 0.05, z: -11.2 }); for (let i = 0; i < 5; i++) B.box(0.05, 0.05, 0.9, 0x6a6e76, { x: -6.45 + i * 0.22, y: 0.08, z: -11.2 }); // the floor vent
+  solB(B, 1.6, 2, 0.5, 0x4a3a2a, { x: -6.6, y: 1, z: -12.5 }, 'robes'); B.box(1.4, 1.6, 0.05, 0x2a2a6a, { x: -6.6, y: 1.2, z: -12.2 });
+  B.glow(10, 0.1, 0.4, WARM, { x: 0, y: 6.6, z: -2 }); B.pool(8, [0.3, 0.22, 0.12], 0, -2);
+  // the basement under the nave (y −3.6): a crawl duct from the vestry vent, then the old mine records room
+  const by = -3.6;
+  B.floor(-7.4, -5.8, -12.4, -4.6, by, { layer: 2 }); B.floor(-5.8, 7.2, -12.4, 1.6, by, { layer: 2 });
+  B.box(15, 0.2, 14.4, 0x4a443c, { x: -0.1, y: by - 0.1, z: -5.4 });
+  B.box(1.7, 0.15, 7.9, 0x5a5f66, { x: -6.6, y: by + 1.25, z: -8.5 }); // the duct's low roof
+  solB(B, 0.2, 3, 7.9, 0x5a5f66, { x: -7.5, y: by + 1.5, z: -8.5 }, 'wall'); solB(B, 0.2, 3, 5.6, 0x5a5f66, { x: -5.75, y: by + 1.5, z: -9.6 }, 'wall');
+  solB(B, 1.7, 3, 0.2, 0x5a5f66, { x: -6.6, y: by + 1.5, z: -12.5 }, 'wall');
+  solB(B, 13.2, 3, 0.3, 0x6a6256, { x: 0.8, y: by + 1.5, z: -12.55 }, 'wall'); solB(B, 15, 3, 0.3, 0x6a6256, { x: -0.1, y: by + 1.5, z: 1.75 }, 'wall');
+  solB(B, 0.3, 3, 14.3, 0x6a6256, { x: 7.35, y: by + 1.5, z: -5.4 }, 'wall'); solB(B, 0.3, 3, 6.2, 0x6a6256, { x: -7.55, y: by + 1.5, z: -1.6 }, 'wall');
+  B.box(15, 0.3, 14.4, 0x3a342e, { x: -0.1, y: by + 3.05, z: -5.4 }); // ceiling
+  solB(B, 2.4, 1.8, 0.8, 0x4a3a2a, { x: 4, y: by + 0.9, z: -11.6 }, 'cabinet'); B.box(2.2, 0.06, 0.6, 0xd8d0b0, { x: 4, y: by + 1.84, z: -11.6 });
+  for (let i = 0; i < 3; i++) B.box(0.7, 0.02, 0.5, 0xe8dcc0, { x: 3.2 + i * 0.8, y: by + 1.88, z: -11.5 });
+  solB(B, 1.0, 0.8, 1.0, 0x6b4a32, { x: -3, y: by + 0.4, z: 0 }, 'crate'); solB(B, 1.0, 0.8, 1.0, 0x6b4a32, { x: -1.8, y: by + 0.4, z: 0.4 }, 'crate'); solB(B, 1.4, 1.8, 0.5, 0x3a3f48, { x: 6.6, y: by + 0.9, z: -4 }, 'shelf');
+  B.sign(4, -12.2, 0, 'GREYSTONE IRON CO.', 'Survey maps 1931–1961.\nDO NOT REMOVE.', { color: 0x5a3a2a, y: by });
+  B.glow(0.3, 0.3, 0.3, [1, 0.8, 0.45], { x: 2, y: by + 2.6, z: -6 }); B.pool(5, [0.36, 0.26, 0.12], 2, -6, by);
+}
+
+/* ---------- C Block: cells, solitary, the Pit hatch down to the mine ---------- */
+function cblockInterior(B) {
+  B.box(23.4, 0.04, 31.4, 0x55575c, { y: 0.02 });
+  const cellsE = [-13, -6.6, -0.2, 6.2, 12.6], bars = 0x5d636c;
+  for (const z of cellsE) { // east cells x 4..11.5
+    solB(B, 7.5, 3, 0.25, 0x45474d, { x: 7.75, y: 1.5, z: z - 3.2 }, 'wall');
+    B.box(1.9, 0.45, 0.8, 0x6b6f78, { x: 10.6, y: 0.23, z }); B.box(1.8, 0.12, 0.75, 0xd8dde3, { x: 10.6, y: 0.5, z });
+    for (let u = z - 2.9; u < z + 3.0; u += 0.3) if (Math.abs(u - z) > 0.6) B.box(0.06, 3, 0.06, bars, { x: 4.05, y: 1.5, z: u });
+    B.col(4.0, 4.1, z - 3.1, z - 0.6, 3); B.col(4.0, 4.1, z + 0.6, z + 3.1, 3);
+  }
+  solB(B, 7.5, 3, 0.25, 0x45474d, { x: 7.75, y: 1.5, z: 15.8 }, 'wall');
+  // your cell (east 2, z −6.6) and Sparrow's (east 3) have real doors
+  B.door({ x: 4.05, z: -6.6, axis: 'z', w: 1.2, h: 2.6, kind: 'bars', locked: 'Your cell (C-2). Locked tight', label: 'C-2 door' });
+  B.door({ x: 4.05, z: -0.2, axis: 'z', w: 1.2, h: 2.6, kind: 'bars', locked: 'Cell C-3. Locked', label: 'C-3 door' });
+  for (const z of [-13, 6.2, 12.6]) B.door({ x: 4.05, z, axis: 'z', w: 1.2, h: 2.6, kind: 'bars', locked: 'Locked. Max security', label: 'C cell' });
+  // west: the guard desk and the solitary row
+  solB(B, 3, 1, 1.2, 0x4a4f57, { x: -6, y: 0.5, z: 8 }, 'desk'); B.box(0.5, 0.35, 0.4, 0x2a2d33, { x: -6.6, y: 1.2, z: 7.9 }); B.glow(0.4, 0.25, 0.02, COOL, { x: -6.6, y: 1.2, z: 7.68 });
+  for (const z of [-12, -6]) { solB(B, 6, 3, 0.25, 0x3a3c42, { x: -9, y: 1.5, z: z + 3 }, 'wall'); B.box(0.2, 3, 5.6, 0x2f3238, { x: -6, y: 1.5, z }); B.col(-6.1, -5.9, z - 2.8, z + 2.8, 3); B.sign(-5.8, z, Math.PI / 2, 'SOLITARY', 'Think about what you did.', { color: 0x2a2d33, wall: true, at: 2.6 }); }
+  solB(B, 6, 3, 0.25, 0x3a3c42, { x: -9, y: 1.5, z: -15 }, 'wall');
+  // the Pit: a barred hatch in the floor at the north end, with the cage lift down to the mine
+  B.box(3, 0.08, 3, 0x2a2d33, { x: 0, y: 0.06, z: -13 }); for (let i = 0; i < 7; i++) B.box(0.06, 0.1, 2.8, 0x6a6e76, { x: -1.3 + i * 0.43, y: 0.12, z: -13 });
+  for (const s of [-1, 1]) B.box(0.1, 3.2, 0.1, 0x8b939e, { x: s * 1.5, y: 1.6, z: -14.5 }); B.box(3.1, 0.12, 0.12, 0x8b939e, { x: 0, y: 3.2, z: -14.5 });
+  B.sign(0, -15.6, 0, 'NO ADMITTANCE', 'Maintenance shaft.\n(There is no maintenance.)', { color: 0x8a3a2b, wall: true, at: 2.2 });
+  for (let z = -12; z <= 12; z += 8) B.glow(6, 0.1, 0.4, [0.85, 0.6, 0.35], { x: 0, y: 10.6, z });
+  B.pool(9, [0.2, 0.16, 0.12], 0, 0);
+}
+
+/* ---------- the barracks: armory cage (the keycard), holding cells, the CCTV desk ---------- */
+function barracksInterior(B) {
+  B.box(37.4, 0.04, 29.4, 0x5a6052, { y: 0.02 });
+  // armory cage (south-west)
+  for (let x = -18; x <= -8; x += 0.35) B.box(0.05, 3, 0.05, 0x6d737d, { x, y: 1.5, z: 4 }); B.col(-18.5, -8, 3.9, 4.1, 3);
+  for (let z = 4; z <= 14.5; z += 0.35) B.box(0.05, 3, 0.05, 0x6d737d, { x: -8, y: 1.5, z }); B.col(-8.1, -7.9, 6, 14.5, 3);
+  B.door({ x: -8, z: 5, axis: 'z', w: 1.8, h: 2.6, kind: 'bars', locked: 'Armory cage. Locked', label: 'Armory cage' });
+  solB(B, 4, 2.2, 0.6, 0x3a3f48, { x: -14, y: 1.1, z: 14 }, 'rack'); for (let i = 0; i < 6; i++) B.box(0.12, 1.3, 0.12, 0x2a2d33, { x: -15.6 + i * 0.6, y: 1.5, z: 13.6 });
+  solB(B, 0.5, 2.2, 3, 0x3a3f48, { x: -17.7, y: 1.1, z: 9 }, 'shelf'); B.box(0.4, 0.3, 0.6, 0x2b5a8a, { x: -17.6, y: 1.3, z: 8 });
+  B.box(0.3, 0.45, 0.05, 0xd8d0b0, { x: -12, y: 1.6, z: 4.15 }); B.box(0.24, 0.16, 0.06, 0x2b8a5a, { x: -12, y: 1.5, z: 4.2 }); // the keycard on its hook (outside the bars, a sloppy guard)
+  // holding cells (north-east) for the gang bosses during a lockdown
+  for (const x of [6, 11, 16]) { solB(B, 0.25, 3, 6, 0x4a4f48, { x: x - 2.5, y: 1.5, z: -11 }, 'wall'); for (let u = x - 2.2; u < x + 2.3; u += 0.3) B.box(0.05, 3, 0.05, 0x6d737d, { x: u, y: 1.5, z: -8 }); B.col(x - 2.4, x + 2.4, -8.1, -7.9, 3); B.box(1.6, 0.4, 0.7, 0x6b6f78, { x, y: 0.2, z: -13 }); }
+  solB(B, 0.25, 3, 6, 0x4a4f48, { x: 18.5, y: 1.5, z: -11 }, 'wall');
+  solB(B, 0.6, 1.4, 0.4, 0x2a2d33, { x: 2.4, y: 0.7, z: -7.6 }, 'panel'); B.glow(0.3, 0.2, 0.02, [1, 0.3, 0.2], { x: 2.4, y: 1.2, z: -7.38 });
+  // CCTV desk + bunks
+  solB(B, 4, 1, 1.2, 0x4a4f57, { x: 0, y: 0.5, z: 8 }, 'desk'); for (let i = 0; i < 4; i++) { B.box(0.7, 0.5, 0.1, 0x15181f, { x: -1.2 + i * 0.8, y: 1.5, z: 8.6 }); B.glow(0.6, 0.4, 0.02, [0.5, 0.7, 0.6], { x: -1.2 + i * 0.8, y: 1.5, z: 8.54 }); }
+  for (let i = 0; i < 4; i++) solB(B, 2, 0.6, 0.9, 0x5a6052, { x: 10 + (i % 2) * 4, y: 0.3, z: 8 + Math.floor(i / 2) * 3 }, 'bunk');
+  B.glow(12, 0.1, 0.4, COOL, { x: 0, y: 6.6, z: 0 }); B.pool(10, [0.18, 0.2, 0.24], 0, 0);
+}
+
+/* ---------- the warden tower: lobby, the vent shaft (ladder), the duct over the office, Voss's office ---------- */
+function wardenInterior(B) {
+  B.box(29.4, 0.04, 29.4, 0x3a2a2a, { y: 0.02 }); B.box(8, 0.01, 12, 0x6a1f2a, { y: 0.05, z: 6 });
+  solB(B, 5, 1.1, 1.4, 0x5a3a22, { x: 4, y: 0.55, z: 4 }, 'desk'); B.box(5.2, 0.06, 1.6, 0x2a2d33, { x: 4, y: 1.13, z: 4 });
+  solB(B, 0.4, 5, 8, 0x5a5462, { x: -7.2, y: 2.5, z: 2 }, 'wall'); B.sign(-7, 6.5, Math.PI / 2, 'PRIVATE', 'Stairs to the office.\nWarden\'s guests only.', { color: 0x4a2a5a, wall: true, at: 2.2 });
+  // the vent shaft: a grate low in the wall, a ladder inside the tower core
+  B.box(1.2, 1.0, 0.06, 0x2a2d33, { x: -3.6, y: 0.5, z: -5.6, rz: 0.3 }); for (let i = 0; i < 5; i++) B.box(0.05, 0.9, 0.05, 0x8b939e, { x: -4.05 + i * 0.22, y: 0.5, z: -5.55, rz: 0.3 }); // the grate, unscrewed
+  B.box(1.8, 3.6, 0.12, 0x3a3440, { x: -5, y: 3.2, z: -7.25 }); B.sign(-5, -7.1, 0, 'VENT SHAFT', 'Authorised maintenance only.\n(The screws are already loose.)', { color: 0x3a3f48, wall: true, at: 2.3, w: 1.4, h: 0.7 });
+  for (let y = 1; y < 27.5; y += 0.5) B.box(0.8, 0.05, 0.05, 0x8b939e, { x: -5, y, z: -6.4 });
+  for (const s of [-0.42, 0.42]) B.box(0.06, 27, 0.06, 0x8b939e, { x: -5 + s, y: 14, z: -6.4 });
+  B.box(1.8, 22.5, 0.1, 0x4a4452, { x: -5, y: 16.25, z: -5.6 }).box(0.1, 27, 1.6, 0x4a4452, { x: -5.95, y: 14, z: -6.4 }).box(0.1, 27, 1.6, 0x4a4452, { x: -4.05, y: 14, z: -6.4 }).box(1.8, 27, 0.1, 0x4a4452, { x: -5, y: 14, z: -7.2 });
+  B.box(1.4, 0.06, 1.2, 0x2a2d33, { x: 1, y: 0.04, z: -3 }); for (let i = 0; i < 4; i++) B.box(1.3, 0.06, 0.06, 0x8b939e, { x: 1, y: 0.08, z: -3.45 + i * 0.3 }); // the floor hatch over Shaft Seven
+  // the office (floor 27): desk, safe, a view; walls inside the tower top
+  const oy = 27;
+  B.floor(-8, 8, -8, 8, oy, { layer: 1 }); B.box(16.4, 0.2, 16.4, 0x4a2a2a, { y: oy - 0.1 }); B.box(10, 0.01, 8, 0x6a1f2a, { y: oy + 0.02, z: 1 });
+  for (const s of [-1, 1]) { solB(B, 16.6, 4.8, 0.3, 0x5a5462, { x: 0, y: oy + 2.4, z: s * 8.3 }, 'wall'); solB(B, 0.3, 4.8, 16.6, 0x5a5462, { x: s * 8.3, y: oy + 2.4, z: 0 }, 'wall'); }
+  for (const s of [-1, 1]) for (let u = -6; u <= 6; u += 3) { B.glow(1.6, 2.2, 0.05, [0.25, 0.32, 0.45], { x: u, y: oy + 2.6, z: s * 8.13 }); B.glow(0.05, 2.2, 1.6, [0.25, 0.32, 0.45], { x: s * 8.13, y: oy + 2.6, z: u }); }
+  solB(B, 4, 0.9, 1.6, 0x3a2418, { x: 1, y: oy + 0.45, z: -2.5 }, 'desk'); B.box(4.2, 0.06, 1.8, 0x1a1210, { x: 1, y: oy + 0.92, z: -2.5 });
+  B.box(0.5, 0.06, 0.4, 0xf2f2ee, { x: 0.3, y: oy + 0.96, z: -2.4 }); B.box(0.12, 0.3, 0.12, 0xc9a24a, { x: 2.4, y: oy + 1.07, z: -2.6 });
+  solB(B, 1.2, 1.4, 1.0, 0x2a2d33, { x: 6.8, y: oy + 0.7, z: -6.8 }, 'safe'); B.cyl(0.2, 0.2, 0.06, 10, 0xc9a24a, { x: 6.8, y: oy + 0.8, z: -6.27, rx: Math.PI / 2 });
+  B.sign(-3, -8.0, 0, 'H. VOSS', 'Warden.\n"Order is a kindness."', { color: 0x4a2a5a, y: oy, wall: true, at: 2.6 });
+  B.box(16.4, 0.3, 16.4, 0x3a3440, { y: oy + 4.0 }); // office ceiling (the duct runs above it)
+  // the duct: from the top of the shaft, along the office ceiling to a grate over the desk
+  B.floor(-5.6, 2.2, -6.0, -4.8, oy + 4.15, { layer: 3 }); B.box(7.8, 0.1, 1.2, 0x8b939e, { x: -1.7, y: oy + 4.1, z: -5.4 });
+  B.box(7.8, 0.08, 1.4, 0x8b939e, { x: -1.7, y: oy + 5.3, z: -5.4 }); B.box(7.8, 1.2, 0.08, 0x8b939e, { x: -1.7, y: oy + 4.75, z: -6.05 }).box(7.8, 1.2, 0.08, 0x8b939e, { x: -1.7, y: oy + 4.75, z: -4.75 });
+  B.col(-5.7, 2.3, -6.15, -6.0, oy + 5.4, oy + 4.1); B.col(-5.7, 2.3, -4.8, -4.65, oy + 5.4, oy + 4.1); B.col(2.2, 2.4, -6.1, -4.7, oy + 5.4, oy + 4.1);
+  B.box(1, 0.04, 0.9, 0x15181f, { x: 1.4, y: oy + 4.0, z: -5.4 }); for (let i = 0; i < 5; i++) B.box(0.05, 0.06, 0.8, 0xb8bec8, { x: 1.0 + i * 0.2, y: oy + 4.05, z: -5.4 }); // the grate over the desk
+  B.glow(0.4, 0.15, 0.4, [1, 0.86, 0.6], { x: 1, y: oy + 3.8, z: 1 }); B.pool(6, [0.3, 0.22, 0.12], 0, 0, oy);
+  B.glow(8, 0.1, 0.4, WARM, { x: 0, y: 4.6, z: 2 }); B.pool(9, [0.3, 0.22, 0.12], 0, 2);
+}
+
+/* ---------- vents, ladders, lifts: where they are (world coords; set up once the world exists) ---------- */
+function p7Places() {
+  const W = world.zoneById, ch = W.chapel, cb = W.cblock, wd = W.warden, br = W.barracks;
+  const at = (z, lx, lz, ly) => [z.cx + lx, z.cz + lz, (z.y || 0) + (ly || 0)];
+  const S = P7.spots;
+  S.vestryVent = at(ch, -6, -11.2); S.ductIn = at(ch, -6.6, -11.6, -3.6); S.ductOut = at(ch, -6.6, -5.2, -3.6); S.cabinet = at(ch, 4, -10.8, -3.6);
+  S.pew = at(ch, -3.9, 2.7); S.brick = at(ch, 0, 8.6); S.pulpit = at(ch, 3, -7.4); S.vestryIn = at(ch, -5.4, -9); S.vestryDoorOut = at(ch, -2.2, -7.4);
+  S.cell = at(cb, 8, -6.6); S.cellOut = at(cb, 2.5, -6.6); S.sparrowCell = at(cb, 8, -0.2); S.pit = at(cb, 0, -12.4); S.cbGate = [cb.cx - 21, cb.cz + 0, 0]; S.cbDoorIn = at(cb, -10.5, 4);
+  S.hubLift = [316, -298, MINE_Y]; S.hubOut = [316, -302.5, MINE_Y]; S.camp = [228, -330, MINE_Y]; S.drill = [226, -335.4, MINE_Y]; S.w0 = [227, -340.5, MINE_Y]; S.niche = [234.6, -352, MINE_Y]; S.seven = [196, -390, MINE_Y]; S.names = [188.2, -390, MINE_Y];
+  S.cartStart = [200, -390.5, MINE_Y]; S.quarryLift = [320, -395, MINE_Y]; S.quarryTop = [319, -395.5, (W.quarry.y || 0)]; S.dark = [206, -329, MINE_Y];
+  S.lobbyVent = at(wd, -5, -5.9); S.lobbyHatch = at(wd, 1, -3); S.pratt = at(wd, 4, 5.4); S.ductStart = at(wd, -5, -5.4, 31.15); S.grate = at(wd, 1.4, -5.4, 31.15); S.office = at(wd, 0, 0, 27); S.towerDoor = at(wd, 0, 16.5); S.voss = at(wd, 0.4, -1.0, 27); S.mercer = at(wd, 2.6, -1.4, 27);
+  S.keycard = at(br, -12, 3.2); S.panel = at(br, 2.4, -6.8); S.barrDoor = at(br, -4, -16.8); S.barrIn = at(br, -4, -12.5); S.holding = [at(br, 6, -12), at(br, 11, -12), at(br, 16, -12)];
+  S.bell = [W.yard.cx - 12, W.yard.cz + 22, 0]; S.yardMid = [W.yard.cx, W.yard.cz - 2, 0];
+  P7.vents = [ // crawl spaces (world rects + floor y): you crawl while you're inside one
+    { x0: ch.cx - 7.5, x1: ch.cx - 5.75, z0: ch.cz - 12.5, z1: ch.cz - 4.6, y: -3.6, cap: -3.6 + 1.15 },
+    { x0: wd.cx - 5.6, x1: wd.cx + 2.3, z0: wd.cz - 6.05, z1: wd.cz - 4.75, y: wd.y + 31.15, cap: wd.y + 32.25 }
+  ];
+  P7.caps = [ // camera ceilings in tight spaces
+    { x0: ch.cx - 7.5, x1: ch.cx + 7.3, z0: ch.cz - 12.4, z1: ch.cz + 1.6, y0: -5, y1: -1, cap: -0.8 },
+    { x0: wd.cx - 8.2, x1: wd.cx + 8.2, z0: wd.cz - 8.2, z1: wd.cz + 8.2, y0: wd.y + 26, y1: wd.y + 30.5, cap: wd.y + 30.6 },
+    { x0: 180, x1: 342, z0: -404, z1: -284, y0: -30, y1: -14, cap: MINE_Y + 4.2 }
+  ];
+  P7.lamps = MINE_LAMPS.map((m) => [m[0], -m[1]]);
+  P7.rail = RAIL.map((r) => [r[0], -r[1]]);
+  // interactable links: [from, to, label, kind]
+  P7.links = [
+    { id: 'vestryVent', a: S.vestryVent, to: S.ductIn, label: 'crawl down the floor vent', kind: 'vent', yaw: Math.PI },
+    { id: 'ductUp', a: S.ductIn, to: S.vestryVent, label: 'climb up into the vestry', kind: 'vent', yaw: 0 },
+    { id: 'pitDown', a: S.pit, to: S.hubOut, label: 'ride the cage lift down', kind: 'lift', yaw: Math.PI, need: () => Story.flags.pitOpen || !Story.on || Story.done >= 10 },
+    { id: 'hubUp', a: S.hubLift, to: [S.pit[0], S.pit[1] + 1.6, 0], label: 'ride the cage lift up to C Block', kind: 'lift', yaw: Math.PI, need: () => Story.flags.pitOpen || !Story.on || Story.done >= 10 },
+    { id: 'quarryDown', a: S.quarryTop, to: [320, -392.5, MINE_Y], label: 'ride the old cage lift down into the mine', kind: 'lift', yaw: 0, need: () => !Story.on || Story.done >= 10 || Story.flags.quarryLift },
+    { id: 'quarryUp', a: S.quarryLift, to: [S.quarryTop[0], S.quarryTop[1] + 2.2, S.quarryTop[2]], label: 'ride the cage lift up to the quarry', kind: 'lift', yaw: 0 },
+    { id: 'ladderUp', a: S.lobbyVent, to: S.ductStart, label: 'climb into the vent shaft', kind: 'ladder', yaw: Math.PI / 2 },
+    { id: 'ladderDown', a: S.ductStart, to: [S.lobbyVent[0], S.lobbyVent[1] + 1.2, S.lobbyVent[2]], label: 'climb down the vent shaft', kind: 'ladder', yaw: 0 },
+    { id: 'sevenUp', a: [206, -387.6, MINE_Y], to: S.lobbyHatch, label: 'climb the old shaft ladder up', kind: 'lift', yaw: Math.PI, need: () => !Story.on || Story.done >= 10 || Story.flags.sevenOk },
+    { id: 'lobbyDown', a: S.lobbyHatch, to: [206, -388.4, MINE_Y], label: 'climb down the old mine shaft', kind: 'lift', yaw: 0, need: () => !Story.on || Story.done >= 11 },
+    { id: 'cart', a: S.cartStart, label: 'jump in the ore cart', kind: 'cart', need: () => !Story.on || Story.flags.cartOk || Story.done >= 10 }
+  ];
+}
+function p7Link(id) { return (P7.links || []).find((l) => l.id === id); }
+
+/* ---------- the rides: lifts (a fade), ladders (hold a direction to climb), the ore cart (on the rails) ---------- */
+function p7RideStart(L) {
+  const p = G.player; if (P7.ride || G.scene) return;
+  if (p.weapon) dropWeapon(p); if (p.carry) dropCarry(p); if (p.holdTarget) releaseHold(p);
+  p.vx = p.vz = 0; p.setState('move');
+  if (L.kind === 'cart') { const R = P7.rail; P7.ride = { kind: 'cart', i: 0, s: 0, v: 0, t: 0 }; p.x = p.px = R[0][0]; p.z = p.pz = R[0][1]; Audio.clunk(); Bus.emit('cartStart', {}); }
+  else if (L.kind === 'ladder') { const up = L.to[2] > L.a[2]; P7.ride = { kind: 'ladder', L, y: L.a[2], y0: L.a[2], y1: up ? L.to[2] - 0.3 : L.to[2], up, t: 0 }; p.x = p.px = L.a[0]; p.z = p.pz = L.a[1] - (up ? 0 : 0); p.yaw = p.pyaw = up ? Math.PI : 0; Bus.emit('ladderStart', { up }); }
+  else { P7.ride = { kind: L.kind, L, t: 0 }; Audio.clunk(); if (L.kind === 'lift') Audio.clang(); Bus.emit(L.kind === 'lift' ? 'liftStart' : 'ventIn', { id: L.id }); }
+  G.scene = { type: 'ride', t: 0 };
+}
+function p7Put(x, z, y, yaw) { const p = G.player; p.x = p.px = x; p.z = p.pz = z; p.gy = p.pgy = groundAt(x, z, y + 0.6); p.y = p.py = 0; p.vx = p.vz = p.vy = 0; if (yaw != null) p.yaw = p.pyaw = yaw; G.cam.tx = x; G.cam.tz = z; G.cam.ty = p.gy + 1.4; }
+function p7RideStep(dt) {
+  const R = P7.ride; if (!R) return; const p = G.player, I = G.sceneIn || {};
+  R.t += dt; if (G.scene) G.scene.t = R.t;
+  const want = Story.auto ? 1 : (I.mag || 0);
+  if (R.kind === 'lift' || R.kind === 'vent') {
+    const D = R.kind === 'lift' ? 2.4 : 0.9, L = R.L;
+    fade(R.t < D / 2 ? R.t / (D / 2) : Math.max(0, 1 - (R.t - D / 2) / (D / 2)));
+    if (!R.moved && R.t >= D / 2) { R.moved = true; p7Put(L.to[0], L.to[1], L.to[2], L.yaw); if (R.kind === 'lift') Audio.clunk(); }
+    if (R.t >= D) { fade(0); P7.ride = null; G.scene = null; Bus.emit('rideEnd', { kind: R.kind, id: L.id }); }
+    return;
+  }
+  if (R.kind === 'ladder') {
+    const spd = 2.6 * (want > 0.3 || R.t > 0.3 && Story.auto ? 1 : 0);
+    R.y += (R.up ? 1 : -1) * spd * dt;
+    p.gy = p.pgy = R.y; p.vx = p.vz = 0;
+    if (spd && Math.floor(R.y * 2) !== Math.floor((R.y - (R.up ? 1 : -1) * spd * dt) * 2)) Audio.click();
+    if (R.up ? R.y >= R.y1 : R.y <= R.y1) { P7.ride = null; G.scene = null; p7Put(R.L.to[0], R.L.to[1], R.L.to[2], R.L.yaw); Bus.emit('rideEnd', { kind: 'ladder', id: R.L.id }); }
+    return;
+  }
+  if (R.kind === 'cart') { // rolls down the rails: lean on W to go faster, K to brake
+    const RL = P7.rail;
+    const target = I.block ? 2 : want > 0.3 ? 12 : 8;
+    R.v = damp(R.v, target, 1.2, dt);
+    let move = R.v * dt;
+    while (move > 0 && R.i < RL.length - 1) {
+      const a = RL[R.i], b = RL[R.i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const left = len - R.s; if (move < left) { R.s += move; move = 0; } else { move -= left; R.i++; R.s = 0; Audio.clang(); G.cam.trauma = Math.min(1, G.cam.trauma + 0.25); }
+    }
+    if (R.i >= RL.length - 1) { P7.ride = null; G.scene = null; const e = RL[RL.length - 1]; p7Put(e[0] + 1.6, e[1], MINE_Y, -Math.PI / 2); Bus.emit('rideEnd', { kind: 'cart' }); Bus.emit('cartEnd', {}); return; }
+    const a = RL[R.i], b = RL[R.i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]), t = R.s / len;
+    const x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t;
+    p.x = x; p.z = z; p.gy = MINE_Y + 0.55; p.yaw = Math.atan2(b[0] - a[0], b[1] - a[1]); p.vx = p.vz = 0;
+    G.cam.yaw = angLerp(G.cam.yaw, p.yaw, Math.min(1, dt * 3)); G.cam.manualT = 0.5;
+    if (Math.random() < dt * 6) Particles.emit('dust', x, MINE_Y + 0.2, z, 2, { color: [0.9, 0.7, 0.3], speed: 3, size: 0.12, life: 0.4, grav: 6 });
+  }
+}
+function p7CartMesh() {
+  const mb = new MB(); mb.box(1.3, 0.75, 1.9, 0x4a4f57, { y: 0.6 }).box(1.1, 0.1, 1.7, 0x2a2d33, { y: 0.95 }).box(1.4, 0.12, 2.0, 0x6a6e76, { y: 1.0 });
+  for (const s of [-0.55, 0.55]) for (const t of [-0.6, 0.6]) mb.cyl(0.18, 0.18, 0.1, 8, 0x2a2d33, { x: s, y: 0.2, z: t, rz: Math.PI / 2 });
+  P7.cartM = new THREE.Mesh(mb.build(), MAT.solid); P7.cartM.visible = false; scene.add(P7.cartM);
+}
+function p7CartRender() {
+  const m = P7.cartM; if (!m) return;
+  const R = P7.ride, p = G.player;
+  if (R && R.kind === 'cart') { m.visible = true; m.position.set(p.x, MINE_Y, p.z); m.rotation.y = p.yaw; return; }
+  const s = P7.rail[0]; m.visible = P7.under; if (m.visible) { m.position.set(s[0], MINE_Y, s[1] + 0.6); m.rotation.y = 0; }
+}
+
+/* ---------- crawling, camera ceilings, darkness ---------- */
+function p7Space(p) {
+  let crawl = false, cap = null;
+  for (const v of P7.vents) if (p.x > v.x0 && p.x < v.x1 && p.z > v.z0 && p.z < v.z1 && Math.abs(p.gy - v.y) < 0.6) { crawl = true; cap = v.cap; }
+  if (cap == null) for (const c of P7.caps || []) if (p.x > c.x0 && p.x < c.x1 && p.z > c.z0 && p.z < c.z1 && p.gy > c.y0 && p.gy < c.y1) cap = c.cap;
+  if (crawl !== P7.crawl) { P7.crawl = crawl; Bus.emit(crawl ? 'crawlStart' : 'crawlEnd', {}); }
+  P7.capY = cap; P7.under = inMine(p.x, p.z, p.gy);
+}
+function p7DarkRange(p) { // guards in the mine only see you in the lamp light (or very close in the dark)
+  let lit = 1e9; for (const L of P7.lamps) lit = Math.min(lit, Math.hypot(p.x - L[0], p.z - L[1]));
+  const moving = Math.hypot(p.vx, p.vz) > 7.5 ? 3 : 0;
+  return lit < 5.5 ? 16 : 3.5 + moving;
+}
+function p7EnvDark() {
+  if (!P7.under) return;
+  sun.intensity *= 0.05; hemi.intensity = 0.32; hemi.color.setRGB(0.55, 0.45, 0.35); hemi.groundColor.setRGB(0.12, 0.1, 0.08);
+  scene.fog.color.setRGB(0.02, 0.02, 0.025); scene.fog.near = 4; scene.fog.far = 42; renderer.setClearColor(scene.fog.color, 1);
+  MAT.glow.color.setScalar(1); MAT.add.color.setScalar(0.9); MAT.add.visible = true;
+}
+function p7WorldVis() { // underground: nothing on the surface can be seen, so don't draw it
+  const camU = camera.position.y < -9 && underRect(camera.position.x, camera.position.z);
+  if (P7.mineG) P7.mineG.visible = camU || P7.under;
+  for (const k of ['sky', 'clouds', 'mainland', 'mainlandLights', 'sea']) if (world[k]) world[k].visible = !P7.under;
+  if (!P7.under) return;
+  for (const c of world.chunks) c.mesh.visible = false;
+  if (world.treeCells) for (const c of world.treeCells) c.mesh.visible = false;
+  for (const z of world.zones) { if (z.group) z.group.visible = false; if (z.igroup) z.igroup.visible = z.id === 'mine'; if (z.roof) z.roof.visible = false; }
+}
+
+/* the mine isn't a zone (zones shape the surface around them): its own builder, laid out with the zones */
+function p7Layout() { P7.mineZ = { id: 'mine', name: 'The Mine', cx: 260, cz: -344, y: MINE_Y, seed: 9090, w: 164, d: 124 }; buildMine(new Builder(P7.mineZ, 'layout', 'int')); }
+function p7MineMesh() { const B = new Builder(P7.mineZ, 'mesh', 'int'); buildMine(B); const o = B.out(); P7.mineG = o.grp; P7.mineTris = B.tris; o.grp.visible = false; scene.add(o.grp); }
+/* ---------- the new cast (Phase 7) ---------- */
+Object.assign(CAST, {
+  tobias: { name: 'Big Tobias', role: 'King Dez\'s muscle', look: { suit: 0xe2701f, skin: 0x7a4a30, hair: 0x111111, build: 1.42, noCap: 1, beard: 0x1a1a1a }, line: '"I lift doors. Gently. Doors have feelings too."' },
+  quill: { name: 'Quill', role: 'the forger', look: { suit: 0x6a5a8a, skin: 0xe8c0a0, hair: 0x2a1a3a, build: 0.9, glasses: 1, glassCol: 0x2a2a6a, noCap: 1 }, line: '"Ink is just patience you can read."' },
+  sparrow: { name: 'Sparrow', role: 'lockpick + vent crawler', look: { suit: 0x4a5a6a, skin: 0xd8a880, hair: 0x5a3a20, build: 0.74, noCap: 1 }, line: '"Vents are just hallways for small people."' },
+  okafor: { name: 'Nurse Okafor', role: 'the infirmary', look: { suit: 0xe8eef2, skin: 0x6b4430, hair: 0x1a1210, build: 0.98, noCap: 1 }, line: '"Sit. Breathe. Tell me where it hurts, and then tell me the truth."' },
+  mercer: { name: 'Cole Mercer', role: 'the Warden\'s fixer', look: { suit: 0x4a2e1e, skin: 0xf0c8a0, hair: 0xc9a24a, build: 1.04, noCap: 1, glasses: 1, glassCol: 0xc9a24a }, line: '"Everybody has a price. I just read the tag."' },
+  chaplain: { name: 'Chaplain Abbott', role: 'the chapel', look: { suit: 0x22252b, skin: 0xf0d0b0, hair: 0xd8d8d8, build: 1.0, noCap: 1 }, line: '"Every soul has a door. Some just need oiling."' },
+  night: { name: 'Night Shift guard', role: 'the mine', line: '"Keep drilling. Don\'t look down the tunnels."' }
+});
+const P7CAST = ['tobias', 'quill', 'sparrow', 'okafor', 'mercer', 'chaplain'];
+function p7CrowdInit() { // after p6CrowdInit: more actors, and two Night Shift guards for the mine
+  P7CAST.forEach((id, i) => {
+    const n = mkNPC(Object.assign({ id: 403 + i, kind: 'inmate', gang: null, gi: 0, actor: id, cell: null, spdW: id === 'sparrow' ? 3.2 : id === 'tobias' ? 2.0 : 2.4 }, CAST[id].look));
+    if (id === 'mercer') n.off = true; // he only visits
+    Crowd.list.push(n); Crowd.cast[id] = n;
+  });
+  Crowd.night = [];
+  for (let i = 0; i < 2; i++) { const g = mkNPC({ id: 210 + i, kind: 'guard', night: true, route: null, suit: 0x3a3a2e, skin: SKINS[(i * 3 + 2) % SKINS.length], hair: 0x151a24, build: 1.1, spdW: 1.5, capCol: 0xffc42e, off: true }); Crowd.list.push(g); Crowd.guards.push(g); Crowd.night.push(g); }
+}
+const p7Walkable = (x, z, y) => { if (!Nav.ready) return [x, z, y || 0]; const n = navNearest(x, z, y != null ? y : null, 4); return n >= 0 ? navPos(n) : [x, z, y || 0]; };
+function p7ActorGoal(n, pid) { // where the new cast spend the day (null = not one of ours)
+  const W = world.zoneById, id = n.actor;
+  const inside = (z, dx, dz) => { const q = W[z]; return { p: [q.cx + (dx || 0), q.cz + (dz || 0), q.y || 0, 0, 'inside'], act: 'inside', key: 'in' + z }; };
+  const at = (z, dx, dz, yaw, act) => { const q = W[z]; const s = p7Walkable(q.cx + dx, q.cz + dz, q.y || 0); return { p: [s[0], s[1], s[2], yaw || 0, act || 'stand'], act: act || 'stand', key: id + z }; };
+  if (id === 'tobias') { if (lockPeriod(pid)) return inside('cellhouse'); return Story.done >= 7 || !Story.on ? at('yard', 6, -14, 0, 'chat') : at('yard', -15, -10, Math.PI, 'stand'); }
+  if (id === 'quill') return lockPeriod(pid) ? inside('cellhouse') : at('library', 5, 3, 0, 'work');
+  if (id === 'sparrow') return Story.on && Story.done >= 7 && !lockPeriod(pid) ? at('infirmary', -6, -6, Math.PI / 2, 'idle') : inside('infirmary');
+  if (id === 'okafor') return at('infirmary', -3, -3, Math.PI / 2, 'stand');
+  if (id === 'chaplain') return at('chapel', 3, -7.4, 0, 'stand');
+  if (id === 'mercer') return inside('warden');
+  return null;
+}
+
+/* ---------- items ---------- */
+defItem('keycard', 'Barracks keycard', '🪪', 25, 'cb', 'Green stripe. Opens the staff doors that beep.');
+defItem('mine_maps', 'Copied mine maps', '🗺️', 0, '', 'Greystone Iron Co. survey, 1931–1961. Your copy, in your handwriting.');
+defItem('tape', 'Recording', '📼', 0, '', 'Voss and Mercer, on tape. Proof.');
+
+/* ---------- a generic timing mini-game: drilling, copying maps, recording ---------- */
+const P7MG = {
+  drill: { title: '⚙️ DRILLING', pins: 6, spd: 1.0, w: 0.22, maxMiss: 99, help: 'Keep the bit on the seam' },
+  copy: { title: '✍️ COPYING THE MAPS', pins: 5, spd: 0.9, w: 0.2, maxMiss: 3, help: 'Steady hand. The sermon won\'t last' },
+  record: { title: '🎙️ RECORDING', pins: 5, spd: 0.95, w: 0.2, maxMiss: 2, help: 'Hold the mic steady: misses make noise' }
+};
+function p7Mg(kind, onEnd) { const D = P7MG[kind]; mgStart(kind, { gen: true, kind, title: D.title, pinsN: D.pins, spdN: D.spd, wN: D.w, maxMissN: D.maxMiss, help: D.help, onEnd }); }
+function p7MgPress(m, good) {
+  if (good) { m.pin++; m.flash = 0.25; m.spd += 0.08; if (m.kind === 'drill') { Audio.thud(); G.cam.trauma = Math.min(1, G.cam.trauma + 0.15); } else Audio.click(); if (m.pin >= m.pins) m.res = 'win'; else mgZone(m); }
+  else { m.miss++; Audio.clang(); m.flash = -0.25; if (m.kind === 'record') { const n = castNpc('voss'); if (n) floatText(n.x, n.gy - refGround(n.x, n.z) + 2.6, n.z, '❓', '#ffd23a'); toast('Voss: "…Did you hear something?"'); } if (m.miss > m.maxMiss) m.res = 'lose'; }
+}
+function p7MgFinish(m) { if (m.onEnd) m.onEnd(m.res === 'win'); Bus.emit('mgEnd', { type: m.type, res: m.res }); }
+
+/* ---------- the mine guards (scripted: they walk set beats so sneaking past them is fair) ---------- */
+function nightGuard(i) { return Crowd.night ? Crowd.night[i] : null; }
+function nightPlace(i, x, z, yaw, y) { const g = nightGuard(i); if (!g) return; g.off = false; g.inside = false; g.hold = true; g.mode = 'patrol'; g.knows = false; g.downT = 0; g.x = g.px = x; g.z = g.pz = z; g.gy = g.pgy = groundAt(x, z, (y != null ? y : MINE_Y) + 1); g.yaw = g.pyaw = yaw || 0; g.lod = 0; g.beat = null; g.goal = null; g.actorGoal = null; g.atGoal = true; }
+function nightOff() { for (const g of Crowd.night || []) { g.off = true; g.beat = null; g.sees = false; } }
+function nightBeat(i, pts, spd, pause, once) { const g = nightGuard(i); if (g) g.beat = { pts, k: 0, dir: 1, spd, pause: pause || 0, wait: 0, once: !!once, done: false }; }
+function nightStep(dt) {
+  for (const g of Crowd.night || []) {
+    if (g.off) continue;
+    g.mode = 'patrol'; g.investigate = null; g.knows = false; g.hold = true; g.atGoal = true;
+    const B = g.beat; if (!B || B.done) continue;
+    if (B.wait > 0) { B.wait -= dt; continue; } // pausing at the end of the beat: still looking the way he walked
+    const t = B.pts[B.k]; const left = moveToward(g, t[0], -t[1], B.spd, dt, false); g.gy = groundAt(g.x, g.z, g.gy + 0.6); g.atGoal = false;
+    if (left < 0.05) {
+      let nk = B.k + B.dir;
+      if (nk < 0 || nk >= B.pts.length) { if (B.once) { B.done = true; continue; } B.dir = -B.dir; nk = B.k + B.dir; B.wait = B.pause; }
+      B.k = clamp(nk, 0, B.pts.length - 1);
+    }
+  }
+}
+function p7Spotted(dt, list, why) { // a guard sees you for a moment → the step fails
+  const p = G.player; let any = false;
+  for (const g of list) if (g && !g.off && g.downT <= 0 && guardSees(g, p)) { any = true; g.sees = true; if (Math.random() < dt * 4) floatText(g.x, g.gy - refGround(g.x, g.z) + 2.7, g.z, '❗', '#ff6a4a'); } else if (g) g.sees = false;
+  P7.seenT = any ? (P7.seenT || 0) + dt : Math.max(0, (P7.seenT || 0) - dt * 0.5);
+  if (P7.seenT > 0.45) { P7.seenT = 0; Bus.emit('p7Spotted', { why }); return why; }
+  return null;
+}
+
+/* ---------- Mission 8: Brick dozes in the back pew (awake 5 s, asleep 10 s) ---------- */
+function brickAwake() { return Story.flags.brickT == null ? true : (((G.simTime - Story.flags.brickT) % 15) + 15) % 15 < 5; }
+function brickSleepLeft() { if (Story.flags.brickT == null) return 0; const k = (((G.simTime - Story.flags.brickT) % 15) + 15) % 15; return k < 5 ? 0 : 15 - k; }
+function brickTick(dt) {
+  const n = castNpc('brick'); if (!n) return; const S = P7.spots, awake = brickAwake();
+  if (awake !== P7.brickWas) { P7.brickWas = awake; floatText(n.x, n.gy - refGround(n.x, n.z) + 2.6, n.z, awake ? '😳 huh?' : '💤', awake ? '#ff8a6a' : '#8ab8ff'); if (!awake) Audio.click(); }
+  n.yaw = angLerp(n.yaw, awake ? Math.PI : Math.atan2(S.pew[0] - n.x, S.pew[1] - n.z) + 0.9, Math.min(1, dt * 4)); // awake: watching the nave; asleep: chin on chest
+  if (n.actorGoal) n.actorGoal.p[3] = n.yaw;
+  n.knows = false; n.sus = 0;
+}
+function chapelHidden(p) { const ch = world.zoneById.chapel, lx = p.x - ch.cx, lz = p.z - ch.cz; return p.gy < -1 || lx < -3.3 && lz < -8.3 || Math.hypot(p.x - P7.spots.pew[0], p.z - P7.spots.pew[1]) < 1.6; }
+
+/* ---------- Mission 9: the riot ---------- */
+function riotStart() {
+  Story.flags.riot = true; startAlarm(); G.guardFightT = G.simTime;
+  const Y = world.zoneById.yard, list = Crowd.inmates.filter((n) => !n.off && !n.inside && Math.abs(n.x - Y.cx) < 40 && Math.abs(n.z - Y.cz) < 34);
+  for (let i = 0; i + 1 < list.length; i += 2) if (list[i].gang !== list[i + 1].gang) { npcAggro(list[i], list[i + 1]); npcAggro(list[i + 1], list[i]); }
+  for (const g of Crowd.riot) { const S = p7Walkable(Y.cx + rnd(-10, 10), Y.cz + rnd(-6, 6), 0); g.x = g.px = S[0]; g.z = g.pz = S[1]; g.gy = g.pgy = S[2]; }
+  banner('RIOT!', 'Kettle Boys vs Yard Kings. The riot squad is coming');
+  Bus.emit('riot', {});
+}
+function riotTick(dt, fightPlayer) {
+  if (!Story.flags.riot) return;
+  const p = G.player;
+  if (fightPlayer) { G.guardFightT = G.simTime; for (const g of Crowd.riot) if (!g.off && g.downT <= 0 && g.foe !== p && Math.hypot(g.x - p.x, g.z - p.z) < 30) npcAggro(g, p); }
+  Story.flags.rT = (Story.flags.rT || 0) + dt; // keep the yard brawling
+  if (Story.flags.rT > 3) { Story.flags.rT = 0; const Y = world.zoneById.yard; const idle = Crowd.inmates.filter((n) => !n.off && !n.inside && !n.foe && n.downT <= 0 && Math.abs(n.x - Y.cx) < 36 && Math.abs(n.z - Y.cz) < 30); if (idle.length >= 2) { npcAggro(idle[0], idle[1]); npcAggro(idle[1], idle[0]); } }
+}
+function riotEnd() { Story.flags.riot = false; if (Prison.alarm) endAlarm(); for (const n of Crowd.inmates) { n.foe = null; n.fightT = 0; } for (const g of Crowd.riot) { g.foe = null; g.off = true; g.inside = true; } }
+function riotTarget() { const p = G.player; let best = null, bd = 1e9; for (const g of Crowd.riot) if (!g.off && g.downT <= 0) { const d = Math.hypot(g.x - p.x, g.z - p.z); if (d < bd) { bd = d; best = g; } } return best; }
+
+/* ---------- things you can use (the story ones + the world's vents, ladders, lifts and the cart) ---------- */
+function p7Near(f, cand, near) {
+  if (!world.ready || !P7.links || Story.failing || Cut.on || P7.ride) return;
+  const near3 = (pt, r) => (Math.abs((pt[2] || 0) - f.gy) < 1.7 ? near(pt, r) : 1e9);
+  for (const L of P7.links) {
+    if (L.need && !L.need()) { const d = near3(L.a, 1.5); if (d < 9) cand(d + 0.2, '🔒 ' + L.label + ' (not yet)', { t: 'p7', a: 'nope', L }); continue; }
+    const d = near3(L.a, L.kind === 'cart' ? 2.2 : 1.5); if (d < 9) cand(d - 0.2, L.label, { t: 'p7', a: 'link', L });
+  }
+  const s = Story.st, S = P7.spots;
+  if (s && s.use7) { const u = s.use7; const pt = v3(u.at); const d = near3(pt, u.r || 1.6); if (d < 9 && (!u.ok || u.ok())) cand(d - 0.5, u.label, { t: 'p7', a: 'step' }); }
+  if (!Story.on && S.cabinet) { const d = near3(S.cabinet, 1.6); if (d < 9) cand(d, 'read the old mine maps', { t: 'p7', a: 'read', what: 'maps' }); }
+  if (S.names) { const d = near3(S.names, 1.8); if (d < 9) cand(d + 0.1, 'read the names scratched on the wall', { t: 'p7', a: 'read', what: 'names' }); }
+  if (!Story.cur || (s && s.chat)) for (const id of ['tobias', 'quill', 'sparrow', 'okafor', 'chaplain']) {
+    const n = castNpc(id); if (!n || n.off || n.inside || n.lod > 0) continue;
+    if (Story.on && Story.done < 7 && id !== 'okafor' && id !== 'chaplain') continue;
+    const d = near3([n.x, n.z, n.gy], 1.8); if (d < 9) cand(d + 0.1, 'talk to ' + CAST[id].name, { t: 'p7', a: 'chat', id });
+  }
+}
+const CHAT7 = {
+  tobias: ['"Dez says I work for you now. I don\'t mind. You say please."', '"I lifted a door off its hinges once. Put it back after. Manners."', '"Sparrow is very small. I am very big. Together we are average."'],
+  quill: ['"Forms, passes, birthday cards. Mostly forms."', '"The old maps had a seventh shaft. Nobody draws a shaft for fun."', '"Don\'t smudge my work. I can tell."'],
+  sparrow: ['"Okafor says I\'m a \'patient\'. I\'m patient in a vent."', '"Every door on this rock has a weak pin. Every single one."', '"I heard Voss on the phone. He says \'Mercer\' like it tastes bad."'],
+  okafor: ['"Eat something green. Yes, the peas count."', '"I patch people up. I don\'t ask how they broke. Mostly."', '"Sparrow stays with me. If anyone asks, Sparrow has the flu."'],
+  chaplain: ['"Service is at half nine. The organ plays itself, I swear it."', '"Officer Brick sleeps in the back pew. I count it as attendance."']
+};
+const READ7 = {
+  maps: 'Greystone Iron Co. survey: four tunnels from the hub under C Block, the camp, a flooded gallery… and SHAFT SEVEN, under the Warden Tower. Someone inked "ACTIVE" next to it.',
+  names: 'Names, scratched by hand: M. DELL · R. OSEI · T. BRANCO · J. KOWALSKI · L. PRICE… All "released" on paper. Under them, fresh chalk: "NIGHT SHIFT — WE ARE STILL HERE."'
+};
+function p7Use(it) {
+  if (it.a === 'link') { p7RideStart(it.L); return true; }
+  if (it.a === 'nope') { toast('🔒 Not yet: ' + it.L.label); Audio.clunk(); return true; }
+  if (it.a === 'step') { const s = Story.st; if (s && s.use7 && s.use7.fn) s.use7.fn(s); return true; }
+  if (it.a === 'read') { toast(READ7[it.what]); Bus.emit('read7', { what: it.what }); if (it.what === 'names') Story.flags.readNames = true; return true; }
+  if (it.a === 'chat') { const L = CHAT7[it.id], n = castNpc(it.id); if (n) { n.yaw = Math.atan2(G.player.x - n.x, G.player.z - n.z); floatText(n.x, n.gy - refGround(n.x, n.z) + 2.6, n.z, CAST[it.id].name, '#ffd23a'); } toast(CAST[it.id].name + ': ' + L[(Story.chatI = (Story.chatI || 0) + 1) % L.length]); Bus.emit('chat', { who: it.id }); return true; }
+  return false;
+}
+
+/* ---------- per step: crawling, rides, the mine guards; the player's controls while riding ---------- */
+function p7Intent(p) {
+  const I = p.intent;
+  if (P7.crawl) { I.mag = Math.min(I.mag, 0.5); I.sprint = false; I.punch = I.grab = I.dodge = I.jump = false; I.punchHeld = false; }
+}
+function p7Step(dt) {
+  if (!P7.links) return;
+  const p = G.player;
+  if (Story.auto && Story.on && G.scene && G.scene.type === 'tmenu' && G.scene.t > 0.4) G.scene.go = true; // the autopilot signs up
+  P7.navT = (P7.navT || 0) - dt; if (P7.navT <= 0) { P7.navT = 0.25; navDoorSync(); }
+  if (P7.ride) { p.px = p.x; p.pz = p.z; p.pgy = p.gy; p.pyaw = p.yaw; p.py = p.y; p7RideStep(dt); }
+  p7Space(p);
+  nightStep(dt);
+  if (P7.under && !Story.flags.mineSeen) { Story.flags.mineSeen = true; Bus.emit('mineEntered', {}); }
+}
+let P7Sq = 1;
+function p7Render(rdt) {
+  const p = G.player, R = p.rig;
+  if (R) { const want = P7.crawl ? 0.5 : 1; P7Sq = damp(P7Sq, want, 10, rdt); if (R.root.userData.s0 == null) R.root.userData.s0 = R.root.scale.x; const s0 = R.root.userData.s0; R.root.scale.set(s0, s0 * P7Sq, s0 * (P7.crawl ? 1.25 : 1)); }
+  p7WorldVis(); p7CartRender();
+  if (P7.liftM) P7.liftM.visible = Math.abs(camera.position.x - P7.liftM.position.x) + Math.abs(camera.position.z - P7.liftM.position.z) < 120;
+}
+function p7Init() {
+  p7MineMesh(); p7CartMesh(); p7Places();
+  { // the old cage lift's headframe in the quarry (the way down from the surface)
+    const S = P7.spots.quarryTop, mb = new MB();
+    for (const s of [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]]) mb.box(0.25, 7, 0.25, 0x5a3e28, { x: s[0], y: 3.5, z: s[1] });
+    mb.box(3.6, 0.3, 3.6, 0x5a3e28, { y: 7 }).cyl(0.8, 0.8, 0.3, 10, 0x2a2d33, { y: 7.4, rx: Math.PI / 2 }).box(3, 0.15, 3, 0x6a6e76, { y: 0.08 }).box(3, 2.4, 0.08, 0x8b939e, { y: 1.2, z: 1.5 });
+    P7.liftM = new THREE.Mesh(mb.build(), MAT.solid); P7.liftM.position.set(S[0], S[2] + 0.0, S[1]); scene.add(P7.liftM);
+  }
+  for (const d of Doors.list) if (d.label === 'Vestry door') { d.lock = 'basic'; d.lockMsg = d.locked; }
+  Bus.on('tourneyEnd', (d) => { if (Story.cur && Story.cur.n === 7) { if (d.champ) Story.flags.champ = true; else Story.flags.lostT = true; } });
+  Bus.on('npcHit', (d) => { if (d.ko && d.guard && d.by === 'player' && d.n >= 200 && d.n < 204 && Story.flags.riot) { Story.flags.riotKO = (Story.flags.riotKO || 0) + 1; toast('🛡️ Riot guard down! (' + Math.min(2, Story.flags.riotKO) + '/2)'); } });
+  Bus.on('cartEnd', () => { Story.flags.cartDone = true; });
+  p7InitHooks();
+}
+function p7Reset() { // a new game / sandbox: rides, crawl, the mine guards, the riot
+  P7.ride = null; P7.crawl = false; P7.capY = null; P7.under = false; P7.seenT = 0;
+  if (G.scene && G.scene.type === 'ride') G.scene = null;
+  nightOff(); if (Story.flags && Story.flags.riot) riotEnd();
+}
+/* ---------- MISSIONS 7–11: the escalation ---------- */
+const SP7 = (k) => () => P7.spots[k];
+const ZC = (id, dx, dz, dy) => () => { const z = world.zoneById[id]; return [z.cx + (dx || 0), (z.y || 0) + (dy || 0), z.cz + (dz || 0)]; };
+function p7Place(id, x, z, gy, yaw, act) { // castPlace at a height (upper floors, the mine)
+  const n = castPlace(id, x, z, yaw, act); if (!n) return null;
+  const g = groundAt(x, z, gy + 0.6); n.gy = n.pgy = g; if (n.actorGoal) n.actorGoal.p[2] = g; if (n.goal) n.goal.p[2] = g;
+  return n;
+}
+function p7PutS(k, yaw) { const s = P7.spots[k]; storyPut(s[0], s[1], yaw, s[2]); }
+function doorByLabel(l) { return Doors.list.find((d) => d.label === l); }
+function doorOpen(l, on) { const d = doorByLabel(l); if (!d) return; d.locked = on ? null : d.baseLocked || d.locked; if (on) d.hold = true; }
+const nearS = (k, r) => { const s = P7.spots[k], p = G.player; return Math.hypot(p.x - s[0], p.z - s[1]) < (r || 1.5) && Math.abs(p.gy - s[2]) < 1.6; };
+function autoUseAt(p, I, pt, r) { if (autoGo(p, I, pt[0], pt[1], pt[2], r || 0.9)) autoUse(I); return true; }
+function inLobby() { const w = world.zoneById.warden, p = G.player; return Math.abs(p.x - w.cx) < 14.5 && Math.abs(p.z - w.cz) < 14.5 && p.gy > w.y - 1 && p.gy < w.y + 3; }
+function m10Sneak(p, I, dt, s) { // autopilot: wait in the dark, follow the guard to the niche, let him pass, then go
+  const g = nightGuard(0), M = s.m, S = P7.spots; if (!g || !g.beat) return false;
+  const gz = -g.z, south = g.beat.dir === 1 && g.beat.wait <= 0, north = g.beat.dir === -1;
+  M.ph = M.ph || 0;
+  if (M.ph === 0) { const at = autoGo(p, I, S.w0[0], S.w0[1], S.w0[2], 0.5); I.sprint = false; if (at && south && gz > 355) M.ph = 1; return true; }
+  if (M.ph === 1) { const at = autoGo(p, I, S.niche[0], S.niche[1], S.niche[2], 0.45); I.sprint = false; if (at) M.ph = 2; return true; }
+  if (M.ph === 2) { if (north && gz < 348) M.ph = 3; return true; }
+  autoGo(p, I, S.seven[0], S.seven[1], S.seven[2], 0.8); I.sprint = false; return true;
+}
+MISSIONS.push(
+  { n: 7, name: 'King of the Yard', blurb: 'A night fight tournament: the guards are paid to look at the moon', hold: true, unlocks: 'the Chapel · Big Tobias, Sparrow and Quill join',
+    start: { at: () => tourneySpot(), text: 'Meet King Dez at the Yard ring', hint: 'The ring is in the Yard, by the weights · press {use} at the marker' },
+    setup() { setHour(21.2); },
+    steps: [
+      { type: 'cut', enter: () => { const c = ringCenter(); castPlace('kings', c[0] + 2.2, c[1] + 5.4, -Math.PI / 2, 'stand'); castPlace('tobias', c[0] + 4.4, c[1] + 6.2, -Math.PI / 2, 'stand'); castPlace('pratt', c[0] + 7, c[1] + 9, 0.6, 'stand'); faceEach('you', 'kings'); },
+        shots: () => [
+          say('kings', '"Lights out, fish. In here that means <b>fight night</b>. The guards are paid to look at the moon."', camC('kings', 2.8, 1.5, 0.5)),
+          { who: 'pratt', say: '"Ooh, look. A lovely moon. I am definitely looking at it."', cam: camC('pratt', 3, 1.6, 0.4)(), at: atC('pratt')() },
+          say('kings', '"Win three rounds and you get me. Beat me, and <b>Big Tobias</b> walks with you. Lose, and you wash my socks for a year."', twoShot('kings', 'you', 3.2), midAt('kings', 'you')),
+          say('tobias', '"Hello. I\'m Tobias. Please win. His socks are very bad."', camC('tobias', 2.8, 1.7, 0.4))
+        ] },
+      { type: 'cond', text: 'Win the night tournament: 3 rounds, then King Dez', hint: 'Sign up at the ring ({use}) · combos fill the meter: {heavy} when it glows for a finisher', cp: true,
+        at: () => tourneySpot(), r: 1.6,
+        enter: () => { Story.flags.m7open = true; Story.flags.champ = false; Story.flags.lostT = false; Tourney.doneDay = -1; },
+        mark: () => (Tourney.on ? null : tourneySpot()),
+        tick: () => { if (Story.auto && G.scene && G.scene.type === 'tmenu' && G.scene.t > 0.4) G.scene.go = true; },
+        done: () => !!Story.flags.champ && !Tourney.on,
+        fail: () => (Story.flags.lostT && !Tourney.on ? 'King Dez\'s crew took the night' : null),
+        auto: (p, I, dt) => { if (Tourney.on) { if (Tourney.state === 'fight') { botIntent(p, I, dt); if (p.hp < p.maxHp * 0.3) p.hp = p.maxHp * 0.6; } return true; } const a = tourneySpot(); if (autoGo(p, I, a[0], a[1], null, 0.9)) autoUse(I); return true; } },
+      { type: 'cut', enter: () => { const c = ringCenter(); castPlace('kings', c[0] + 1.4, c[1] + 5.2, Math.PI, 'stand'); castPlace('tobias', c[0] - 1.4, c[1] + 5.6, Math.PI, 'stand'); storyPut(c[0], c[1] + 7.4, 0); },
+        shots: () => [
+          say('kings', '"…Nine in a row, and a <i>fish</i> ends it. Fine. A deal\'s a deal. Tobias: you work for D-7 now."', camC('kings', 2.8, 1.5, 0.4)),
+          say('tobias', '"Okay! I can lift doors. Gently. Who are we lifting doors for?"', camC('tobias', 2.6, 1.8, -0.4)),
+          say('you', '"For getting out. Pops says the old mine runs under everything."', twoShot('you', 'tobias', 3.4), midAt('you', 'tobias')),
+          say('tobias', '"Then you need small hands and good ink. Nurse Okafor is hiding a kid called <b>Sparrow</b> in the infirmary. And <b>Quill</b> forges anything."', camC('tobias', 2.6, 1.7, 0.5)),
+          { card: '<b>The next morning</b>', cam: [187, 14, -280], at: [187, 0, -300], dur: 2.4, fn: () => { G.day++; setHour(9.0); castFreeAll(); } }
+        ] },
+      { type: 'talk', who: 'okafor', text: 'Find Nurse Okafor in the Infirmary (Broadway, east side)', hint: 'The Infirmary is open now', cp: true,
+        enter: () => { const n = castNpc('okafor'); if (n) castPlace('sparrow', n.x + 1.2, n.z + 0.8, -Math.PI / 2, 'idle'); },
+        lines: () => [
+          say('okafor', '"You\'re D-7. Tobias said you\'d come. Sit. No, not there, that\'s where the thermometers live."', camC('okafor', 2.6, 1.5, 0.5)),
+          say('sparrow', '"Hi. I\'m not here. I\'ve got the flu. Very contagious. Cough."', camC('sparrow', 2.2, 1.2, -0.5)),
+          say('okafor', '"Sparrow got into the warden\'s vents and heard something. Voss has people looking. I keep them here."', twoShot('okafor', 'sparrow', 3), midAt('okafor', 'sparrow')),
+          say('sparrow', '"Every lock on this rock has a weak pin. Vents are just hallways for small people. I\'m in."', camC('sparrow', 2.2, 1.2, 0.5))
+        ] },
+      { type: 'talk', who: 'quill', text: 'Recruit Quill in the Library', hint: 'Quill sits with the Ledger crowd · talk with {use}', cp: true,
+        lines: () => [
+          say('quill', '"Ink-stained fingers. Don\'t shake. Name\'s Quill. Passes, permits, birthday cards. Mostly forms."', camC('quill', 2.4, 1.4, 0.5)),
+          say('quill', '"A way out under the island? Then you need the <b>old mine maps</b>. The originals are in the chapel basement. Bring me a copy and I\'ll draw you the rest."', twoShot('quill', 'you', 3), midAt('quill', 'you'))
+        ] }
+    ],
+    after() { castFree('sparrow'); castFree('tobias'); Story.flags.m7open = false; } },
+
+  { n: 8, name: 'Blueprints', blurb: 'Copy the mine maps before the sermon ends', hold: true, unlocks: 'B Block and C Block',
+    start: { at: () => { const n = castNpc('quill'); return n ? [n.x, n.z] : [228, -170.5]; }, text: 'Talk to Quill in the Library about the maps', hint: 'Quill wants a copy of the old mine maps' },
+    setup() { setHour(9.4); },
+    steps: [
+      { type: 'cut', shots: () => [
+        say('quill', '"Sunday service, half nine. Everybody goes, even Officer Brick. <i>Especially</i> Brick: he naps in the back pew."', camC('quill', 2.4, 1.4, 0.5)),
+        say('quill', '"The vestry has a floor vent down to the basement. The records cabinet is down there. The sermon lasts <b>four minutes</b>. Be back in your pew when it ends."', twoShot('quill', 'you', 3), midAt('quill', 'you')),
+        say('quill', '"Sparrow lent you this. Don\'t snap it. Sparrow will cry. Loudly."', camC('quill', 2.4, 1.5, -0.4), null, { fn: () => { if (!has('lockpick')) p5Give('lockpick'); } })
+      ] },
+      { type: 'go', text: 'Go to the chapel service and take a pew', hint: 'The Chapel is north of the Yard, next to C Block · stand at the marker', cp: true, r: 1.0,
+        at: SP7('pew'),
+        enter: () => { const S = P7.spots; castPlace('chaplain', S.pulpit[0], S.pulpit[1], Math.PI, 'stand'); castPlace('brick', S.brick[0], S.brick[1], Math.PI, 'post'); castPlace('pops', S.pew[0] + 7.8, S.pew[1] - 1.2, Math.PI, 'stand'); castPlace('milo', S.pew[0] + 7.8, S.pew[1] + 1.0, Math.PI, 'stand'); Story.flags.brickT = null; } },
+      { type: 'cut', enter: () => { Story.flags.brickT = G.simTime + 5; },
+        shots: () => [
+          say('chaplain', '"Welcome, all. Today: the parable of the patient key. It\'s… a long one."', camC('chaplain', 3.4, 1.6, 0.4)),
+          say('brick', '"…zzz… mm? I\'m awake. I\'m praying. With my eyes."', camC('brick', 2.6, 1.6, 0.6)),
+          { card: 'Brick nods off every few seconds. <b>Move while he sleeps</b> 💤', cam: () => { const s = P7.spots.brick; return [s[0] + 2, 4.5, s[1] + 3]; }, at: () => { const s = P7.spots.pew; return [s[0], 1, s[1]]; }, dur: 3 }
+        ] },
+      { type: 'cond', text: 'Pick the 🔒 vestry lock while Brick sleeps 💤', hint: 'The vestry is the small room by the altar (north-west) · {use} at the door to pick it · get back to your pew if Brick wakes', limit: 240, cp: true,
+        at: SP7('vestryDoorOut'), r: 1.2,
+        tick: (s, dt) => brickTick(dt),
+        done: () => { const d = doorByLabel('Vestry door'); return !!d && !d.locked; },
+        fail: () => (brickAwake() && !chapelHidden(G.player) && guardSees(castNpc('brick'), G.player) ? 'Brick woke up and saw you sneaking' : null),
+        auto: (p, I, dt, s) => { const S = P7.spots, M = s.m; if (P5.mg) return true; if (!M.go && brickSleepLeft() > 8.5) M.go = true; if (M.go && brickAwake()) M.go = false; if (!M.go) { autoGo(p, I, S.pew[0], S.pew[1], 0, 0.4); return true; } return autoUseAt(p, I, S.vestryDoorOut, 0.8); } },
+      { type: 'cond', text: 'Crawl down the floor vent in the vestry', hint: 'Open the door, step in · {use} at the grate', keepTimer: true,
+        at: SP7('vestryVent'), r: 1.0,
+        tick: (s, dt) => brickTick(dt),
+        done: () => G.player.gy < -2,
+        fail: () => (brickAwake() && !chapelHidden(G.player) && guardSees(castNpc('brick'), G.player) ? 'Brick woke up and saw you sneaking' : null),
+        auto: (p, I) => { const S = P7.spots; if (brickAwake() && !chapelHidden(p)) { autoGo(p, I, S.vestryIn[0], S.vestryIn[1], 0, 0.4); return true; } return autoUseAt(p, I, S.vestryVent, 0.6); } },
+      { type: 'cond', text: 'Crawl through the duct and copy the mine maps', hint: 'The records cabinet is at the far end of the basement · {use} to copy (keep it in the green)', keepTimer: true, cp: true,
+        at: SP7('cabinet'), r: 1.2,
+        use7: { at: SP7('cabinet'), label: 'copy the old mine maps', fn: () => p7Mg('copy', (ok) => { if (ok) { Story.flags.maps = true; p5Give('mine_maps'); toast('🗺️ Got them: four tunnels… and a SHAFT SEVEN under the Warden Tower'); } else toast('Smudged! Try again: steady hand'); }) },
+        tick: (s, dt) => brickTick(dt),
+        done: () => !!Story.flags.maps,
+        auto: (p, I) => autoUseAt(p, I, P7.spots.cabinet, 0.7) },
+      { type: 'cond', text: 'Back to your pew before the sermon ends!', hint: 'Up the vent ({use} under the grate), out of the vestry while Brick sleeps', keepTimer: true,
+        at: SP7('pew'), r: 1.1,
+        tick: (s, dt) => brickTick(dt),
+        done: () => nearS('pew', 1.2),
+        fail: () => (brickAwake() && !chapelHidden(G.player) && guardSees(castNpc('brick'), G.player) ? 'Brick woke up and saw you sneaking' : null),
+        timeUp: 'The sermon ended and your pew was empty',
+        auto: (p, I, dt, s) => { const S = P7.spots, M = s.m; if (p.gy < -1) return autoUseAt(p, I, S.ductIn, 0.6); if (!M.go && brickSleepLeft() > 7) M.go = true; if (!M.go) { autoGo(p, I, S.vestryIn[0], S.vestryIn[1], 0, 0.4); return true; } autoGo(p, I, S.pew[0], S.pew[1], 0, 0.4); return true; } },
+      { type: 'cut', enter: () => { Story.timer = null; castPlace('brick', P7.spots.brick[0], P7.spots.brick[1], Math.PI, 'post'); },
+        shots: () => [
+          say('chaplain', '"…and the patient key opened every door. Amen. Go in peace. Quietly, Officer Brick."', camC('chaplain', 3.4, 1.6, 0.4)),
+          say('brick', '"Amen! I was listening. The whole time. With my eyes."', camC('brick', 2.6, 1.6, 0.6)),
+          say('pops', '"Ink on your sleeve and dust on your knees. Good service, kid?" <i>(Take the maps to Quill.)</i>', camC('pops', 2.6, 1.5, 0.5))
+        ] },
+      { type: 'talk', who: 'quill', text: 'Bring the 🗺️ maps to Quill (Library)', cp: true,
+        enter: () => { castFreeAll(); setHour(10.2); },
+        need: () => has('mine_maps'), give: () => { p5Take('mine_maps'); Story.flags.mapsQuill = true; },
+        lines: () => [
+          say('quill', '"Hm. Your handwriting is a crime. But it\'s all here. The hub under C Block… the camp… and <b>Shaft Seven</b>, right under the Warden Tower."', camC('quill', 2.4, 1.4, 0.5)),
+          say('quill', '"\'Sealed 1961\', it says. And then somebody wrote <b>ACTIVE</b> in fresh pencil. Why would a sealed shaft be active?"', twoShot('quill', 'you', 3), midAt('quill', 'you'))
+        ] }
+    ],
+    after() { castFree('brick'); castFree('chaplain'); Story.flags.brickT = null; } },
+
+  { n: 9, name: 'Riot', blurb: 'Start a riot, steal a keycard', hold: true, unlocks: 'the Guard Barracks',
+    start: { at: () => { const n = castNpc('tobias'); return n ? [n.x, n.z] : yardSpot(); }, text: 'Meet Big Tobias in the Yard', hint: 'Tobias hangs around the weights · talk with {use}' },
+    setup() { setHour(14.0); },
+    steps: [
+      { type: 'cut', enter: () => { const n = castNpc('tobias'); if (!n) return; castPlace('sparrow', n.x + 1.6, n.z + 0.8, -Math.PI / 2, 'idle'); castPlace('quill', n.x + 1.0, n.z - 1.4, -Math.PI / 2, 'stand'); faceEach('you', 'tobias'); },
+        shots: () => [
+          say('sparrow', '"The hatch down to the mine is in C Block. The door beeps. Beeping doors need a <b>barracks keycard</b>."', camC('sparrow', 2.2, 1.2, 0.5)),
+          say('quill', '"The armory is only empty during a lockdown. Kettle Boys and Yard Kings already hate each other. We just… nudge."', camC('quill', 2.4, 1.4, -0.4)),
+          say('tobias', '"I will nudge a table. Gently. Then very not gently."', camC('tobias', 2.6, 1.8, 0.4))
+        ] },
+      { type: 'talk', who: 'tobias', text: 'Give Tobias the nod: start the riot', hint: 'Talk to Tobias ({use})', cp: true,
+        lines: () => [say('tobias', '"OOPS. My elbow slipped. Into a table. Onto a Kettle Boy."', camC('tobias', 2.6, 1.8, 0.4), null, { sfx: 'crunch' })] },
+      { type: 'cond', text: 'Take down 2 riot guards: their shields block from the front, so grab them from behind!', hint: '{grab} from behind, then punch · or wear them down with combos', cp: true,
+        enter: () => { if (!Prison.alarm) riotStart(); Story.flags.riotKO = 0; castFree('quill'); castFree('sparrow'); },
+        tick: (s, dt) => riotTick(dt, true),
+        mark: () => { const g = riotTarget(); return g ? [g.x, g.z] : null; },
+        done: () => (Story.flags.riotKO || 0) >= 2,
+        fail: () => (G.player.state === 'ko' && G.player.t > 1.2 ? 'The riot squad flattened you' : null),
+        auto: (p, I, dt, s) => {
+          const g = riotTarget(); if (!g) return true; const M = s.m;
+          if (M.g !== g) { M.g = g; M.t = 0; } M.t += STEP;
+          if (M.t > 10) { npcHit(g, p, { pow: true, finisher: 'assist' }, 999); M.t = 0; return true; } // autopilot assist: the bot isn't great at shields
+          const bx = g.x - Math.sin(g.yaw) * 1.1, bz = g.z - Math.cos(g.yaw) * 1.1;
+          if (Math.hypot(p.x - g.x, p.z - g.z) > 1.6) { autoGo(p, I, bx, bz, null, 0.4); return true; }
+          I.faceX = g.x - p.x; I.faceZ = g.z - p.z; if (rng() < 0.2) I.punch = true; return true; } },
+      { type: 'go', text: 'The barracks are empty: grab the 🪪 keycard from the armory', hint: 'Guard Barracks, south-east of the Yard (through the Broadway gate) · {use} at the hook by the cage', cp: true,
+        at: SP7('keycard'), r: 1.2,
+        enter: () => { doorOpen('Guard Barracks', true); },
+        use7: { at: SP7('keycard'), label: 'take the 🪪 keycard', fn: () => { if (!has('keycard')) { p5Give('keycard'); Audio.pickup(); toast('🪪 Keycard! Now free the gang bosses'); Bus.emit('storyItem', { id: 'keycard' }); } } },
+        tick: (s, dt) => riotTick(dt, true),
+        done: () => has('keycard'),
+        auto: (p, I) => autoUseAt(p, I, P7.spots.keycard, 0.7) },
+      { type: 'go', text: 'Free the gang bosses: hit the cell release panel', hint: 'The red panel by the holding cells · {use}',
+        at: SP7('panel'), r: 1.2,
+        enter: () => { const H = P7.spots.holding; castPlace('kettle', H[0][0], H[0][1], Math.PI, 'stand'); castPlace('kings', H[1][0], H[1][1], Math.PI, 'stand'); castPlace('ledger', H[2][0], H[2][1], Math.PI, 'stand'); },
+        use7: { at: SP7('panel'), label: 'hit the cell release', fn: () => { if (Story.flags.freed) return; Story.flags.freed = true; Audio.clang(); Audio.cheer(); toast('🔓 Bars up! The bosses are loose'); const D = P7.spots.barrDoor; for (const id of ['kettle', 'kings', 'ledger']) castWalk(id, D[0] + rnd(-1, 1), D[1] - 2, Math.PI); Bus.emit('bossesFreed', {}); } },
+        tick: (s, dt) => riotTick(dt, true),
+        done: () => !!Story.flags.freed,
+        auto: (p, I) => autoUseAt(p, I, P7.spots.panel, 0.7) },
+      { type: 'go', text: 'Get back to Tobias in the Yard before the riot squad corners you!', hint: 'Run! {sprint}', limit: 75, cp: true, r: 3,
+        at: () => { const n = castNpc('tobias'); return n ? [n.x, n.z] : yardSpot(); },
+        tick: (s, dt) => riotTick(dt, false),
+        timeUp: 'The riot squad cornered you',
+        auto: (p, I) => { const n = castNpc('tobias'); if (n) autoGo(p, I, n.x, n.z, n.gy, 2); return true; } },
+      { type: 'cut', enter: () => { const n = castNpc('tobias'); if (n) castPlace('reyes', n.x + 2.4, n.z + 2.2, -2.4, 'stand'); castPlace('voss', (n ? n.x : 200) - 1.8, (n ? n.z : -280) + 3.2, Math.PI * 0.8, 'stand'); },
+        shots: () => [
+          { card: 'The riot squad sweeps the yard. Forty inmates face-down in the dust.', cam: [207, 26, -255], at: [207, 0, -285], dur: 3.2, fn: () => { riotEnd(); } },
+          say('reyes', '"D-7. Riot starts at your table, gang bosses walk out of <i>my</i> barracks… somebody planned this."', camC('reyes', 2.8, 1.6, 0.4)),
+          say('tobias', '<i>(Tobias palms the keycard into his sock while nobody looks. He winks. It is not a subtle wink.)</i>', camC('tobias', 2.4, 1.6, 0.6), null, { fn: () => { p5Take('keycard', 9); Story.flags.keycardCrew = true; } }),
+          say('voss', '"Order is a kindness, D-7. C Block will teach you that. Take him to <b>the Pit</b>."', camC('voss', 2.8, 1.5, 0.4)),
+          { card: 'C Block. <b>The Pit.</b> Maximum security. Minimum sunshine.', cam: ZC('cblock', -30, 12, 18), at: ZC('cblock', 0, 0, 4), dur: 3, fn: () => { castFreeAll(); p7PutS('cell', -Math.PI / 2); setHour(22.4); } }
+        ] }
+    ],
+    after() { riotEnd(); castFreeAll(); } },
+
+  { n: 10, name: 'The Night Shift', blurb: '3 a.m. The guards march you into the mine', chain: true, hold: true, unlocks: 'The mine',
+    start: { at: SP7('cell'), text: 'Back to your cell in C Block', hint: 'C Block, east of the Chapel' },
+    setup() { setHour(3.0); p7PutS('cell', -Math.PI / 2); },
+    steps: [
+      { type: 'cut', enter: () => { const S = P7.spots; nightPlace(0, S.cellOut[0], S.cellOut[1] - 0.8, Math.PI / 2, 0); nightPlace(1, S.cellOut[0] - 0.6, S.cellOut[1] + 1.0, Math.PI / 2, 0); },
+        shots: () => [
+          { card: '<b>3:00 a.m.</b>', cam: ZC('cblock', 0, 8, 9), at: ZC('cblock', 6, -6, 1), dur: 2.2 },
+          { who: 'night', say: '"Up, D-7. You\'re on the <b>Night Shift</b> now. Bring your hands. Leave your questions."', cam: () => { const s = P7.spots.cellOut; return [s[0] - 2, 2.6, s[1] + 2]; }, at: () => { const s = P7.spots.cell; return [s[0], 1.2, s[1]]; } },
+          { card: 'They take you down the Pit hatch. The cage lift drops for a long, long time.', cam: () => { const s = P7.spots.pit; return [s[0] + 3, 4, s[1] + 3]; }, at: () => { const s = P7.spots.pit; return [s[0], 0, s[1]]; }, dur: 3.2, sfx: 'clunk' }
+        ] },
+      { type: 'go', text: 'Follow the guard to the work camp', hint: 'The tunnels are dark: stay close to the lamps for now', cp: true, r: 2.6,
+        at: SP7('camp'),
+        enter: () => { Story.flags.pitOpen = true; p7PutS('hubOut', Math.PI); nightPlace(1, 316, -300.5, Math.PI); nightBeat(1, [[316, 304], [312, 329], [270, 329], [244, 329], [232, 330]], 2.3, 0, true); nightPlace(0, 225, -323.6, Math.PI); },
+        auto: (p, I) => { const g = nightGuard(1), S = P7.spots; if (g && Math.hypot(g.x - p.x, g.z - p.z) < 3 && !g.beat.done) { I.faceX = g.x - p.x; I.faceZ = g.z - p.z; return true; } autoGo(p, I, S.camp[0], S.camp[1], S.camp[2], 1.2); I.sprint = false; return true; } },
+      { type: 'cond', text: 'Work the drill: keep the bit in the green', hint: '{use} at the drill · hit the green zone', cp: true,
+        at: SP7('drill'), r: 1.2,
+        enter: () => { nightPlace(1, 230.5, -331.4, -Math.PI / 2); },
+        use7: { at: SP7('drill'), label: 'work the drill', fn: () => p7Mg('drill', () => { Story.flags.drilled = true; toast('⚙️ The seam sparkles: silver'); }) },
+        done: () => !!Story.flags.drilled,
+        auto: (p, I) => autoUseAt(p, I, P7.spots.drill, 0.7) },
+      { type: 'cut', shots: () => [
+        { who: 'night', say: '"Hm. Silver. The Warden will be pleased. Shift ends in an hour. <b>Don\'t wander.</b> Shaft Seven is sealed."', cam: () => { const g = nightGuard(1); return [g.x + 2.2, MINE_Y + 2.2, g.z + 1.6]; }, at: () => { const g = nightGuard(1); return [g.x, MINE_Y + 1.6, g.z]; } },
+        say('you', '"Sealed. Right. Like the mine was sealed in 1961."', camC('you', 2.4, 1.4, 0.5)),
+        { card: 'The lamps flicker. The guard wanders off to the camp table. <b>Shaft Seven</b> is past the south tunnel…', cam: [229, MINE_Y + 3.6, -342], at: [229, MINE_Y + 1, -362], dur: 3.4, fn: () => { nightPlace(1, 222, -322.6, Math.PI); } }
+      ] },
+      { type: 'cond', text: 'Sneak to Shaft Seven: stay out of the lamplight', hint: 'Guards only see you in the lamplight (or right up close) · the dark side niche halfway down is a good hiding spot', cp: true, noHeat: true,
+        at: SP7('seven'), r: 2.2,
+        enter: () => { nightPlace(0, 229, -346, Math.PI); nightBeat(0, [[229, 346], [229, 364]], 1.4, 2); nightPlace(1, 222, -322.6, Math.PI); P7.seenT = 0; },
+        done: () => nearS('seven', 2.4),
+        fail: (s) => p7Spotted(STEP, Crowd.night, 'A Night Shift guard saw you in the lamplight'),
+        auto: m10Sneak },
+      { type: 'cut', enter: () => { nightOff(); },
+        shots: () => [
+          { card: '<b>SHAFT SEVEN.</b> Not sealed. Not even a little.', cam: [208, MINE_Y + 3.4, -383], at: [198, MINE_Y + 2, -397], dur: 3 },
+          { say: 'A silver seam, as wide as a road. And on the wall… names. Dozens of them, scratched in by hand.', cam: [192, MINE_Y + 2.2, -387], at: [188, MINE_Y + 1.6, -390], dur: 3.6 },
+          { say: '"M. DELL. R. OSEI. T. BRANCO…" Every one of them was <b>released</b>, on paper. Under the names, fresh chalk: <b>NIGHT SHIFT. WE ARE STILL HERE.</b>', cam: [191, MINE_Y + 1.9, -389], at: [188, MINE_Y + 1.6, -391], dur: 4.4, fn: () => { Story.flags.readNames = true; } },
+          { who: 'night', say: '"Oi! Who\'s down Seven?!" <i>(Footsteps. Torches. Coming fast.)</i>', cam: [204, MINE_Y + 3, -380], at: [210, MINE_Y + 1.5, -375], dur: 2.6, sfx: 'whistle' }
+        ] },
+      { type: 'cond', text: 'Jump in the ore cart and ride it out!', hint: '{use} at the cart · hold forward to go faster, {block} to brake', cp: true,
+        at: SP7('cartStart'), r: 1.6,
+        enter: () => { Story.flags.cartOk = true; Story.flags.cartDone = false; },
+        done: () => !!Story.flags.cartDone,
+        auto: (p, I) => { if (P7.ride) return true; const L = p7Link('cart'); return autoUseAt(p, I, L.a, 1.2); } },
+      { type: 'cond', text: 'Ride the cage lift back up to C Block before the count', hint: 'The cage at the north end of the hub · {use}', cp: true,
+        at: () => p7Link('hubUp').a, r: 1.4,
+        done: () => !P7.under && G.player.gy > -2 && !P7.ride,
+        auto: (p, I) => { if (P7.ride) return true; return autoUseAt(p, I, p7Link('hubUp').a, 0.8); } },
+      { type: 'cut', enter: () => { p7PutS('cell', -Math.PI / 2); },
+        shots: () => [
+          { card: 'Back in your cell before anyone counts. Your hands are grey with rock dust.<br>Nobody noticed. <i>Probably.</i>', cam: ZC('cblock', 2, -2, 6), at: () => { const s = P7.spots.cell; return [s[0], 1, s[1]]; }, dur: 3.6 }
+        ] }
+    ],
+    after() { nightOff(); } },
+
+  { n: 11, name: 'The Fixer', blurb: 'Mercer is visiting the Warden. Get it on tape', chain: true, hold: true, unlocks: 'the Warden Tower · Captain Reyes is on your side',
+    start: { at: SP7('cell'), text: 'Back to your cell in C Block', hint: 'C Block, east of the Chapel' },
+    setup() { setHour(22.6); p7PutS('cell', -Math.PI / 2); },
+    steps: [
+      { type: 'cut', enter: () => { const S = P7.spots; castPlace('sparrow', S.cellOut[0], S.cellOut[1], Math.PI / 2, 'idle'); },
+        shots: () => [
+          say('sparrow', '"Psst. It\'s me. Came through the vents, obviously. <b>Cole Mercer</b> is in the Warden Tower tonight. With Voss."', camC('sparrow', 2.0, 1.1, 0.5)),
+          say('you', '"Mercer. The man who framed me."', camC('you', 2.2, 1.4, 0.5)),
+          say('sparrow', '"Want proof? Get it on tape. Quill left you a uniform. Shaft Seven climbs right into the tower lobby." <i>*click* *click* *clunk*</i>', camC('sparrow', 2.0, 1.1, -0.5), null, { sfx: 'clunk', fn: () => { doorOpen('C-2 door', true); if (!hasAny('disguise')) p5Give('disguise'); Story.flags.pitOpen = true; Story.flags.sevenOk = true; } })
+        ] },
+      { type: 'cond', text: 'Put on the 👮 guard disguise', hint: 'Open your pockets ({inv}) and wear it', cp: true,
+        enter: () => { castFree('sparrow'); doorOpen('C-2 door', true); },
+        done: () => P5.wear === 'disguise',
+        auto: () => { P5.wear = 'disguise'; p5Dress(); return true; } },
+      { type: 'cond', text: 'Out of your cell and down the Pit lift', hint: 'The cage at the north end of C Block · {use}',
+        at: SP7('pit'), r: 1.4,
+        done: () => P7.under && !P7.ride,
+        auto: (p, I) => { if (P7.ride) return true; return autoUseAt(p, I, P7.spots.pit, 0.8); } },
+      { type: 'go', text: 'Cross the dark mine to Shaft Seven (the Night Shift is off tonight)', hint: 'Hub → camp → south tunnel → Shaft Seven', cp: true, r: 1.6,
+        at: () => p7Link('sevenUp').a,
+        auto: (p, I) => { const a = p7Link('sevenUp').a; autoGo(p, I, a[0], a[1], a[2], 0.8); return true; } },
+      { type: 'cond', text: 'Climb the old shaft up into the Warden Tower', hint: '{use} at the ladder',
+        at: () => p7Link('sevenUp').a, r: 1.4,
+        done: () => inLobby() && !P7.ride,
+        auto: (p, I) => { if (P7.ride) return true; return autoUseAt(p, I, p7Link('sevenUp').a, 0.8); } },
+      { type: 'cond', text: 'Stroll past Officer Pratt to the vent shaft and climb', hint: 'You\'re in uniform: walk, don\'t run · {use} at the vent ladder, then hold forward to climb', cp: true,
+        at: SP7('lobbyVent'), r: 1.2,
+        enter: () => { const S = P7.spots; castPlace('pratt', S.pratt[0], S.pratt[1], Math.PI, 'post'); p7Place('voss', S.voss[0], S.voss[1], S.voss[2], Math.PI * 0.75, 'stand'); p7Place('mercer', S.mercer[0], S.mercer[1], S.mercer[2], -Math.PI * 0.6, 'stand'); },
+        done: () => G.player.gy > world.zoneById.warden.y + 30 && !P7.ride,
+        fail: () => (P5.wear !== 'disguise' && guardSees(castNpc('pratt'), G.player) ? 'Pratt recognised you: no uniform, no chance' : null),
+        auto: (p, I) => { if (P7.ride) return true; if (P5.wear !== 'disguise') { P5.wear = 'disguise'; p5Dress(); } return autoUseAt(p, I, P7.spots.lobbyVent, 0.6); } },
+      { type: 'go', text: 'Crawl along the duct to the grate over Voss\'s desk', hint: 'Slow and quiet…', r: 0.9,
+        at: SP7('grate'),
+        auto: (p, I) => { const a = P7.spots.grate; autoGo(p, I, a[0], a[1], a[2], 0.5); return true; } },
+      { type: 'cut', shots: () => {
+        const o = P7.spots.office, eye = () => { const g = P7.spots.grate; return [g[0], g[2] - 0.6, g[1]]; };
+        return [
+          { say: 'Through the grate: the Warden\'s office. Voss. And a man in a leather coat with a gold watch.', cam: eye, at: () => { const n = castNpc('mercer'); return [n.x, n.gy + 1.4, n.z]; }, dur: 3.4 },
+          say('mercer', '"Shaft Seven\'s paying for my boat, Harlan. Keep the Night Shift quiet and the \'releases\' coming."', eye, atC('mercer')),
+          say('voss', '"And D-7? He\'s been in the chapel basement. Down the mine. He\'s… curious."', eye, atC('voss')),
+          say('mercer', '"I framed him once. I can bury his file twice. Get the recorder running, you\'re thinking…" <i>(He means you. He doesn\'t know it.)</i>', eye, atC('mercer'), { fn: () => { void o; } })
+        ]; } },
+      { type: 'cond', text: 'Record the deal: hold the mic steady (misses make noise)', hint: '{use} at the grate · hit the green zone', cp: true,
+        at: SP7('grate'), r: 1.0,
+        use7: { at: SP7('grate'), label: '🎙️ record the conversation', fn: () => p7Mg('record', (ok) => { if (ok) { Story.flags.taped = true; p5Give('tape'); toast('📼 Got it. Every word'); } else storyFail('Voss heard you in the vent'); }) },
+        done: () => !!Story.flags.taped,
+        auto: (p, I) => autoUseAt(p, I, P7.spots.grate, 0.6) },
+      { type: 'cond', text: 'Get out: back down the vent shaft', hint: '{use} at the top of the shaft, then hold back to climb down', cp: true,
+        at: SP7('ductStart'), r: 1.2,
+        done: () => inLobby() && !P7.ride,
+        auto: (p, I) => { if (P7.ride) return true; return autoUseAt(p, I, P7.spots.ductStart, 0.6); } },
+      { type: 'cut', enter: () => { const p = G.player; castPlace('reyes', p.x + 2.2, p.z + 2.0, -2.3, 'stand'); faceEach('you', 'reyes'); castPlace('pratt', P7.spots.pratt[0], P7.spots.pratt[1], Math.PI, 'post'); },
+        shots: () => [
+          say('reyes', '"Nice uniform, D-7. Wrong shoes." <i>(Captain Reyes. Arms folded. Not smiling.)</i>', camC('reyes', 2.6, 1.6, 0.4)),
+          say('you', '"Before you cuff me: listen to this."', camC('you', 2.4, 1.4, 0.5), null, { sfx: 'click' }),
+          { say: '<i>"…Shaft Seven\'s paying for my boat, Harlan. Keep the Night Shift quiet and the \'releases\' coming…"</i>', cam: twoShot('you', 'reyes', 3.4), at: midAt('you', 'reyes'), dur: 3.8 },
+          say('reyes', '"…Voss told me those men went home. I signed the release forms myself."', camC('reyes', 2.2, 1.6, -0.5)),
+          say('reyes', '"Keep that tape hidden. I\'ll walk you back to A Block and lose your C Block paperwork. From now on, D-7: I\'m <b>listening</b>."', twoShot('reyes', 'you', 3.2), midAt('reyes', 'you')),
+          { card: 'Captain Ana Reyes is on your side.<br><b>Mission 12 is coming in the next update.</b>', cam: ZC('warden', 10, 26, 14), at: ZC('warden', 0, 0, 14), dur: 4 }
+        ] }
+    ],
+    after() { const c = Prison.myCell; castFreeAll(); const m = castNpc('mercer'); if (m) { m.off = true; m.actorGoal = null; } if (P5.wear === 'disguise') { P5.wear = null; p5Dress(); } storyPut(c.in[0], c.in[1], Math.PI); setHour(23.0); } }
+);
+STORY_LOCKS.push(['Infirmary', 6, 'the Infirmary', true], ['Chapel', 7, 'the Chapel', true], ['B Block', 8, 'B Block', true], ['C Block gate', 8, 'C Block', true], ['C Block "The Pit"', 8, 'C Block', true], ['Guard Barracks', 9, 'the Barracks', true], ['Warden Tower', 11, 'the Warden Tower', true]);
+/* ---------- Phase 7: hooks, debug, test API ---------- */
+function p7InitHooks() {
+  Bus.on('gameStarted', () => p7Reset());
+  Bus.on('missionStart', () => { P7.ride = null; P7.seenT = 0; if (G.scene && G.scene.type === 'ride') G.scene = null; nightOff(); if (Story.flags.riot) riotEnd(); if (Tourney.on) tourneyEnd(false); });
+}
+function p7Teleport(where) {
+  if (G.mode === 'title') startGame(); if (G.mode === 'paused') resumeGame();
+  if (!world.ready) finishWorld();
+  const S = P7.spots, at = { mine: S.hubOut, seven: S.seven, camp: S.camp, chapel: S.pew, basement: [S.cabinet[0], S.cabinet[1] + 3, S.cabinet[2]], cblock: S.cellOut, barracks: S.barrIn, lobby: S.lobbyHatch, duct: S.ductStart, office: S.office }[where];
+  if (!at) return false; storyPut(at[0], at[1], Math.PI, at[2]); return true;
+}
+function p7DebugInfo() { const p = G.player; return 'p7: ' + (P7.under ? 'MINE ' : '') + (P7.crawl ? 'crawl ' : '') + (P7.ride ? 'ride ' + P7.ride.kind + ' ' : '') + (P7.capY != null ? 'cap ' + P7.capY.toFixed(1) + ' ' : '') + 'gy ' + p.gy.toFixed(1) + '\n'; }
+const P7API = {
+  get: () => ({ under: P7.under, crawl: P7.crawl, ride: P7.ride ? P7.ride.kind : null, capY: P7.capY, seen: P7.seenT || 0, mineVisible: !!(P7.mineG && P7.mineG.visible), mineTris: P7.mineTris || 0 }),
+  spots: () => JSON.parse(JSON.stringify(P7.spots)),
+  links: () => P7.links.map((l) => ({ id: l.id, kind: l.kind, a: l.a, to: l.to || null, ok: !l.need || !!l.need() })),
+  ride: (id) => { const L = p7Link(id); if (!L) return false; p7RideStart(L); return !!P7.ride; },
+  tp: (w) => p7Teleport(w),
+  ground: (x, z, feet) => groundAt(x, z, feet),
+  path: (ax, az, ay, bx, bz, by) => { const P = navPath(ax, az, ay, bx, bz, by, 200000); return P ? P.length : 0; },
+  mg: (kind) => { p7Mg(kind, (ok) => { P7.lastMg = ok; }); return !!P5.mg; },
+  lastMg: () => P7.lastMg,
+  night: () => (Crowd.night || []).map((g) => ({ x: g.x, z: g.z, gy: g.gy, off: g.off, yaw: g.yaw, sees: g.sees })),
+  riot: () => ({ on: !!Story.flags.riot, ko: Story.flags.riotKO || 0, guards: Crowd.riot.map((g) => ({ x: g.x, z: g.z, off: g.off, down: g.downT > 0, foe: !!g.foe })) }),
+  brick: () => ({ awake: brickAwake(), left: brickSleepLeft() }),
+  darkRange: () => p7DarkRange(G.player),
+  ctx: () => ({ P7, P5, MINE_RECTS, RAIL, UNDER, nightGuard, riotStart, riotEnd, brickAwake, brickSleepLeft, p7Link, inLobby, Doors, navReach, Nav, Crowd, Story, castNpc, guardSees })
+};
+/* the nav grid is baked at load: when a door's lock changes (story locks, picked locks, cell lock-in), re-bake the rows around it */
+function navDoorSync() {
+  if (!Nav.ready) return 0;
+  let n = 0;
+  for (const d of Doors.list) {
+    if (d.cell) continue; // A Block cell doors flip all night (and nobody paths into someone else's cell)
+    const l = !!d.locked; if (d.navL === undefined) { d.navL = l; continue; } if (l === d.navL) continue;
+    d.navL = l; n++; const c = d.col; if (!c) continue;
+    Nav.layers.forEach((L, Li) => {
+      const k0 = Math.floor(c.z0 - 1.5 - L.z0), k1 = Math.ceil(c.z1 + 1.5 - L.z0);
+      if (k1 < 0 || k0 >= L.d || c.x1 + 1.5 < L.x0 || c.x0 - 1.5 > L.x0 + L.w) return;
+      navRows(Li, Math.max(0, k0), Math.min(L.d, k1 + 1));
+    });
+  }
+  if (n) { navLinks(); navReach(); Bus.emit('navDoors', { n }); }
+  return n;
+}
+
+/* =====================================================================
    BOOT: build in slices so the page never freezes
    ===================================================================== */
 function layoutWorld() {
   world.zones = zoneDefs(); world.zoneById = {};
   for (const z of world.zones) world.zoneById[z.id] = z;
   for (const z of world.zones) { z.build(new Builder(z, 'layout', 'ext')); if (z.interior) z.interior(new Builder(z, 'layout', 'int')); }
+  p7Layout(); // the mine (Phase 7)
 }
 const TIPS = [
   'Tip: your sock hides one item from frisks. Contraband in your pockets gets confiscated.',
@@ -8928,7 +9815,7 @@ function boot() {
       }
       G.player = G.fighters[0]; G.inmates = G.fighters.slice(1);
       crowdInit(); crowdBuildMeshes();
-      weaponsInit(); p5WeaponsInit(); dogInit(); thingsBuild(); p5Init(); p6Init();
+      weaponsInit(); p5WeaponsInit(); dogInit(); thingsBuild(); p5Init(); p6Init(); p7Init();
     }],
     ['Loading the punchlines…', () => { Pow.init(); Particles.init(); initHUD(); Debug.init(); }],
     ['Wiring the controls…', () => { setupInput(); setupMenus(); wireEvents(); wireP4Events(); setupP4UI(); wireP5Events(); setupP5UI(); }],
@@ -8967,7 +9854,7 @@ function onResizeSoon() { clearTimeout(resizeT); resizeT = setTimeout(onResize, 
    PUBLIC HOOK (debugging + headless test harness)
    ===================================================================== */
 window.LOCKUP = {
-  version: VERSION, G, Bus, Input, MOVES, QUALITY, p4: P4API, p5: P5API, story: P6API,
+  version: VERSION, G, Bus, Input, MOVES, QUALITY, p4: P4API, p5: P5API, story: P6API, p7: P7API,
   step(n) { for (let i = 0; i < (n || 1); i++) if (G.mode === 'play') simStep(); },
   setManual(b) { G.manual = !!b; },
   renderFrame: (dt, noDraw) => { G.noDraw = !!noDraw; render(dt == null ? 1 / 60 : dt, 1); G.noDraw = false; },

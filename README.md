@@ -3,7 +3,7 @@
 Third-person prison brawler and escape game set on Greystone Island, for Chromebooks and iPads.
 One HTML file, three.js r128 from cdnjs, all art and audio generated in code.
 
-**Current build: Phase 6 — The opening hour** (the story: **New game** plays Missions 1–6 with in-engine cutscenes, objectives, a yellow marker, control hints, checkpoints and retries. Missions: The Ferry, Lights Out, Roll Call, Wrong Table, Spoon to Sap, The Old Man. The cast: Milo, Pops, Warden Voss, Sgt. Reyes, Officer Pratt, Mama Kettle, King Dez, the Accountant. Plus the ferry, the Intake hall, and the Laundry and Workshop interiors). **Sandbox** (the whole prison open, no story) unlocks after Mission 4. Built on Phase 5's items and money, Phase 4's fighting and Phase 3's living prison.
+**Current build: Phase 7 — Story part 2** (**New game** plays Missions 1–11. New in Phase 7: King of the Yard (the night tournament), Blueprints (the chapel basement), Riot (the keycard and the barracks), The Night Shift (**the mine** 24 m under the island, darkness, the ore cart, cage lifts) and The Fixer (up Shaft Seven into the **Warden Tower**, a tape of Voss and Mercer). New cast: Big Tobias, Quill, Sparrow, Nurse Okafor, Cole Mercer, Chaplain Abbott, the Night Shift. Real interiors for the Chapel, C Block, the Guard Barracks and the Warden Tower.) **Sandbox** (the whole prison open, no story) unlocks after Mission 4. Built on Phase 6's mission engine, Phase 5's items and money, Phase 4's fighting and Phase 3's living prison.
 
 ## Play
 Open `index.html` in Chrome, Edge or Safari (needs internet the first time for three.js from cdnjs).
@@ -38,6 +38,7 @@ Open `index.html` in Chrome, Edge or Safari (needs internet the first time for t
 - `docs/PHASE4_REPORT.md` — Phase 4 (full fighting) checklist, test report, bugs fixed, decisions and known issues.
 - `docs/PHASE5_REPORT.md` — Phase 5 (items, crafting and money) checklist, the heist walkthrough, test report, bugs fixed, decisions and known issues.
 - `docs/PHASE6_REPORT.md` — Phase 6 (the opening hour: missions 1–6) walkthrough, test report, bugs fixed, decisions and known issues.
+- `docs/PHASE7_REPORT.md` — Phase 7 (story part 2: missions 7–11, the mine, the Warden Tower) walkthrough, test report, bugs fixed, decisions and known issues.
 
 ## Tests
 ```

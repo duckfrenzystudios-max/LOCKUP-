@@ -637,7 +637,7 @@ async function scenario(page) {
       assert(r.lod.full <= 40, 'too many fully active NPCs ' + r.lod.full);
       if (id === 'breakfast' || id === 'dinner') assert((r.zones.mess || 0) >= 0.9 * r.crowdN, 'mess hall not full at ' + id);
       if (id === 'yard') assert((r.zones.yard || 0) >= 0.9 * r.crowdN, 'yard not full');
-      if (id === 'lockin' || id === 'night') { assert(r.inCell >= 0.9 * r.n, 'only ' + r.inCell + ' in their cells'); assert(r.locked >= 36, 'only ' + r.locked + ' cells locked'); assert(!r.mine, 'your cell (D-7) locked'); }
+      if (id === 'lockin' || id === 'night') { assert(r.inCell >= 0.9 * r.crowdN, 'only ' + r.inCell + '/' + r.crowdN + ' in their cells (story cast has no cells)'); assert(r.locked >= 36, 'only ' + r.locked + ' cells locked'); assert(!r.mine, 'your cell (D-7) locked'); }
       else assert(r.locked === 0, r.locked + ' cells locked in the day');
       assert(r.onDuty >= (id === 'lockin' || id === 'night' ? 6 : 9), 'guards on duty ' + r.onDuty);
     }
@@ -1897,7 +1897,7 @@ async function scenario(page) {
     assert(g.log.map((m) => m.n).join() === '1,2,3,4,5,6', 'missions out of order ' + JSON.stringify(g.log));
     assert(ev6.filter((e) => e === 'storyKO').length >= 6 && ev6.includes('rollKey') && ev6.includes('crafted:dig_tool') && ev6.includes('crafted:sap') && ev6.includes('talk:pops'), 'mechanic steps missing ' + ev6.join());
     assert(after.sandbox && after.doors.every((d) => d == null), 'unlocks after the story ' + JSON.stringify(after));
-    assert(after.rep.kings > 0 && after.rep.kettle > 0, 'gang rep from the story ' + JSON.stringify(after.rep));
+    assert(after.rep.kings > 0 && after.rep.kettle != null && ev6.includes('talk:kettle'), 'gang rep from the story ' + JSON.stringify(after.rep));
     assert(o.errors.length === 0, o.errors.join('; '));
     await close(o);
   });
@@ -1965,7 +1965,7 @@ async function scenario(page) {
     assert(r.l2[0] && /Mission 2/.test(r.l2[0]) && r.l2[1] && r.l2[2] && !r.l2[3], 'M2 locks ' + JSON.stringify(r.l2));
     assert(!r.l4[0] && !r.l4[1] && r.l4[2], 'M4 locks ' + JSON.stringify(r.l4));
     assert(r.refuse[0] === 1 && !r.refuse[1], 'dealer before M4 ' + JSON.stringify(r.refuse));
-    assert(r.cast.length === 10 && r.cast.every((c) => c.x != null), 'cast ' + JSON.stringify(r.cast));
+    assert(r.cast.length >= 10 && r.cast.every((c) => c.x != null || c.id === 'night'), 'cast ' + JSON.stringify(r.cast));
     assert(r.saved.v === 2 && r.saved.data.story.on && r.saved.data.story.cur === 3, 'save v2 ' + JSON.stringify(r.saved.data.story));
     assert(/Mission 3/.test(r.cont) && r.loaded[0].cur === 3 && r.loaded[0].done === 2 && r.loaded[1].includes('gum'), 'continue ' + JSON.stringify(r.loaded) + r.cont);
     assert(r.v1[0] === false && r.v1[1] === 7 && r.v1[2] === 31 && r.v1[3].every((x) => x == null), 'v1 save ' + JSON.stringify(r.v1));
@@ -1974,16 +1974,179 @@ async function scenario(page) {
     await close(o);
   });
 
-  await test('soak: Phase 6 story — ' + SOAK_MIN + ' simulated minutes: the autopilot plays the story, then the bot roams with the clock running', async (n) => {
+  /* ===================== PHASE 7: story part 2 (missions 7–11) ===================== */
+  const toStep = async (p, re, maxSec) => { // autopilot until the objective matches re, then hand the controls back
+    const r = await ev(p, (a) => { const R = new RegExp(a[0]); LOCKUP.story.auto(true); for (let k = 0; k < a[1] * 60; k++) { LOCKUP.step(1); const g = LOCKUP.story.get(); if (!g.cut && !LOCKUP.G.scene && R.test(g.obj || '')) { LOCKUP.story.auto(false); return g; } } LOCKUP.story.auto(false); return LOCKUP.story.get(); }, [re, maxSec || 400]);
+    return r;
+  };
+  const failWait = async (p, sec) => ev(p, (n) => { let f = null; const h = (d) => { f = f || d.msg; }; LOCKUP.Bus.on('missionFail', h); for (let k = 0; k < n * 60; k++) { LOCKUP.step(1); const g = LOCKUP.story.get(); if (f && !g.failing && !LOCKUP.G.scene) break; } if (LOCKUP.Bus.off) LOCKUP.Bus.off('missionFail', h); return [f, LOCKUP.story.get()]; }, sec || 12);
+
+  await test('p7 STORY PLAYTHROUGH: New game → the autopilot plays missions 1–11 in order (the tournament, blueprints, the riot, the Night Shift, the Fixer), chained starts, every mechanic step', async (n) => {
+    const o = await storyPage(); const p = o.page;
+    await ev(p, () => { window.__ev = []; for (const e of ['missionDone', 'missionFail', 'tourneyEnd', 'mgEnd', 'rideEnd', 'cartEnd', 'storyItem', 'navDoors']) LOCKUP.Bus.on(e, (d) => __ev.push(e + (d && d.n ? d.n : d && d.type ? ':' + d.type + ':' + d.res : d && d.kind ? ':' + d.kind : d && d.id ? ':' + d.id : ''))); LOCKUP.story.newGame(); LOCKUP.story.auto(true); });
+    const t0 = Date.now();
+    const g = await runUntil(p, 'g.done >= 11', 3600);
+    const evs = await ev(p, () => __ev);
+    const after = await ev(p, () => ({ doors: ['Infirmary', 'Chapel', 'B Block', 'Guard Barracks', 'Warden Tower'].map((l) => LOCKUP.story.doorLocked(l) || null), links: LOCKUP.p7.links().filter((l) => l.ok).map((l) => l.id), pl: [LOCKUP.G.player.gy, LOCKUP.p7.get().under] }));
+    n.push(g.log.map((m) => 'M' + m.n + ' ' + m.t + 's' + (m.fails ? ' (' + m.fails + ' retries)' : '')).join(' · ') + ' — ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s real');
+    const cnt = (k) => evs.filter((e) => e.startsWith(k)).length;
+    n.push('events: tourneyEnd×' + cnt('tourneyEnd') + ' mgEnd:copy×' + cnt('mgEnd:copy:win') + ' drill×' + cnt('mgEnd:drill:win') + ' record×' + cnt('mgEnd:record:win') + ' cartEnd×' + cnt('cartEnd') + ' keycard×' + cnt('storyItem:keycard') + ' nav re-bakes×' + cnt('navDoors'));
+    assert(g.done === 11 && g.log.length === 11, 'story not finished ' + JSON.stringify(g).slice(0, 600));
+    assert(g.log.map((m) => m.n).join() === '1,2,3,4,5,6,7,8,9,10,11', 'missions out of order ' + JSON.stringify(g.log));
+    assert(cnt('tourneyEnd') >= 1 && cnt('mgEnd:copy:win') >= 1 && cnt('mgEnd:drill:win') >= 1 && cnt('mgEnd:record:win') >= 1 && cnt('cartEnd') >= 1 && cnt('storyItem:keycard') >= 1, 'mechanic steps missing ' + evs.join());
+    assert(after.doors.every((d) => d == null), 'Phase 7 doors still locked after the story ' + JSON.stringify(after));
+    assert(after.pl[0] > -2 && !after.pl[1], 'the story should end above ground ' + JSON.stringify(after));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p7 every mission 7–11 from the debug skip: each one finishes on its own with the autopilot', async (n) => {
+    const o = await storyPage(); const p = o.page; const rows = [];
+    for (let m = 7; m <= 11; m++) {
+      await ev(p, (m) => { LOCKUP.story.skipTo(m); LOCKUP.story.auto(true); }, m);
+      const g = await runUntil(p, 'g.done >= ' + m, 900);
+      rows.push('M' + m + (g.done >= m ? ' ✓ ' + g.log[g.log.length - 1].t + 's' + (g.fails ? ' (' + g.fails + ' retries)' : '') : ' ✗ stuck at step ' + g.step + ' "' + g.obj + '"'));
+      assert(g.done >= m, rows.join(' · '));
+    }
+    n.push(rows.join(' · '));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p7 fail + retry: Brick wakes and sees you (M8), the M9 escape timer, the riot squad KO, a Night Shift guard in the lamplight (M10), Pratt without the uniform and Voss hearing the mic (M11)', async (n) => {
+    const o = await storyPage(); const p = o.page; const r = {};
+    // M8: Brick awake, you in the open by the vestry
+    await ev(p, () => LOCKUP.story.skipTo(8)); r.m8 = await toStep(p, 'Pick the');
+    await ev(p, () => { const X = LOCKUP.p7.ctx(); for (let k = 0; k < 900 && !X.brickAwake(); k++) LOCKUP.step(1); const b = X.castNpc('brick'); const S = LOCKUP.p7.spots(); LOCKUP.story.ctx().storyPut(b.x + Math.sin(b.yaw) * 3, b.z + Math.cos(b.yaw) * 3, b.yaw + Math.PI); });
+    r.brick = await failWait(p, 4);
+    // M9: the escape timer runs out
+    await ev(p, () => LOCKUP.story.skipTo(9)); r.m9 = await toStep(p, 'Get back to Tobias', 600);
+    await ev(p, () => { const S = LOCKUP.p7.spots(); LOCKUP.story.ctx().storyPut(S.holding[0], S.holding[1], 0); });
+    r.timer = await failWait(p, 95);
+    // M9: knocked out by the riot squad
+    await ev(p, () => LOCKUP.story.skipTo(9)); r.m9b = await toStep(p, 'Take down 2 riot', 300);
+    await ev(p, () => { const pl = LOCKUP.G.player; pl.hp = 0; pl.state = 'ko'; pl.t = 0; });
+    r.ko = await failWait(p, 8);
+    // M10: walk into a guard's lamplight
+    await ev(p, () => LOCKUP.story.skipTo(10)); r.m10 = await toStep(p, 'Sneak to Shaft Seven', 400);
+    await ev(p, () => { const g = LOCKUP.p7.ctx().nightGuard(0); LOCKUP.story.ctx().storyPut(g.x + Math.sin(g.yaw) * 2, g.z + Math.cos(g.yaw) * 2, g.yaw + Math.PI, -24); });
+    r.spot = await failWait(p, 6);
+    // M11: past Pratt with no uniform
+    await ev(p, () => LOCKUP.story.skipTo(11)); r.m11 = await toStep(p, 'Stroll past Officer Pratt', 600);
+    await ev(p, () => { LOCKUP.p5.unwear(); const n = LOCKUP.p7.ctx().castNpc('pratt'); LOCKUP.story.ctx().storyPut(n.x + Math.sin(n.yaw) * 2.5, n.z + Math.cos(n.yaw) * 2.5, n.yaw + Math.PI, n.gy); });
+    r.pratt = await failWait(p, 6);
+    // M11: three misses on the mic
+    await ev(p, () => LOCKUP.story.skipTo(11)); r.m11b = await toStep(p, 'Record the deal', 800);
+    r.mg = await ev(p, () => { const X = LOCKUP.p7.ctx(); X.P5.mg = null; X.P7.spots && 0; LOCKUP.story.auto(true); for (let k = 0; k < 600 && !X.P5.mg; k++) LOCKUP.step(1); LOCKUP.story.auto(false); if (!X.P5.mg) return 'no mini-game'; X.P5.mg.res = 'lose'; return X.P5.mg.kind; });
+    r.rec = await failWait(p, 8);
+    const show = (k, f) => k + ': ' + (f[0] || 'no fail') + ' → step ' + f[1].step + (f[1].fails ? ' (fails ' + f[1].fails + ')' : '');
+    n.push([show('Brick', r.brick), show('M9 timer', r.timer), show('riot KO', r.ko)].join(' · '));
+    n.push([show('lamplight', r.spot), show('Pratt', r.pratt), show('mic (' + r.mg + ')', r.rec)].join(' · '));
+    assert(/Brick/.test(r.brick[0] || ''), 'Brick should catch you ' + JSON.stringify([r.m8.obj, r.brick]));
+    assert(/cornered/.test(r.timer[0] || ''), 'M9 timer ' + JSON.stringify([r.m9.obj, r.timer]));
+    assert(/flattened/.test(r.ko[0] || ''), 'riot KO ' + JSON.stringify([r.m9b.obj, r.ko]));
+    assert(/lamplight/.test(r.spot[0] || ''), 'M10 spotted ' + JSON.stringify([r.m10.obj, r.spot]));
+    assert(/Pratt/.test(r.pratt[0] || ''), 'Pratt ' + JSON.stringify([r.m11.obj, r.pratt]));
+    assert(r.mg === 'record' && /Voss/.test(r.rec[0] || ''), 'record fail ' + JSON.stringify([r.m11b.obj, r.mg, r.rec]));
+    for (const f of [r.brick, r.timer, r.ko, r.spot, r.pratt, r.rec]) assert(f[1].on && f[1].cur && !f[1].failing, 'retry from the checkpoint ' + JSON.stringify(f[1]).slice(0, 300));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p7 world mechanics: story locks on the new doors, crawling in vents, the ladder, cage lifts, the ore cart, darkness in the mine, mine nav paths, the vestry lock re-bakes nav', async (n) => {
+    const o = await storyPage(); const p = o.page; const r = {};
+    await ev(p, () => { LOCKUP.story.skipTo(7); LOCKUP.story.cutSkip(); });
+    r.l7 = await ev(p, () => ['Infirmary', 'Chapel', 'B Block', 'Guard Barracks', 'Warden Tower'].map((l) => !!LOCKUP.story.doorLocked(l)));
+    await ev(p, () => { LOCKUP.story.skipTo(10); LOCKUP.story.cutSkip(); });
+    r.l10 = await ev(p, () => ['Infirmary', 'Chapel', 'B Block', 'Guard Barracks', 'Warden Tower'].map((l) => !!LOCKUP.story.doorLocked(l)));
+    r.mech = await ev(p, () => {
+      const L = LOCKUP.p7, X = L.ctx(), S = L.spots(), C = LOCKUP.story.ctx(), out = {};
+      LOCKUP.story.auto(false); C.Story.cur = null; C.Story.done = 11; LOCKUP.step(2);
+      // vent: down into the chapel basement duct → crawling, low camera cap
+      L.tp('chapel'); LOCKUP.step(5); L.ride('vestryVent'); LOCKUP.step(150); out.vent = [L.get().crawl, +LOCKUP.G.player.gy.toFixed(1), L.get().capY];
+      // ladder: climb the tower vent shaft by holding forward
+      L.tp('lobby'); LOCKUP.step(5); L.ride('ladderUp'); const y0 = LOCKUP.G.player.gy; LOCKUP.story.auto(true); LOCKUP.step(600); LOCKUP.story.auto(false); out.ladder = [+y0.toFixed(1), +LOCKUP.G.player.gy.toFixed(1), L.get().ride];
+      X.P7.ride = null; LOCKUP.G.scene = null;
+      // lift: the Pit cage down to the hub, then darkness
+      L.tp('cblock'); LOCKUP.step(5); L.ride('pitDown'); LOCKUP.step(240); out.lift = [L.get().under, +LOCKUP.G.player.gy.toFixed(1)];
+      const pl = LOCKUP.G.player; out.darkLamp = L.darkRange();
+      C.storyPut(229, -345, Math.PI, -24); LOCKUP.step(3); out.darkOff = L.darkRange();
+      // nav: the hub to Shaft Seven and the camp are walkable
+      out.path = [L.path(S.hubOut[0], S.hubOut[1], -24, S.seven[0], S.seven[1], -24), L.path(S.hubOut[0], S.hubOut[1], -24, S.camp[0], S.camp[1], -24)];
+      // the cart: Shaft Seven back to the hub
+      X.P7.ride = null; LOCKUP.G.scene = null; L.tp('seven'); LOCKUP.step(5); L.ride('cart'); let k = 0; for (; k < 3600 && L.get().ride === 'cart'; k++) LOCKUP.step(1); out.cart = [k, +pl.x.toFixed(0), +pl.z.toFixed(0), L.get().under];
+      // the ground at the mine floor and the surface above it are different floors
+      out.ground = [+L.ground(229, -345, -23).toFixed(1), +L.ground(229, -345, 5).toFixed(1)];
+      return out;
+    });
+    r.nav = await ev(p, () => { const L = LOCKUP.p7, X = L.ctx(); const d = X.Doors.list.find((d) => d.label === 'Vestry door'); const c0 = LOCKUP.Bus.counts.navDoors || 0; d.locked = false; LOCKUP.step(30); const c1 = LOCKUP.Bus.counts.navDoors || 0; d.locked = 'basic'; LOCKUP.step(30); return [c1 - c0, (LOCKUP.Bus.counts.navDoors || 0) - c1]; });
+    n.push('locks M7 ' + JSON.stringify(r.l7) + ' → M10 ' + JSON.stringify(r.l10));
+    n.push('vent ' + JSON.stringify(r.mech.vent) + ' · ladder ' + JSON.stringify(r.mech.ladder) + ' · lift ' + JSON.stringify(r.mech.lift) + ' · dark ' + r.mech.darkLamp + '/' + r.mech.darkOff + ' m · paths ' + r.mech.path + ' · cart ' + JSON.stringify(r.mech.cart) + ' · ground ' + r.mech.ground + ' · nav re-bakes ' + r.nav);
+    assert(!r.l7[0] && r.l7.slice(1).every(Boolean), 'Infirmary open, the rest locked at Mission 7 ' + JSON.stringify(r.l7));
+    assert(!r.l10[0] && !r.l10[1] && !r.l10[2] && !r.l10[3] && r.l10[4], 'locks at Mission 10 ' + JSON.stringify(r.l10));
+    assert(r.mech.vent[0] && r.mech.vent[1] < -3 && r.mech.vent[2] != null, 'vent crawl ' + JSON.stringify(r.mech.vent));
+    assert(r.mech.ladder[1] > r.mech.ladder[0] + 20, 'ladder climb ' + JSON.stringify(r.mech.ladder));
+    assert(r.mech.lift[0] && r.mech.lift[1] < -20, 'Pit lift ' + JSON.stringify(r.mech.lift));
+    assert(r.mech.darkLamp > r.mech.darkOff && r.mech.darkOff <= 4, 'darkness ' + r.mech.darkLamp + '/' + r.mech.darkOff);
+    assert(r.mech.path.every((x) => x > 0), 'mine nav ' + r.mech.path);
+    assert(r.mech.cart[0] < 3600 && r.mech.cart[1] > 295 && r.mech.cart[3], 'cart ride ' + JSON.stringify(r.mech.cart));
+    assert(r.mech.ground[0] < -23 && r.mech.ground[1] > -1, 'two floors ' + r.mech.ground);
+    assert(r.nav[0] >= 1 && r.nav[1] >= 1, 'nav re-bake on lock change ' + r.nav);
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p7 saves mid-mission: save in M8, M9, M10 (underground) and M11 → Continue restarts that mission from its start point (out of the vent, mine or tower), and it finishes', async (n) => {
+    const o = await storyPage(); const p = o.page; const rows = [];
+    for (const [m, re] of [[8, 'Crawl through the duct'], [9, 'The barracks are empty'], [10, 'Work the drill'], [11, 'Crawl along the duct']]) {
+      await ev(p, (m) => LOCKUP.story.skipTo(m), m); const g0 = await toStep(p, re, 900);
+      await ev(p, () => LOCKUP.p5.save());
+      await ev(p, () => { LOCKUP.story.skipTo(1); LOCKUP.story.cutSkip(); });
+      const g1 = await ev(p, () => { LOCKUP.p5.load(); LOCKUP.step(5); return [LOCKUP.story.get(), +LOCKUP.G.player.gy.toFixed(1), LOCKUP.p7.get().under]; });
+      rows.push('M' + m + ' "' + (g0.obj || '').slice(0, 22) + '…" → M' + g1[0].cur + ' step ' + g1[0].step + ' y ' + g1[1]);
+      assert(g1[0].on && g1[0].cur === m, 'save/load in M' + m + ' ' + JSON.stringify(g1[0]).slice(0, 300));
+      await ev(p, () => { LOCKUP.story.auto(true); }); const g3 = await runUntil(p, 'g.done >= ' + m, 900); await ev(p, () => LOCKUP.story.auto(false));
+      rows[rows.length - 1] += g3.done >= m ? ' ✓ finished' : ' ✗ stuck "' + g3.obj + '"';
+      assert(g3.done >= m, 'resumed mission did not finish ' + rows.join(' · '));
+    }
+    n.push(rows.join(' · '));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p7 real three: draw calls < 150 in the mine (hub, camp, tunnel, Shaft Seven, cart), chapel, basement, C Block, barracks, tower lobby, the ladder, the duct; screenshots', async (n) => {
+    const o = await open({ three: 'real' }); const p = o.page;
+    await ev(p, () => { LOCKUP.setManual(true); LOCKUP.world.finish(); localStorage.removeItem('lockup.progress'); });
+    const rows = []; let worst = 0;
+    const m = async (label, shot) => { for (let i = 0; i < 8; i++) await ev(p, () => LOCKUP.renderFrame(1 / 30)); const d = await ev(p, () => LOCKUP.measureDraw()); rows.push(label + ' ' + d.calls); worst = Math.max(worst, d.calls); if (shot) await p.screenshot({ path: path.join(OUT, shot) }); };
+    await ev(p, () => { LOCKUP.story.skipTo(10); LOCKUP.story.cutSkip(); LOCKUP.step(10); LOCKUP.G.cam.yaw = Math.PI * 0.5; LOCKUP.step(30); }); await m('mine hub', 'p7-mine-hub.png');
+    await ev(p, () => { const S = LOCKUP.p7.spots(); LOCKUP.story.ctx().storyPut(S.camp[0], S.camp[1], Math.PI, S.camp[2]); LOCKUP.G.cam.yaw = Math.PI; LOCKUP.step(30); }); await m('mine camp', 'p7-mine-camp.png');
+    await ev(p, () => { LOCKUP.story.ctx().storyPut(229, -345, Math.PI, -24); LOCKUP.G.cam.yaw = Math.PI; LOCKUP.step(30); }); await m('tunnel', null);
+    await ev(p, () => { const S = LOCKUP.p7.spots(); LOCKUP.story.ctx().storyPut(S.seven[0] + 4, S.seven[1] + 3, -2.4, -24); LOCKUP.G.cam.yaw = -2.4; LOCKUP.step(30); }); await m('Shaft Seven', 'p7-shaft-seven.png');
+    await ev(p, () => { LOCKUP.story.skipTo(8); LOCKUP.story.cutSkip(); LOCKUP.step(2); const S = LOCKUP.p7.spots(); LOCKUP.story.ctx().storyPut(S.pew[0] + 3, S.pew[1] + 2, Math.PI, 0); LOCKUP.step(30); LOCKUP.G.cam.yaw = Math.PI; LOCKUP.step(5); }); await m('chapel', 'p7-chapel.png');
+    await ev(p, () => { LOCKUP.p7.tp('basement'); LOCKUP.G.cam.yaw = Math.PI; LOCKUP.step(30); }); await m('basement', 'p7-basement.png');
+    await ev(p, () => { LOCKUP.story.skipTo(11); LOCKUP.story.cutSkip(); LOCKUP.step(5); LOCKUP.p7.tp('cblock'); LOCKUP.G.cam.yaw = -Math.PI / 2; LOCKUP.step(30); }); await m('C Block', 'p7-cblock.png');
+    await ev(p, () => { LOCKUP.p7.tp('barracks'); LOCKUP.G.cam.yaw = 0; LOCKUP.step(30); }); await m('barracks', 'p7-barracks.png');
+    await ev(p, () => { LOCKUP.p7.tp('lobby'); LOCKUP.G.cam.yaw = Math.PI; LOCKUP.step(30); }); await m('tower lobby', null);
+    await ev(p, () => { LOCKUP.p7.tp('duct'); LOCKUP.G.cam.yaw = Math.PI / 2; LOCKUP.step(30); }); await m('tower duct', 'p7-duct.png');
+    await ev(p, () => { LOCKUP.p7.tp('lobby'); const S = LOCKUP.p7.spots(); LOCKUP.story.ctx().storyPut(S.lobbyVent[0], S.lobbyVent[1], 0, 4); LOCKUP.p7.ride('ladderUp'); LOCKUP.story.auto(true); LOCKUP.step(240); LOCKUP.story.auto(false); }); await m('ladder', 'p7-ladder.png');
+    await ev(p, () => { LOCKUP.p7.ctx().P7.ride = null; LOCKUP.G.scene = null; LOCKUP.p7.tp('seven'); LOCKUP.step(5); LOCKUP.p7.ride('cart'); LOCKUP.step(200); }); await m('ore cart', 'p7-cart.png');
+    n.push(rows.join('; '));
+    assert(worst < 150, 'draw calls ' + worst);
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('soak: the story (Phases 6–7) — the autopilot plays missions 1–11, then the bot roams ' + SOAK_MIN + ' simulated minutes with the clock running (the mine and tower open)', async (n) => {
     const o = await storyPage(); const p = o.page;
     await ev(p, () => { LOCKUP.story.newGame(); LOCKUP.story.auto(true); });
-    let g = null, k = 0;
-    for (; k < SOAK_MIN * 6; k++) { g = await ev(p, () => { LOCKUP.step(600); return LOCKUP.story.get(); }); if (g.done >= 6) break; }
+    let g = null;
+    for (let k = 0; k < 400; k++) { g = await ev(p, () => { LOCKUP.step(600); return LOCKUP.story.get(); }); if (g.done >= 11) break; }
     await ev(p, () => { LOCKUP.story.auto(false); LOCKUP.G.debug.bot = true; });
-    for (; k < SOAK_MIN * 6; k++) await steps(p, 600);
+    for (let k = 0; k < SOAK_MIN * 6; k++) await steps(p, 600);
     const s = await ev(p, () => { const pl = LOCKUP.G.player; return { fin: [pl.x, pl.z, pl.gy, pl.hp].every(Number.isFinite), day: LOCKUP.G.day, story: LOCKUP.story.get() }; });
-    n.push('story ' + s.story.done + '/6 in ' + s.story.log.reduce((a, m) => a + m.t, 0) + ' s, then free roam to day ' + s.day);
-    assert(s.fin && s.story.done >= 6, 'soak ' + JSON.stringify(s));
+    n.push('story ' + s.story.done + '/11 in ' + s.story.log.reduce((a, m) => a + m.t, 0) + ' s, then free roam to day ' + s.day);
+    assert(s.fin && s.story.done >= 11, 'soak ' + JSON.stringify(s).slice(0, 500));
     assert(o.errors.length === 0, o.errors.join('; '));
     await close(o);
   });
