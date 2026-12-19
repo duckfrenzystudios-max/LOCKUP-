@@ -46,6 +46,14 @@ button{font-family:inherit;touch-action:manipulation}
 #menus{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .screen{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:12px;
   padding:calc(18px + var(--sat)) 18px calc(18px + var(--sab));max-height:100%;width:100%}
+#credits{position:fixed;inset:0;z-index:60;display:none;overflow:hidden;background:#000;color:#f2ead8;font-family:inherit;text-align:center;pointer-events:auto}
+#credits .cr-roll{position:absolute;left:0;right:0;top:0}
+#credits .cr-row{margin:0 auto 34px;max-width:560px;padding:0 16px}
+#credits .cr-row b{display:block;font-size:20px;letter-spacing:2px;color:#ffd23a}
+#credits .cr-row span{display:block;font-size:15px;opacity:.85;margin-top:4px}
+#credits .cr-big b{font-size:44px;letter-spacing:6px}
+#credits .cr-end b,#credits .cr-end{font-size:22px;color:#fff}
+#credits .cr-skip{position:fixed;right:14px;bottom:12px;font-size:13px;opacity:.6}
 .screen.dim{position:fixed;inset:0;justify-content:center;background:rgba(10,12,16,.62)}
 #scr-title{position:fixed;inset:0;justify-content:center;background:linear-gradient(180deg,rgba(10,12,18,.25),rgba(10,12,18,.05) 40%,rgba(10,12,18,.7))}
 .panel{background:var(--panel);border:3px solid #0b0d11;border-radius:18px;padding:18px 20px;box-shadow:0 8px 0 #0b0d11,0 20px 50px rgba(0,0,0,.5);
@@ -315,6 +323,7 @@ body.touchui #readbox{bottom:auto;top:calc(150px + var(--sat))}
         <button class="mbtn alt hidden" data-act="skipcut">⏭ Skip cutscene</button>
         <button class="mbtn alt" data-act="map">Map</button>
         <button class="mbtn alt" data-act="save">Save game</button>
+        <button class="mbtn alt hidden" data-act="gold">🏆 Gold jumpsuit: off</button>
         <button class="mbtn alt" data-act="restart">Back to the yard</button>
         <button class="mbtn alt" data-act="settings">Settings</button>
         <button class="mbtn alt" data-act="controls">Controls</button>
@@ -430,6 +439,14 @@ body.touchui #readbox{bottom:auto;top:calc(150px + var(--sat))}
     <button data-dbg="mission:9">Story: M9 Riot</button>
     <button data-dbg="mission:10">Story: M10 The Night Shift</button>
     <button data-dbg="mission:11">Story: M11 The Fixer</button>
+    <button data-dbg="mission:12">Story: M12 Greystone Falls</button>
+    <button data-dbg="p8:uprising">P8: uprising</button>
+    <button data-dbg="p8:cart">P8: cart ride</button>
+    <button data-dbg="p8:tower">P8: tower</button>
+    <button data-dbg="p8:voss">P8: Voss fight</button>
+    <button data-dbg="p8:zip">P8: zipline</button>
+    <button data-dbg="p8:boat">P8: boat chase</button>
+    <button data-dbg="p8:credits">P8: credits</button>
     <button data-dbg="tp7:mine">Teleport: the mine</button>
     <button data-dbg="storyAuto">Story autoplay</button>
     <button data-dbg="weapon">Give weapon (cycle)</button>
@@ -484,7 +501,7 @@ if (typeof THREE === 'undefined' || window.__threeFailed) {
    LOCKUP — Phase 2: Greystone Island
    One file. three.js r128. All art and audio generated in code.
    ===================================================================== */
-const VERSION = '0.7.0 · Phase 7';
+const VERSION = '0.8.0 · Phase 8';
 const STEP = 1 / 60;
 const TAU = Math.PI * 2;
 const $ = (id) => document.getElementById(id);
@@ -2043,6 +2060,7 @@ function navBlocked(x, z, g, r) {
   const L = hashQuery(CG, x - r, x + r, z - r, z + r, NBUF);
   for (const c of L) {
     if (c.door) { if (c.door.locked) return true; continue; }
+    if (c.off && c.tag === 'fence') continue; // the post-story fence round the tower crater (off until the finale)
     if (c.tag === 'bars' && (x < c.x0 || x > c.x1 || z < c.z0 || z > c.z1)) continue; // thin cell bars: no clearance needed
     if (c.h > g + 0.3 && c.y0 < g + 1.7) return true;
   }
@@ -2307,7 +2325,7 @@ function envApply(rdt) {
   world.mainland.material.color.setRGB(lerp(fogc[0], 0.12, 0.35), lerp(fogc[1], 0.14, 0.35), lerp(fogc[2], 0.17, 0.35));
   world.mainlandLights.material.opacity = Env.night * (Env.weather === 'fog' ? 0.2 : 0.9);
   Landmarks.update(fogc, day);
-  p7EnvDark();
+  p7EnvDark(); p8EnvDark();
 }
 
 /* ---------- rain (instanced streaks around the camera) ---------- */
@@ -2344,13 +2362,15 @@ const Landmarks = {
   list: [], mesh: null, beam: null,
   build() {
     const b = new MB();
-    const add = (gx, gz, fn) => { this.list.push({ gx, gz }); fn(b, gx, -gz); };
-    add(200, 384, (m, x, z) => { m.box(30, 9, 30, 0xffffff, { x, y: 4 + 4.5, z }); m.box(14, 22, 14, 0xffffff, { x, y: 9 + 16, z }); m.box(17, 5, 17, 0xffffff, { x, y: 4 + 29.5, z }); m.cyl(0.4, 0.1, 6, 4, 0xffffff, { x, y: 4 + 35.6, z }); });
-    add(250, 464, (m, x, z) => { m.cyl(3.8, 2.9, 23, 8, 0xffffff, { x, y: 9 + 11.5, z }); m.cyl(3, 0, 2.6, 8, 0xffffff, { x, y: 9 + 25.6, z }); });
+    const tb = new MB(); // the Warden Tower's silhouette is its own mesh: it hides when the tower tilts (Phase 8)
+    const add = (gx, gz, fn) => { this.list.push({ gx, gz }); fn(this._b || b, gx, -gz); };
+    this._b = tb; add(200, 384, (m, x, z) => { m.box(30, 9, 30, 0xffffff, { x, y: 4 + 4.5, z }); m.box(14, 22, 14, 0xffffff, { x, y: 9 + 16, z }); m.box(17, 5, 17, 0xffffff, { x, y: 4 + 29.5, z }); m.cyl(0.4, 0.1, 6, 4, 0xffffff, { x, y: 4 + 35.6, z }); });
+    this._b = null; add(250, 464, (m, x, z) => { m.cyl(3.8, 2.9, 23, 8, 0xffffff, { x, y: 9 + 11.5, z }); m.cyl(3, 0, 2.6, 8, 0xffffff, { x, y: 9 + 25.6, z }); });
     add(207, 312, (m, x, z) => { m.cyl(0.25, 0.15, 20.5, 4, 0xffffff, { x, y: 10.2, z }); m.box(3.2, 1.9, 0.3, 0xffffff, { x: x + 1.7, y: 18.6, z }); });
     add(285, 263, (m, x, z) => { for (const sx of [-1, 1]) for (const sz of [-1, 1]) m.box(0.8, 19, 0.8, 0xffffff, { x: x + sx * 4, y: 9.5, z: z + sz * 4 }); m.cyl(5.6, 5.6, 6.5, 10, 0xffffff, { x, y: 22.2, z }); m.cyl(6.2, 0, 2.6, 10, 0xffffff, { x, y: 26.7, z }); });
     this.mat = new THREE.MeshBasicMaterial({ color: 0x303844, fog: false }); materials.push(this.mat);
     this.mesh = new THREE.Mesh(b.build(), this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = -5; scene.add(this.mesh);
+    this.tower = new THREE.Mesh(tb.build(), this.mat); this.tower.frustumCulled = false; this.tower.renderOrder = -5; scene.add(this.tower);
     // lighthouse beam (night)
     const bm = new MB(); bm.cyl(0.6, 7, 60, 10, 0xffffff, { x: 30, rz: Math.PI / 2 }); bm.cyl(0.6, 7, 60, 10, 0xffffff, { x: -30, rz: -Math.PI / 2 });
     const bmat = new THREE.MeshBasicMaterial({ color: 0xfff2c0, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide });
@@ -2366,6 +2386,7 @@ const Landmarks = {
     const far = QUALITY[G.quality].far * 0.9, cx = camera.position.x, cz = camera.position.z;
     let near = 0; for (const l of this.list) if (Math.hypot(l.gx - cx, -l.gz - cz) < far) near++;
     this.mesh.visible = near < this.list.length || !world.ready;
+    if (this.tower) this.tower.visible = this.mesh.visible && !P8.tilt && !P8.sink;
     this.beam.visible = Env.night > 0.35;
     this.beam.rotation.y = G.simTime * 0.9 + performance.now() * 0;
     this.beam.material.opacity = 0.14 * Env.night * (Env.weather === 'fog' ? 1.6 : 1);
@@ -3945,7 +3966,7 @@ function updateCamera(dt, alpha) {
   const tx = px, ty = gyy + py * 0.5 + (P7.crawl ? 0.55 : 1.45), tz = pz;
   C.tx = damp(C.tx, tx, 14, dt); C.ty = damp(C.ty, ty, 8, dt); C.tz = damp(C.tz, tz, 14, dt);
   const sprint = Math.hypot(p.vx, p.vz) > 7.6;
-  const tight = P7.crawl ? 2.2 : P7.ride && P7.ride.kind === 'ladder' ? 3.4 : P7.capY != null ? 4.6 : 0; // vents, ladders, tunnels: a closer camera
+  const tight = P7.ride && P7.ride.kind === 'boat' ? 11 : P7.ride && P7.ride.kind === 'zip' ? 6.5 : P7.crawl ? 2.2 : P7.ride && P7.ride.kind === 'ladder' ? 3.4 : P7.capY != null ? 4.6 : 0; // vents, ladders, tunnels: a closer camera
   C.dist = damp(C.dist, tight || (sprint ? 7.2 : 6.4), tight ? 6 : 2, dt);
   const fx = Math.sin(C.yaw), fz = Math.cos(C.yaw), cp = Math.cos(C.pitch), sp = Math.sin(C.pitch);
   let cx = C.tx - fx * C.dist * cp, cy = C.ty + C.dist * sp, cz = C.tz - fz * C.dist * cp;
@@ -4449,6 +4470,7 @@ function menuAction(act) {
     case 'resume': resumeGame(); break;
     case 'restart': if (p6MenuAction('restart')) break; resetYard(); resumeGame(); banner('THE YARD', 'Fresh yard, fresh fights'); Audio.bell(); break;
     case 'map': openMap(); break;
+    case 'gold': p8Gold(!P8.gold); p6PauseRefresh(); break;
     case 'closemap': closeMap(); break;
     case 'quit': toTitle(); break;
     case 'continue': case 'save': case 'closeinv': p5MenuAction(act); break;
@@ -4483,7 +4505,7 @@ function menuPad(edges) {
 function setupMenus() {
   document.querySelectorAll('#menus .mbtn').forEach((b) => b.addEventListener('click', () => menuAction(b.dataset.act)));
   buildSettingsRows();
-  $('verfoot').textContent = 'v' + VERSION + ' · Phase 7 test build · ' + (isTouchDevice() ? 'touch' : 'keyboard') + ' detected';
+  $('verfoot').textContent = 'v' + VERSION + ' · Phase 8 test build · ' + (isTouchDevice() ? 'touch' : 'keyboard') + ' detected';
   $('minimap').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (G.mode === 'play' && !G.screen) openMap(); });
   $('bigmap').addEventListener('pointerdown', (e) => { e.preventDefault(); closeMap(); });
   window.addEventListener('resize', () => { if (G.screen === 'map') Minimap.drawFull(); });
@@ -4583,7 +4605,7 @@ const Debug = {
       case 'freezeTime': Env.frozen = !Env.frozen; break;
       case 'weather': setWeather(WORDER[(WORDER.indexOf(Env.weather) + 1) % WORDER.length], true); break;
       case 'buildAll': finishWorld(); toast('Whole island built'); break;
-      default: if (k.startsWith('tp7:')) p7Teleport(k.slice(4)); else if (k.startsWith('mission:')) p6DebugMission(+k.slice(8)); else if (k === 'storyAuto') { Story.auto = !Story.auto; Auto.path = null; if (Story.auto && !Story.on) p6DebugMission(1); } else if (k.startsWith('tp:')) teleportTo(k.slice(3));
+      default: if (k.startsWith('p8:')) p8Jump(k.slice(3)); else if (k.startsWith('tp7:')) p7Teleport(k.slice(4)); else if (k.startsWith('mission:')) p6DebugMission(+k.slice(8)); else if (k === 'storyAuto') { Story.auto = !Story.auto; Auto.path = null; if (Story.auto && !Story.on) p6DebugMission(1); } else if (k.startsWith('tp:')) teleportTo(k.slice(3));
     }
     this.refresh();
     Bus.emit('debugAction', { k });
@@ -4633,7 +4655,7 @@ const Debug = {
     s += 'time ' + clockText() + ' ' + Env.weather + (Env.frozen ? ' (frozen)' : '') + '  island ' + (world.ready ? 'ready' : 'building ' + Stream.done + '/' + Stream.total) + '\n';
     if (Tour.on) s += 'tour → ' + (Tour.list[Tour.i] || {}).id + '  visited ' + Tour.visited.length + '/' + Tour.list.length + '\n';
     if (Prison.period) s += 'period ' + Prison.period.id + '  heat ' + G.heat.toFixed(2) + (Prison.offense ? ' (' + Prison.offense.id + ')' : '') + '  day ' + G.day + (G.scene ? '  scene ' + G.scene.type : '') + '\n  npcs full ' + Crowd.counts.full + ' simple ' + Crowd.counts.simple + ' hidden ' + Crowd.counts.hidden + '  pathQ ' + Crowd.pathQ.length + '  paths ' + Prison.stats.paths + '\n  rep K ' + G.rep.kettle + ' Y ' + G.rep.kings + ' L ' + G.rep.ledger + '\n';
-    s += p4DebugInfo(); s += p5DebugInfo(); s += p6DebugInfo(); s += p7DebugInfo();
+    s += p4DebugInfo(); s += p5DebugInfo(); s += p6DebugInfo(); s += p7DebugInfo(); s += p8DebugInfo();
     for (const f of G.inmates) s += (f.name.split(' ')[1] || f.name) + ' ' + f.state + ' hp ' + f.hp.toFixed(0) + ' ai ' + f.ai.mode + (G.token === f ? ' *' : '') + '\n';
     s += 'input ' + G.lastInput + '  touch ' + (G.touchActive ? 'yes' : 'no');
     $('dbginfo').textContent = s;
@@ -4662,7 +4684,7 @@ function simStep() {
   }
   Input.virt.dodgeDir = null;
   p5Intent(p); p7Intent(p);
-  if (G.scene) { const I = p.intent; G.sceneIn = { use: I.use || Input.edges.has('use'), punch: I.punch, block: I.block, dodge: I.dodge, grab: I.grab, mx: I.mx, mz: I.mz, mag: I.mag }; const u = G.sceneIn.use; clearIntent(p.intent); if (u) p.intent.use = true; }
+  if (G.scene) { const I = p.intent; G.sceneIn = { use: I.use || Input.edges.has('use'), punch: I.punch, block: I.block, dodge: I.dodge, grab: I.grab, mx: I.mx, mz: I.mz, mag: I.mag, sprint: I.sprint }; const u = G.sceneIn.use; clearIntent(p.intent); if (u) p.intent.use = true; }
   if (Tourney.on && Tourney.state !== 'fight') clearIntent(p.intent);
   Input.edges.clear();
   // combat awareness
@@ -4677,7 +4699,7 @@ function simStep() {
   chairStep(G.chair, dt);
   doorStep(dt); propStep(dt); envStep(dt);
   prisonStep(dt); towerStep(dt);
-  p4Step(dt); p5Step(dt); p6Step(dt); p7Step(dt);
+  p4Step(dt); p5Step(dt); p6Step(dt); p7Step(dt); p8Step(dt);
   Particles.update(dt);
   stuckRecovery(dt);
   Perf.step = lerp(Perf.step, performance.now() - t0, 0.05);
@@ -4690,6 +4712,7 @@ function safeSpot(x, z, gy) { // nearest walkable nav cell that connects to the 
 function offIsland(x, z) { return x < -20 || x > 520 || z > 20 || z < -520; }
 function stuckRecovery(dt) {
   for (const f of G.fighters) {
+    if (f.isPlayer && (P7.ride || P8.boatShow)) { f.outT = 0; continue; } // on a zipline / boat: off the island on purpose
     const bad = !fin(f.x) || !fin(f.z) || !fin(f.y) || !fin(f.gy) || !fin(f.vx) || !fin(f.vz) || !fin(f.vy);
     const out = bad || offIsland(f.x, f.z) || f.y < -1 || f.y > 30 || f.gy < SEA - 1.5 && !underHere(f.x, f.z, f.gy) || (!f.heldBy && f.state !== 'air' && insideSolid(f.x, f.z, f.gy + 0.3));
     f.outT = out ? f.outT + dt : 0;
@@ -4759,7 +4782,7 @@ function render(rdt, alpha) {
   if (G.mode === 'play' || G.mode === 'paused') updateCamera(G.mode === 'play' ? rdt : 0, alpha);
   else { titleCamera(rdt); G.simTime += rdt; for (const f of G.fighters) animate(f, Math.min(rdt, 0.05)); }
   envApply(rdt);
-  zoneVisibility(); doorRender(); rainRender(rdt); crowdRender(alpha); p4Render(alpha); p6Render(rdt); p7Render(rdt);
+  zoneVisibility(); doorRender(); rainRender(rdt); crowdRender(alpha); p4Render(alpha); p6Render(rdt); p7Render(rdt); p8Render(rdt);
   { const C = Env.cur || WEATHER.clear, edge = Math.min(pp0().x, 500 - pp0().x, -pp0().z, 500 + pp0().z); Audio.bedTick(rdt, G.mode === 'play' ? C.rain * (G.indoors ? 0.35 : 1) : 0, G.mode === 'play' ? clamp((90 - edge) / 90, 0, 1) * (G.indoors ? 0.3 : 1) * (0.6 + C.wind * 0.6) : 0); }
   world.sky.position.copy(camera.position);
   world.clouds.rotation.y += rdt * 0.004;
@@ -5064,7 +5087,7 @@ function objectivePoint(where) { // the spot you should head for (world coords)
 }
 
 /* ---------- Heat ---------- */
-function heatOff() { return !Prison.on || G.debug.noHeat || Story.noHeat || Cut.on || Tour.on || Tourney.on || G.mode !== 'play'; }
+function heatOff() { return !Prison.on || G.debug.noHeat || p8Free() || Story.noHeat || Cut.on || Tour.on || Tourney.on || G.mode !== 'play'; }
 function addHeat(v, cap, why) {
   if (heatOff()) return;
   const o = G.heat; cap = cap == null ? 5 : cap;
@@ -5236,7 +5259,7 @@ function cellLocks(per) {
   for (const c of Prison.cells) {
     const d = c.d; if (!d) continue;
     let want = false;
-    if (lock && !c.mine) {
+    if (lock && !c.mine && !P8.blackout) {
       const o = c.owner;
       const home = !o || o.off || (o.kind === 'inmate' ? (o.off || o.atGoal || o.lod === 2) && (o.goal && (o.goal.key === 'bunk' || o.goal.key === 'cell')) : inCell(c, o.x, o.z, o.gy) || !o.standing);
       want = home && !inCell(c, p.x, p.z, p.gy);
@@ -5629,6 +5652,7 @@ function alertsRender() {
   for (; k < HUD.alerts.length; k++) HUD.alerts[k].classList.add('hidden');
 }
 function prisonHUD() {
+  if (p8Free()) { setText('sched', '<b>FREE ROAM</b><br>The Stone has fallen · go anywhere<br><span>' + hhmm(Env.hour) + ' · Day ' + G.day + '</span>'); const el = $('heat'); if (el) el.style.opacity = 0; return; }
   const p = G.player, per = periodAt(Env.hour), nx = nextPeriodOf(Env.hour), since = sincePeriod(Env.hour);
   let mark = '', where = WHERE_NAME[per.where];
   if (per.where === 'any') mark = '<b style="color:#7bd88f">✓</b>';
@@ -6065,7 +6089,7 @@ function npcHit(n, att, m, dmgIn) {
   const guard = n.kind === 'guard', P = !!(att && att.isPlayer);
   const dx = att ? att.x - n.x : 0, dz = att ? att.z - n.z : 1, dd = Math.hypot(dx, dz) || 1;
   // guards block: riot shields stop everything from the front, baton guards block a lot
-  if (guard && att && npcFront(n, att) > 0.3 && n.downT <= 0 && n.atkT < 0.05 && !m.finisher) {
+  if (guard && att && !(n.smokeT > 0) && npcFront(n, att) > 0.3 && n.downT <= 0 && n.atkT < 0.05 && !m.finisher) {
     const blk = n.riot ? 1 : m.breaksBlock ? 0 : DIFF().guardBlock;
     if (rng() < blk) {
       n.blockT = 0.45; n.yaw = Math.atan2(dx, dz);
@@ -7172,13 +7196,14 @@ function p5Near(f, bd) {
   // people: gang bosses, Officer Pratt
   for (const n of Crowd.dealers || []) if (!n.off && n.lod === 0) { const d = near([n.x, n.z], 2.0); if (d < 9) cand(d, 'trade with ' + n.boss, { t: 'dealer', n }); }
   const pr = Crowd.pratt; if (pr && !pr.off && pr.lod === 0 && !pr.inside && pr.downT <= 0) { const d = near([pr.x, pr.z], 2.0); if (d < 9 && pr.mode !== 'chase') cand(d, 'talk to Officer Pratt 😎', { t: 'pratt' }); }
-  p6Near(f, cand, near); p7Near(f, cand, near);
+  p6Near(f, cand, near); p7Near(f, cand, near); p8Near(f, cand, near);
   return best;
 }
 function p5Use(it) {
   const p = G.player;
   if (it.t === 'p6') return p6Use(it);
   if (it.t === 'p7') return p7Use(it);
+  if (it.t === 'p8') return p8Use(it);
   switch (it.t) {
     case 'ground': { const i = P5.ground.indexOf(it.g); if (i >= 0) { P5.ground.splice(i, 1); const w = p5Give(it.g.s); Audio.pickup(); toast(IT(it.g.s.id).icon + ' ' + IT(it.g.s.id).name + (w === 'floor' ? '' : ' → ' + w)); } return true; }
     case 'cont': {
@@ -8156,11 +8181,12 @@ function storyApplyLocks() {
   for (const d of Doors.list) if (d.baseLocked === undefined) d.baseLocked = d.locked;
   for (const L of STORY_LOCKS) for (const d of Doors.list) {
     if (d.label !== L[0] || d.cell) continue;
-    if (!Story.on) { d.locked = d.baseLocked; continue; }
+    if (!Story.on) { d.locked = p8Progress().storyDone && d.label !== 'Warden Tower' ? null : d.baseLocked; continue; }
     const builtLocked = L[3] || L[0] === 'Intake' || L[0] === 'Laundry' || L[0] === 'Workshop'; // locked in the sandbox build until the story opens them
     d.locked = Story.done >= L[1] ? (builtLocked ? null : d.baseLocked) : '🔒 ' + L[2] + ' opens after Mission ' + L[1] + ': ' + MISSIONS[L[1] - 1].name;
     if (d.locked) d.hold = false;
   }
+  p8PostStory();
 }
 function storyZoneLocked(zid) { // the schedule never asks you to be somewhere the story hasn't opened yet
   if (!Story.on) return false;
@@ -8295,7 +8321,7 @@ function missionComplete() {
 function storyIdle(dt) { // between missions: the next one waits at its start marker
   if (Story.chainT > 0) { Story.chainT -= dt; if (Story.chainT <= 0 && !Cut.on && !G.scene) missionStart(Story.done + 1); return; }
   const nx = MISSIONS[Story.done];
-  if (!nx) { Story.mark = null; Story.availObj = 'That\'s the story so far: Mission 12 comes in the next update. The mine is open under C Block'; Story.hint = ''; return; }
+  if (!nx) { Story.mark = null; Story.availObj = Story.done >= MISSIONS.length ? 'The Stone has fallen. Free roam: the whole island is open' : 'That\'s the story so far. More soon'; Story.hint = ''; return; }
   Story.mark = Cut.on ? null : v3(nx.start.at);
   Story.availObj = nx.start.text; Story.hint = nx.start.hint || '';
   G.clockHold = false; Story.noHeat = false;
@@ -8843,6 +8869,7 @@ function p6TitleRefresh() {
   const c = document.querySelector('#scr-title [data-act="continue"]'); if (c && !c.classList.contains('hidden')) { const o = p5ReadSave(); const S = o && o.data && o.data.story; if (S && S.on) c.textContent = 'Continue (' + (S.cur ? 'Mission ' + S.cur : S.done >= MISSIONS.length ? 'story done' : 'after Mission ' + S.done) + ')'; }
 }
 function p6PauseRefresh() {
+  const gb = document.querySelector('#scr-pause [data-act="gold"]'); if (gb) { gb.classList.toggle('hidden', !goldUnlocked()); gb.textContent = '🏆 Gold jumpsuit: ' + (P8.gold ? 'on' : 'off'); }
   const k = document.querySelector('#scr-pause [data-act="skipcut"]'); if (k) k.classList.toggle('hidden', !Cut.on);
   const r = document.querySelector('#scr-pause [data-act="restart"]'); if (r) r.textContent = Story.on ? (Story.cur ? 'Retry from checkpoint' : 'Back to my cell') : 'Back to the yard';
 }
@@ -9154,6 +9181,7 @@ function p7RideStep(dt) {
   const R = P7.ride; if (!R) return; const p = G.player, I = G.sceneIn || {};
   R.t += dt; if (G.scene) G.scene.t = R.t;
   const want = Story.auto ? 1 : (I.mag || 0);
+  if (p8Ride(R, dt, I, want)) return;
   if (R.kind === 'lift' || R.kind === 'vent') {
     const D = R.kind === 'lift' ? 2.4 : 0.9, L = R.L;
     fade(R.t < D / 2 ? R.t / (D / 2) : Math.max(0, 1 - (R.t - D / 2) / (D / 2)));
@@ -9171,7 +9199,7 @@ function p7RideStep(dt) {
   }
   if (R.kind === 'cart') { // rolls down the rails: lean on W to go faster, K to brake
     const RL = P7.rail;
-    const target = I.block ? 2 : want > 0.3 ? 12 : 8;
+    const target = I.block || R.brake ? 2 : want > 0.3 ? 12 : 8;
     R.v = damp(R.v, target, 1.2, dt);
     let move = R.v * dt;
     while (move > 0 && R.i < RL.length - 1) {
@@ -9410,7 +9438,7 @@ function p7Init() {
   }
   for (const d of Doors.list) if (d.label === 'Vestry door') { d.lock = 'basic'; d.lockMsg = d.locked; }
   Bus.on('tourneyEnd', (d) => { if (Story.cur && Story.cur.n === 7) { if (d.champ) Story.flags.champ = true; else Story.flags.lostT = true; } });
-  Bus.on('npcHit', (d) => { if (d.ko && d.guard && d.by === 'player' && d.n >= 200 && d.n < 204 && Story.flags.riot) { Story.flags.riotKO = (Story.flags.riotKO || 0) + 1; toast('🛡️ Riot guard down! (' + Math.min(2, Story.flags.riotKO) + '/2)'); } });
+  Bus.on('npcHit', (d) => { if (d.ko && d.guard && d.by === 'player' && d.n >= 200 && d.n < 204 && Story.flags.riot) { Story.flags.riotKO = (Story.flags.riotKO || 0) + 1; { const need = Story.flags.riotNeed || 2; toast('🛡️ Riot guard down! (' + Math.min(need, Story.flags.riotKO) + '/' + need + ')'); } } });
   Bus.on('cartEnd', () => { Story.flags.cartDone = true; });
   p7InitHooks();
 }
@@ -9712,7 +9740,7 @@ MISSIONS.push(
           { say: '<i>"…Shaft Seven\'s paying for my boat, Harlan. Keep the Night Shift quiet and the \'releases\' coming…"</i>', cam: twoShot('you', 'reyes', 3.4), at: midAt('you', 'reyes'), dur: 3.8 },
           say('reyes', '"…Voss told me those men went home. I signed the release forms myself."', camC('reyes', 2.2, 1.6, -0.5)),
           say('reyes', '"Keep that tape hidden. I\'ll walk you back to A Block and lose your C Block paperwork. From now on, D-7: I\'m <b>listening</b>."', twoShot('reyes', 'you', 3.2), midAt('reyes', 'you')),
-          { card: 'Captain Ana Reyes is on your side.<br><b>Mission 12 is coming in the next update.</b>', cam: ZC('warden', 10, 26, 14), at: ZC('warden', 0, 0, 14), dur: 4 }
+          { card: 'Captain Ana Reyes is on your side.<br><b>Tomorrow night, the Stone falls.</b>', cam: ZC('warden', 10, 26, 14), at: ZC('warden', 0, 0, 14), dur: 4 }
         ] }
     ],
     after() { const c = Prison.myCell; castFreeAll(); const m = castNpc('mercer'); if (m) { m.off = true; m.actorGoal = null; } if (P5.wear === 'disguise') { P5.wear = null; p5Dress(); } storyPut(c.in[0], c.in[1], Math.PI); setHour(23.0); } }
@@ -9765,6 +9793,781 @@ function navDoorSync() {
 }
 
 /* =====================================================================
+   PHASE 8: THE FINALE — "Greystone Falls" (Mission 12)
+   The generator blackout, the uprising (a mob of inmates + smoke bombs),
+   Shaft Seven blowing up behind the ore cart, the sinking Warden Tower and
+   the fight with Voss on the sliding office floor, the zipline to the
+   lighthouse, the boat chase (drift + nitro), the 3 endings and the credits.
+   ===================================================================== */
+const P8 = {
+  blackout: 0, tilt: 0, sink: 0, roll: 0, shake: 0, slide: 0, towerDown: false,
+  mob: null, mobN: 0, smokes: [], bombs: 0,
+  zipA: null, zipB: null, cable: null, beams: [], lit: 0,
+  boat: null, boatM: null, patrols: [], heli: null, rocks: [], course: [], gates: null,
+  wave: null, wall: null, loyal: {}, credits: null, gen: null, crater: null, dock: null
+};
+const ZIP_END = () => { const L = world.zoneById.lighthouse; return [L.cx - 2.6, L.cz + 3.6, (L.y || 0) + 22.6]; }; // the lighthouse gallery (the zipline's far end)
+
+/* ---------- the Warden Tower leaning and sinking (the zone's meshes are moved as one) ---------- */
+function p8TowerPt(lx, ly, lz) { // a point on the tower (zone-local, y up from its base) → world, with the current tilt and sink
+  const z = world.zoneById.warden, c = Math.cos(P8.tilt), s = Math.sin(P8.tilt);
+  return [z.cx + lx * c - ly * s, (z.y || 0) - P8.sink + lx * s + ly * c, z.cz + lz];
+}
+const TOWER_DOWN = [0.95, 10]; // where the tower ends up: lying over in its flooded crater
+function p8Free() { return Story.on && Story.done >= MISSIONS.length && !Story.cur; } // after the finale: the Stone is free, no Heat
+function p8TowerPose(tilt, sink) {
+  P8.tilt = tilt; P8.sink = sink;
+  const z = world.zoneById.warden; if (!z) return;
+  const by = z.y || 0, c = Math.cos(tilt), s = Math.sin(tilt);
+  for (const g of [z.group, z.igroup, z.roof]) {
+    if (!g) continue;
+    g.matrixAutoUpdate = false;
+    if (!tilt && !sink) { g.matrix.identity(); g.matrixWorldNeedsUpdate = true; continue; }
+    // rotate about the z axis through the tower's base (the top leans west, toward the sea), then drop it
+    g.matrix.set(c, -s, 0, z.cx - z.cx * c + by * s, s, c, 0, by - sink - z.cx * s - by * c, 0, 0, 1, 0, 0, 0, 0, 1);
+    g.matrixWorldNeedsUpdate = true;
+  }
+  if (P8.crater) P8.crater.visible = sink > 2;
+}
+
+/* ---------- the zipline: from the top of the tower to the lighthouse gallery ---------- */
+function p8ZipA() { const t = p8TowerPt(0, 33.6, -8.6); return [t[0], t[2], t[1]]; } // the anchor on the tower roof, over the north window
+function p8CableRender() {
+  const m = P8.cable; if (!m) return;
+  m.visible = !P7.under && !P8.towerDown && !P8.dawn && !Story.flags.zipDone && !P8.fallT && (Story.done >= 11 || !Story.on);
+  if (!m.visible) return;
+  const a = p8ZipA(), b = ZIP_END(), dx = b[0] - a[0], dy = b[2] - a[2], dz = b[1] - a[1], L = Math.hypot(dx, dy, dz);
+  m.position.set((a[0] + b[0]) / 2, (a[2] + b[2]) / 2, (a[1] + b[1]) / 2);
+  m.rotation.set(0, Math.atan2(dx, dz), 0, 'YXZ'); m.rotation.x = -Math.atan2(dy, Math.hypot(dx, dz));
+  m.scale.set(1, 1, L);
+}
+
+/* ---------- the boat chase course: north of the lighthouse, down the east coast, off toward Port Halden ---------- */
+const BOAT_COURSE = [[250, -494], [300, -508], [370, -500], [406, -470], [421, -420], [412, -360], [404, -292], [414, -222], [400, -150], [406, -82], [382, -22], [330, 16], [272, 42], [252, 120], [250, 230]];
+function p8CourseBuild() {
+  const C = BOAT_COURSE; P8.course = C;
+  let seed = 4242; const r = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  P8.rocks = [];
+  for (let i = 1; i < C.length - 1; i++) {
+    const a = C[i], b = C[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L;
+    for (let t = 14; t < L - 8; t += 17 + r() * 10) {
+      const side = r() < 0.5 ? -1 : 1, off = side * (2 + r() * 13), x = a[0] + ux * t - uz * off, z = a[1] + uz * t + ux * off;
+      if (terrainH(x, z) > SEA - 1.5) continue; // not on the shore
+      P8.rocks.push([x, z, 1.6 + r() * 2.2]);
+    }
+  }
+  const mb = new MB();
+  for (const k of P8.rocks) { const R = k[2]; mb.cyl(R, R * 0.7, 3.2 + R, 6, 0x4f4a46, { x: k[0], y: SEA + R * 0.4, z: k[1], ry: k[0] }); mb.cyl(R * 0.55, R * 0.2, 1.4, 5, 0x67615a, { x: k[0] + 0.3, y: SEA + R * 0.4 + (3.2 + R) / 2 + 0.6, z: k[1] }); }
+  // buoys with lamps along the line (they show the way)
+  const gl = new MB();
+  for (let i = 1; i < C.length; i++) { const p = C[i]; for (const s of [-1, 1]) { gl.box(0.6, 0.6, 0.6, () => [1, 0.5, 0.15], { x: p[0] + s * 9, y: SEA + 1.3, z: p[1] }); mb.cyl(0.5, 0.7, 1.2, 6, 0xd8362b, { x: p[0] + s * 9, y: SEA + 0.4, z: p[1] }); } }
+  P8.rockM = new THREE.Mesh(mb.build(), MAT.solid); scene.add(P8.rockM);
+  P8.buoyM = new THREE.Mesh(gl.build(), MAT.glow); scene.add(P8.buoyM);
+  P8.rockM.visible = P8.buoyM.visible = false;
+}
+
+/* ---------- meshes: the supply boat, patrol boats, the helicopter + its searchlight, searchlight beams, the collapse ---------- */
+function p8BoatGeo(col, cabin) {
+  const mb = new MB();
+  mb.box(3.4, 1.5, 9, col, { y: 0.4 }).box(2.6, 1.2, 2.2, col, { y: 0.35, z: 5.2, rx: 0.5 }).box(3.0, 0.15, 8.4, 0x6a5a48, { y: 1.18 });
+  mb.box(2.2, 1.8, 2.4, cabin, { y: 2.1, z: -1.6 }).box(2.0, 0.6, 0.06, 0x8fb8d8, { y: 2.5, z: -0.38 }).box(2.4, 0.15, 2.6, 0x2a2d33, { y: 3.05, z: -1.6 });
+  mb.box(0.3, 0.6, 0.3, 0x2a2d33, { y: 1.5, z: -4.2 });
+  return mb.build();
+}
+function p8Meshes() {
+  { // the zipline cable (a long thin box, re-aimed every frame)
+    const mb = new MB(); mb.box(0.07, 0.07, 1, 0x2a2d33, { }); P8.cable = new THREE.Mesh(mb.build(), MAT.solid); P8.cable.frustumCulled = false; scene.add(P8.cable);
+    const h = new MB(); h.box(0.5, 0.25, 0.7, 0x8b939e, { y: 0.1 }).box(0.08, 1.3, 0.08, 0x8b939e, { y: -0.6 }).box(0.7, 0.08, 0.08, 0x8b939e, { y: -1.25 });
+    P8.trolley = new THREE.Mesh(h.build(), MAT.solid); P8.trolley.visible = false; scene.add(P8.trolley);
+  }
+  P8.boatM = new THREE.Mesh(p8BoatGeo(0x7a2a22, 0xf2f2ee), MAT.solid); P8.boatM.visible = false; scene.add(P8.boatM);
+  const pg = p8BoatGeo(0x3a4a5e, 0xd8dde3);
+  for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(pg, MAT.solid); m.visible = false; scene.add(m); P8.patrols.push({ m, x: 0, z: 0, yaw: 0, v: 0, cool: 0, on: false }); }
+  { // the helicopter: body, tail, rotor; plus its searchlight cone and the bright spot on the water
+    const mb = new MB(); mb.box(2.4, 2, 4.4, 0x2a3440, { }).box(0.5, 0.5, 4.5, 0x2a3440, { z: -4.2, y: 0.5 }).box(0.1, 1.4, 1, 0x2a3440, { z: -6.3, y: 1 }).box(2, 0.8, 0.06, 0x8fb8d8, { y: 0.3, z: 2.22 }).box(0.2, 0.2, 2.6, 0x15181f, { y: -1.2, x: 0.9 }).box(0.2, 0.2, 2.6, 0x15181f, { y: -1.2, x: -0.9 });
+    const rot = new MB(); rot.box(9, 0.06, 0.3, 0x15181f, { }).box(0.3, 0.06, 9, 0x15181f, { });
+    P8.heliM = new THREE.Mesh(mb.build(), MAT.solid); P8.rotorM = new THREE.Mesh(rot.build(), MAT.solid); P8.heliM.add(P8.rotorM); P8.rotorM.position.y = 1.2; P8.heliM.visible = false; scene.add(P8.heliM);
+  }
+  const coneG = new THREE.CylinderGeometry(0.4, 1, 1, 12, 1, true); coneG.translate(0, -0.5, 0);
+  P8.beamMat = new THREE.MeshBasicMaterial({ color: 0xfff2c0, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false }); materials.push(P8.beamMat);
+  for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(coneG, P8.beamMat); m.visible = false; m.renderOrder = 7; scene.add(m); P8.beams.push({ m, x: 0, z: 0, y: 0, tx: 0, tz: 0, ty: 0 }); }
+  { // the collapse: a wall of falling rock + dust that chases the ore cart
+    const mb = new MB(); for (let i = 0; i < 14; i++) mb.box(1 + (i % 3) * 0.4, 1 + ((i * 7) % 5) * 0.3, 1, 0x5a4a3a, { x: ((i * 37) % 9) / 9 * 4.4 - 2.2, y: ((i * 13) % 7) / 7 * 4, z: (i % 4) * 0.6 });
+    P8.wall = new THREE.Mesh(mb.build(), MAT.solid); P8.wall.visible = false; scene.add(P8.wall);
+  }
+  { // the flooded crater the tower ends up in (shown once it's gone under)
+    const g = new THREE.CircleGeometry(23, 20); g.rotateX(-Math.PI / 2);
+    const z = world.zoneById.warden; P8.crater = new THREE.Mesh(g, MAT.sea); P8.crater.position.set(z.cx - 4, (z.y || 0) - 0.6, z.cz); P8.crater.visible = false; P8.crater.renderOrder = 1; scene.add(P8.crater);
+  }
+  p8MobMesh(); p8CourseBuild(); p8GenMesh();
+}
+
+/* ---------- the generator (in the Yard's north-east corner, against the wall): Tobias and Quill pull its cables ---------- */
+const GEN_AT = [237.5, -309.5];
+function p8Layout() { addCollider(GEN_AT[0] - 2.2, GEN_AT[0] + 2.2, GEN_AT[1] - 1.5, GEN_AT[1] + 1.5, 2.6, 'generator'); }
+function p8GenMesh() {
+  const mb = new MB(), x = GEN_AT[0], z = GEN_AT[1], y = terrainH(x, z);
+  mb.box(4.4, 2.2, 3, 0x5a6a5a, { x, y: y + 1.1, z }).box(4.6, 0.2, 3.2, 0x3a4a3a, { x, y: y + 2.3, z }).box(1.2, 0.9, 0.06, 0xd8c040, { x: x - 1, y: y + 1.4, z: z + 1.53 });
+  for (let i = 0; i < 4; i++) mb.cyl(0.3, 0.3, 0.6, 8, 0x2a2d33, { x: x - 1.5 + i, y: y + 2.6, z });
+  mb.box(0.12, 0.12, 4, 0x15181f, { x: x + 1.6, y: y + 2.0, z: z - 3.4 });
+  P8.genM = new THREE.Mesh(mb.build(), MAT.solid); scene.add(P8.genM);
+  const g = new MB(); g.box(0.5, 0.5, 0.06, () => [0.3, 1, 0.45], { x: x + 1, y: y + 1.6, z: z + 1.54 }); P8.genLamp = new THREE.Mesh(g.build(), MAT.glow); scene.add(P8.genLamp);
+}
+
+/* ---------- the uprising: a mob of inmates (one instanced mesh, hundreds strong on screen) ---------- */
+const MOB_N = 150;
+function p8MobMesh() {
+  const mb = new MB();
+  mb.box(0.62, 0.72, 0.36, 0xe8661a, { y: 1.12 }).box(0.42, 0.42, 0.42, 0xd8a070, { y: 1.72 }).box(0.24, 0.72, 0.28, 0xd05a18, { x: -0.16, y: 0.38 }).box(0.24, 0.72, 0.28, 0xd05a18, { x: 0.16, y: 0.38 }).box(0.2, 0.62, 0.22, 0xe8661a, { x: -0.42, y: 1.25, rz: -0.3 }).box(0.2, 0.62, 0.22, 0xe8661a, { x: 0.42, y: 1.6, rz: 2.6 });
+  const im = new THREE.InstancedMesh(mb.build(), MAT.solid, MOB_N); im.count = 0; im.frustumCulled = false; scene.add(im);
+  P8.mob = { im, list: [], dummy: new THREE.Object3D() };
+}
+function mobSpawn(n, x, z, spread) {
+  const M = P8.mob; M.list = [];
+  for (let i = 0; i < n; i++) { const a = rng() * TAU, r = Math.sqrt(rng()) * (spread || 8); M.list.push({ x: x + Math.cos(a) * r, z: z + Math.sin(a) * r, vx: 0, vz: 0, ph: rng() * TAU, s: 0.9 + rng() * 0.2, ox: (rng() - 0.5) * 2, oz: (rng() - 0.5) * 2 }); }
+  P8.mobN = n;
+}
+function mobClear() { if (P8.mob) { P8.mob.list = []; P8.mob.im.count = 0; } P8.mobN = 0; }
+function mobStep(dt, tx, tz, box, fx, fz) { // they surge with you (a wide front around tx,tz facing fx,fz), keep apart, cheer; box = [x0, x1, z0, z1] keeps them in the yard
+  const L = P8.mob && P8.mob.list; if (!L || !L.length) return;
+  const n = L.length, p = G.player; if (fx == null) { fx = 0; fz = -1; }
+  const sx = -fz, sz = fx; // the line's sideways axis
+  for (let i = 0; i < n; i++) {
+    const a = L[i], wide = (a.ox < 0 ? -1 : 1) * (4.2 + Math.abs(a.ox) * 11), deep = a.oz * 6 - 0.5; // two wings either side of you, a clear lane down the middle
+    const gx = tx + sx * wide + fx * deep, gz = tz + sz * wide + fz * deep, dx = gx - a.x, dz = gz - a.z, d = Math.hypot(dx, dz);
+    let ax = d > 1 ? dx / d * Math.min(7.5, d * 1.5) : 0, az = d > 1 ? dz / d * Math.min(7.5, d * 1.5) : 0;
+    { const px = a.x - p.x, pz = a.z - p.z, pd = px * px + pz * pz; if (pd < 4 && pd > 1e-4) { ax += px / pd * 5; az += pz / pd * 5; } } // room for you to fight
+    const b = L[(i * 7 + 3) % n], ex = a.x - b.x, ez = a.z - b.z, e = ex * ex + ez * ez; if (e < 1.2 && e > 1e-4) { ax += ex / e * 1.4; az += ez / e * 1.4; }
+    a.vx = damp(a.vx, ax, 4, dt); a.vz = damp(a.vz, az, 4, dt); a.x += a.vx * dt; a.z += a.vz * dt;
+    if (box) { a.x = clamp(a.x, box[0], box[1]); a.z = clamp(a.z, box[2], box[3]); }
+  }
+}
+function mobRender() {
+  const M = P8.mob; if (!M) return;
+  const L = M.list, n = P7.under ? 0 : L.length; M.im.count = n; if (!n) return;
+  const d = M.dummy, t = G.simTime, cx = camera.position.x, cz = camera.position.z;
+  for (let i = 0; i < n; i++) {
+    const a = L[i], sp = Math.hypot(a.vx, a.vz);
+    if ((a.x - cx) * (a.x - cx) + (a.z - cz) * (a.z - cz) < 12) { d.scale.setScalar(0.001); d.updateMatrix(); M.im.setMatrixAt(i, d.matrix); continue; } // never in the camera's face
+    d.position.set(a.x, terrainH(a.x, a.z) + Math.abs(Math.sin(t * 9 + a.ph)) * (sp > 0.5 ? 0.18 : 0.08), a.z);
+    d.rotation.set(0, sp > 0.3 ? Math.atan2(a.vx, a.vz) : a.ph, 0); d.scale.setScalar(a.s); d.updateMatrix(); M.im.setMatrixAt(i, d.matrix);
+  }
+  M.im.instanceMatrix.needsUpdate = true;
+}
+
+/* ---------- smoke bombs: a cloud that makes riot guards cough (their shields drop) ---------- */
+function smokeAt(x, z) { P8.smokes.push({ x, z, t: 7 }); Audio.thud(); G.cam.trauma = Math.min(1, G.cam.trauma + 0.2); Bus.emit('smoke', { x, z }); }
+function smokeStep(dt) {
+  for (const s of P8.smokes) {
+    s.t -= dt;
+    if (Math.random() < dt * 14) Particles.emit('dust', s.x + rnd(-2.5, 2.5), terrainH(s.x, s.z) + 0.6 + rng() * 1.5, s.z + rnd(-2.5, 2.5), 2, { color: [0.78, 0.8, 0.84], speed: 1.2, size: 1.6, life: 1.6, grav: -0.6 });
+    for (const g of Crowd.riot) if (!g.off && Math.hypot(g.x - s.x, g.z - s.z) < 5) { if (!(g.smokeT > 0)) floatText(g.x, 2.6, g.z, '*cough*', '#d8dde3'); g.smokeT = 2.5; }
+  }
+  P8.smokes = P8.smokes.filter((s) => s.t > 0);
+  for (const g of Crowd.riot) if (g.smokeT > 0) g.smokeT -= dt;
+}
+
+/* ---------- the blackout: the generator dies, every light on the Stone goes out, every cell door opens ---------- */
+function p8Blackout(on) {
+  P8.blackout = on ? 1 : 0;
+  for (const d of Doors.list) if (d.cell) { if (on) { d.locked = null; d.hold = true; } else d.hold = false; }
+  if (P8.genLamp) P8.genLamp.visible = !on;
+}
+function p8EnvDark() {
+  if (P8.blackout > 0 && !P7.under) {
+    const b = P8.blackout; MAT.glow.color.setScalar(1 - 0.88 * b); hemi.intensity *= 1 - 0.35 * b;
+  }
+  if (P8.dawn) { MAT.glow.color.setScalar(0.6); }
+}
+
+/* ---------- where people stand on the boat (deck spots in boat space: x right, z forward) ---------- */
+const BOAT_DECK = { you: [0, -3.4], reyes: [0.4, -1.4], tobias: [-0.9, 2.2], sparrow: [0.9, 2.8], quill: [0.8, 1.2], milo: [-0.8, 3.6], pops: [0.1, 4.0] };
+function boatSpot(B, k) { const s = BOAT_DECK[k] || [0, 0], c = Math.cos(B.yaw), n = Math.sin(B.yaw); return [B.x + s[1] * n + s[0] * c, B.z + s[1] * c - s[0] * n]; }
+const DECK_Y = SEA + 1.25;
+function p8Aboard() { // who's on the boat with you (Reyes always; the crew only if they stuck with you)
+  const L = P8.loyal, out = ['reyes'];
+  for (const id of ['tobias', 'sparrow', 'quill']) if (L[id]) out.push(id);
+  if (p8Ending() === 'full') out.push('milo', 'pops');
+  return out;
+}
+function p8Ending() {
+  const L = P8.loyal, crew = (L.tobias ? 1 : 0) + (L.sparrow ? 1 : 0) + (L.quill ? 1 : 0);
+  return crew === 3 && L.milo && L.pops ? 'full' : crew >= 2 ? 'crew' : 'alone';
+}
+function p8AutoLoyal(id) { return Story.auto && (P8.autoSkip == null || P8.autoSkip.indexOf(id) < 0); } // the harness can skip crew moments to test each ending
+
+/* ---------- rides added by the finale (they plug into Phase 7's ride system) ---------- */
+function p8Ride(R, dt, I, want) {
+  const p = G.player;
+  if (R.kind === 'hold') return true; // standing on the boat during a cutscene
+  if (R.kind === 'zip') { zipStep(R, dt, I); return true; }
+  if (R.kind === 'boat') { boatStep(R, dt, I); return true; }
+  if (R.kind === 'ladder' && Story.flags.towerShake) return ladderShake(R, dt, I);
+  if (R.kind === 'cart' && Story.flags.collapse) { cartCollapse(R, dt, I); return false; }
+  return false;
+}
+function ladderShake(R, dt, I) { // the tower lurches twice on the way up: hold on ({use}) or slide back down a few metres
+  for (const k of [1, 2]) if (!R['q' + k] && R.y > R.y0 + 9 * k) { R['q' + k] = 1; R.qt = 1.3; Audio.clang(); G.cam.trauma = 1; toast('⚠️ The tower lurches! Press ' + ctlPlain('use') + ' to hold on!'); Bus.emit('lurch', { k }); }
+  if (R.qt > 0) {
+    R.qt -= dt; P8.shake = 1;
+    if (I.use || Story.auto && R.qt < 1.0) { R.qt = 0; toast('💪 Holding on…'); Story.flags.holds = (Story.flags.holds || 0) + 1; return true; }
+    if (R.qt <= 0) { R.y = Math.max(R.y0, R.y - 5); G.player.gy = G.player.pgy = R.y; Audio.thud(); toast('😵 You slid down! Keep climbing'); Story.flags.slips = (Story.flags.slips || 0) + 1; }
+    return true;
+  }
+  return false;
+}
+function railPos(d) { const RL = P7.rail; let left = d; for (let i = 0; i < RL.length - 1; i++) { const a = RL[i], b = RL[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (left <= L || i === RL.length - 2) { const t = clamp(left / L, 0, 1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, Math.atan2(b[0] - a[0], b[1] - a[1])]; } left -= L; } return RL[0]; }
+function cartCollapse(R, dt, I) { // Shaft Seven is coming down behind you: keep the cart ahead of the rockfall (and maybe stop for Sparrow)
+  const W = P8.wave || (P8.wave = { d: -12, t: 0 }); if (!R.v) R.dist = 0;
+  R.dist = (R.dist || 0) + R.v * dt; W.t += dt; if (W.t > 1.5) W.d += 10.5 * dt;
+  const sp = Story.flags.sparrowAt;
+  if (sp && !P8.loyal.sparrow) {
+    const c = railPos(R.dist), ds = Math.hypot(c[0] - sp[0], c[1] - sp[1]);
+    R.brake = Story.auto && p8AutoLoyal('sparrow') && ds < 14; // the autopilot brakes for her
+    if (ds < 4.5 && R.v < 4.8) { P8.loyal.sparrow = true; castOff('sparrow'); toast('🙌 Sparrow jumps in! "Don\'t you DARE leave me!"'); Audio.pickup(); Bus.emit('loyal', { id: 'sparrow' }); }
+    else if (!Story.flags.sparrowPast && ds < 9) { Story.flags.sparrowPast = true; floatText(sp[0], MINE_Y + 2.4, sp[1], '"WAIT FOR ME!"', '#ffd23a'); }
+  }
+  else R.brake = false;
+  if (W.d > R.dist - 1.2) { Story.flags.buried = true; }
+  if (Math.random() < dt * 20) { const w = railPos(Math.max(0, W.d)); Particles.emit('dust', w[0] + rnd(-2, 2), MINE_Y + rng() * 3.5, w[1] + rnd(-2, 2), 3, { color: [0.6, 0.52, 0.42], speed: 3, size: 0.9, life: 1.1, grav: 2 }); }
+  P8.shake = Math.max(P8.shake, clamp(1 - (R.dist - W.d) / 30, 0.25, 1));
+}
+function castOff(id) { const n = castNpc(id); if (n) { n.off = true; n.actorGoal = null; } }
+
+/* the zipline: slide down the cable to the lighthouse; swing left/right to stay out of the searchlights */
+function zipStep(R, dt, I) {
+  const p = G.player, a = p8ZipA(), b = ZIP_END(), dx = b[0] - a[0], dz = b[1] - a[1], dy = b[2] - a[2], L = Math.hypot(dx, dz, dy);
+  const ux = dx / Math.hypot(dx, dz), uz = dz / Math.hypot(dx, dz);
+  const fwd = I.mag ? (I.mx * Math.sin(G.cam.yaw) + I.mz * Math.cos(G.cam.yaw)) * I.mag : 0, right = I.mag ? (-I.mx * Math.cos(G.cam.yaw) + I.mz * Math.sin(G.cam.yaw)) * I.mag : 0;
+  R.v = damp(R.v || 0, fwd < -0.4 ? 3.5 : 6.2, 1.5, dt); R.s += R.v * dt; R.t += dt;
+  let steer = right;
+  if (Story.auto) { let best = R.off || 0, bs = -1; for (const o of [-2.2, -1.1, 0, 1.1, 2.2]) { let sc = 9; for (const B of P8.beams) if (B.on) for (const k of [0.2, 0.6]) sc = Math.min(sc, Math.abs(o - (B.side + B.vlat * k))); sc -= Math.abs(o - (R.off || 0)) * 0.12; if (sc > bs) { bs = sc; best = o; } } steer = clamp((best - (R.off || 0)) * 2, -1, 1); }
+  R.off = clamp((R.off || 0) + steer * 4.4 * dt - (R.off || 0) * 0.6 * dt, -2.2, 2.2);
+  const t = clamp(R.s / L, 0, 1), sag = Math.sin(t * Math.PI) * 2.2;
+  const cx = a[0] + dx * t, cz = a[1] + dz * t, cy = a[2] + dy * t - sag;
+  p.x = cx + uz * R.off; p.z = cz - ux * R.off; p.gy = cy - 2.0; p.yaw = Math.atan2(dx, dz); p.vx = p.vz = 0; p.y = 0;
+  R.cx = cx; R.cy = cy; R.cz = cz;
+  G.cam.yaw = angLerp(G.cam.yaw, p.yaw, Math.min(1, dt * 2)); G.cam.manualT = 0.5;
+  // searchlights from the cliffs
+  let lit = false;
+  const R0 = R.bu || (R.bu = [0.3, 0.0]); // each light hunts along the cable near you, sweeping side to side
+  P8.beams.forEach((B, i) => {
+    if (i > 1) { B.on = false; return; }
+    B.on = true; const ph = R.t * (0.9 + i * 0.23) + i * 2.1;
+    R0[i] = damp(R0[i], t + R.v / (1.6 * L) + Math.sin(ph * 0.7 + i) * 0.035, 1.6, dt);
+    const u = clamp(R0[i], 0.03, 0.97), lat = Math.sin(ph + i * 1.3) * 2.6;
+    const sx = a[0] + dx * u, sz = a[1] + dz * u, sy = a[2] + dy * u - Math.sin(u * Math.PI) * 2.2 - 2;
+    B.tx = sx + uz * lat; B.tz = sz - ux * lat; B.ty = sy; B.side = lat; B.vlat = Math.cos(ph + i * 1.3) * 2.6 * (0.9 + i * 0.23);
+    B.x = i ? 300 : 168; B.z = i ? -470 : -452; B.y = terrainH(B.x, B.z) + 3;
+    if (R.t > 1.5 && Math.hypot(p.x - B.tx, p.z - B.tz, p.gy + 1 - B.ty) < 1.9) lit = true;
+  });
+  P8.lit = lit ? P8.lit + dt : Math.max(0, P8.lit - dt * 0.8);
+  if (lit && !R.litWarn) { R.litWarn = true; toast('🔦 The searchlight! Swing out of it!'); }
+  if (!lit) R.litWarn = false;
+  if (Math.random() < dt * 30) Particles.emit('dust', p.x, p.gy + 2.1, p.z, 1, { color: [1, 0.85, 0.4], speed: 2, size: 0.08, life: 0.25, grav: 9 });
+  if (R.s >= L) { P7.ride = null; G.scene = null; for (const B of P8.beams) B.on = false; P8.lit = 0; p.gy = b[2] - 2; Bus.emit('rideEnd', { kind: 'zip' }); }
+}
+function zipNearBeam(p) { let best = null, bd = 9; for (const B of P8.beams) if (B.on) { const d = Math.hypot(p.x - B.tx, p.z - B.tz); if (d < bd) { bd = d; best = B; } } return best; }
+
+/* ---------- the boat chase: drift (block) to charge nitro (sprint); rocks, patrol boats, the chopper's searchlight ---------- */
+function boatStart() {
+  const C = P8.course, a = C[0], b = C[1];
+  P8.boat = { x: a[0], z: a[1], yaw: Math.atan2(b[0] - a[0], b[1] - a[1]), v: 0, lat: 0, nitro: 0.35, boostT: 0, hull: 100, gate: 1, hitT: 0, t: 0, lit: 0, done: false };
+  P8.patrols.forEach((q, i) => { q.on = true; q.x = a[0] - 30 - i * 14; q.z = a[1] + (i - 1) * 16; q.yaw = P8.boat.yaw; q.v = 0; q.cool = 2; });
+  P8.heli = { x: a[0] - 60, z: a[1], y: 30, sx: a[0] - 40, sz: a[1], on: false };
+  P8.rockM.visible = P8.buoyM.visible = true;
+  P7.ride = { kind: 'boat', t: 0 }; G.scene = { type: 'ride', t: 0 };
+  Audio.clunk(); Bus.emit('boatStart', {});
+}
+function boatStop() {
+  P8.patrols.forEach((q) => { q.on = false; q.m.visible = false; }); if (P8.heli) P8.heli.on = false; if (P8.heliM) P8.heliM.visible = false;
+  P8.beams[2].on = false; P8.rockM.visible = P8.buoyM.visible = false; if (P8.boatM) P8.boatM.visible = false;
+}
+function boatControls(B, I) {
+  if (Story.auto) return boatAuto(B);
+  const fwd = I.mag ? (I.mx * Math.sin(G.cam.yaw) + I.mz * Math.cos(G.cam.yaw)) * I.mag : 0, right = I.mag ? (-I.mx * Math.cos(G.cam.yaw) + I.mz * Math.sin(G.cam.yaw)) * I.mag : 0;
+  return { thr: fwd > 0.25 ? 1 : fwd < -0.4 ? -1 : 0.45, steer: clamp(right, -1, 1), drift: !!I.block, nitro: !!(I.sprint || I.dodge) };
+}
+function boatAuto(B) { // the harness driver: aim a little down the course, swerve around rocks, use nitro on the straights
+  const C = P8.course, g = C[Math.min(B.gate, C.length - 1)], h = C[Math.min(B.gate + 1, C.length - 1)];
+  let tx = g[0], tz = g[1]; const dg = Math.hypot(g[0] - B.x, g[1] - B.z); if (dg < 45) { tx = lerp(g[0], h[0], 1 - dg / 45); tz = lerp(g[1], h[1], 1 - dg / 45); }
+  const hx = Math.sin(B.yaw), hz = Math.cos(B.yaw);
+  for (const k of P8.rocks) { const rx = k[0] - B.x, rz = k[1] - B.z, ahead = rx * hx + rz * hz, side = rx * hz - rz * hx; if (ahead > 0 && ahead < 24 && Math.abs(side) < k[2] + 3.5) { tx = B.x + hx * 10 - hz * (side > 0 ? 9 : -9); tz = B.z + hz * 10 + hx * (side > 0 ? 9 : -9); break; } }
+  for (const q of P8.patrols) if (q.on && Math.hypot(q.x - B.x, q.z - B.z) < 9) { const s = (q.x - B.x) * hz - (q.z - B.z) * hx; tx += hz * (s > 0 ? -8 : 8); tz -= hx * (s > 0 ? -8 : 8); }
+  const want = Math.atan2(tx - B.x, tz - B.z), da = angDiff(B.yaw, want);
+  const H = P8.heli; const litNear = H && H.on && Math.hypot(H.sx - B.x, H.sz - B.z) < 10;
+  return { thr: 1, steer: clamp(da * 2.2, -1, 1), drift: false, nitro: B.nitro > 0.5 && Math.abs(da) < 0.15 || litNear && B.nitro > 0.26 };
+}
+function boatStep(R, dt, I) {
+  const B = P8.boat, p = G.player; if (!B) return;
+  R.t += dt; B.t += dt; B.hitT -= dt;
+  const c = boatControls(B, I);
+  if (c.nitro && B.boostT <= 0 && B.nitro >= 0.25) { B.nitro -= 0.25; B.boostT = 1.6; Audio.whoosh && Audio.whoosh(); G.cam.trauma = Math.min(1, G.cam.trauma + 0.3); Bus.emit('nitro', {}); }
+  B.boostT -= dt;
+  const top = 22 + (B.boostT > 0 ? 14 : 0);
+  B.v = damp(B.v, c.thr > 0 ? top * c.thr : c.thr < 0 ? -5 : 4, c.thr < 0 ? 1.5 : B.boostT > 0 ? 2.5 : 0.9, dt);
+  const grip = c.drift ? 0.9 : 4.2, turn = c.steer * (1.25 + (c.drift ? 0.8 : 0)) * clamp(Math.abs(B.v) / 9, 0.25, 1);
+  B.yaw += turn * dt * Math.sign(B.v || 1);
+  B.lat += (-c.steer * B.v * (c.drift ? 0.55 : 0.12)) * dt; B.lat = damp(B.lat, 0, grip, dt);
+  if (c.drift && Math.abs(c.steer) > 0.3 && B.v > 8) { B.nitro = Math.min(1, B.nitro + dt * 0.3); if (Math.random() < dt * 25) Particles.emit('dust', B.x, SEA + 0.4, B.z, 2, { color: [0.85, 0.92, 1], speed: 3, size: 0.5, life: 0.6, grav: 6 }); }
+  B.nitro = Math.min(1, B.nitro + dt * 0.02);
+  const hx = Math.sin(B.yaw), hz = Math.cos(B.yaw), ox = B.x, oz = B.z;
+  B.x += (hx * B.v + hz * B.lat) * dt; B.z += (hz * B.v - hx * B.lat) * dt;
+  // rocks and the shore
+  const hit = (dmg, why) => { if (B.hitT > 0) return; B.hitT = 0.7; B.hull = Math.max(0, B.hull - dmg); B.v *= 0.35; Audio.thud(); G.cam.trauma = 1; toast('💥 ' + why + ' (hull ' + Math.round(B.hull) + '%)'); Bus.emit('boatHit', { why, hull: B.hull }); for (let i = 0; i < 6; i++) Particles.emit('dust', B.x + rnd(-1.5, 1.5), SEA + 0.8, B.z + rnd(-1.5, 1.5), 2, { color: [0.85, 0.92, 1], speed: 5, size: 0.6, life: 0.7, grav: 9 }); };
+  for (const k of P8.rocks) { const dx = B.x - k[0], dz = B.z - k[1], d = Math.hypot(dx, dz), r = k[2] + 1.7; if (d < r) { B.x = k[0] + dx / d * r; B.z = k[1] + dz / d * r; hit(14, 'Rocks!'); } }
+  if (terrainH(B.x + hx * 4, B.z + hz * 4) > SEA - 0.9) { B.x = ox; B.z = oz; B.yaw += 0.6 * Math.sign(c.steer || 1); hit(12, 'The shore!'); }
+  // the course: pass each buoy pair
+  const C = P8.course;
+  if (B.gate < C.length && Math.hypot(C[B.gate][0] - B.x, C[B.gate][1] - B.z) < 30) { B.gate++; if (B.gate < C.length) Bus.emit('boatGate', { n: B.gate }); }
+  if (B.gate >= C.length && !B.done) { B.done = true; Bus.emit('boatDone', { hull: B.hull, t: B.t }); }
+  // patrol boats: chase, rubber-band, ram
+  for (const q of P8.patrols) {
+    if (!q.on) continue;
+    q.cool -= dt;
+    const tx = B.x + hx * B.v * 0.6, tz = B.z + hz * B.v * 0.6, d = Math.hypot(B.x - q.x, B.z - q.z), da = angDiff(q.yaw, Math.atan2(tx - q.x, tz - q.z));
+    q.yaw += clamp(da * 2, -1.3, 1.3) * dt;
+    const spd = (d > 70 ? 30 : d > 25 ? 23.5 : 20) + (P8.boat.lit > 1 ? 3 : 0);
+    q.v = damp(q.v, B.t < 2.5 ? 0 : spd, 1, dt);
+    q.x += Math.sin(q.yaw) * q.v * dt; q.z += Math.cos(q.yaw) * q.v * dt;
+    for (const k of P8.rocks) { const ex = q.x - k[0], ez = q.z - k[1], e = Math.hypot(ex, ez); if (e < k[2] + 1.6) { q.x = k[0] + ex / e * (k[2] + 1.6); q.z = k[1] + ez / e * (k[2] + 1.6); q.v *= 0.5; } }
+    if (terrainH(q.x, q.z) > SEA - 0.9) { q.x -= Math.sin(q.yaw) * q.v * dt * 2; q.z -= Math.cos(q.yaw) * q.v * dt * 2; q.yaw += 0.8; }
+    if (d < 4.6 && q.cool <= 0 && B.t > 3) { q.cool = 2.2; q.v *= 0.4; const s = (q.x - B.x) * hz - (q.z - B.z) * hx; B.lat += s > 0 ? -7 : 7; hit(9, 'Rammed by a patrol boat!'); }
+  }
+  { let near = 1e9; for (const q of P8.patrols) if (q.on) near = Math.min(near, Math.hypot(q.x - B.x, q.z - B.z)); B.box = near < 7 ? (B.box || 0) + dt : Math.max(0, (B.box || 0) - dt * 0.6); if (B.box > 1.4 && !B.boxWarn) { B.boxWarn = true; toast('⚠️ They\'re boxing you in! Gun it!'); } if (B.box < 0.5) B.boxWarn = false; }
+  // the helicopter: arrives at the 4th buoy, its searchlight lags behind you
+  const H = P8.heli;
+  if (H && !H.on && B.gate >= 4) { H.on = true; H.x = B.x - hx * 80; H.z = B.z - hz * 80; H.sx = B.x - hx * 30; H.sz = B.z - hz * 30; toast('🚁 A chopper! Stay out of its searchlight'); Bus.emit('heli', {}); }
+  if (H && H.on) {
+    H.x = damp(H.x, B.x - hx * 14, 0.9, dt); H.z = damp(H.z, B.z - hz * 14, 0.9, dt);
+    H.sx = damp(H.sx, B.x, 0.85, dt); H.sz = damp(H.sz, B.z, 0.85, dt);
+    const inL = Math.hypot(H.sx - B.x, H.sz - B.z) < 6.5;
+    B.lit = inL ? B.lit + dt : Math.max(0, B.lit - dt * 0.7);
+    const bm = P8.beams[2]; bm.on = true; bm.x = H.x; bm.z = H.z; bm.y = H.y; bm.tx = H.sx; bm.tz = H.sz; bm.ty = SEA;
+  }
+  // you at the wheel, the crew on deck
+  const yo = boatSpot(B, 'you'); p.x = yo[0]; p.z = yo[1]; p.gy = DECK_Y; p.yaw = B.yaw; p.vx = p.vz = 0; p.y = 0;
+  for (const id of p8Aboard()) { const n = castNpc(id); if (!n) continue; const s = boatSpot(B, id); n.x = n.px = s[0]; n.z = n.pz = s[1]; n.gy = n.pgy = DECK_Y; n.yaw = n.pyaw = B.yaw; n.off = false; n.inside = false; n.lod = 0; if (n.actorGoal) { n.actorGoal.p[0] = s[0]; n.actorGoal.p[1] = s[1]; n.actorGoal.p[2] = DECK_Y; } }
+  G.cam.yaw = angLerp(G.cam.yaw, B.yaw, Math.min(1, dt * 2.4)); G.cam.manualT = 0.5;
+  if (Math.random() < dt * Math.abs(B.v) * 1.2) Particles.emit('dust', B.x - hx * 4.5 + rnd(-1, 1), SEA + 0.3, B.z - hz * 4.5 + rnd(-1, 1), 1, { color: [0.9, 0.95, 1], speed: 2, size: 0.45, life: 0.8, grav: 4 });
+}
+function boatRender() {
+  const B = P8.boat, on = !!(P7.ride && P7.ride.kind === 'boat' && B) || !!P8.boatShow;
+  if (P8.boatM) { P8.boatM.visible = on && !!B; if (B && on) { P8.boatM.position.set(B.x, SEA + Math.sin(G.simTime * 2.1) * 0.12, B.z); P8.boatM.rotation.set(Math.sin(G.simTime * 1.7) * 0.03, B.yaw, clamp(-B.lat * 0.03, -0.25, 0.25), 'YXZ'); } }
+  for (const q of P8.patrols) { q.m.visible = q.on && on; if (q.m.visible) { q.m.position.set(q.x, SEA + Math.sin(G.simTime * 2 + q.x) * 0.12, q.z); q.m.rotation.set(0, q.yaw, 0); } }
+  const H = P8.heli; if (P8.heliM) { P8.heliM.visible = !!(H && H.on && on); if (P8.heliM.visible) { P8.heliM.position.set(H.x, SEA + H.y, H.z); P8.heliM.rotation.set(0.12, Math.atan2(H.sx - H.x, H.sz - H.z), 0, 'YXZ'); P8.rotorM.rotation.y = G.simTime * 22; } }
+}
+function beamRender() { // aim each searchlight cone from its lamp to its spot
+  for (const B of P8.beams) {
+    const m = B.m; m.visible = !!B.on && !P7.under; if (!m.visible) continue;
+    const dx = B.tx - B.x, dy = B.ty - B.y, dz = B.tz - B.z, L = Math.hypot(dx, dy, dz) || 1;
+    m.position.set(B.x, B.y, B.z); m.scale.set(L * 0.09 + 1.5, L, L * 0.09 + 1.5);
+    m.rotation.set(0, Math.atan2(dx, dz), 0, 'YXZ'); m.rotation.x = Math.PI / 2 + Math.atan2(dy, Math.hypot(dx, dz)) - Math.PI;
+  }
+}
+
+/* ---------- the office on the sinking tower: the floor tips, everyone slides toward the low (west) wall ---------- */
+function inOffice(f) { const z = world.zoneById.warden; return Math.abs(f.x - z.cx) < 8.3 && Math.abs(f.z - z.cz) < 8.3 && f.gy > (z.y || 0) + 25; }
+function officeSlide(dt) {
+  if (!P8.slide) return;
+  const z = world.zoneById.warden, wob = 0.6 + 0.4 * Math.sin(G.simTime * 0.9);
+  for (const f of G.fighters) {
+    if (!f.standing && f.state !== 'down' && f.state !== 'ko' || !inOffice(f)) continue;
+    const nx = Math.max(z.cx - 7.6, f.x - P8.slide * wob * dt); if (!insideSolid(nx, f.z, f.gy + 0.3)) f.x = nx;
+  }
+}
+
+/* ---------- the credits ---------- */
+const CREDITS = [
+  ['LOCKUP', ''],
+  ['A Greystone Island story', ''],
+  ['You', 'D-7, the best getaway driver in Port Halden'],
+  ['Milo', 'cellmate, 19, braver than he looks'],
+  ['Pops', 'forty years on the Stone'],
+  ['Big Tobias', 'lifts doors, gently'],
+  ['Sparrow', 'every lock has a weak pin'],
+  ['Quill', 'forms, passes, birthday cards'],
+  ['Nurse Okafor', 'the peas count'],
+  ['Captain Ana Reyes', 'strict but honest'],
+  ['Mama Kettle · King Dez · The Accountant', 'the gang bosses'],
+  ['Officers Brick, Pratt and Hale', 'doing their best'],
+  ['Chaplain Abbott', 'the organ plays itself'],
+  ['Warden Harlan Voss', 'order is a kindness (it wasn\'t)'],
+  ['Cole Mercer', 'the fixer'],
+  ['The Night Shift', 'still here. Now free'],
+  ['Built with three.js', 'every model, sound and light made in code'],
+  ['Thanks for playing', 'Sandbox is fully open. The Stone is yours']
+];
+function creditsStart(ending) {
+  let el = document.getElementById('credits');
+  if (!el) { el = document.createElement('div'); el.id = 'credits'; document.body.appendChild(el); }
+  const title = { full: '🏆 THE FULL TAKEDOWN', crew: 'THE CREW', alone: 'ALONE ON THE WATER' }[ending] || '';
+  el.innerHTML = '<div class="cr-roll">' + CREDITS.map((c, i) => '<div class="cr-row' + (i === 0 ? ' cr-big' : '') + '"><b>' + c[0] + '</b>' + (c[1] ? '<span>' + c[1] + '</span>' : '') + '</div>').join('') + '<div class="cr-row cr-end">Ending: ' + title + (ending === 'full' ? '<span>Gold jumpsuit unlocked</span>' : '<span>' + (ending === 'crew' ? 'Free Milo and Pops too for the full takedown' : 'Keep your crew with you for a better ending') + '</span>') + '</div></div><div class="cr-skip">' + ctlPlain('use') + ' · tap to skip</div>';
+  el.style.display = 'block'; el.onclick = () => { if (P8.credits) P8.credits.skip = true; };
+  P8.credits = { t: 0, el, roll: el.firstChild, skip: false, dur: 34 };
+  G.scene = { type: 'credits', t: 0 }; Bus.emit('creditsStart', { ending });
+}
+function creditsStep(dt) {
+  const C = P8.credits; if (!C) return;
+  C.t += dt; if (G.scene && G.scene.type === 'credits') G.scene.t = C.t;
+  if (G.sceneIn && (G.sceneIn.use || G.sceneIn.dodge) && C.t > 0.6) C.skip = true;
+  if (Story.auto && C.t > 2) C.skip = true;
+  if (C.t >= C.dur || C.skip) creditsEnd();
+}
+function creditsEnd() {
+  const C = P8.credits; if (!C) return;
+  C.el.style.display = 'none'; P8.credits = null; if (G.scene && G.scene.type === 'credits') G.scene = null;
+  Bus.emit('creditsEnd', {});
+}
+function creditsRender() { const C = P8.credits; if (!C || !C.roll) return; const H = window.innerHeight || 720; C.roll.style.transform = 'translateY(' + Math.round(H - (C.t / C.dur) * (C.roll.offsetHeight + H)) + 'px)'; }
+
+/* ---------- unlocks that outlive the save: the gold jumpsuit, endings seen ---------- */
+function p8Progress() { try { return JSON.parse(localStorage.getItem('lockup.progress8') || '{}') || {}; } catch (e) { return {}; } }
+function p8ProgressSave(o) { try { localStorage.setItem('lockup.progress8', JSON.stringify(Object.assign(p8Progress(), o))); } catch (e) { /* private mode */ } }
+function goldUnlocked() { return !!p8Progress().gold; }
+function p8Gold(on) { // wear the gold jumpsuit (or the orange one)
+  if (on && !goldUnlocked()) return false;
+  P8.gold = !!on; p8ProgressSave({ wearGold: P8.gold });
+  LOOKS[0].suit = P8.gold ? 0xd8b030 : 0xff7a1a; if (!P5.wear) reskin(G.player, LOOKS[0]); else p5Dress();
+  Bus.emit('gold', { on: P8.gold }); return true;
+}
+function ctlPlain(k) { const c = CTL[k]; return c ? c[ctlMode()] : k; }
+
+/* ---------- MISSION 12: GREYSTONE FALLS (the finale: seven set pieces, a checkpoint before each) ---------- */
+function p8RideFail(msg) { P7.ride = null; if (G.scene && G.scene.type === 'ride') G.scene = null; storyFail(msg); }
+function p8PopsCell() { const me = Prison.myCell; const L = Prison.cells.filter((c) => !c.mine && Math.abs(c.y || 0) < 1).sort((a, b) => Math.hypot(a.in[0] - me.in[0], a.in[1] - me.in[1]) - Math.hypot(b.in[0] - me.in[0], b.in[1] - me.in[1])); return L[2] || L[0]; }
+const W8 = (lx, lz, ly) => () => { const z = world.zoneById.warden; return [z.cx + lx, z.cz + lz, (z.y || 0) + (ly || 0)]; };
+const Y8 = (dx, dz) => () => { const z = world.zoneById.yard; return [z.cx + dx, z.cz + dz, 0]; };
+const CHARGES = [[194, -381.5], [207, -399], [192, -399]];
+const SPARROW_CART = [231.2, -344];
+const DYN_AT = [232.5, -325.5];
+function p8Throw() { // throw a smoke bomb at the nearest riot guard
+  if (P8.bombs <= 0) return false; const g = riotTarget(); if (!g) return false;
+  P8.bombs--; const p = G.player; p.yaw = p.pyaw = Math.atan2(g.x - p.x, g.z - p.z); smokeAt(g.x + rnd(-0.6, 0.6), g.z + rnd(-0.6, 0.6)); toast('💨 Smoke bomb! The shields drop while they cough (' + P8.bombs + ' left)'); return true;
+}
+function uprisingAuto(p, I, dt, s) {
+  const M = s.m; let g = null;
+  if (!P8.loyal.tobias && p8AutoLoyal('tobias')) { const t = Crowd.riot[3]; if (t && !t.off && t.downT <= 0) g = t; }
+  if (!g) { let bd = 1e9; for (const q of Crowd.riot) { if (q.off || q.downT > 0) continue; if (q === Crowd.riot[3] && !p8AutoLoyal('tobias') && (Story.flags.riotKO || 0) < 3) continue; const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; g = q; } } }
+  if (!g) return true;
+  if (M.g !== g) { M.g = g; M.t = 0; } M.t += STEP;
+  const d = Math.hypot(p.x - g.x, p.z - g.z);
+  if (d < 11 && !(g.smokeT > 0) && P8.bombs > 0 && (M.bt = (M.bt || 0) - STEP) <= 0) { M.bt = 3; p8Throw(); return true; }
+  if (M.t > 10) { npcHit(g, p, { pow: true, finisher: 'assist' }, 999); M.t = 0; return true; }
+  if (d > 1.6) { autoGo(p, I, g.x, g.z, null, 1.2); return true; }
+  I.faceX = g.x - p.x; I.faceZ = g.z - p.z; if (rng() < 0.25) I.punch = true; return true;
+}
+
+MISSIONS.push(
+  { n: 12, name: 'Greystone Falls', blurb: 'The finale. Lights out, the uprising, the mine, the tower, the sea', hold: true, noHeat: true, unlocks: 'the ending · Sandbox fully open',
+    start: { at: () => { const c = Prison.myCell; return [c.in[0], c.in[1], c.in[2] || 0]; }, text: 'Tomorrow night the Stone falls: get some sleep in your cell', hint: 'Your cell is D-7 in A Block · {use} at the marker' },
+    setup() {
+      G.day++; setHour(22.8); setWeather('storm', true);
+      P8.loyal = {}; P8.fallT = 0; P8.fallSaid = false; P8.bombs = 0; P8.wave = null; P8.slide = 0; P8.roll = 0; P8.boat = null; mobClear(); boatStop(); p8TowerPose(0, 0); P8.towerDown = false;
+      const c = Prison.myCell; storyPut(c.in[0], c.in[1], Math.PI);
+    },
+    steps: [
+      { type: 'cut', enter: () => { const c = Prison.myCell, pc = p8PopsCell(); castPlace('milo', c.in[0] - 0.6, c.in[1] + 0.4, 0, 'stand'); if (pc) castPlace('pops', pc.in[0], pc.in[1], Math.PI, 'stand'); castPlace('tobias', GEN_AT[0] - 1.4, GEN_AT[1] + 3.2, Math.PI, 'stand'); castPlace('quill', GEN_AT[0] + 1.6, GEN_AT[1] + 3.0, Math.PI, 'stand'); },
+        shots: () => [
+          { card: '<b>The next night.</b> A storm rolls in off the sea.', cam: () => { const c = Prison.myCell; return [c.in[0] + 2.4, c.in[2] + 2.2, c.in[1] + 2.4]; }, at: () => { const c = Prison.myCell; return [c.in[0], c.in[2] + 1, c.in[1]]; }, dur: 2.8, sfx: 'thunder' },
+          say('milo', '"Is it tonight? It\'s tonight. I can tell because I can\'t feel my legs."', camC('milo', 2.2, 1.4, 0.5)),
+          { who: 'tobias', say: '"Quill. Which cable is the important one?" <i>(Quill: "All of them. Pull all of them.")</i>', cam: () => [GEN_AT[0] + 4, 3.2, GEN_AT[1] + 7], at: () => [GEN_AT[0], 1.2, GEN_AT[1]], dur: 3.2 },
+          { card: '<b>CLUNK.</b>', cam: () => [GEN_AT[0] + 4, 3.2, GEN_AT[1] + 7], at: () => [GEN_AT[0], 1.2, GEN_AT[1]], dur: 1.6, sfx: 'clunk', fn: () => { p8Blackout(true); Audio.siren && Audio.siren(); G.cam.trauma = 0.8; } },
+          { card: '<b>LIGHTS OUT.</b><br>Every light on the Stone dies. Every cell door clicks open at once.', cam: ZC('cellhouse', 0, 8, 7), at: ZC('cellhouse', 0, 0, 1), dur: 3.4, sfx: 'clang' }
+        ] },
+      { type: 'go', text: 'Lights out! Get out to the Yard', hint: 'Out of A Block, down Broadway to the Yard · ★ Optional: take Milo, and wake Pops in his cell ({use})', cp: true, r: 6,
+        at: Y8(0, 18),
+        enter: () => { startAlarm(); },
+        opt: () => [
+          { id: 'milo', who: 'milo', label: 'Milo: "Stick with me"', ok: () => !P8.loyal.milo, fn: () => { P8.loyal.milo = true; toast('🤓 Milo: "W-with you? Okay. Okay okay okay."'); castWalk('milo', world.zoneById.yard.cx - 4, world.zoneById.yard.cz + 20, 0, 'stand'); Bus.emit('loyal', { id: 'milo' }); } },
+          { id: 'pops', who: 'pops', label: 'Wake Pops: "We\'re leaving, old man"', ok: () => !P8.loyal.pops, fn: () => { P8.loyal.pops = true; toast('👴 Pops: "Forty years I waited for that sentence."'); castWalk('pops', world.zoneById.yard.cx - 6, world.zoneById.yard.cz + 21, 0, 'stand'); Bus.emit('loyal', { id: 'pops' }); } }
+        ],
+        auto: (p, I) => { for (const id of ['milo', 'pops']) if (!P8.loyal[id] && p8AutoLoyal(id)) { const n = castNpc(id); if (n) return autoUseAt(p, I, [n.x, n.z, n.gy], 1.2); } const a = Y8(0, 18)(); autoGo(p, I, a[0], a[1], 0, 3); return true; } },
+      { type: 'cut', enter: () => { const Y = world.zoneById.yard; mobSpawn(MOB_N, clamp(G.player.x, Y.cx - 25, Y.cx + 25), clamp(G.player.z + 6, Y.cz - 20, Y.cz + 20), 11); riotStart(); Story.flags.riotKO = 0; Story.flags.riotNeed = 3; endAlarm(); startAlarm(); banner('THE UPRISING', 'Break the riot line!'); P8.bombs = 3; p5Give('smoke_bomb'); p5Give('smoke_bomb'); p5Give('smoke_bomb');
+          const R = Crowd.riot; for (let i = 0; i < 3; i++) if (R[i]) { const q = R[i], x = Y.cx + 24, z = Y.cz - 6 + i * 6; q.off = false; q.inside = false; q.downT = 0; q.x = q.px = x; q.z = q.pz = z; q.gy = q.pgy = 0; q.yaw = q.pyaw = -Math.PI / 2; npcHpInit(q); }
+          if (R[3]) { const q = R[3]; q.off = false; q.inside = false; q.downT = 0; q.x = q.px = Y.cx + 7.2; q.z = q.pz = Y.cz - 14; q.gy = q.pgy = 0; q.yaw = q.pyaw = -Math.PI / 2; npcHpInit(q); }
+          castPlace('tobias', Y.cx + 5.6, Y.cz - 14, Math.PI / 2, 'stand'); castPlace('quill', Y.cx - 10, Y.cz + 12, 0, 'stand'); },
+        shots: () => [
+          { card: 'They pour out of every block: <b>the whole Stone</b> is in the Yard.', cam: Y8(-18, 30), at: Y8(0, 10), dur: 3.2, sfx: 'cheer' },
+          { who: 'quill', say: '"Smoke bombs. Kitchen recipe. Mama Kettle owes me a pan." <i>(3 smoke bombs)</i>', cam: camC('quill', 2.4, 1.5, 0.5), at: atC('quill'), dur: 3 },
+          { card: 'The <b>riot squad</b> holds the east side. Their shields stop everything, unless they\'re coughing.', cam: Y8(10, 6), at: Y8(24, 0), dur: 3.2 },
+          { who: 'tobias', say: '"Little help? They are sitting on me. Politely, but still."', cam: camC('tobias', 2.6, 1.6, 0.6), at: atC('tobias'), dur: 2.8 }
+        ] },
+      { type: 'cond', text: 'The uprising: break the riot line (knock down 3 riot guards)', hint: 'Smoke bombs ({use} near a guard) drop their shields · then punch · ★ Optional: free Tobias by the weights', cp: true,
+        enter: () => { if (!Story.flags.riot) riotStart(); P8.bombs = Math.max(P8.bombs, 3); },
+        tick: (s, dt) => { riotTick(dt, true); const p = G.player, Y = world.zoneById.yard; let rx = 0, rz = 0, rn = 0; for (const g of Crowd.riot) if (!g.off) { rx += g.x; rz += g.z; rn++; } const fx = rn ? rx / rn - p.x : 0, fz = rn ? rz / rn - p.z : -1, fd = Math.hypot(fx, fz) || 1; mobStep(dt, p.x + fx / fd * 2.5, p.z + fz / fd * 2.5, [Y.cx - 33, Y.cx + 30, Y.cz - 27, Y.cz + 27], fx / fd, fz / fd); },
+        mark: () => { const g = (!P8.loyal.tobias && Crowd.riot[3] && !Crowd.riot[3].off && Crowd.riot[3].downT <= 0) ? Crowd.riot[3] : riotTarget(); return g ? [g.x, g.z] : null; },
+        bombs: true,
+        done: () => (Story.flags.riotKO || 0) >= 3,
+        fail: () => (G.player.state === 'ko' && G.player.t > 1.2 ? 'The riot squad flattened you' : null),
+        auto: uprisingAuto },
+      { type: 'cut', enter: () => { riotEnd(); startAlarm(); for (const g of Crowd.riot) { g.off = true; g.inside = true; } const S = P7.spots; castPlace('sparrow', S.cbGate[0] - 2, S.cbGate[1], -Math.PI / 2, 'idle'); if (P8.loyal.tobias) castPlace('tobias', S.cbGate[0] - 3, S.cbGate[1] + 1.6, -Math.PI / 2, 'stand'); },
+        shots: () => [
+          { card: 'The riot line breaks. A hundred orange jumpsuits roar through the gap.', cam: Y8(4, 16), at: Y8(22, -2), dur: 3, sfx: 'cheer' },
+          P8.loyal.tobias ? say('tobias', '"Thank you. I owe you one door. Any door."', camC('tobias', 2.6, 1.6, 0.6)) : { card: 'Somewhere behind you, Tobias is still stuck under two riot shields…', cam: Y8(4, -8), at: Y8(7, -14), dur: 2.6 },
+          say('sparrow', '"C Block\'s wide open. The Pit lift goes all the way down to Shaft Seven. Bring your matches."', camC('sparrow', 2.0, 1.1, 0.5))
+        ] },
+      { type: 'cond', text: 'Ride the Pit lift down into the mine with Sparrow', hint: 'C Block, east of the Chapel · {use} at the cage', cp: true,
+        at: SP7('pit'), r: 1.6,
+        tick: (s, dt) => { const p = G.player, Y = world.zoneById.yard; mobStep(dt, p.x, p.z, [Y.cx - 33, Y.cx + 30, Y.cz - 27, Y.cz + 27]); },
+        done: () => P7.under && !P7.ride,
+        auto: (p, I) => { if (P7.ride) return true; return autoUseAt(p, I, p7Link('pitDown').a, 0.8); } },
+      { type: 'cut', enter: () => { mobClear(); const S = P7.spots; p7Place('sparrow', S.hubOut[0] + 1.4, S.hubOut[1] - 1, MINE_Y, Math.PI, 'idle'); },
+        shots: () => [
+          say('sparrow', '"Old dynamite in the work camp. Sixty years old. We carry it <i>very</i> gently."', camC('sparrow', 2.0, 1.1, 0.5)),
+          say('you', '"Three charges in Shaft Seven. The silver seam goes under the Warden\'s tower."', camC('you', 2.4, 1.4, 0.5))
+        ] },
+      { type: 'cond', text: 'Grab the old 🧨 dynamite crate at the work camp', hint: 'The camp is west along the drift · {use} at the crate', cp: true,
+        at: () => [DYN_AT[0], DYN_AT[1], MINE_Y], r: 1.4,
+        use7: { at: () => [DYN_AT[0], DYN_AT[1], MINE_Y], label: 'take the 🧨 old dynamite (gently)', fn: () => { Story.flags.dyn = true; p5Give('dynamite'); Audio.pickup(); toast('🧨 Got it. Don\'t sneeze') } },
+        done: () => !!Story.flags.dyn,
+        auto: (p, I) => autoUseAt(p, I, [DYN_AT[0], DYN_AT[1], MINE_Y], 0.8) },
+      { type: 'cond', text: () => 'Plant the charges in Shaft Seven (' + (Story.flags.charges || 0) + '/3)', hint: '{use} at each marker · keep the fuse steady in the green', cp: true,
+        at: () => { const c = CHARGES[Math.min(2, Story.flags.charges || 0)]; return [c[0], c[1], MINE_Y]; }, r: 1.3,
+        use7: { at: () => { const c = CHARGES[Math.min(2, Story.flags.charges || 0)]; return [c[0], c[1], MINE_Y]; }, label: 'plant a charge', fn: () => p7Mg('fuse', (ok) => { if (ok) { Story.flags.charges = (Story.flags.charges || 0) + 1; Audio.click(); toast('🧨 Charge ' + Story.flags.charges + '/3 set'); Story.obj = 'Plant the charges in Shaft Seven (' + Story.flags.charges + '/3)'; } else toast('Fumbled the fuse. Again, gently'); }) },
+        done: () => (Story.flags.charges || 0) >= 3,
+        auto: (p, I) => { const c = CHARGES[Math.min(2, Story.flags.charges || 0)]; return autoUseAt(p, I, [c[0], c[1], MINE_Y], 0.8); } },
+      { type: 'cut', enter: () => { p7Place('sparrow', P7.spots.cartStart[0] + 1.4, P7.spots.cartStart[1] + 1.2, MINE_Y, 0, 'idle'); },
+        shots: () => [
+          say('sparrow', '"Fuses lit! Sixty seconds! Go, go! I\'ll light the backup and jump on at the camp!"', camC('sparrow', 2.0, 1.1, 0.5), null, { sfx: 'whistle' }),
+          { card: 'Hold forward to go faster. Brake ({block}) at the camp to pick up Sparrow. Don\'t let the rockfall catch you.', cam: [204, MINE_Y + 3.4, -383], at: [200, MINE_Y + 1, -392], dur: 3.4 }
+        ] },
+      { type: 'cond', text: 'Ride the cart out: Shaft Seven is coming down behind you!', hint: '{use} at the cart · hold forward · ★ Optional: brake ({block}) to grab Sparrow at the camp', cp: true,
+        at: SP7('cartStart'), r: 1.6,
+        enter: () => { Story.flags.cartOk = true; Story.flags.cartDone = false; Story.flags.collapse = true; Story.flags.buried = false; Story.flags.sparrowPast = false; P8.wave = null; if (!P8.loyal.sparrow) { Story.flags.sparrowAt = SPARROW_CART; p7Place('sparrow', SPARROW_CART[0], SPARROW_CART[1], MINE_Y, Math.PI / 2, 'idle'); } else Story.flags.sparrowAt = null; },
+        done: () => !!Story.flags.cartDone,
+        auto: (p, I) => { if (P7.ride) return true; const L = p7Link('cart'); return autoUseAt(p, I, L.a, 1.2); } },
+      { type: 'cut', enter: () => { Story.flags.collapse = false; P8.wave = null; P8.shake = 0; castOff('sparrow'); const S = P7.spots; storyPut(S.quarryTop[0] - 4, S.quarryTop[1] + 3, -Math.PI / 2, S.quarryTop[2]); p8TowerPose(0.03, 0.4); },
+        shots: () => [
+          { card: '<b>BOOM.</b> Shaft Seven folds in on itself.', cam: [300, MINE_Y + 3, -329], at: [262, MINE_Y + 1, -329], dur: 2.4, sfx: 'thunder', fn: () => { G.cam.trauma = 1; } },
+          { card: 'You run up the old adit and out of the quarry lift. Behind the hill, <b>the ground under the Warden Tower gives way.</b>', cam: () => { const S = P7.spots; return [S.quarryTop[0] - 10, 12, S.quarryTop[1] + 14]; }, at: ZC('warden', 0, 0, 20), dur: 4, fn: () => { p8TowerPose(0.07, 1.2); } },
+          (P8.loyal.sparrow ? say('sparrow', '"Ledger\'s in the safe at the top. I\'ll get Reyes on the radio. GO!"', camC('you', 2.4, 1.4, 0.5)) : say('you', '"The ledger\'s in Voss\'s safe. Up there. In a sinking tower. Great."', camC('you', 2.4, 1.4, 0.5)))
+        ] },
+      { type: 'go', text: 'Run to the Warden Tower before it goes under!', hint: 'West across the hill · the tower is leaning · {sprint}', cp: true, limit: 80, r: 2.4,
+        at: W8(0, 16.5), timeUp: 'The tower slid into the crater without you',
+        enter: () => { Story.flags.towerShake = true; doorOpen('Warden Tower', true); },
+        tick: (s, dt) => { P8.shake = 0.35; if (Math.random() < dt * 2) Particles.emit('dust', G.player.x + rnd(-8, 8), G.player.gy + 0.2, G.player.z + rnd(-8, 8), 4, { color: [0.6, 0.52, 0.42], speed: 2, size: 0.6, life: 1, grav: 3 }); } },
+      { type: 'cond', text: 'Climb the vent shaft while the tower tilts', hint: '{use} at the vent ladder, hold forward to climb · when it lurches press {use} to hold on', cp: true,
+        at: () => p7Link('ladderUp').a, r: 1.2,
+        done: () => !P7.ride && G.player.gy > (world.zoneById.warden.y || 0) + 29,
+        auto: (p, I) => { if (P7.ride) return true; return autoUseAt(p, I, p7Link('ladderUp').a, 0.8); } },
+      { type: 'cond', text: 'Kick in the grate over Voss\'s desk and drop into the office', hint: 'Crawl along the duct · {use} at the grate',
+        at: SP7('grate'), r: 0.9,
+        use7: { at: SP7('grate'), label: 'kick the grate in and drop down', fn: () => { Audio.clang(); G.cam.trauma = 0.6; const o = W8(1.2, 0.8, 27)(); p7Put(o[0], o[1], o[2], Math.PI); Story.flags.inOffice = true; } },
+        done: () => !!Story.flags.inOffice,
+        auto: (p, I) => autoUseAt(p, I, P7.spots.grate, 0.5) },
+      { type: 'cond', text: 'Crack Voss\'s safe and grab the 📒 ledger', hint: 'The floor is tilting: everything slides west · {use} at the safe · ★ Optional: Quill\'s pardon papers are in the desk', cp: true,
+        at: W8(6.0, -5.6, 27), r: 1.2,
+        enter: () => { P8.slide = 0.9; Story.flags.towerShake = false; castOff('voss'); castOff('mercer'); },
+        use7: { at: W8(6.0, -5.6, 27), label: 'crack the safe', ok: () => !Story.flags.ledger, fn: () => p7Mg('safe', (ok) => { if (ok) { Story.flags.ledger = true; p5Give('ledger'); Audio.pickup(); toast('📒 The ledger: every "release", every bar of silver, every payment to Mercer'); } else toast('Lost the combination. Again!'); }) },
+        opt: () => [{ id: 'quill', at: W8(1, -1.0, 27), label: 'take Quill\'s pardon papers from the desk', ok: () => !P8.loyal.quill, fn: () => { P8.loyal.quill = true; toast('📜 Quill\'s pardon papers. He\'s going to frame them. Properly'); Audio.page && Audio.page(); Bus.emit('loyal', { id: 'quill' }); } }],
+        tick: (s, dt) => { officeSlide(dt); P8.rollT = -0.09; P8.shake = 0.2; },
+        done: () => !!Story.flags.ledger,
+        auto: (p, I) => { if (!P8.loyal.quill && p8AutoLoyal('quill')) return autoUseAt(p, I, W8(1, -1.0, 27)(), 0.7); return autoUseAt(p, I, W8(6.0, -5.6, 27)(), 0.7); } },
+      { type: 'cut',
+        shots: () => [
+          { who: 'voss', say: '"Order is a kindness, D-7. Put the ledger down, and I\'ll be <i>very</i> kind."', cam: W8(-2, 6.5, 28.8), at: W8(-4, 3.5, 28.4), dur: 3.4 },
+          say('you', '"Your tower\'s sinking, Warden. That\'s not very orderly."', camC('you', 2.4, 1.4, 0.5))
+        ] },
+      { type: 'fight', text: 'Take down Warden Voss on the sliding floor', hint: 'The floor tips west: don\'t get pinned against the low wall · dodge ({dodge}), then punch', cp: true,
+        enter: () => { const p = G.player; p.hp = p.maxHp; const o = W8(-4, 3.5, 27)(); storyFoesSpawn([{ i: 0, x: o[0], z: o[1], y: o[2], yaw: Math.PI / 2, hp: 95, cool: 1.0, look: { name: 'WARDEN VOSS', suit: 0x6b6f78, skin: 0xf0c8a0, hair: 0x9a9a9a, style: 'buzz', build: 1.06, num: 'VOSS', band: 0x9a9a9a } }]); P8.slide = 1.2; },
+        tick: (s, dt) => { officeSlide(dt); P8.rollT = -0.13; P8.shake = 0.25; } },
+      { type: 'cut', enter: () => { P8.slide = 0; storyFoesRelease(true); const o = W8(-6.6, 2, 27)(); p7Place('voss', o[0], o[1], o[2], Math.PI / 2, 'stand'); },
+        shots: () => [
+          { who: 'voss', say: '"You… you\'ll never get off this rock. Nobody gets off the Stone!"', cam: W8(-3, 4.5, 28.6), at: W8(-6.6, 2, 28.2), dur: 3, fn: () => { G.cam.trauma = 1; Audio.thud(); } },
+          { who: 'reyes', say: '<i>(the radio crackles)</i> "D-7! The line from the lighthouse is still up: <b>north window!</b> I\'m bringing the boat around!"', cam: W8(2, -2, 29.4), at: W8(0, -8, 29), dur: 3.6 },
+          { card: 'The tower groans and leans further over the sea…', cam: ZC('warden', 30, 40, 24), at: ZC('warden', 0, 0, 20), dur: 2.6, fn: () => { p8TowerPose(0.12, 2.2); } }
+        ] },
+      { type: 'cond', text: 'Smash the north window and grab the zipline', hint: '{use} at the window', cp: true,
+        at: W8(0, -7.2, 27), r: 1.2,
+        enter: () => { p8TowerPose(0, 0); },
+        tick: (s, dt) => { P8.shake = 0.3; P8.rollT = -0.16; officeSlide(dt); },
+        use7: { at: W8(0, -7.2, 27), label: '🪟 smash the window · LEAP OF FAITH', fn: () => { Audio.crunch && Audio.crunch(); G.cam.trauma = 0.8; Story.flags.leap = true; } },
+        done: () => !!Story.flags.leap,
+        auto: (p, I) => autoUseAt(p, I, W8(0, -7.2, 27)(), 0.6) },
+      { type: 'cut', enter: () => { p8TowerPose(0.14, 2.6); },
+        shots: () => [
+          { card: '<b>LEAP OF FAITH.</b>', cam: () => { const a = p8ZipA(); return [a[0] + 14, a[2] - 2, a[1] - 10]; }, at: () => { const a = p8ZipA(); return [a[0], a[2] - 1, a[1]]; }, dur: 2, sfx: 'whoosh' },
+          { card: 'Swing out of the searchlights: steer left and right. Hold back to slow down.', cam: () => { const a = p8ZipA(), b = ZIP_END(); return [lerp(a[0], b[0], 0.3) + 18, a[2] + 4, lerp(a[1], b[1], 0.3)]; }, at: () => { const b = ZIP_END(); return [b[0], b[2], b[1]]; }, dur: 2.6 }
+        ] },
+      { type: 'cond', text: 'Ride the zipline to the lighthouse: stay out of the searchlights', hint: 'Steer to swing · back to slow down', cp: true,
+        enter: () => { const a = p8ZipA(); storyPut(a[0], a[1], 0, a[2] - 2.2); P7.ride = { kind: 'zip', s: 0, v: 3, t: 0, off: 0 }; G.scene = { type: 'ride', t: 0 }; P8.lit = 0; Story.flags.zipDone = false; },
+        done: () => !!Story.flags.zipDone,
+        auto: () => true },
+      { type: 'cut', enter: () => { P8.boatShow = true; P7.ride = { kind: 'hold', t: 0 }; const C = P8.course; P8.boat = { x: C[0][0], z: C[0][1], yaw: Math.atan2(C[1][0] - C[0][0], C[1][1] - C[0][1]), v: 0, lat: 0, nitro: 0, boostT: 0, hull: 100, gate: 1, hitT: 0, t: 0, lit: 0 }; const B = P8.boat; for (const id of p8Aboard()) { const n = castNpc(id); if (!n) continue; const s = boatSpot(B, id); castPlace(id, s[0], s[1], B.yaw, 'stand'); n.gy = n.pgy = DECK_Y; } const y = boatSpot(B, 'you'); storyPut(y[0], y[1], B.yaw, DECK_Y); G.player.gy = G.player.pgy = DECK_Y; },
+        shots: () => [
+          { card: 'You let go above the lighthouse rocks and drop onto the deck of the supply boat.', cam: () => { const B = P8.boat; return [B.x + 12, SEA + 7, B.z + 10]; }, at: () => { const B = P8.boat; return [B.x, SEA + 1.5, B.z]; }, dur: 2.8, sfx: 'thud' },
+          say('reyes', '"Took your time. You drive: I hear you\'re good at it. Patrol boats are right behind us."', camC('reyes', 2.4, 1.6, 0.6)),
+          { card: 'Drift (hold {block} in a turn) to charge the 🔥 nitro, then {sprint} to boost. Rocks and rams hurt the hull. Lose the chopper\'s light.', cam: () => { const B = P8.boat; return [B.x - Math.sin(B.yaw) * 14, SEA + 6, B.z - Math.cos(B.yaw) * 14]; }, at: () => { const B = P8.boat; return [B.x, SEA + 1, B.z]; }, dur: 3.6 }
+        ] },
+      { type: 'cond', text: 'OFF THE STONE: outrun the patrol boats to Port Halden', hint: 'Follow the lit buoys · drift ({block}) for nitro, {sprint} to boost', cp: true,
+        enter: () => { P8.boatShow = false; Story.flags.boatDone = false; boatStart(); },
+        done: () => !!Story.flags.boatDone,
+        auto: () => true },
+      { type: 'cut', enter: () => { boatStop(); P8.boatShow = true; P7.ride = { kind: 'hold', t: 0 }; P8.blackout = 0; P8.dawn = true; setHour(6.2); setWeather('clear', true); p8TowerPose(0.62, 9.5); P8.towerDown = true; P8.patrols.forEach((q) => { q.on = false; }); const D = world.zoneById.docks; castPlace('voss', D.cx + 0.5, D.cz + 8, Math.PI, 'stand'); castPlace('reyes', D.cx + 0.5, D.cz + 9.6, Math.PI, 'stand'); castPlace('pratt', D.cx - 1.2, D.cz + 6.6, 0, 'stand'); },
+        shots: () => p8FinalShots() },
+      { type: 'cond', text: 'Greystone Falls', hint: '',
+        enter: () => { Story.flags.creditsDone = false; creditsStart(p8Ending()); },
+        done: () => !P8.credits,
+        auto: () => true }
+    ],
+    after() { p8Finish(); } }
+);
+STORY_LOCKS.push(['Lighthouse', 12, 'the Lighthouse', true]);
+
+function p8FinalShots() {
+  const E = p8Ending(), D = world.zoneById.docks, shots = [
+    { card: '<b>DAWN.</b>', cam: ZC('warden', 34, 78, 30), at: ZC('warden', -14, 0, 4), dur: 2.4 },
+    { card: 'The Warden Tower lies on its side in a crater of seawater. Shaft Seven is gone.', cam: ZC('warden', -6, 58, 12), at: ZC('warden', -16, 0, 4), dur: 3.4 },
+    { card: '📰 <b>GREYSTONE FALLS</b><br>Warden\'s secret silver mine exposed · "Released" inmates found alive · Fixer Cole Mercer arrested at Port Halden marina', cam: ZC('docks', 0, 20, 6), at: ZC('docks', 0, 0, 2), dur: 4.4, sfx: 'page' },
+    { who: 'reyes', say: '"Harlan Voss, you\'re under arrest. You have the right to remain quiet. I\'d use it."', cam: () => [D.cx + 4, 2.4, D.cz + 13], at: () => [D.cx + 0.5, 1.4, D.cz + 8.6], dur: 3.6 },
+    { who: 'voss', say: '"Order is a kind—" <i>(Reyes closes the van door.)</i>', cam: () => [D.cx + 3, 2.2, D.cz + 11], at: () => [D.cx + 0.5, 1.5, D.cz + 8], dur: 2.6 }
+  ];
+  if (E === 'alone') shots.push({ card: '<b>ENDING 1 of 3 · ALONE ON THE WATER</b><br>Your name is cleared. But the crew is still on the Stone, waiting for transfer papers that take months.<br><i>Keep your crew with you for a better ending.</i>', cam: () => [D.cx - 20, 8, D.cz + 40], at: () => [D.cx, 1, D.cz + 10], dur: 5.2 });
+  if (E === 'crew' || E === 'full') shots.push({ who: 'tobias', say: '"I helped knock down a tower. Gently. Mostly gently."', cam: () => [D.cx - 6, 3, D.cz + 16], at: () => [D.cx - 2, 1.4, D.cz + 12], dur: 3.2, fn: () => { castPlace('tobias', D.cx - 2, D.cz + 12, Math.PI / 2, 'stand'); castPlace('sparrow', D.cx - 3, D.cz + 13.4, Math.PI / 2, 'idle'); castPlace('quill', D.cx - 3.2, D.cz + 10.8, Math.PI / 2, 'stand'); } });
+  if (E === 'crew') shots.push({ card: '<b>ENDING 2 of 3 · THE CREW</b><br>You walk off the Stone together: Tobias, Sparrow, Quill and you.<br><i>Free Milo and Pops too for the full takedown.</i>', cam: () => [D.cx - 12, 5, D.cz + 24], at: () => [D.cx - 2, 1, D.cz + 12], dur: 5.2 });
+  if (E === 'full') {
+    shots.push({ who: 'pops', say: '"Forty years, kid. The sea smells different from this side."', cam: () => [D.cx - 8, 2.6, D.cz + 20], at: () => [D.cx - 4, 1.5, D.cz + 16], dur: 3.4, fn: () => { castPlace('pops', D.cx - 4, D.cz + 16, Math.PI / 2, 'stand'); castPlace('milo', D.cx - 5.2, D.cz + 17, Math.PI / 2, 'stand'); } });
+    shots.push({ who: 'milo', say: '"I want a sandwich. And a window. A sandwich next to a window."', cam: () => [D.cx - 8, 2.4, D.cz + 20], at: () => [D.cx - 5.2, 1.4, D.cz + 17], dur: 3 });
+    shots.push({ card: '<b>ENDING 3 of 3 · THE FULL TAKEDOWN</b><br>Every prisoner of the Night Shift goes home. The Stone closes for good.<br>🏆 <b>Gold jumpsuit unlocked</b> (pause menu)', cam: () => [D.cx - 14, 7, D.cz + 30], at: () => [D.cx - 3, 1, D.cz + 14], dur: 5.4 });
+  }
+  return shots;
+}
+function p8Finish() { // after the credits: free roam on the island at dawn, the tower in the sea
+  P7.ride = null; if (G.scene && G.scene.type === 'ride') G.scene = null;
+  const E = p8Ending(), prog = p8Progress(), seen = prog.endings || [];
+  if (seen.indexOf(E) < 0) seen.push(E);
+  p8ProgressSave({ endings: seen, gold: prog.gold || E === 'full', storyDone: true });
+  Story.flags.ending = E;
+  boatStop(); mobClear(); P8.boatShow = false; P8.slide = 0; P8.roll = 0; P8.shake = 0; p8Blackout(false); endAlarm();
+  castFreeAll(); p8PostStory();
+  const D = world.zoneById.docks; storyPut(D.cx - 8, D.cz + 6, Math.PI); setHour(7.0);
+  Bus.emit('finale', { ending: E });
+}
+function p8PostStory() { // the world after the finale: the tower lies in its crater (story saves only)
+  const down = Story.on && Story.done >= 12;
+  P8.towerDown = down; p8TowerPose(down ? TOWER_DOWN[0] : 0, down ? TOWER_DOWN[1] : 0);
+  for (const c of P8.towerCols || []) c.off = down;
+  for (const c of P8.fence || []) c.off = !down;
+  const d = doorByLabel('Warden Tower'); if (d && down) { d.locked = 'The Warden Tower is in the sea now'; d.hold = false; }
+  if (!down) { P8.dawn = false; }
+}
+
+/* ---------- the finale's items and mini-games ---------- */
+defItem('smoke_bomb', 'Smoke bomb', '💨', 6, 'cb', 'Quill\'s kitchen recipe. Riot guards cough, shields drop.');
+defItem('dynamite', 'Old dynamite', '🧨', 0, 'cb', 'Sixty years old. Carry it like a sleeping cat.');
+defItem('ledger', 'Voss\'s ledger', '📒', 0, 'cb', 'Every "release", every bar of silver, every payment to Mercer.');
+P7MG.fuse = { title: '🧨 SETTING THE CHARGE', pins: 3, spd: 0.85, w: 0.24, maxMiss: 2, help: 'Steady: old dynamite hates surprises' };
+P7MG.safe = { title: '🔐 CRACKING THE SAFE', pins: 4, spd: 1.0, w: 0.21, maxMiss: 3, help: 'Listen for the click. The floor is moving' };
+
+/* ---------- world: colliders that the finale switches (the tower's, the crater fence) ---------- */
+function p8LayoutPost() { // after the zones' layout pass: remember the tower's colliders, add a fence round the future crater (off until the finale's done)
+  const z = world.zoneById.warden; if (!z) return;
+  P8.towerCols = colliders.filter((c) => c.tag !== 'terrain' && (c.x0 + c.x1) / 2 > z.cx - 15.5 && (c.x0 + c.x1) / 2 < z.cx + 15.5 && (c.z0 + c.z1) / 2 > z.cz - 15.5 && (c.z0 + c.z1) / 2 < z.cz + 15.5);
+  const r = 19, h = 1.2;
+  P8.fence = [addCollider(z.cx - r, z.cx + r, z.cz - r - 0.3, z.cz - r, (z.y || 0) + h, 'fence'), addCollider(z.cx - r, z.cx + r, z.cz + r, z.cz + r + 0.3, (z.y || 0) + h, 'fence'), addCollider(z.cx - r - 0.3, z.cx - r, z.cz - r, z.cz + r, (z.y || 0) + h, 'fence'), addCollider(z.cx + r, z.cx + r + 0.3, z.cz - r, z.cz + r, (z.y || 0) + h, 'fence')];
+  for (const c of P8.fence) c.off = true;
+  p8Layout();
+}
+
+/* ---------- things you can do in the finale: optional crew moments, smoke bombs ---------- */
+function p8Near(f, cand, near) {
+  if (!world.ready || Story.failing || Cut.on || P7.ride) return;
+  const s = Story.st; if (!s || !Story.cur || Story.cur.n !== 12) return;
+  const near3 = (pt, r) => (Math.abs((pt[2] || 0) - f.gy) < 1.7 ? near(pt, r) : 1e9);
+  if (s.opt) for (const o of (typeof s.opt === 'function' ? s.opt() : s.opt)) {
+    if (o.ok && !o.ok()) continue;
+    let pt; if (o.who) { const n = castNpc(o.who); if (!n || n.off) continue; pt = [n.x, n.z, n.gy]; } else pt = v3(o.at);
+    const d = near3(pt, 1.8); if (d < 9) cand(d * 0.2 - 0.6, '★ ' + o.label, { t: 'p8', a: 'opt', o }); // crew moments beat doors and bunks
+  }
+  if (s.bombs && P8.bombs > 0) { const g = riotTarget(); if (g && Math.hypot(g.x - f.x, g.z - f.z) < 13) cand(1.3, '💨 throw a smoke bomb (' + P8.bombs + ' left)', { t: 'p8', a: 'bomb' }); }
+}
+function p8Use(it) {
+  if (it.a === 'opt') { it.o.fn(); Audio.click(); return true; }
+  if (it.a === 'bomb') { p8Throw(); p5Take('smoke_bomb'); return true; }
+  return false;
+}
+
+/* ---------- per step + per frame ---------- */
+function p8Step(dt) {
+  if (P8.smokes.length || Story.flags.riot) smokeStep(dt);
+  if (P8.credits) creditsStep(dt);
+  P8.roll = damp(P8.roll, P8.rollT || 0, 1.2, dt); P8.rollT = 0;
+  if (P8.shake > 0) { G.cam.trauma = Math.max(G.cam.trauma, P8.shake * 0.45); P8.shake = Math.max(0, P8.shake - dt * 0.8); }
+  P8.blackout = P8.blackout > 0 ? 1 : 0;
+  const R = P7.ride;
+  if (R && R.kind === 'zip' && P8.lit >= 0.9) { P8.lit = 0; p8RideFail('The searchlight caught you on the line'); }
+  if (R && R.kind === 'boat' && P8.boat) {
+    const B = P8.boat;
+    if (B.hull <= 0) p8RideFail('The engine gave out: too many hits');
+    else if ((B.box || 0) >= 3.5) p8RideFail('The patrol boats boxed you in');
+    else if (B.lit >= 4) p8RideFail('The chopper\'s light held you for the patrol boats');
+    else if (B.done) { P7.ride = null; G.scene = null; Story.flags.boatDone = true; Bus.emit('rideEnd', { kind: 'boat' }); }
+  }
+  if (P8.boat && Story.cur && Story.cur.n === 12 && P8.tilt < TOWER_DOWN[0]) { // behind you, the tower goes over
+    P8.fallT = (P8.fallT || 0) + dt; const u = ease(clamp((P8.fallT - 6) / 9, 0, 1));
+    if (P8.fallT > 6 && !P8.fallSaid) { P8.fallSaid = true; toast('🌊 Behind you, the Warden Tower slides into the sea!'); Audio.thud(); G.cam.trauma = 1; Bus.emit('towerFalls', {}); }
+    p8TowerPose(lerp(0.14, TOWER_DOWN[0], u), lerp(2.6, TOWER_DOWN[1], u));
+  }
+  if (R && R.kind === 'cart' && Story.flags.buried) { Story.flags.buried = false; p8RideFail('The rockfall caught the cart'); }
+}
+function p8Render(rdt) {
+  mobRender(); p8CableRender(); boatRender(); beamRender(); creditsRender();
+  const R = P7.ride;
+  if (P8.trolley) { P8.trolley.visible = !!(R && R.kind === 'zip'); if (P8.trolley.visible) { P8.trolley.position.set(R.cx, R.cy, R.cz); P8.trolley.rotation.y = G.player.yaw; } }
+  if (P8.wall) { const on = !!(R && R.kind === 'cart' && Story.flags.collapse && P8.wave); P8.wall.visible = on; if (on) { const w = railPos(Math.max(0, P8.wave.d)); P8.wall.position.set(w[0], MINE_Y, w[1]); P8.wall.rotation.y = w[2]; } }
+  if (P8.roll) camera.rotateZ(P8.roll);
+}
+function p8Reset() { // a new game / sandbox / loading
+  P8.smokes = []; P8.bombs = 0; P8.wave = null; P8.slide = 0; P8.roll = 0; P8.rollT = 0; P8.shake = 0; P8.lit = 0; P8.boatShow = false; P8.dawn = false; P8.fallT = 0; P8.fallSaid = false;
+  if (P8.credits) creditsEnd();
+  mobClear(); boatStop(); p8Blackout(false); P8.boat = null;
+  for (const B of P8.beams) B.on = false;
+}
+function p8Init() {
+  p8Meshes();
+  const pr = p8Progress(); if (pr.wearGold && pr.gold) p8Gold(true);
+  Bus.on('rideEnd', (d) => { if (d.kind === 'zip') Story.flags.zipDone = true; });
+  Bus.on('npcHit', (d) => { if (d.ko && d.n === 203 && Story.cur && Story.cur.n === 12 && !P8.loyal.tobias) { P8.loyal.tobias = true; const n = castNpc('tobias'); if (n) floatText(n.x, 2.8, n.z, '"Thank you!"', '#ffd23a'); toast('💪 Tobias is free: "I owe you one door. Any door."'); Bus.emit('loyal', { id: 'tobias' }); } });
+  Bus.on('gameStarted', () => { p8Reset(); });
+  Bus.on('missionStart', (d) => { if (d && d.n !== 12) { p8Reset(); } });
+}
+
+/* ---------- debug + test API ---------- */
+const P8JUMP = { uprising: 'The uprising', mine: 'Grab the old', cart: 'Ride the cart out', tower: 'Run to the Warden', office: 'Crack Voss', voss: 'Take down Warden', zip: 'Ride the zipline', boat: 'OFF THE STONE', credits: 'Greystone Falls' };
+function p8Jump(where) { // start Mission 12 and jump to a set piece (skipping the steps before it; their set-up runs in order)
+  p6DebugMission(12); cutSkip();
+  const M = MISSIONS[11], re = P8JUMP[where]; if (!re) return false;
+  const idx = M.steps.findIndex((s) => typeof s.text === 'string' ? s.text.indexOf(re) >= 0 : s.text && s.text().indexOf(re) >= 0); if (idx < 0) return false;
+  const S = P7.spots;
+  // the world state each set piece expects
+  if (idx >= 3) { p8Blackout(true); }
+  if (where === 'cart') { Story.flags.charges = 3; Story.flags.dyn = true; storyPut(S.cartStart[0] + 1, S.cartStart[1] + 2, 0, MINE_Y); }
+  if (where === 'mine') { const s = S.hubOut; storyPut(s[0], s[1], Math.PI, MINE_Y); }
+  if (where === 'tower') { storyPut(S.quarryTop[0] - 4, S.quarryTop[1] + 3, -Math.PI / 2, S.quarryTop[2]); p8TowerPose(0.07, 1.2); }
+  if (where === 'office' || where === 'voss') { const o = W8(1.2, 0.8, 27)(); storyPut(o[0], o[1], Math.PI, o[2]); Story.flags.inOffice = true; if (where === 'voss') Story.flags.ledger = true; }
+  if (where === 'uprising') { const a = Y8(0, 18)(); storyPut(a[0], a[1], Math.PI); }
+  Story.si = idx - 2; stepNext(); // the cut before it sets the scene
+  if (Story.st && Story.st.type !== 'cut') { Story.si = idx - 1; stepNext(); }
+  Bus.emit('p8Jump', { where }); return true;
+}
+function p8DebugInfo() { const B = P8.boat; return 'p8: ' + (P8.blackout ? 'BLACKOUT ' : '') + 'loyal ' + Object.keys(P8.loyal).filter((k) => P8.loyal[k]).join(',') + ' → ' + p8Ending() + (B ? ' · boat gate ' + B.gate + ' hull ' + Math.round(B.hull) + ' v ' + B.v.toFixed(1) + ' nitro ' + B.nitro.toFixed(2) + ' lit ' + B.lit.toFixed(1) : '') + (P8.tilt ? ' · tower ' + (P8.tilt * 57.3).toFixed(0) + '° −' + P8.sink.toFixed(1) + 'm' : '') + '\n'; }
+const P8API = {
+  get: () => ({ blackout: P8.blackout, loyal: Object.assign({}, P8.loyal), ending: p8Ending(), bombs: P8.bombs, mob: P8.mob ? P8.mob.list.length : 0, smokes: P8.smokes.length, tilt: P8.tilt, sink: P8.sink, towerDown: P8.towerDown, slide: P8.slide, roll: P8.roll, lit: P8.lit, credits: !!P8.credits, gold: !!P8.gold, ride: P7.ride ? P7.ride.kind : null,
+    boat: P8.boat ? { x: P8.boat.x, z: P8.boat.z, v: P8.boat.v, hull: P8.boat.hull, gate: P8.boat.gate, nitro: P8.boat.nitro, lit: P8.boat.lit, t: P8.boat.t, done: !!P8.boat.done } : null, gates: P8.course.length, rocks: P8.rocks.length }),
+  jump: (w) => p8Jump(w),
+  autoSkip: (list) => { P8.autoSkip = list || null; },
+  setLoyal: (o) => { P8.loyal = Object.assign({}, o); return p8Ending(); },
+  ending: () => p8Ending(),
+  gold: (on) => p8Gold(on),
+  progress: () => p8Progress(),
+  credits: (e) => creditsStart(e || p8Ending()),
+  tower: (t, s) => p8TowerPose(t, s),
+  zipEnds: () => ({ a: p8ZipA(), b: ZIP_END() }),
+  ctx: () => ({ P8, terrainH, boatSpot, BOAT_COURSE, CHARGES, boatStart, boatStop, mobSpawn, smokeAt, riotTarget, p8Blackout, Crowd, Story, Doors, colliders })
+};
+
+/* =====================================================================
    BOOT: build in slices so the page never freezes
    ===================================================================== */
 function layoutWorld() {
@@ -9772,6 +10575,7 @@ function layoutWorld() {
   for (const z of world.zones) world.zoneById[z.id] = z;
   for (const z of world.zones) { z.build(new Builder(z, 'layout', 'ext')); if (z.interior) z.interior(new Builder(z, 'layout', 'int')); }
   p7Layout(); // the mine (Phase 7)
+  p8LayoutPost(); // the generator, the tower's colliders, the post-story fence (Phase 8)
 }
 const TIPS = [
   'Tip: your sock hides one item from frisks. Contraband in your pockets gets confiscated.',
@@ -9815,7 +10619,7 @@ function boot() {
       }
       G.player = G.fighters[0]; G.inmates = G.fighters.slice(1);
       crowdInit(); crowdBuildMeshes();
-      weaponsInit(); p5WeaponsInit(); dogInit(); thingsBuild(); p5Init(); p6Init(); p7Init();
+      weaponsInit(); p5WeaponsInit(); dogInit(); thingsBuild(); p5Init(); p6Init(); p7Init(); p8Init();
     }],
     ['Loading the punchlines…', () => { Pow.init(); Particles.init(); initHUD(); Debug.init(); }],
     ['Wiring the controls…', () => { setupInput(); setupMenus(); wireEvents(); wireP4Events(); setupP4UI(); wireP5Events(); setupP5UI(); }],
@@ -9854,7 +10658,7 @@ function onResizeSoon() { clearTimeout(resizeT); resizeT = setTimeout(onResize, 
    PUBLIC HOOK (debugging + headless test harness)
    ===================================================================== */
 window.LOCKUP = {
-  version: VERSION, G, Bus, Input, MOVES, QUALITY, p4: P4API, p5: P5API, story: P6API, p7: P7API,
+  version: VERSION, G, Bus, Input, MOVES, QUALITY, p4: P4API, p5: P5API, story: P6API, p7: P7API, p8: P8API,
   step(n) { for (let i = 0; i < (n || 1); i++) if (G.mode === 'play') simStep(); },
   setManual(b) { G.manual = !!b; },
   renderFrame: (dt, noDraw) => { G.noDraw = !!noDraw; render(dt == null ? 1 / 60 : dt, 1); G.noDraw = false; },
