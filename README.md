@@ -3,7 +3,7 @@
 Third-person prison brawler and escape game set on Greystone Island, for Chromebooks and iPads.
 One HTML file, three.js r128 from cdnjs, all art and audio generated in code.
 
-**Current build: Phase 8 — Greystone Falls, the finale** (**New game** plays the whole story, Missions 1–12. New in Phase 8: Mission 12. The generator blackout opens every cell; you lead a 150-strong uprising through a riot line with smoke bombs; you blow Shaft Seven and outrun the collapse on the ore cart; you climb the Warden Tower as it sinks, crack Voss's safe for the ledger and fight him on a sliding floor; you zipline to the lighthouse through searchlights; and you take the boat chase to Port Halden (drift for nitro, patrol boats, a chopper). Then dawn, **3 endings** decided by the crew you kept, and the credits. Afterwards: free roam with the tower in the sea, **Sandbox fully open**, and the 🏆 gold jumpsuit for the full takedown.) **Sandbox** (the whole prison open, no story) unlocks after Mission 4. Built on Phase 7's mine and tower, Phase 6's mission engine, Phase 5's items and money, Phase 4's fighting and Phase 3's living prison.
+**Current build: Phase 9 — reasons to keep playing** (new: the 📓 **Journal** (O) with **51 side activities**. That's 10 favours, 6 timed contraband runs, 6 stealth jobs, 6 yard games, 3 card games and a 20-fighter ladder, plus a **daily job** from Pops. There are **8 escape challenges** with bronze/silver/gold times, **laundry cart racing** with drift and boost (4 tracks), and **Top Dog**: beat the 3 gang bosses after the finale. You also get stats (Strength, Speed, Stamina, Smarts), **50 postcards + 12 miner's tags** (the golden rubber chicken), 9 cell upgrades, 54 wardrobe items (jumpsuits, patches, shoes, hats, tattoos from 12 achievements, fighting styles, taunts), **sandbox chaos toggles**, Nibbles the rat, the radio (3 stations), nicknames and morning headlines, **photo mode** and slow-mo KO replays. Your profile carries across games.) Phase 8 finished the story: **New game** plays Missions 1–12, ending in Greystone Falls and 3 endings. **Sandbox** unlocks after Mission 4.
 
 ## Play
 Open `index.html` in Chrome, Edge or Safari (needs internet the first time for three.js from cdnjs).
@@ -28,6 +28,10 @@ Open `index.html` in Chrome, Edge or Safari (needs internet the first time for t
 | Boat chase: throttle · steer · drift · nitro | W · A/D · K · Shift / Space | Stick · stick · 🛡️ · » / 💨 | Stick · stick · RB · LB / A |
 | Zipline: swing · slow down | A/D · S | Stick | Left stick |
 | Cutscenes: next line · skip | E / Space / click · ⏭ or pause menu | Tap the text box · ⏭ | B / A |
+| Journal: jobs, escapes, ladder, finds, style, cell, chaos, extras (pauses) | O | 📓 button (top right) | Pause menu → 📓 Journal |
+| Photo mode: orbit · zoom · filter · sticker · save · exit | F, then drag / arrows · Q/E · C · V · Space · F/Esc | Pause menu → 📷 Photo mode, then the bottom bar | Pause menu |
+| Cart race: steer · drift (let go = BOOST) | Stick/WASD · K | Stick · 🛡️ | Left stick · RB |
+| Radio station (once your cell has a radio) | R | Journal → Extras | — |
 | Pause (Save game) | Esc / P | II button | Start |
 | Debug panel | ` (backquote) | Triple-tap the FPS counter or the top-left corner | — |
 
@@ -42,6 +46,7 @@ Open `index.html` in Chrome, Edge or Safari (needs internet the first time for t
 - `docs/PHASE6_REPORT.md` — Phase 6 (the opening hour: missions 1–6) walkthrough, test report, bugs fixed, decisions and known issues.
 - `docs/PHASE7_REPORT.md` — Phase 7 (story part 2: missions 7–11, the mine, the Warden Tower) walkthrough, test report, bugs fixed, decisions and known issues.
 - `docs/PHASE8_REPORT.md` — Phase 8 (the finale: Mission 12 Greystone Falls, the 3 endings, the credits) walkthrough, test report, bugs fixed, decisions and known issues.
+- `docs/PHASE9_REPORT.md` — Phase 9 (reasons to keep playing: side activities, escapes, racing, Top Dog, collectibles, cosmetics, extras) test report, bugs fixed, decisions and known issues.
 
 ## Tests
 ```

@@ -1,4 +1,4 @@
-/* LOCKUP headless test harness (Phases 1–8).
+/* LOCKUP headless test harness (Phases 1–9).
    Boots the single-file game in headless Chromium with either a FAKE three.js (fast, logic-only)
    or the REAL three.js r128 (served locally in place of cdnjs) and checks:
    boot, every menu, every move, the AI fight, touch/iPad behaviour, the debug panel,
@@ -1847,7 +1847,7 @@ async function scenario(page) {
   });
 
   /* ===================== PHASE 6: the story ===================== */
-  const storyPage = async (opts) => { const o = await open(opts || {}); await ev(o.page, () => { localStorage.removeItem('lockup.progress'); localStorage.removeItem('lockup.progress8'); localStorage.removeItem('lockup.save'); LOCKUP.setManual(true); LOCKUP.world.finish(); }); return o; };
+  const storyPage = async (opts) => { const o = await open(opts || {}); await ev(o.page, () => { localStorage.removeItem('lockup.progress'); localStorage.removeItem('lockup.progress8'); localStorage.removeItem('lockup.save'); localStorage.removeItem('lockup.p9'); LOCKUP.p9.reset(); LOCKUP.setManual(true); LOCKUP.world.finish(); }); return o; };
   const runUntil = async (p, cond, maxSec) => { // steps the sim in 10 s slices until cond(story) is true
     for (let k = 0; k < (maxSec || 600) / 10; k++) { const r = await ev(p, (c) => { LOCKUP.step(600); const g = LOCKUP.story.get(); return { g, ok: new Function('g', 'return ' + c)(g) }; }, cond); if (r.ok) return r.g; }
     return ev(p, () => LOCKUP.story.get());
@@ -2293,6 +2293,169 @@ async function scenario(page) {
     await ev(p, () => { LOCKUP.story.skipTo(6); LOCKUP.step(100); }); await m('Pops (cut)', 'p6-pops.png');
     await ev(p, () => { LOCKUP.story.skipTo(4); LOCKUP.story.cutSkip(); LOCKUP.step(2); LOCKUP.G.cam.yaw = Math.PI; LOCKUP.step(30); }); await m('mess objective', 'p6-objective.png');
     await ev(p, () => { LOCKUP.story.skipTo(6); LOCKUP.story.cutSkip(); LOCKUP.world.teleport('laundry'); LOCKUP.step(20); }); await m('laundry', null);
+    n.push(rows.join('; '));
+    assert(worst < 150, 'draw calls ' + worst);
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  /* ===================== PHASE 9: reasons to keep playing ===================== */
+  const p9Page = async (opts) => { const o = await open(opts || {}); await ev(o.page, () => { localStorage.clear(); LOCKUP.p9.reset(); LOCKUP.setManual(true); LOCKUP.world.finish(); LOCKUP.start(); LOCKUP.step(120); window.__p9ev = []; for (const e of ['p9Done', 'p9Fail']) LOCKUP.Bus.on(e, (d) => __p9ev.push(e + ':' + JSON.stringify(d))); }); return o; };
+  const runAct = async (p, id, maxSec) => { // the autopilot plays one job; returns 'done' | 'fail: why' | 'stuck'
+    const ok = await ev(p, (id) => { __p9ev.length = 0; LOCKUP.G.caps = Math.max(LOCKUP.G.caps, 200); const pl = LOCKUP.G.player; pl.hp = pl.maxHp; LOCKUP.p9.auto(true); return !!LOCKUP.p9.start(id); }, id);
+    if (!ok) return 'nostart';
+    let out = 'stuck', t = 0;
+    for (let k = 0; k < (maxSec || 240) / 5; k++) {
+      const g = await ev(p, () => { LOCKUP.step(300); return { s: LOCKUP.p9.state(), mode: LOCKUP.G.mode, ev: __p9ev.slice() }; });
+      if (g.mode === 'paused') await p.waitForTimeout(400); // card games run on a paused screen with real timers
+      if (!g.s) { const d = g.ev.find((e) => /^p9Done/.test(e)), f = g.ev.find((e) => /^p9Fail/.test(e)); out = d ? 'done ' + JSON.parse(d.slice(7)).t.toFixed(0) + 's' : f ? 'fail: ' + JSON.parse(f.slice(7)).why : 'ended'; break; }
+      t += 5;
+    }
+    if (out === 'stuck') await ev(p, () => LOCKUP.p9.quit());
+    await ev(p, () => { LOCKUP.p9.auto(false); });
+    return out;
+  };
+
+  await test('p9 journal (O): every tab renders, jobs list ~40 side activities + 8 escapes + 4 races + 20-fighter ladder + 3 bosses, the profile (stats, XP, nickname) survives a reload, daily job from Pops is the same all day', async (n) => {
+    const o = await p9Page(); const p = o.page;
+    const r = await ev(p, () => { const A = LOCKUP.p9.acts(), by = {}; for (const a of A) by[a.cat] = (by[a.cat] || 0) + 1; const tabs = LOCKUP.p9.tabs(), seen = [];
+      for (const t of tabs) { LOCKUP.p9.open(t); seen.push(t + ':' + document.getElementById('p9body').children.length); } const scr = LOCKUP.G.screen; LOCKUP.p9.close();
+      LOCKUP.p9.xp('str', 400); LOCKUP.p9.xp('smt', 120); return { by, n: A.length, tabs, seen, scr, after: LOCKUP.G.screen, mode: LOCKUP.G.mode, lv: LOCKUP.p9.lvl('str'), lvS: LOCKUP.p9.lvl('smt'), nick: LOCKUP.p9.nick(), daily: LOCKUP.p9.daily() }; });
+    n.push(r.n + ' activities ' + JSON.stringify(r.by) + '; tabs ' + r.seen.join(' ') + '; Strength lv ' + r.lv + ', nickname "' + r.nick + '", daily ' + r.daily.id);
+    const side = (r.by.favour || 0) + (r.by.run || 0) + (r.by.yard || 0) + (r.by.stealth || 0) + (r.by.cards || 0) + (r.by.ladder || 0);
+    assert(side >= 40, 'side activities ' + side);
+    assert(r.by.escape === 8 && r.by.race === 4 && r.by.ladder === 20 && r.by.boss === 3, 'counts ' + JSON.stringify(r.by));
+    assert(r.scr === 'p9' && !r.after && r.mode === 'play', 'journal open/close ' + r.scr + ' ' + r.after + ' ' + r.mode);
+    assert(r.lv > 1 && r.lvS > 1, 'levels');
+    await p.keyboard.press('o'); const k1 = await ev(p, () => LOCKUP.G.screen); await p.keyboard.press('o'); const k2 = await ev(p, () => LOCKUP.G.screen);
+    assert(k1 === 'p9' && !k2, 'O key ' + k1 + ' ' + k2);
+    await p.reload(); await p.waitForFunction(() => window.LOCKUP && LOCKUP.G.mode === 'title');
+    const r2 = await ev(p, () => ({ lv: LOCKUP.p9.lvl('str'), nick: LOCKUP.p9.nick(), daily: LOCKUP.p9.daily() }));
+    assert(r2.lv === r.lv && r2.nick === r.nick && r2.daily.id === r.daily.id, 'profile after reload ' + JSON.stringify(r2));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p9 every side job finishes with the autopilot: 10 favours, 6 timed contraband runs, 6 yard games, 6 stealth jobs, 3 card games', async (n) => {
+    const o = await p9Page(); const p = o.page;
+    const ids = await ev(p, () => LOCKUP.p9.acts().filter((a) => ['favour', 'run', 'yard', 'stealth', 'cards'].includes(a.cat)).map((a) => a.id));
+    const rows = [], bad = [];
+    for (const id of ids) { // stealth (a guard can turn round) and cards (the house can win) get 3 tries, like a player would
+      const tries = /^(s_|c_)/.test(id) ? 3 : 1; let r = '', k = 0;
+      for (; k < tries && !/^done/.test(r); k++) r = await runAct(p, id, 200);
+      rows.push(id + ' ' + r + (k > 1 ? ' (try ' + k + ')' : '')); if (!/^done/.test(r)) bad.push(id + ' ' + r); }
+    n.push(rows.join('; '));
+    assert(bad.length === 0, bad.join('; '));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p9 the 8 escape challenges and 4 cart races finish with the autopilot (medal times), the escapes are locked in Story mode until the end', async (n) => {
+    const o = await p9Page(); const p = o.page;
+    const ids = await ev(p, () => LOCKUP.p9.acts().filter((a) => a.cat === 'escape' || a.cat === 'race').map((a) => a.id));
+    const rows = [], bad = [];
+    for (const id of ids) { const r = await runAct(p, id, 240); rows.push(id + ' ' + r); if (!/^done/.test(r)) bad.push(id + ' ' + r); }
+    const k = await ev(p, () => { LOCKUP.p9.auto(true); LOCKUP.p9.start('k_eight'); LOCKUP.step(200); const s = LOCKUP.p9.kart(); LOCKUP.p9.quit(); LOCKUP.p9.auto(false); return s; });
+    n.push(rows.join('; '));
+    assert(bad.length === 0, bad.join('; '));
+    assert(k && k.v > 5, 'cart moving ' + JSON.stringify(k));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+    const s = await storyPage(); await ev(s.page, () => { LOCKUP.story.newGame(); LOCKUP.step(10); });
+    const lock = await ev(s.page, () => ({ esc: LOCKUP.p9.start('e_truck'), chaos: LOCKUP.p9.chaos('lowg', true) }));
+    assert(!lock.esc && !lock.chaos, 'story locks ' + JSON.stringify(lock));
+    await close(s);
+  });
+
+  await test('p9 fight ladder (rungs 1–2 in order, the top rung locked until then) and the 3 gang bosses after the story → TOP DOG', async (n) => {
+    const o = await open(); const p = o.page;
+    await ev(p, () => { localStorage.clear(); localStorage.setItem('lockup.progress8', JSON.stringify({ storyDone: 1 })); });
+    await p.reload(); await p.waitForFunction(() => window.LOCKUP && LOCKUP.G.mode === 'title');
+    await ev(p, () => { LOCKUP.p9.reset(); LOCKUP.setManual(true); LOCKUP.world.finish(); LOCKUP.start(); LOCKUP.step(120); window.__p9ev = []; for (const e of ['p9Done', 'p9Fail']) LOCKUP.Bus.on(e, (d) => __p9ev.push(e + ':' + JSON.stringify(d))); });
+    const rows = [];
+    const top = await ev(p, () => !!LOCKUP.p9.start('l_19')); assert(!top, 'top rung open too early');
+    for (const id of ['l_0', 'l_1']) { const r = await runAct(p, id, 120); rows.push(id + ' ' + r); assert(/^done/.test(r), id + ' ' + r); }
+    for (const id of ['b_kettle', 'b_kings', 'b_ledger']) { // the bosses hit hard: train Strength first, as a player would
+      await ev(p, () => { LOCKUP.p9.xp('str', 2000); LOCKUP.p9.xp('sta', 2000); });
+      let r = ''; for (let tries = 0; tries < 3 && !/^done/.test(r); tries++) r = await runAct(p, id, 150);
+      rows.push(id + ' ' + r); assert(/^done/.test(r), id + ' ' + r);
+    }
+    const pr = await ev(p, () => LOCKUP.p9.prof());
+    n.push(rows.join('; ') + '; ladder ' + pr.ladder + '/20, top dog ' + !!pr.topdog);
+    assert(pr.ladder === 2 && pr.topdog, 'progress ' + pr.ladder + ' ' + pr.topdog);
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p9 sandbox chaos: riot anytime, food fight now, guards asleep, low gravity, big heads, pillows for everyone, infinite money (real caps come back)', async (n) => {
+    const o = await p9Page(); const p = o.page;
+    const r = await ev(p, () => { const L = LOCKUP, o = {}; o.caps0 = L.G.caps; for (const k of ['sleep', 'lowg', 'heads', 'pillows', 'money']) { o[k] = L.p9.chaos(k, true); L.step(120); }
+      o.caps = L.G.caps; o.armed = L.G.fighters.filter((f) => f.weapon).length + '/' + L.G.fighters.length;
+      o.riot = L.p9.chaosNow('riot'); L.step(600); o.riotOn = L.p9.chaosState().riot; L.p9.chaosNow('riot'); L.step(60); o.riotOff = L.p9.chaosState().riot;
+      o.food = L.p9.chaosNow('food'); L.step(900);
+      for (const k of ['sleep', 'lowg', 'heads', 'pillows', 'money']) L.p9.chaos(k, false); L.step(60); o.capsAfter = L.G.caps; o.fin = Number.isFinite(L.G.player.x + L.G.player.gy); return o; });
+    n.push(JSON.stringify(r));
+    assert(r.sleep && r.lowg && r.heads && r.pillows && r.money && r.caps === 9999, 'toggles');
+    assert(r.riot && r.riotOn && !r.riotOff && r.food, 'riot/food');
+    assert(r.capsAfter === r.caps0 && r.fin, 'after');
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p9 extras: wardrobe (suits, patches, shoes, hats, styles, taunts), cell upgrades, Nibbles the rat, radio (3 stations), headlines + paper, photo mode (filter, sticker, save), KO replay, 50 postcards + 12 tags → golden chicken, tattoos', async (n) => {
+    const o = await p9Page(); const p = o.page;
+    const r = await ev(p, () => { const L = LOCKUP, o = {}; L.G.caps = 99999;
+      const W = L.p9.ward(); let bought = 0; for (const id of W) { if (L.p9.owns(id) || L.p9.buy(id)) { bought++; L.p9.equip(id); } } o.ward = W.length; o.bought = bought; o.look = L.p9.look();
+      o.cell = ['poster_drift', 'poster_light', 'poster_band', 'radio', 'rug', 'safe', 'cage', 'lights', 'tank'].map((k) => L.p9.cellBuy(k)); o.decor = L.p9.decor();
+      L.p9.nibFriend(); L.step(120); o.nib = L.p9.nib(); o.nibSend = L.p9.nibSend(); L.step(300);
+      o.radio = [L.p9.radio(), L.p9.radio(), L.p9.radio()]; o.news = L.p9.news();
+      o.ph = L.p9.photo(true); L.p9.photoFx(); L.p9.photoSticker(); o.phs = L.p9.photoState(); o.phSave = L.p9.photoSave(); L.p9.photo(false); L.step(5);
+      L.p9.replayForce(true); o.rep = L.p9.replayNow();
+      const F = L.p9.finds(); o.finds = F.length; o.tagsN = F.filter((f) => f.tag).length; const pl = L.G.player;
+      for (const f of F) { pl.x = pl.px = f.x; pl.z = pl.pz = f.z; pl.gy = pl.pgy = f.y; pl.vx = pl.vz = 0; L.step(8); }
+      const P = L.p9.prof(); o.cards = Object.keys(P.cards).length; o.tags = Object.keys(P.tags).length; o.chicken = P.chickenGot; o.ach = Object.keys(P.ach || {}).length;
+      return o; });
+    r.repDone = await ev(p, async () => { LOCKUP.p9.replayForce(true); LOCKUP.setManual(false); LOCKUP.p9.replayNow(); const on = LOCKUP.p9.replay(); await new Promise((res) => setTimeout(res, 7000)); const off = !LOCKUP.p9.replay(); LOCKUP.setManual(true); return on && off; }); // plays on real frames: 2 s at 0.4×
+    r.paper = await ev(p, () => { LOCKUP.p9.paper(); return LOCKUP.G.screen; });
+    n.push('wardrobe ' + r.bought + '/' + r.ward + ' buyable now, cell ' + r.cell.filter(Boolean).length + '/9, postcards ' + r.cards + ', tags ' + r.tags + ', chicken ' + r.chicken + ', photo ' + r.phSave + ' chars, headlines: ' + r.news.join(' / '));
+    assert(r.ward >= 40 && r.bought >= 20, 'wardrobe');
+    assert(r.cell.every(Boolean) && r.decor > 0, 'cell');
+    assert(r.nib.friend && r.nib.on && r.nibSend, 'nibbles ' + JSON.stringify(r.nib));
+    assert(r.radio.every(Boolean) && r.news.length === 3, 'radio/news');
+    assert(r.ph && r.phs && r.phs.fx === 1 && r.phs.st === 1 && r.phSave > 1000, 'photo');
+    assert(r.rep && r.repDone, 'replay');
+    assert(r.paper === 'deal', 'paper ' + r.paper);
+    assert(r.finds === 62 && r.tagsN === 12 && r.cards === 50 && r.tags === 12 && r.chicken, 'finds');
+    assert(r.ach > 0, 'achievements/tattoos');
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p9 content: 3+ hours beyond the story (estimate from medal times, collectibles, ladder, bosses, dailies)', async (n) => {
+    const o = await p9Page(); const p = o.page;
+    const A = await ev(p, () => LOCKUP.p9.acts());
+    let min = 0; const by = {};
+    for (const a of A) { // first clear + one medal retry for timed jobs; fights ~3 min; others ~4 min
+      const m = a.med ? (a.med[2] / 60) * 2 + 1 : a.cat === 'ladder' || a.cat === 'boss' ? 3 : 4; min += m; by[a.cat] = (by[a.cat] || 0) + m; }
+    const finds = 62 * 1.5, shop = 20, photo = 10; min += finds + shop + photo;
+    n.push((min / 60).toFixed(1) + ' h: ' + Object.entries(by).map(([k, v]) => k + ' ' + Math.round(v) + 'm').join(', ') + ', collectibles ' + finds + 'm, wardrobe/cell ' + shop + 'm, photo/radio ' + photo + 'm (dailies not counted)');
+    assert(min >= 180, 'only ' + min.toFixed(0) + ' min');
+    await close(o);
+  });
+
+  await test('p9 real three on LOW: draw calls < 150 in the decorated cell (Nibbles), a cart race, riot + pillows + big heads, the zipline escape, photo mode, the journal; screenshots', async (n) => {
+    const o = await open({ three: 'real' }); const p = o.page;
+    await ev(p, () => { localStorage.clear(); LOCKUP.p9.reset(); LOCKUP.setManual(true); LOCKUP.world.finish(); LOCKUP.setQuality('low'); LOCKUP.start(); LOCKUP.step(60); LOCKUP.G.caps = 9999;
+      for (const k of ['poster_drift', 'poster_light', 'poster_band', 'radio', 'rug', 'safe', 'cage', 'lights', 'tank']) LOCKUP.p9.cellBuy(k); LOCKUP.p9.nibFriend(); });
+    const rows = []; let worst = 0;
+    const m = async (label, shot) => { for (let i = 0; i < 8; i++) await ev(p, () => LOCKUP.renderFrame(1 / 30)); const d = await ev(p, () => LOCKUP.measureDraw()); rows.push(label + ' ' + d.calls); worst = Math.max(worst, d.calls); if (shot) await p.screenshot({ path: path.join(OUT, shot) }); };
+    await ev(p, () => { LOCKUP.p5.tp('cell'); LOCKUP.step(90); }); await m('cell', 'p9-cell.png');
+    await ev(p, () => { LOCKUP.p9.auto(true); LOCKUP.p9.start('k_yard'); LOCKUP.step(400); }); await m('cart race', 'p9-race.png');
+    await ev(p, () => { LOCKUP.p9.quit(); LOCKUP.p9.auto(false); LOCKUP.p9.chaos('pillows', true); LOCKUP.p9.chaos('heads', true); LOCKUP.p9.chaosNow('riot'); LOCKUP.step(300); }); await m('riot + pillows + heads', 'p9-chaos.png');
+    await ev(p, () => { LOCKUP.p9.chaosNow('riot'); LOCKUP.p9.chaos('pillows', false); LOCKUP.p9.chaos('heads', false); LOCKUP.step(30); LOCKUP.p9.start('e_zip'); LOCKUP.p9.auto(true); LOCKUP.step(500); }); await m('zipline escape', 'p9-zip.png');
+    await ev(p, () => { LOCKUP.p9.quit(); LOCKUP.p9.auto(false); LOCKUP.world.teleport('yard'); LOCKUP.step(30); LOCKUP.p9.photo(true); LOCKUP.p9.photoFx(); LOCKUP.p9.photoSticker(); }); await m('photo mode', 'p9-photo.png');
+    await ev(p, () => { LOCKUP.p9.photo(false); LOCKUP.step(5); LOCKUP.p9.open('jobs'); }); await m('journal', 'p9-journal.png');
+    await ev(p, () => LOCKUP.p9.close());
     n.push(rows.join('; '));
     assert(worst < 150, 'draw calls ' + worst);
     assert(o.errors.length === 0, o.errors.join('; '));

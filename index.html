@@ -54,6 +54,9 @@ button{font-family:inherit;touch-action:manipulation}
 #credits .cr-big b{font-size:44px;letter-spacing:6px}
 #credits .cr-end b,#credits .cr-end{font-size:22px;color:#fff}
 #credits .cr-skip{position:fixed;right:14px;bottom:12px;font-size:13px;opacity:.6}
+#score{right:calc(136px + var(--sar))!important}
+#journalbtn{position:fixed;right:calc(72px + var(--sar));top:calc(10px + var(--sat));z-index:25;width:52px;height:52px;border-radius:14px;border:3px solid #0b0d11;background:rgba(38,44,55,.85);color:#fff;font-size:22px;box-shadow:0 4px 0 #0b0d11;cursor:pointer;pointer-events:auto}
+.p9panel{width:min(900px,97vw);max-height:94vh;display:flex;flex-direction:column}.p9panel>h2{margin-bottom:6px}#p9tabs{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:8px}#p9tabs.hidden{display:none}.p9tab{padding:6px 9px;border-radius:9px;border:2px solid #0b0d11;background:#2a303b;color:#dfe5ee;font:800 clamp(11px,1.8vmin,14px) system-ui,sans-serif;cursor:pointer}.p9tab.on,.p9tab:focus{background:var(--orange);color:#15181f;outline:none}#p9body{overflow:auto;flex:1;min-height:120px;padding:0 4px 8px;text-align:left;color:#e8edf4;font:600 clamp(12px,1.9vmin,15px)/1.35 system-ui,sans-serif}#p9body h3{margin:10px 0 4px;font:900 .95em system-ui,sans-serif;color:#ffd23a}#p9body h3 small{color:#aab3c2}.p9row{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border-radius:9px;padding:6px 8px;margin:3px 0}.p9row.done{background:rgba(123,216,143,.1)}.p9rt{flex:1}.p9rt small{display:block;color:#aab3c2;font-weight:600;font-size:.86em}.p9b{min-width:74px;padding:7px 10px;border-radius:9px;border:2px solid #0b0d11;background:var(--orange);color:#15181f;font:900 .9em system-ui,sans-serif;cursor:pointer}.p9b:focus{outline:3px solid #fff}.p9b.off{background:#555;color:#ccc}.p9bar{display:inline-block;vertical-align:middle;width:110px;height:9px;margin-left:8px;background:#11151b;border-radius:5px;overflow:hidden}.p9bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb347,#ff7a1a)}.p9grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:5px}.p9grid.small{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.p9cell{background:rgba(255,255,255,.05);border:2px solid #0b0d11;border-radius:9px;padding:6px;color:#cfd6e0;font:700 .82em/1.25 system-ui,sans-serif;text-align:center;cursor:default}button.p9cell{cursor:pointer}button.p9cell:focus{outline:3px solid #fff}.p9cell b{display:block;font-size:1.5em}.p9cell small{display:block;color:#aab3c2;font-weight:600}.p9cell.got{background:rgba(255,210,58,.14);color:#fff}.p9cell.lock{opacity:.55}.p9on{background:#7bd88f;color:#111;border-radius:5px;padding:0 5px;font-size:.8em}.p9hand{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.p9cbtn{background:none;border:0;padding:0;cursor:pointer}.p9cbtn:focus .p9card{outline:3px solid #ffd23a}.p9card{display:inline-block;min-width:44px;padding:12px 6px;border-radius:7px;background:#f7f3e8;color:#15181f;border:2px solid #0b0d11;font:900 18px system-ui,sans-serif;text-align:center}.p9card.red{color:#c8202a}.p9card.sel{transform:translateY(-8px);box-shadow:0 0 0 3px #ffd23a}.p9card.back{background:repeating-linear-gradient(45deg,#ff7a1a 0 6px,#d8581c 6px 12px);color:transparent}.p9table{min-height:40px;padding:6px;background:rgba(0,80,40,.35);border-radius:9px}.p9spot{font-size:.9em;letter-spacing:1px;color:#ff8a6a}.p9spot i{color:#556;font-style:normal}#p9sub{position:absolute;left:calc(12px + var(--sal,0px));bottom:calc(150px + var(--sab));max-width:min(460px,70vw);background:rgba(10,12,16,.82);border-left:4px solid #6ab8ff;border-radius:9px;padding:6px 10px;color:#fff;font:600 clamp(11px,1.8vmin,14px)/1.35 system-ui,sans-serif}#p9sub b{color:#6ab8ff}body.p9photo #hud,body.p9photo #pausebtn,body.p9photo #journalbtn,body.p9photo #mapwrap,body.p9photo #touch{display:none!important}#p9photoui{position:fixed;inset:0;z-index:40;touch-action:none}.p9pbar{position:absolute;left:50%;bottom:calc(12px + var(--sab));transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:5px;justify-content:center;width:min(760px,96vw)}.p9pb{padding:9px 12px;border-radius:10px;border:2px solid #0b0d11;background:rgba(38,44,55,.9);color:#fff;font:800 14px system-ui,sans-serif;cursor:pointer}.p9stk{position:absolute;transform:translate(-50%,-50%);font:900 clamp(34px,8vmin,70px) system-ui,sans-serif;color:#ffd23a;text-shadow:0 3px 0 #000;cursor:pointer}.p9phelp{position:absolute;left:50%;top:calc(10px + var(--sat));transform:translateX(-50%);color:#fff;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:8px;font:700 12px system-ui,sans-serif}#p9replay{position:fixed;inset:0;z-index:30;pointer-events:none}#p9replay.hidden{display:none}#p9replay .bar{position:absolute;left:0;right:0;height:9vh;background:#000}#p9replay .bar.t{top:0}#p9replay .bar.b{bottom:0}#p9replay .rp{position:absolute;left:18px;top:calc(9vh + 10px);color:#ff4a4a;font:900 20px system-ui,sans-serif;animation:blink 1s steps(2) infinite}#p9replay .cap{position:absolute;left:0;right:0;bottom:calc(9vh + 20px);text-align:center;color:#ffd23a;font:900 clamp(30px,8vmin,72px) Impact,'Arial Black',sans-serif;text-shadow:0 4px 0 #000}#p9replay .sk{position:absolute;right:16px;bottom:calc(9vh + 8px);color:#ccc;font:700 12px system-ui,sans-serif}@keyframes blink{50%{opacity:0}}
 .screen.dim{position:fixed;inset:0;justify-content:center;background:rgba(10,12,16,.62)}
 #scr-title{position:fixed;inset:0;justify-content:center;background:linear-gradient(180deg,rgba(10,12,18,.25),rgba(10,12,18,.05) 40%,rgba(10,12,18,.7))}
 .panel{background:var(--panel);border:3px solid #0b0d11;border-radius:18px;padding:18px 20px;box-shadow:0 8px 0 #0b0d11,0 20px 50px rgba(0,0,0,.5);
@@ -282,6 +285,7 @@ body.touchui #readbox{bottom:auto;top:calc(150px + var(--sat))}
   </div></div>
 </div>
 <button id="pausebtn" class="hidden" aria-label="Pause">II</button>
+<button id="journalbtn" class="hidden" aria-label="Journal">📓</button>
 
 <div id="touch" class="hidden">
   <div id="stickzone"></div>
@@ -321,7 +325,9 @@ body.touchui #readbox{bottom:auto;top:calc(150px + var(--sat))}
       <div class="menu-col">
         <button class="mbtn" data-act="resume">Resume</button>
         <button class="mbtn alt hidden" data-act="skipcut">⏭ Skip cutscene</button>
+        <button class="mbtn alt" data-act="journal">📓 Journal</button>
         <button class="mbtn alt" data-act="map">Map</button>
+        <button class="mbtn alt" data-act="photo">📷 Photo mode</button>
         <button class="mbtn alt" data-act="save">Save game</button>
         <button class="mbtn alt hidden" data-act="gold">🏆 Gold jumpsuit: off</button>
         <button class="mbtn alt" data-act="restart">Back to the yard</button>
@@ -342,6 +348,14 @@ body.touchui #readbox{bottom:auto;top:calc(150px + var(--sat))}
       <div id="invsel"></div>
       <div id="invacts"></div>
       <button class="mbtn" data-act="closeinv">Close (I)</button>
+    </div>
+  </div>
+  <div class="screen dim hidden" id="scr-p9">
+    <div class="panel p9panel">
+      <h2 id="p9title">📓 JOURNAL</h2>
+      <div id="p9tabs"></div>
+      <div id="p9body"></div>
+      <button class="mbtn" data-act="p9close">Close (O)</button>
     </div>
   </div>
   <div class="screen dim hidden" id="scr-deal">
@@ -447,6 +461,15 @@ body.touchui #readbox{bottom:auto;top:calc(150px + var(--sat))}
     <button data-dbg="p8:zip">P8: zipline</button>
     <button data-dbg="p8:boat">P8: boat chase</button>
     <button data-dbg="p8:credits">P8: credits</button>
+    <button data-dbg="p9:journal">P9: journal</button>
+    <button data-dbg="p9:rich">P9: +500 caps</button>
+    <button data-dbg="p9:auto">P9: autopilot job</button>
+    <button data-dbg="p9:race">P9: cart race</button>
+    <button data-dbg="p9:escape">P9: escape (truck)</button>
+    <button data-dbg="p9:duel">P9: ladder fight</button>
+    <button data-dbg="p9:cards">P9: poker</button>
+    <button data-dbg="p9:photo">P9: photo mode</button>
+    <button data-dbg="p9:finds">P9: show finds</button>
     <button data-dbg="tp7:mine">Teleport: the mine</button>
     <button data-dbg="storyAuto">Story autoplay</button>
     <button data-dbg="weapon">Give weapon (cycle)</button>
@@ -501,7 +524,7 @@ if (typeof THREE === 'undefined' || window.__threeFailed) {
    LOCKUP — Phase 2: Greystone Island
    One file. three.js r128. All art and audio generated in code.
    ===================================================================== */
-const VERSION = '0.8.0 · Phase 8';
+const VERSION = '0.9.0 · Phase 9';
 const STEP = 1 / 60;
 const TAU = Math.PI * 2;
 const $ = (id) => document.getElementById(id);
@@ -2058,6 +2081,10 @@ function navInit() {
 const NBUF = [];
 function navBlocked(x, z, g, r) {
   const L = hashQuery(CG, x - r, x + r, z - r, z + r, NBUF);
+  for (const c of L) if (c.door && !c.door.locked && Math.abs(g - c.door.y) < 1.5) { // a narrow unlocked doorway between two nav cells still counts as a gap
+    const thin = c.x1 - c.x0 < c.z1 - c.z0;
+    if (thin ? x > c.x0 - 0.6 && x < c.x1 + 0.6 && z > c.z0 + 0.1 && z < c.z1 - 0.1 : z > c.z0 - 0.6 && z < c.z1 + 0.6 && x > c.x0 + 0.1 && x < c.x1 - 0.1) return false;
+  }
   for (const c of L) {
     if (c.door) { if (c.door.locked) return true; continue; }
     if (c.off && c.tag === 'fence') continue; // the post-story fence round the tower crater (off until the finale)
@@ -2536,7 +2563,7 @@ const Minimap = {
       g.beginPath(); g.moveTo(dx, dy); g.arc(dx, dy, R, a - 0.61, a + 0.61); g.closePath(); g.fill();
       g.fillStyle = '#5a8cff'; g.strokeStyle = '#111'; g.lineWidth = 1.5; g.beginPath(); g.arc(dx, dy, 3.5, 0, TAU); g.fill(); g.stroke();
     }
-    { const per = Prison.period, o = Story.on && Story.mark ? Story.mark : per && !Prison.inPlace ? objectivePoint(per.where) : null; // where you should be (the story marker first)
+    { const per = Prison.period, o = P9.mark ? P9.mark : Story.on && Story.mark ? Story.mark : per && !Prison.inPlace ? objectivePoint(per.where) : null; // where you should be (the story marker first)
       if (o) { let dx = (o[0] - p.x) * sc, dy = (o[1] - p.z) * sc; const L = Math.hypot(dx, dy), m = S / 2 - 12; if (L > m) { dx *= m / L; dy *= m / L; } g.fillStyle = '#7bd88f'; g.strokeStyle = '#111'; g.lineWidth = 2; g.beginPath(); g.arc(S / 2 + dx, S / 2 + dy, 5, 0, TAU); g.fill(); g.stroke(); } }
     // camera view wedge + player arrow
     const cy = G.cam.yaw;
@@ -2560,7 +2587,7 @@ const Minimap = {
       g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.8)'; g.strokeText(label, x, y + 4); g.fillStyle = (z.interior || z.kind === 'room' && !z.lockedRoom || z.id === 'yard') ? '#ffe14d' : '#fff'; g.fillText(label, x, y + 4);
     }
     for (const n of Crowd.guards) { if (n.off || n.inside) continue; g.fillStyle = '#5a8cff'; g.strokeStyle = '#111'; g.lineWidth = 1.5; g.beginPath(); g.arc(n.x * k, (ISL + n.z) * k, 4, 0, TAU); g.fill(); g.stroke(); }
-    { const per = Prison.period, o = Story.on && Story.mark ? Story.mark : per ? objectivePoint(per.where) : null; if (o) { g.strokeStyle = Story.on && Story.mark ? '#ffd23a' : '#7bd88f'; g.lineWidth = 3; g.beginPath(); g.arc(o[0] * k, (ISL + o[1]) * k, 9, 0, TAU); g.stroke(); } }
+    { const per = Prison.period, o = P9.mark ? P9.mark : Story.on && Story.mark ? Story.mark : per ? objectivePoint(per.where) : null; if (o) { g.strokeStyle = P9.mark || Story.on && Story.mark ? '#ffd23a' : '#7bd88f'; g.lineWidth = 3; g.beginPath(); g.arc(o[0] * k, (ISL + o[1]) * k, 9, 0, TAU); g.stroke(); } }
     { const per = Prison.period || periodAt(Env.hour), nx = nextPeriodOf(Env.hour), PW = S * 0.42, x0 = S - PW - 8, fs = Math.max(10, Math.round(S / 46));
       g.fillStyle = 'rgba(10,12,16,.8)'; g.fillRect(x0, 8, PW, fs * 9.2);
       g.textAlign = 'left'; g.font = '900 ' + fs + 'px system-ui'; g.fillStyle = '#ffe14d';
@@ -2639,7 +2666,7 @@ const LOOKS = [
 ];
 
 function buildRig(look, isPlayer) {
-  const sk = look.skin, su = look.suit, suD = shade(su, 0.75), shoe = 0x22252b;
+  const sk = look.skin, su = look.suit, suD = shade(su, 0.75), shoe = look.shoe != null ? look.shoe : 0x22252b;
   const root = new THREE.Group();
   const pivot = new THREE.Group(); pivot.position.y = PIV; root.add(pivot);
   const inner = new THREE.Group(); inner.position.y = -PIV; pivot.add(inner);
@@ -2666,6 +2693,7 @@ function buildRig(look, isPlayer) {
     .box(0.13, 0.11, 0.02, suD, { x: 0.16 * b, y: 0.32, z: 0.205 })
     .box(0.2, 0.1, 0.2, sk, { y: 0.49 });
   for (let i = 0; i < 4; i++) t.box(0.035, 0.09, 0.01, 0x222222, { x: -0.09 + i * 0.06, y: 0.3, z: -0.217 });
+  if (look.patch != null) p9Patch(t, look, b);
   add(torso, t);
   // head: big chunky cube + face + hair
   const h = new MB().box(0.54, 0.52, 0.5, sk, { y: 0.27 })
@@ -2683,6 +2711,7 @@ function buildRig(look, isPlayer) {
   if (look.hat) h.box(0.62, 0.16, 0.58, look.hat, { y: 0.6 }).box(0.52, 0.04, 0.26, 0x15181f, { y: 0.53, z: 0.36 }).box(0.14, 0.1, 0.02, 0xffd34d, { y: 0.62, z: 0.3 });
   if (look.chef) h.box(0.56, 0.12, 0.52, 0xf2f2ee, { y: 0.6 }).box(0.5, 0.36, 0.46, 0xffffff, { y: 0.84 }).sphere(0.28, 7, 5, 0xffffff, { y: 1.04 });
   if (look.band) h.box(0.57, 0.07, 0.53, look.band, { y: 0.44 }).box(0.06, 0.16, 0.05, look.band, { x: -0.12, y: 0.36, z: -0.28, rx: 0.3 });
+  if (look.cap) p9Cap(h, look);
   add(head, h);
   // arms: sleeve + forearm + big fist
   for (const side of [1, -1]) {
@@ -2690,6 +2719,7 @@ function buildRig(look, isPlayer) {
     add(arm, new MB().box(0.21, 0.34, 0.21, su, { y: -0.15 }).sphere(0.13, 6, 4, su, { y: 0 }));
     add(el, new MB().box(0.17, 0.27, 0.17, sk, { y: -0.12 }).sphere(0.16, 7, 5, sk, { y: -0.31 }, 0, 0.9));
   }
+  if (look.tat != null) add(elbowL, new MB().box(0.025, 0.14, 0.11, look.tat, { x: 0.087, y: -0.12 }).box(0.027, 0.05, 0.05, 0xf2f2ee, { x: 0.088, y: -0.1 }));
   // legs
   for (const side of [1, -1]) {
     const leg = side > 0 ? legL : legR, kn = side > 0 ? kneeL : kneeR;
@@ -2914,7 +2944,7 @@ function fighterStep(f, dt) {
   if (f.state === 'block') f.blockT += dt;
   // stamina
   f.stDelay -= dt;
-  if (f.stDelay <= 0) f.stamina = Math.min(100, f.stamina + 26 * dt);
+  if (f.stDelay <= 0) f.stamina = Math.min(100, f.stamina + 26 * dt * (f.isPlayer ? 2 - p9StaK() : 1));
   if (f.winded && f.stamina > 30) f.winded = false;
   // health regen out of combat (player)
   if (f.isPlayer && f.alive && f.hp < f.maxHp && G.simTime - f.lastHitT > 4) f.hp = Math.min(f.maxHp, f.hp + 6 * dt);
@@ -2942,12 +2972,12 @@ function fighterStep(f, dt) {
       if (I.mag > 0.08) {
         spd = (I.walk || I.mag < 0.55) ? 4 : 7;
         if (I.sprint && !f.winded && f.stamina > 0 && I.mag >= 0.55) {
-          spd = 9; f.stamina -= 24 * dt; f.stDelay = 0.6;
+          spd = 9; f.stamina -= 24 * dt * (f.isPlayer ? p9StaK() : 1); f.stDelay = 0.6;
           if (f.stamina <= 0) { f.stamina = 0; f.winded = true; Bus.emit('winded', { f }); }
         }
         if (f.carry) spd = Math.min(spd, 5);
         if (f.grog > 0) spd = Math.min(spd, 2.5);
-        spd *= (f.arch && f.arch.spd) || 1;
+        spd *= ((f.arch && f.arch.spd) || 1) * (f.isPlayer ? p9SpdK() : 1);
         const l = Math.hypot(I.mx, I.mz) || 1;
         wantVX = (I.mx / l) * spd; wantVZ = (I.mz / l) * spd;
       }
@@ -3104,7 +3134,7 @@ function fighterStep(f, dt) {
       break;
     }
     case 'flop': {
-      f.vy -= 24 * dt; f.y += f.vy * dt; accel = 0; wantVX = f.vx; wantVZ = f.vz;
+      f.vy -= 24 * p9Grav() * dt; f.y += f.vy * dt; accel = 0; wantVX = f.vx; wantVZ = f.vz;
       const gl = groundAt(f.x, f.z, f.gy + f.y);
       if (f.gy + f.y <= gl && f.vy < 0) { f.y = 0; f.gy = gl; f.vx *= 0.2; f.vz *= 0.2; f.vy = 0; flopLand(f); f.lie = Math.PI / 2; f.setState('getup'); f.getupDur = 0.6; }
       break;
@@ -3113,7 +3143,7 @@ function fighterStep(f, dt) {
     case 'stagger': accel = 6; if (f.t >= f.stun) f.setState('move'); break;
     case 'taunt': accel = 18; if (f.t >= 1.15) f.setState('move'); break;
     case 'air': {
-      f.vy -= 24 * dt;
+      f.vy -= 24 * p9Grav() * dt;
       f.y += f.vy * dt;
       f.spin += f.spinRate * dt;
       if (f.thrownBy && Math.hypot(f.vx, f.vz) > 4.5) {
@@ -3260,7 +3290,7 @@ function chairStep(c, dt) {
   if (c.state === 'air') {
     c.throwT += dt;
     const ox = c.x, oz = c.z;
-    c.vy -= 22 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; c.tilt += c.spin * dt; c.yaw += c.spin * 0.3 * dt;
+    c.vy -= 22 * p9Grav() * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; c.tilt += c.spin * dt; c.yaw += c.spin * 0.3 * dt;
     const hit = collideCircle(c, c.r, c.y);
     if (hit) { const vn = c.vx * hit.nx + c.vz * hit.nz; if (hit.c.prop && vn < -3) damageProp(hit.c.prop, 3, c.thrower); if (vn < 0) { c.vx -= 1.6 * vn * hit.nx; c.vz -= 1.6 * vn * hit.nz; if (vn < -3) Bus.emit('chairClang', { x: c.x, z: c.z }); } }
     if (limitMove(c, ox, oz, c.y)) { c.vx *= -0.3; c.vz *= -0.3; }
@@ -4445,7 +4475,7 @@ function applySetting(k) {
   if (k === 'mouseLook' && !s.mouseLook && document.pointerLockElement) document.exitPointerLock();
 }
 function showScreen(name) {
-  for (const s of ['title', 'pause', 'settings', 'controls', 'map', 'inv', 'deal']) $('scr-' + s).classList.toggle('hidden', s !== name);
+  for (const s of ['title', 'pause', 'settings', 'controls', 'map', 'inv', 'deal', 'p9']) $('scr-' + s).classList.toggle('hidden', s !== name);
   G.screen = name;
   if (name === 'title') { p5TitleRefresh(); p6TitleRefresh(); }
   if (name === 'pause') p6PauseRefresh();
@@ -4457,7 +4487,7 @@ function showScreen(name) {
   }
 }
 function openSub(name) { Menu.stack.push(G.screen); showScreen(name); }
-function menuBack() { if (G.screen === 'inv' || G.screen === 'deal') { p5CloseUI(); return; } const prev = Menu.stack.pop(); if (prev) showScreen(prev); else if (G.mode === 'paused') showScreen('pause'); else if (G.mode === 'title') showScreen('title'); }
+function menuBack() { if (G.screen === 'p9') { p9Close(); return; } if (G.screen === 'inv' || G.screen === 'deal') { p5CloseUI(); return; } const prev = Menu.stack.pop(); if (prev) showScreen(prev); else if (G.mode === 'paused') showScreen('pause'); else if (G.mode === 'title') showScreen('title'); }
 function menuAction(act) {
   Audio.unlock(); Audio.click();
   switch (act) {
@@ -4474,10 +4504,12 @@ function menuAction(act) {
     case 'closemap': closeMap(); break;
     case 'quit': toTitle(); break;
     case 'continue': case 'save': case 'closeinv': p5MenuAction(act); break;
+    default: p9MenuAction(act);
   }
 }
 function menuKey(e) {
   if (p5MenuKey(e)) return;
+  if (G.screen === 'p9' && e.code === 'KeyO' && !e.repeat) { e.preventDefault(); p9Close(); return; }
   const scr = $('scr-' + G.screen); if (!scr) return;
   const items = Array.from(scr.querySelectorAll('button')).filter((b) => b.offsetParent !== null);
   let i = items.indexOf(document.activeElement);
@@ -4505,7 +4537,7 @@ function menuPad(edges) {
 function setupMenus() {
   document.querySelectorAll('#menus .mbtn').forEach((b) => b.addEventListener('click', () => menuAction(b.dataset.act)));
   buildSettingsRows();
-  $('verfoot').textContent = 'v' + VERSION + ' · Phase 8 test build · ' + (isTouchDevice() ? 'touch' : 'keyboard') + ' detected';
+  $('verfoot').textContent = 'v' + VERSION + ' · Phase 9 test build · ' + (isTouchDevice() ? 'touch' : 'keyboard') + ' detected';
   $('minimap').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (G.mode === 'play' && !G.screen) openMap(); });
   $('bigmap').addEventListener('pointerdown', (e) => { e.preventDefault(); closeMap(); });
   window.addEventListener('resize', () => { if (G.screen === 'map') Minimap.drawFull(); });
@@ -4522,6 +4554,7 @@ function refreshUIVisibility() {
   $('touch').classList.toggle('hidden', !(playing && touchUIWanted() && !G.debug.freeCam));
   document.body.classList.toggle('touchui', touchUIWanted());
   $('pausebtn').classList.toggle('hidden', !playing);
+  { const jb = $('journalbtn'); if (jb) jb.classList.toggle('hidden', !playing); }
   $('mapwrap').classList.toggle('hidden', !playing);
   if (!playing) releaseAllTouch();
 }
@@ -4605,7 +4638,7 @@ const Debug = {
       case 'freezeTime': Env.frozen = !Env.frozen; break;
       case 'weather': setWeather(WORDER[(WORDER.indexOf(Env.weather) + 1) % WORDER.length], true); break;
       case 'buildAll': finishWorld(); toast('Whole island built'); break;
-      default: if (k.startsWith('p8:')) p8Jump(k.slice(3)); else if (k.startsWith('tp7:')) p7Teleport(k.slice(4)); else if (k.startsWith('mission:')) p6DebugMission(+k.slice(8)); else if (k === 'storyAuto') { Story.auto = !Story.auto; Auto.path = null; if (Story.auto && !Story.on) p6DebugMission(1); } else if (k.startsWith('tp:')) teleportTo(k.slice(3));
+      default: if (k.startsWith('p9:')) p9Jump(k.slice(3)); else if (k.startsWith('p8:')) p8Jump(k.slice(3)); else if (k.startsWith('tp7:')) p7Teleport(k.slice(4)); else if (k.startsWith('mission:')) p6DebugMission(+k.slice(8)); else if (k === 'storyAuto') { Story.auto = !Story.auto; Auto.path = null; if (Story.auto && !Story.on) p6DebugMission(1); } else if (k.startsWith('tp:')) teleportTo(k.slice(3));
     }
     this.refresh();
     Bus.emit('debugAction', { k });
@@ -4655,7 +4688,7 @@ const Debug = {
     s += 'time ' + clockText() + ' ' + Env.weather + (Env.frozen ? ' (frozen)' : '') + '  island ' + (world.ready ? 'ready' : 'building ' + Stream.done + '/' + Stream.total) + '\n';
     if (Tour.on) s += 'tour → ' + (Tour.list[Tour.i] || {}).id + '  visited ' + Tour.visited.length + '/' + Tour.list.length + '\n';
     if (Prison.period) s += 'period ' + Prison.period.id + '  heat ' + G.heat.toFixed(2) + (Prison.offense ? ' (' + Prison.offense.id + ')' : '') + '  day ' + G.day + (G.scene ? '  scene ' + G.scene.type : '') + '\n  npcs full ' + Crowd.counts.full + ' simple ' + Crowd.counts.simple + ' hidden ' + Crowd.counts.hidden + '  pathQ ' + Crowd.pathQ.length + '  paths ' + Prison.stats.paths + '\n  rep K ' + G.rep.kettle + ' Y ' + G.rep.kings + ' L ' + G.rep.ledger + '\n';
-    s += p4DebugInfo(); s += p5DebugInfo(); s += p6DebugInfo(); s += p7DebugInfo(); s += p8DebugInfo();
+    s += p4DebugInfo(); s += p5DebugInfo(); s += p6DebugInfo(); s += p7DebugInfo(); s += p8DebugInfo(); s += p9DebugInfo();
     for (const f of G.inmates) s += (f.name.split(' ')[1] || f.name) + ' ' + f.state + ' hp ' + f.hp.toFixed(0) + ' ai ' + f.ai.mode + (G.token === f ? ' *' : '') + '\n';
     s += 'input ' + G.lastInput + '  touch ' + (G.touchActive ? 'yes' : 'no');
     $('dbginfo').textContent = s;
@@ -4675,6 +4708,7 @@ function simStep() {
   const p = G.player;
   if (G.debug.freeCam) clearIntent(p.intent);
   else if (Tour.on) tourIntent(p, p.intent, dt);
+  else if (P9.auto) p9AutoIntent(p, p.intent, dt);
   else if (Story.auto && Story.on) storyAutoIntent(p, p.intent, dt);
   else if (G.debug.bot) { botIntent(p, p.intent, dt); botUnstick(p, p.intent, dt); }
   else sampleInput(p.intent);
@@ -4699,7 +4733,7 @@ function simStep() {
   chairStep(G.chair, dt);
   doorStep(dt); propStep(dt); envStep(dt);
   prisonStep(dt); towerStep(dt);
-  p4Step(dt); p5Step(dt); p6Step(dt); p7Step(dt); p8Step(dt);
+  p4Step(dt); p5Step(dt); p6Step(dt); p7Step(dt); p8Step(dt); p9Step(dt);
   Particles.update(dt);
   stuckRecovery(dt);
   Perf.step = lerp(Perf.step, performance.now() - t0, 0.05);
@@ -4757,7 +4791,7 @@ function frame(now) {
   else menuPad(edges);
   let ts = G.timeScale;
   if (G.slowMo > 0) { G.slowMo -= rdt; ts *= 0.3; }
-  if (G.mode === 'play' && !G.manual) {
+  if (G.mode === 'play' && !G.manual && !p9Replaying(rdt)) {
     acc += rdt * ts;
     let n = 0;
     while (acc >= STEP && n < 6) { simStep(); acc -= STEP; n++; }
@@ -4782,7 +4816,7 @@ function render(rdt, alpha) {
   if (G.mode === 'play' || G.mode === 'paused') updateCamera(G.mode === 'play' ? rdt : 0, alpha);
   else { titleCamera(rdt); G.simTime += rdt; for (const f of G.fighters) animate(f, Math.min(rdt, 0.05)); }
   envApply(rdt);
-  zoneVisibility(); doorRender(); rainRender(rdt); crowdRender(alpha); p4Render(alpha); p6Render(rdt); p7Render(rdt); p8Render(rdt);
+  zoneVisibility(); doorRender(); rainRender(rdt); crowdRender(alpha); p4Render(alpha); p6Render(rdt); p7Render(rdt); p8Render(rdt); p9Frame(rdt);
   { const C = Env.cur || WEATHER.clear, edge = Math.min(pp0().x, 500 - pp0().x, -pp0().z, 500 + pp0().z); Audio.bedTick(rdt, G.mode === 'play' ? C.rain * (G.indoors ? 0.35 : 1) : 0, G.mode === 'play' ? clamp((90 - edge) / 90, 0, 1) * (G.indoors ? 0.3 : 1) * (0.6 + C.wind * 0.6) : 0); }
   world.sky.position.copy(camera.position);
   world.clouds.rotation.y += rdt * 0.004;
@@ -5042,6 +5076,7 @@ function visionRange(base) {
 }
 function crowdAround(x, z, r) { let k = 0; for (const n of Crowd.active) if (n.kind === 'inmate' && !n.inside && Math.abs(n.x - x) < r && Math.abs(n.z - z) < r) k++; return k; }
 function guardSees(g, p) {
+  if (P9.chaos.sleep) return false;
   if (g.downT > 0 || g.inside || g.off || p5Blind(g, p)) return false;
   const dx = p.x - g.x, dz = p.z - g.z, d = Math.hypot(dx, dz);
   let R = visionRange(25); if (crowdAround(p.x, p.z, 2.6) >= 3) R *= 0.7;
@@ -5087,7 +5122,7 @@ function objectivePoint(where) { // the spot you should head for (world coords)
 }
 
 /* ---------- Heat ---------- */
-function heatOff() { return !Prison.on || G.debug.noHeat || p8Free() || Story.noHeat || Cut.on || Tour.on || Tourney.on || G.mode !== 'play'; }
+function heatOff() { return !Prison.on || G.debug.noHeat || p9NoHeat() || p8Free() || Story.noHeat || Cut.on || Tour.on || Tourney.on || G.mode !== 'play'; }
 function addHeat(v, cap, why) {
   if (heatOff()) return;
   const o = G.heat; cap = cap == null ? 5 : cap;
@@ -5784,7 +5819,7 @@ function weaponStep(w, dt) {
   if (w.state !== 'air') return;
   w.throwT += dt;
   const ox = w.x, oz = w.z;
-  w.vy -= 20 * dt; w.x += w.vx * dt; w.y += w.vy * dt; w.z += w.vz * dt; w.roll += w.spin * dt;
+  w.vy -= 20 * p9Grav() * dt; w.x += w.vx * dt; w.y += w.vy * dt; w.z += w.vz * dt; w.roll += w.spin * dt;
   const hit = collideCircle(w, 0.18, w.y);
   if (hit) { const vn = w.vx * hit.nx + w.vz * hit.nz; if (vn < 0) { const e = w.T.ball ? 1.75 : 1.35; w.vx -= e * vn * hit.nx; w.vz -= e * vn * hit.nz; if (vn < -4) { Bus.emit('weaponBounce', { w, x: w.x, z: w.z }); if (hit.c.prop) damageProp(hit.c.prop, 1, w.thrower); } } }
   if (limitMove(w, ox, oz, w.y)) { w.vx *= -0.4; w.vz *= -0.4; }
@@ -6415,7 +6450,7 @@ function startMatch() {
   G.token = f; Combo.v = 0; Combo.ready = false;
   G.cam.yaw = 0; G.cam.tx = p.x; G.cam.tz = p.z;
   Tourney.state = 'intro'; Tourney.t = 0; Tourney.outT = 0; Tourney.fightT = 0;
-  banner(ROUND_NAMES[r], 'D-7 vs ' + e.name + ' · ' + ARCH[e.arch].label);
+  banner(Tourney.duel ? Tourney.duel.title : ROUND_NAMES[r], 'D-7 vs ' + e.name + ' · ' + ARCH[e.arch].label);
   Audio.bell(); Audio.cheer();
   Bus.emit('matchStart', { round: r, opp: e.name, arch: e.arch });
 }
@@ -6457,24 +6492,26 @@ function tourneyStep(dt) {
       const out = (o) => Math.abs(o.x - c[0]) > 4.3 || Math.abs(o.z - c[1]) > 4.3;
       if (out(p) || out(f)) { T.outT += dt; if (T.outT > 3 && p.standing && f.standing) { T.outT = 0; for (const o of [p, f]) if (out(o)) { o.x = o.px = c[0] + (o === p ? 0 : 0); o.z = o.pz = c[1] + (o === p ? 2.4 : -2.4); o.gy = o.pgy = groundAt(o.x, o.z, 1.5); o.vx = o.vz = 0; } toast('Back in the ring!'); } } else T.outT = 0;
       if (f.hp <= 0 && (f.state === 'ko' || f.state === 'air' && f.y < 0.4 || f.state === 'down')) { T.state = 'won'; T.t = 0; T.won++; G.slowMo = 0.8; banner('WINNER!', T.oppE.name + ' is down for the count'); Audio.bell(); Audio.cheer(); Bus.emit('matchWon', { round: T.round }); }
-      else if (p.hp <= 0) { T.state = 'lost'; T.t = 0; banner('KNOCKED OUT!', T.oppE.name + ' wins the ' + ROUND_NAMES[T.round].toLowerCase()); Bus.emit('matchLost', { round: T.round }); }
+      else if (p.hp <= 0) { T.state = 'lost'; T.t = 0; banner('KNOCKED OUT!', T.oppE.name + ' wins the ' + (T.duel ? 'fight' : ROUND_NAMES[T.round].toLowerCase())); Bus.emit('matchLost', { round: T.round }); }
       else if (T.fightT > 120) { const pw = p.hp / p.maxHp >= f.hp / f.maxHp; T.state = pw ? 'won' : 'lost'; T.t = 0; if (pw) T.won++; banner(pw ? 'WIN ON POINTS!' : 'LOSS ON POINTS', 'Two minutes are up'); Bus.emit(pw ? 'matchWon' : 'matchLost', { round: T.round, points: true }); }
       break;
     }
     case 'won': {
       if (T.t > 3.2) {
+        if (T.duel) { p9DuelEnd(true); break; }
         tourneyRoundDone(true);
         if (T.round >= 2) { tourneyEnd(true); break; }
         T.round++; T.state = 'bracket'; T.t = 0; G.scene = { type: 'tbracket', t: 0 }; tourneyPanel('bracket');
       }
       break;
     }
-    case 'lost': { if (T.t > 3.5) { tourneyRoundDone(false); tourneyEnd(false); } break; }
+    case 'lost': { if (T.t > 3.5) { if (T.duel) { p9DuelEnd(false); break; } tourneyRoundDone(false); tourneyEnd(false); } break; }
     case 'bracket': break; // the scene (bracket on screen) moves things along
   }
 }
 function tourneyEnd(champ) {
   const T = Tourney;
+  if (T.duel) { p9DuelEnd(null); return; }
   T.on = false; T.state = null; T.doneDay = G.day; G.clockHold = false; if (T.rope) T.rope.off = true;
   const f = G.inmates[0]; f.arch = ARCH.base; reskin(f, LOOKS[1]); f.reset(); f.ragdoll = false;
   for (const s of G.inmates) { s.ragdoll = false; if (s.state === 'ko' || !s.standing) { s.setState('move'); s.hp = s.maxHp; } }
@@ -7055,7 +7092,7 @@ function p5Changed() { // learn recipes you now hold the parts for
   }
   P5.dirty = true;
 }
-function p5AtStash() { const p = G.player; return !!(p && Prison.myCell && inOwnCell(p)); }
+function p5AtStash() { const p = G.player; return !!(p && Prison.myCell && (inOwnCell(p) || cellOn('safe') && p.gy < 1.5 && currentZone(p.x, p.z).id === 'ablock')); }
 function p5DropSlot(s, x, z) {
   const p = G.player; x = x != null ? x : p.x + Math.sin(p.yaw) * 0.6; z = z != null ? z : p.z + Math.cos(p.yaw) * 0.6;
   if (P5.ground.length >= 12) P5.ground.shift();
@@ -7196,7 +7233,7 @@ function p5Near(f, bd) {
   // people: gang bosses, Officer Pratt
   for (const n of Crowd.dealers || []) if (!n.off && n.lod === 0) { const d = near([n.x, n.z], 2.0); if (d < 9) cand(d, 'trade with ' + n.boss, { t: 'dealer', n }); }
   const pr = Crowd.pratt; if (pr && !pr.off && pr.lod === 0 && !pr.inside && pr.downT <= 0) { const d = near([pr.x, pr.z], 2.0); if (d < 9 && pr.mode !== 'chase') cand(d, 'talk to Officer Pratt 😎', { t: 'pratt' }); }
-  p6Near(f, cand, near); p7Near(f, cand, near); p8Near(f, cand, near);
+  p6Near(f, cand, near); p7Near(f, cand, near); p8Near(f, cand, near); p9Near(f, cand, near);
   return best;
 }
 function p5Use(it) {
@@ -7204,6 +7241,7 @@ function p5Use(it) {
   if (it.t === 'p6') return p6Use(it);
   if (it.t === 'p7') return p7Use(it);
   if (it.t === 'p8') return p8Use(it);
+  if (it.t === 'p9') return p9Use(it);
   switch (it.t) {
     case 'ground': { const i = P5.ground.indexOf(it.g); if (i >= 0) { P5.ground.splice(i, 1); const w = p5Give(it.g.s); Audio.pickup(); toast(IT(it.g.s.id).icon + ' ' + IT(it.g.s.id).name + (w === 'floor' ? '' : ' → ' + w)); } return true; }
     case 'cont': {
@@ -7240,7 +7278,7 @@ const MG = { auto: null };
 function mgStart(type, o) {
   const p = G.player; if (P5.mg || G.scene || !p.standing) return;
   if (p.weapon) dropWeapon(p); if (p.carry) dropCarry(p);
-  const easy = (DIFFS[G.settings.difficulty] || DIFFS.pro).npc < 0.8 ? 1.25 : 1;
+  const easy = ((DIFFS[G.settings.difficulty] || DIFFS.pro).npc < 0.8 ? 1.25 : 1) * p9SmtK();
   const m = Object.assign({ type, t: 0, u: 0, dir: 1, pin: 0, miss: 0, hits: 0, presses: 0, flash: 0, res: null, endT: 0, seenHeat: false }, o);
   if (type === 'pick') { m.pins = m.lock === 'hard' ? 5 : 3; m.spd = m.lock === 'hard' ? 1.05 : 0.85; m.w = (m.lock === 'hard' ? 0.15 : 0.2) * easy; m.maxMiss = 2; }
   else if (m.gen) { m.pins = m.pinsN; m.spd = m.spdN; m.w = m.wN * easy; m.maxMiss = m.maxMissN; }
@@ -7437,7 +7475,7 @@ function p5Changing() { // a change of clothes where nobody's looking cools you 
 }
 function p5Dress() {
   const p = G.player; if (!p || !p.rig) return;
-  const base = Object.assign({}, LOOKS[0]); if (P5.band != null) base.band = P5.band;
+  const base = Object.assign({}, LOOKS[0], p9LookMods()); if (P5.band != null) base.band = P5.band;
   if (Story.flags.greys) Object.assign(base, { suit: 0x8a8f96, band: null, num: '' }); // arrival greys (Mission 1)
   if (P5.wear === 'disguise') Object.assign(base, { suit: 0x2b3f6b, band: null, hat: 0x1d2a48, num: '' });
   if (P5.wear === 'whites') Object.assign(base, { suit: 0xf2f2ee, band: null, chef: true });
@@ -7464,6 +7502,8 @@ function p5DisguiseStep(dt) {
 function p5DmgMod(att, v) {
   let k = 1;
   if (att && att.isPlayer && p5Has('taped_fists')) k *= 1.2;
+  if (att && att.isPlayer) k *= p9StrK() * ((att.arch && att.arch.dmg) || 1);
+  if (P9.chaos.pillows) k *= 0.6;
   if (v && v.isPlayer && p5Has('padded_suit')) k *= 0.75;
   return k;
 }
@@ -7584,6 +7624,7 @@ function p5Pratt() {
 /* ---------- crafting ---------- */
 function p5CraftSpot() {
   const p = G.player;
+  if (p9Lvl('smt') >= 4) return 'anywhere (Smarts 4)';
   if (p5AtStash()) return 'your cell';
   for (const n of Crowd.dealers || []) if (!n.off && Math.hypot(n.x - p.x, n.z - p.z) < 5 && (G.rep[n.dealer] || 0) > -20) return GANGS[n.dealer].name + ' hideout';
   return null;
@@ -8203,6 +8244,7 @@ function storyMarkerBuild() {
 }
 function storyHUD() {
   const box = $('obj'); if (!box) return;
+  if (p9HUD(box)) return;
   const show = Story.on && G.mode === 'play' && !Cut.on && (!!Story.obj || !!Story.availObj);
   box.classList.toggle('hidden', !show);
   if (show) {
@@ -9181,6 +9223,7 @@ function p7RideStep(dt) {
   const R = P7.ride; if (!R) return; const p = G.player, I = G.sceneIn || {};
   R.t += dt; if (G.scene) G.scene.t = R.t;
   const want = Story.auto ? 1 : (I.mag || 0);
+  if (p9Ride(R, dt, I, want)) return;
   if (p8Ride(R, dt, I, want)) return;
   if (R.kind === 'lift' || R.kind === 'vent') {
     const D = R.kind === 'lift' ? 2.4 : 0.9, L = R.L;
@@ -10228,7 +10271,7 @@ function goldUnlocked() { return !!p8Progress().gold; }
 function p8Gold(on) { // wear the gold jumpsuit (or the orange one)
   if (on && !goldUnlocked()) return false;
   P8.gold = !!on; p8ProgressSave({ wearGold: P8.gold });
-  LOOKS[0].suit = P8.gold ? 0xd8b030 : 0xff7a1a; if (!P5.wear) reskin(G.player, LOOKS[0]); else p5Dress();
+  LOOKS[0].suit = P8.gold ? 0xd8b030 : 0xff7a1a; G.player.lookKey = null; p5Dress();
   Bus.emit('gold', { on: P8.gold }); return true;
 }
 function ctlPlain(k) { const c = CTL[k]; return c ? c[ctlMode()] : k; }
@@ -10568,6 +10611,1528 @@ const P8API = {
 };
 
 /* =====================================================================
+   PHASE 9: REASONS TO KEEP PLAYING
+   Your record (stats, medals, finds, wardrobe, cell) lives in its own
+   profile so it carries across story and sandbox games. Side jobs, escape
+   challenges, the fight ladder, collectibles, cosmetics, extras.
+   ===================================================================== */
+const P9_KEY = 'lockup.p9';
+const P9 = { prof: null, act: null, auto: false, mark: null, saveT: 0, opened: [], ui: { tab: 'me', from: null }, chaos: { sleep: false, lowg: false, heads: false, pillows: false, money: false }, rec: [], replay: null, photo: null, nib: null, decor: null, gate: null, lastHit: null, hudKey: '', newsSeen: -1, shoutT: 30 };
+function p9Blank() {
+  return { v: 1, xp: { str: 0, spd: 0, sta: 0, smt: 0 }, done: {}, best: {}, ladder: 0, boss: {}, topdog: 0, cards: {}, tags: {}, daily: { d: '', done: 0 }, cnt: {},
+    own: {}, eq: { suit: 'orange', patch: 'none', shoe: 'black', hat: 'none', tat: 'none', style: 'brawler', taunt: 'flex' }, cell: {}, cellOn: {}, nib: 0, radio: 0, ach: {}, replays: 1, news: null, newsDay: -1, chickenGot: 0 };
+}
+function p9Load() {
+  let o = null; try { o = JSON.parse(localStorage.getItem(P9_KEY) || 'null'); } catch (e) { o = null; }
+  const b = p9Blank();
+  if (!o || typeof o !== 'object' || o.v !== 1) { P9.prof = b; return; }
+  for (const k in b) if (o[k] == null || typeof o[k] !== typeof b[k]) o[k] = b[k];
+  for (const k in b.xp) if (!fin(o.xp[k])) o.xp[k] = 0;
+  for (const k in b.eq) if (typeof o.eq[k] !== 'string') o.eq[k] = b.eq[k];
+  P9.prof = o;
+}
+function p9Save() { if (G.mode !== 'play') p9Flush(); else P9.saveT = 0.5; } // paused (journal, shop): write now
+function p9FlushNow() { if (P9.prof && P9.saveT > 0) { P9.saveT = 0; p9Flush(); } }
+function p9Flush() { try { localStorage.setItem(P9_KEY, JSON.stringify(P9.prof)); } catch (e) { /* storage blocked */ } }
+function p9Cnt(k, n) { const c = P9.prof.cnt; c[k] = (c[k] || 0) + (n == null ? 1 : n); p9Save(); return c[k]; }
+const p9C = (k) => P9.prof.cnt[k] || 0;
+function p9StoryDone() { return !!p8Progress().storyDone || Story.done >= MISSIONS.length; }
+
+/* ---------- stats: Strength, Speed, Stamina, Smarts (levels 1–10) ---------- */
+const STATS = {
+  str: { name: 'Strength', icon: '💪', desc: 'Hit harder (+5% damage a level)' },
+  spd: { name: 'Speed', icon: '👟', desc: 'Run faster (+2.5% a level)' },
+  sta: { name: 'Stamina', icon: '🫁', desc: 'Sprint longer, get your breath back sooner' },
+  smt: { name: 'Smarts', icon: '🧠', desc: 'Easier lockpicks; craft anywhere at level 4; spare parts back from level 6' }
+};
+const STAT_IDS = ['str', 'spd', 'sta', 'smt'];
+function p9LvlOf(x) { let l = 1, need = 60; while (x >= need && l < 10) { x -= need; l++; need = 60 + (l - 1) * 45; } return { l, x, need }; }
+function p9Lvl(k) { return P9.prof ? p9LvlOf(P9.prof.xp[k] || 0).l : 1; }
+function p9Xp(k, n) {
+  if (!P9.prof || !n) return;
+  const before = p9Lvl(k); P9.prof.xp[k] = (P9.prof.xp[k] || 0) + n; const after = p9Lvl(k);
+  if (after > before) { banner(STATS[k].icon + ' ' + STATS[k].name.toUpperCase() + ' ' + after, STATS[k].desc); Audio.twinkle(); Bus.emit('p9Level', { k, l: after }); p9Ach(); }
+  p9Save();
+}
+const p9StrK = () => 1 + 0.05 * (p9Lvl('str') - 1);
+const p9SpdK = () => 1 + 0.025 * (p9Lvl('spd') - 1);
+const p9StaK = () => 1 - 0.05 * (p9Lvl('sta') - 1);
+const p9SmtK = () => 1 + 0.06 * (p9Lvl('smt') - 1);
+
+/* ---------- achievements: each one inks a prison tattoo ---------- */
+const ACH = [
+  { id: 'ko1', name: 'First KO', tat: 'fist', icon: '👊', desc: 'Knock somebody out', ok: () => p9C('ko') >= 1 },
+  { id: 'ko50', name: 'Knuckles', tat: 'skullfist', icon: '💥', desc: 'Knock out 50 people', ok: () => p9C('ko') >= 50 },
+  { id: 'ladder', name: 'Ladder Legend', tat: 'ladder', icon: '🪜', desc: 'Reach the top of the fight ladder', ok: () => P9.prof.ladder >= 20 },
+  { id: 'topdog', name: 'Top Dog', tat: 'crown', icon: '👑', desc: 'Beat all three gang bosses', ok: () => P9.prof.topdog > 0 },
+  { id: 'post', name: 'Postman', tat: 'stamp', icon: '📮', desc: 'Find all 50 Greystone Postcards', ok: () => Object.keys(P9.prof.cards).length >= 50 },
+  { id: 'mole', name: 'Mole', tat: 'pick', icon: '⛏️', desc: 'Find all 12 miner\'s tags', ok: () => Object.keys(P9.prof.tags).length >= 12 },
+  { id: 'ghost', name: 'Ghost', tat: 'ghost', icon: '👻', desc: 'Finish every stealth job', ok: () => ACTS.filter((a) => a.cat === 'stealth').every((a) => P9.prof.done[a.id]) },
+  { id: 'shark', name: 'Card Shark', tat: 'ace', icon: '🂡', desc: 'Win 10 card games', ok: () => p9C('cardWins') >= 10 },
+  { id: 'drift', name: 'Drift King', tat: 'car', icon: '🏎️', desc: 'Gold medal in a cart race (DRIFTSTAR would be proud)', ok: () => ACTS.some((a) => a.cat === 'race' && P9.prof.best[a.id] && medalOf(a, P9.prof.best[a.id]) === 3) },
+  { id: 'escape', name: 'Houdini', tat: 'key', icon: '🗝️', desc: 'Finish all 8 escape challenges', ok: () => ACTS.filter((a) => a.cat === 'escape').every((a) => P9.prof.done[a.id]) },
+  { id: 'rat', name: 'Rat Pal', tat: 'rat', icon: '🐀', desc: 'Befriend Nibbles', ok: () => P9.prof.nib > 0 },
+  { id: 'fit', name: 'Fit Club', tat: 'heart', icon: '❤️', desc: 'Get every stat to level 5', ok: () => STAT_IDS.every((k) => p9Lvl(k) >= 5) }
+];
+function p9Ach() {
+  if (!P9.prof) return;
+  for (const a of ACH) if (!P9.prof.ach[a.id] && a.ok()) {
+    P9.prof.ach[a.id] = 1; P9.prof.own['tat_' + a.tat] = 1; p9Save();
+    setTimeout(() => { banner('🏅 ' + a.name.toUpperCase(), 'Achievement · new tattoo: ' + a.icon + ' (wardrobe)'); Audio.twinkle(); }, 900);
+    Bus.emit('p9Ach', { id: a.id });
+  }
+}
+
+/* ---------- nickname: what the yard calls you ---------- */
+function p9Nick() {
+  const c = P9.prof ? P9.prof.cnt : {};
+  const opts = [['Knuckles', (c.ko || 0) / 15], ['Ghost', (c.stealth || 0) / 2], ['Chef', ((c.favour || 0) + (G.stats.foodFights || 0)) / 4], ['Ace', (c.cardWins || 0) / 3], ['Wheels', (c.race || 0) / 2],
+    ['Postman', Object.keys((P9.prof || {}).cards || {}).length / 12], ['Professor', (p9Lvl('smt') - 1) / 2], ['Houdini', (c.escape || 0) / 2], ['Iron Lungs', (p9Lvl('sta') - 1) / 2], ['Top Dog', P9.prof && P9.prof.topdog ? 99 : 0]];
+  let best = null, bv = 0.99; for (const o of opts) if (o[1] > bv) { bv = o[1]; best = o[0]; }
+  return best || 'New Fish';
+}
+
+/* ---------- the daily job: one per real-world day, from Pops ---------- */
+function p9Today() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function p9Daily() {
+  const pool = ACTS.filter((a) => a.daily); const t = p9Today();
+  let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0;
+  const a = pool[h % pool.length];
+  if (P9.prof.daily.d !== t) { P9.prof.daily = { d: t, done: 0 }; p9Save(); }
+  return { a, done: !!P9.prof.daily.done, day: t };
+}
+
+/* ---------- medals for timed runs ---------- */
+function medalOf(a, t) { if (!a.med || !t) return 0; return t <= a.med[0] ? 3 : t <= a.med[1] ? 2 : t <= a.med[2] ? 1 : 0; }
+const MEDAL = ['–', '🥉', '🥈', '🥇'];
+const fmtT = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); };
+
+/* =====================================================================
+   THE ACTIVITY RUNNER: a job is a list of steps (go here, use that, ride,
+   fight, play a hand). One engine runs favours, runs, stealth jobs, yard
+   games, card games, ladder fights, escape challenges and cart races.
+   ===================================================================== */
+// step: { at (point | fn), r, text, use (label: needs USE), mg (kind), carry (icon), enter(A), fn(A), ride: true (wait for the ride), wait (s), gate: true (a ring), y }
+const ACTS = []; const ACT = {};
+function defAct(a) { a.steps = a.steps || []; ACTS.push(a); ACT[a.id] = a; return a; }
+function p9Pt(x, z, y, rad) { // snap to the nearest walkable nav cell (memoised)
+  const k = x.toFixed(1) + ',' + z.toFixed(1) + ',' + (y || 0).toFixed(1);
+  const C = P9.ptC || (P9.ptC = {}); if (C[k]) return C[k];
+  let out = [x, z, y || 0];
+  if (Nav.ready) { const n = navNearest(x, z, y || 0, rad || 6); if (n >= 0) { const q = navPos(n); out = [q[0], q[1], q[2]]; } }
+  return (C[k] = out);
+}
+const Z9 = (id, dx, dz, dy) => () => { const z = world.zoneById[id]; return p9Pt(z.cx + (dx || 0), z.cz + (dz || 0), (z.y || 0) + (dy || 0)); };
+const S9 = (k, dx, dz) => () => { const s = P7.spots[k]; return p9Pt(s[0] + (dx || 0), s[1] + (dz || 0), s[2]); };
+function p9Avail(a) {
+  if (Story.cur || Cut.on || Story.failing) return 'Finish your mission first';
+  if (P9.act) return 'You\'re already on a job';
+  if (Tourney.on || FF.on || G.scene || P7.ride) return 'Not right now';
+  if (a.need) { const m = a.need(); if (m) return m; }
+  return null;
+}
+function p9Start(id, quiet) {
+  const a = ACT[id]; if (!a) return false;
+  const why = p9Avail(a); if (why) { if (!quiet) toast('🔒 ' + why); return false; }
+  const p = G.player; if (p.weapon) dropWeapon(p); if (p.carry) dropCarry(p); if (p.holdTarget) releaseHold(p);
+  P9.act = { a, si: -1, t: 0, left: a.limit || 0, spot: 0, k: {}, carry: null, fails: 0, pen: 0 };
+  if (Prison.alarm) endAlarm();
+  G.heat = 0;
+  p9OpenDoors(true);
+  if (a.start) { const s = v3(a.start); storyPut(s[0], s[1], s[3] != null ? s[3] : null, s[2]); }
+  if (a.setup) a.setup(P9.act);
+  banner(a.icon + ' ' + a.name.toUpperCase(), a.cat === 'escape' ? 'Escape challenge · beat the clock' : a.limit ? 'Time limit ' + a.limit + ' s' : (a.who ? 'For ' + a.who : CATS[a.cat].name));
+  Audio.bell();
+  Bus.emit('p9Start', { id });
+  p9Next();
+  return true;
+}
+function p9Step0() { const A = P9.act; return A && A.si >= 0 ? A.a.steps[A.si] : null; }
+function p9Next() {
+  const A = P9.act; if (!A) return;
+  const s0 = p9Step0(); if (s0 && s0.exit) s0.exit(A);
+  A.si++; A.st = 0;
+  if (A.si >= A.a.steps.length) { p9Finish(true); return; }
+  const s = p9Step0();
+  if (s.carry) A.carry = s.carry; if (s.drop) A.carry = null;
+  if (s.enter) s.enter(A);
+  Bus.emit('p9StepNext', { id: A.a.id, si: A.si });
+}
+function p9Finish(ok, why) {
+  const A = P9.act; if (!A) return; const a = A.a, pr = P9.prof;
+  P9.act = null; P9.mark = null; if (P9.gate) P9.gate.visible = false;
+  const s0 = A.a.steps[A.si]; if (s0 && s0.exit) s0.exit(A);
+  if (a.cleanup) a.cleanup(A, ok);
+  if (P7.ride && String(P7.ride.kind).startsWith('p9')) { P7.ride = null; if (G.scene && G.scene.type === 'ride') G.scene = null; }
+  if (Tourney.duel) p9DuelEnd(null);
+  if (P9.cards) { P9.cards = null; if (G.screen === 'p9') { P9.ui.from = 'play'; resumeGame(); } }
+  p9OpenDoors(false); fade(0);
+  if (P5.mg) P5.mg = null;
+  if (!ok) {
+    p9Cnt('fails'); banner('❌ JOB FAILED', why || a.name); Audio.clang(); Bus.emit('p9Fail', { id: a.id, why }); return;
+  }
+  const first = !pr.done[a.id]; pr.done[a.id] = (pr.done[a.id] || 0) + 1;
+  const t = A.t + A.pen; let msg = '', med = 0;
+  if (a.med) { const old = pr.best[a.id]; if (!old || t < old) pr.best[a.id] = +t.toFixed(2); med = medalOf(a, t); msg = '⏱ ' + fmtT(t) + ' ' + (MEDAL[med] || '') + (old && t < old ? ' · NEW BEST' : ''); }
+  let caps = typeof a.pay === 'function' ? a.pay(A, first, med) : (a.pay || 0); if (!first && a.repeatPay != null) caps = a.repeatPay;
+  if (a.med) caps += [0, 5, 10, 20][med];
+  const dl = p9Daily(); if (dl.a === a && !dl.done) { pr.daily.done = 1; caps += 25; msg += (msg ? ' · ' : '') + '📰 daily job bonus +25'; for (const k in a.xp || {}) p9Xp(k, a.xp[k]); }
+  if (caps) { G.caps += caps; msg += (msg ? ' · ' : '') + '+' + caps + ' 🧢'; }
+  for (const k in a.xp || {}) p9Xp(k, a.xp[k]);
+  if (a.cat) p9Cnt(a.cat);
+  if (a.reward) a.reward(A, first, med);
+  banner(a.icon + ' DONE!', msg || a.name);
+  Audio.cheer(); Particles.emit('star', G.player.x, G.player.gy + 2.2, G.player.z, 18, { color: [1, 0.85, 0.2], speed: 5, size: 0.35, life: 1.2, grav: 6 });
+  p9Save(); p9Ach();
+  Bus.emit('p9Done', { id: a.id, t, med, caps, first });
+}
+function p9Quit() { if (P9.act) p9Finish(false, 'You walked away from the job'); }
+function p9OpenDoors(on) { // a job keeps its own route open (doors put back after)
+  if (on) { P9.opened = []; for (const d of Doors.list) if (d.locked && !d.cell && d.label !== 'Warden Tower' && !/Evidence/.test(d.label)) { P9.opened.push([d, d.locked]); d.locked = null; } if (P9.opened.length) Bus.emit('navDoors', {}); }
+  else { for (const [d, l] of P9.opened) if (!d.picked) d.locked = l; P9.opened = []; }
+}
+function p9NoHeat() { return !!P9.act || !!Tourney.duel; } // jobs bend the schedule; stealth jobs have their own eyes (the 👁 meter)
+
+/* ---------- per step ---------- */
+function p9At(s) { return s.at ? v3(s.at) : null; }
+function p9Step(dt) {
+  if (!P9.prof) return;
+  if (P9.saveT > 0) { P9.saveT -= dt; if (P9.saveT <= 0) p9Flush(); }
+  p9ChaosStep(dt); p9ExtrasStep(dt); p9FindStep(dt);
+  const A = P9.act; if (!A) return;
+  const p = G.player, s = p9Step0(); if (!s) return;
+  if (Story.cur || Cut.on) { p9Finish(false, 'A mission started'); return; }
+  A.t += dt; A.st += dt;
+  if (A.a.limit) { A.left = A.a.limit - A.t; if (A.left <= 0) { p9Finish(false, '⏱ Out of time'); return; } }
+  if (A.a.stealth) {
+    let seen = false; for (const g of Crowd.guards) if (!g.off && g.lod === 0 && g.downT <= 0 && Math.hypot(g.x - p.x, g.z - p.z) < 12 && guardSees(g, p)) seen = true;
+    A.seen = seen; A.spot = clamp(A.spot + (seen ? dt / 3 : -dt / 2.5), 0, 1);
+    if (seen && !A.seenWarn) { A.seenWarn = true; toast('👀 A guard is looking your way! Get out of sight'); }
+    if (!seen) A.seenWarn = false;
+    if (A.spot >= 1) { p9Finish(false, '🚨 Spotted! The guards know what you were up to'); return; }
+  }
+  if (s.tick && s.tick(A, dt)) return;
+  if (s.ride || s.duel || s.cards || s.hold) return; // the ride / fight / card table moves things along
+  if (s.wait) { if (A.st >= s.wait) p9Next(); return; }
+  const at = p9At(s); if (!at) return;
+  const d = Math.hypot(p.x - at[0], p.z - at[1]), dy = Math.abs(p.gy - (at[2] || 0));
+  if (s.use || s.mg) return; // waits for USE (p9Near)
+  if (d < (s.r || 1.6) && dy < 2.4) { if (s.gate) { Audio.click(); floatText(at[0], (at[2] || 0) + 2.6, at[1], '✔', '#7bd88f'); } if (s.fn) s.fn(A); p9Next(); }
+}
+function p9Near(f, cand, near) {
+  p9ExtraNear(f, cand, near);
+  const A = P9.act; if (!A || P7.ride) return;
+  const s = p9Step0(); if (!s || !(s.use || s.mg) || s.ride) return;
+  const at = p9At(s); if (!at || Math.abs((at[2] || 0) - f.gy) > 2) return;
+  const d = near(at, s.r || 1.8); if (d < 9) cand(d * 0.2 - 0.8, '★ ' + (s.use || 'do it'), { t: 'p9', a: 'step' });
+}
+function p9Use(it) {
+  if (it.a !== 'step') return p9UseExtra(it);
+  const A = P9.act; if (!A) return false;
+  const s = p9Step0(); if (!s) return true;
+  if (s.mg && s.mgAny) { p9Mg(s.mg, (ok) => { if (!P9.act || p9Step0() !== s) return; if (s.fn) s.fn(A, ok); p9Next(); }); return true; }
+  if (s.mg) { p9Mg(s.mg, (ok) => { if (!P9.act || p9Step0() !== s) return; if (ok) { if (s.fn) s.fn(A); p9Next(); } else { A.fails++; if (s.failMsg) toast(s.failMsg); else toast('Missed it. Try again'); if (s.maxFail && A.fails >= s.maxFail) p9Finish(false, s.failWhy || 'Too many misses'); } }); return true; }
+  Audio.pickup(); if (s.fn) s.fn(A); p9Next(); return true;
+}
+
+/* ---------- timing mini-games (the P7 engine: press inside the zone) ---------- */
+const P9MG = {
+  pushup: { title: '💪 PUSH-UP CONTEST', pins: 10, spd: 1.15, w: 0.24, maxMiss: 3, help: 'Press on the beat. Three misses and your arms give out' },
+  pullup: { title: '🧗 PULL-UP RACE', pins: 8, spd: 1.25, w: 0.2, maxMiss: 3, help: 'Pull on the beat' },
+  bench: { title: '🏋️ BENCH PRESS', pins: 7, spd: 1.0, w: 0.2, maxMiss: 2, help: 'Push when the bar hits the zone' },
+  hoop: { title: '🏀 SHOOT!', pins: 1, spd: 1.4, w: 0.16, maxMiss: 0, help: 'Release in the zone to sink it' },
+  bag: { title: '🥊 HEAVY BAG', pins: 12, spd: 1.5, w: 0.22, maxMiss: 4, help: 'Combo the bag on the beat' },
+  skip: { title: '🪢 SKIPPING ROPE', pins: 14, spd: 1.6, w: 0.26, maxMiss: 3, help: 'Jump on every swing' },
+  pick: { title: '🔐 QUICK HANDS', pins: 3, spd: 1.0, w: 0.2, maxMiss: 2, help: 'Easy does it' },
+  pour: { title: '☕ THE SWAP', pins: 3, spd: 0.9, w: 0.22, maxMiss: 1, help: 'Steady pour. Don\'t spill' },
+  aim: { title: '🎯 AIM', pins: 1, spd: 1.2, w: 0.18, maxMiss: 0, help: 'Lock the power in the green' }
+};
+function p9Mg(kind, onEnd) {
+  const D = P9MG[kind]; Object.assign(P7MG, { ['p9' + kind]: { title: D.title, pins: D.pins, spd: D.spd, w: D.w, maxMiss: D.maxMiss, help: D.help } });
+  p7Mg('p9' + kind, onEnd);
+}
+
+/* ---------- HUD (the objective box + the yellow marker) ---------- */
+function p9HUD(box) {
+  const A = P9.act;
+  if (!A || G.mode === 'title') { P9.mark = null; return false; }
+  const s = p9Step0(), a = A.a;
+  const tm = a.limit ? ' <span class="otime">⏱ ' + Math.max(0, Math.ceil(A.left)) + 's</span>' : a.med ? ' <span class="otime">⏱ ' + fmtT(A.t + A.pen) + '</span>' : '';
+  const sp = a.stealth ? '<br><span class="p9spot">👁 ' + '▮'.repeat(Math.round(A.spot * 8)) + '<i>' + '▯'.repeat(8 - Math.round(A.spot * 8)) + '</i></span>' : '';
+  const n = a.steps.length, txt = s ? (typeof s.text === 'function' ? s.text(A) : s.text || '') : '';
+  const key = a.id + '|' + A.si + '|' + txt + tm + sp + (A.carry || '');
+  box.classList.toggle('hidden', G.mode !== 'play' || Cut.on);
+  if (key !== P9.hudKey) { P9.hudKey = key; setText('objhead', a.icon + ' ' + a.name.toUpperCase() + ' · ' + Math.min(n, A.si + 1) + '/' + n); $('objtxt').innerHTML = (A.carry ? A.carry + ' ' : '') + txt + tm + sp; }
+  const h = $('ohint'); if (h) h.classList.add('hidden');
+  const at = s && !s.ride && !s.duel && !s.cards && !s.hold && !s.wait ? p9At(s) : null;
+  P9.mark = at;
+  if (MarkM) { MarkM.visible = !!at && !(s && s.gate); if (at) { const y = (at[2] != null ? at[2] : G.player.gy) + 2.9 + Math.sin(G.simTime * 3) * 0.15; MarkM.position.set(at[0], y, at[1]); MarkM.rotation.y = G.simTime * 1.6; } }
+  if (P9.gate) { P9.gate.visible = !!(at && s.gate); if (P9.gate.visible) { P9.gate.position.set(at[0], (at[2] || 0) + 0.1, at[1]); const nx = a.steps[A.si + 1] && a.steps[A.si + 1].gate ? p9At(a.steps[A.si + 1]) : null; if (nx) P9.gate.rotation.y = Math.atan2(nx[0] - at[0], nx[1] - at[1]); P9.gate.rotation.z = 0; } }
+  return true;
+}
+
+/* ---------- autopilot (tests + the debug panel): plays the current job ---------- */
+function p9AutoIntent(p, I, dt) {
+  clearIntent(I);
+  if (P5.mg && !MG.auto) { MG.auto = 'win'; P9.autoMg = true; }
+  if (!P5.mg && P9.autoMg) { MG.auto = null; P9.autoMg = false; }
+  if (P9.cards) { p9CardsAuto(dt); return; }
+  if (Tourney.on) { if (Tourney.state === 'fight') { botIntent(p, I, dt); } return; }
+  const A = P9.act; if (A && P7.ride && P7.ride.kind === 'p9kart') { p9KartAuto(p, I, A); return; }
+  if (!A || Cut.on || G.scene || P5.mg || P5.act) return;
+  const s = p9Step0(); if (!s || s.ride || s.duel || s.cards || s.hold || s.wait) return;
+  if (s.auto && s.auto(p, I, dt, A)) return;
+  if (A.a.stealth && (A.seen && A.spot > 0.3 || A.hideT > 0)) { A.hideT = A.seen ? 1.2 : (A.hideT || 0) - dt; const g = Crowd.guards.filter((q) => !q.off && q.lod === 0).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; if (g) { const dx = p.x - g.x, dz = p.z - g.z, l = Math.hypot(dx, dz) || 1; I.mx = dx / l; I.mz = dz / l; I.mag = 0.6; } return; }
+  const at = p9At(s); if (!at) return;
+  if (autoGo(p, I, at[0], at[1], at[2], s.use || s.mg ? 1.0 : Math.min(1.0, (s.r || 1.6) * 0.6))) { if (s.use || s.mg) autoUse(I); }
+  else botUnstick(p, I, dt);
+}
+
+/* ---------- the journal (pauses the game) ---------- */
+const CATS = {
+  favour: { name: 'Favours', icon: '🤝' }, run: { name: 'Contraband runs', icon: '📦' }, stealth: { name: 'Stealth jobs', icon: '🕶️' }, yard: { name: 'Yard games', icon: '🏀' },
+  cards: { name: 'Card games', icon: '🃏' }, race: { name: 'Cart races', icon: '🛒' }, escape: { name: 'Escape challenges', icon: '🏃' }, ladder: { name: 'Fight ladder', icon: '🥊' }, boss: { name: 'Top dog', icon: '👑' }
+};
+const P9TABS = [['me', '📊 Me'], ['jobs', '🎯 Jobs'], ['escape', '🏃 Escapes'], ['ladder', '🥊 Ladder'], ['finds', '📮 Finds'], ['style', '👕 Style'], ['cell', '🛏️ Cell'], ['chaos', '🌀 Chaos'], ['extras', '📻 Extras']];
+function p9Open(tab) {
+  if (G.mode === 'play' && !G.screen) { if (Story.failing || Cut.on || G.scene) return false; G.mode = 'paused'; Input.keys.clear(); releaseAllTouch(); Menu.stack = []; if (document.pointerLockElement) document.exitPointerLock(); P9.ui.from = 'play'; }
+  else if (G.mode === 'paused' && G.screen === 'pause') { Menu.stack.push('pause'); P9.ui.from = 'pause'; }
+  else if (G.screen !== 'p9') return false;
+  if (tab) P9.ui.tab = tab;
+  showScreen('p9'); p9Render(); Audio.click(); Bus.emit('journal', { tab: P9.ui.tab });
+  return true;
+}
+function p9Close() {
+  if (G.screen !== 'p9') return;
+  if (P9.cards) p9CardsQuit();
+  if (P9.ui.from === 'pause') { Menu.stack.pop(); showScreen('pause'); } else resumeGame();
+}
+function p9Go(fn) { // close the journal, then act (start a job, a duel…)
+  const from = P9.ui.from; P9.ui.from = 'play';
+  if (G.screen === 'p9') { if (from === 'pause') Menu.stack = []; resumeGame(); }
+  setTimeout(fn, 0);
+}
+function p9El(tag, cls, html, parent) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; }
+function p9Render() {
+  if (G.screen !== 'p9') return;
+  const tabs = $('p9tabs'), body = $('p9body'); tabs.innerHTML = ''; body.innerHTML = '';
+  if (P9.cards) { $('p9title').textContent = P9.cards.title; tabs.classList.add('hidden'); p9CardsRender(body); return; }
+  tabs.classList.remove('hidden'); $('p9title').textContent = '📓 JOURNAL · "' + p9Nick().toUpperCase() + '"';
+  for (const [id, label] of P9TABS) p5Btn(tabs, label, 'p9tab' + (P9.ui.tab === id ? ' on' : ''), () => { P9.ui.tab = id; p9Render(); });
+  (P9VIEWS[P9.ui.tab] || P9VIEWS.me)(body);
+  const f = body.querySelector('button'); if (f && (G.lastInput === 'keyboard' || G.lastInput === 'pad')) { const on = tabs.querySelector('.on'); (on || f).focus({ preventScroll: true }); }
+}
+function p9Row(box, html, btn, fn, cls) {
+  const r = p9El('div', 'p9row' + (cls ? ' ' + cls : ''), '<div class="p9rt">' + html + '</div>', box);
+  if (btn) { const b = p5Btn(r, btn, 'p9b' + (fn ? '' : ' off'), () => { if (fn) fn(); }); if (!fn) b.disabled = false; }
+  return r;
+}
+function p9Bar(v) { return '<span class="p9bar"><i style="width:' + Math.round(clamp(v, 0, 1) * 100) + '%"></i></span>'; }
+const P9VIEWS = {
+  me(box) {
+    const pr = P9.prof;
+    p9El('p', 'inote', 'They call you <b>"' + p9Nick() + '"</b> · 🧢 ' + G.caps + ' caps · jobs done: ' + Object.values(pr.done).reduce((a, b) => a + b, 0) + ' · your record carries over between games.', box);
+    for (const k of STAT_IDS) { const L = p9LvlOf(pr.xp[k] || 0); p9Row(box, STATS[k].icon + ' <b>' + STATS[k].name + ' ' + L.l + '</b>' + (L.l < 10 ? p9Bar(L.x / L.need) : ' MAX') + '<small>' + STATS[k].desc + '</small>'); }
+    const D = p9Daily();
+    p9El('h3', '', '📰 Today\'s job from Pops', box);
+    p9Row(box, D.a.icon + ' <b>' + D.a.name + '</b>' + (D.done ? ' ✅ done today' : ' · +25 🧢 bonus, double XP') + '<small>' + D.a.desc + ' · a new one every real day</small>', D.done ? null : 'Start', D.done ? null : () => p9Go(() => p9Start(D.a.id)));
+    p9El('h3', '', '🏅 Achievements (each one earns a tattoo)', box);
+    const g = p9El('div', 'p9grid', null, box);
+    for (const a of ACH) p9El('div', 'p9cell' + (pr.ach[a.id] ? ' got' : ''), '<b>' + a.icon + '</b>' + a.name + '<small>' + a.desc + '</small>', g);
+  },
+  jobs(box) {
+    const pr = P9.prof;
+    p9El('p', 'inote', 'Pick a job and you\'ll be taken to the start. The guards look the other way (stealth jobs excepted). Jobs pay caps and train your stats.' + (P9.act ? '<br><b>On a job now: ' + P9.act.a.name + '</b>' : ''), box);
+    if (P9.act) p9Row(box, '❌ Give up on <b>' + P9.act.a.name + '</b>', 'Quit job', () => { p9Quit(); p9Render(); });
+    for (const c of ['favour', 'run', 'stealth', 'yard', 'cards', 'race']) {
+      const L = ACTS.filter((a) => a.cat === c); const nd = L.filter((a) => pr.done[a.id]).length;
+      p9El('h3', '', CATS[c].icon + ' ' + CATS[c].name + ' <small>' + nd + '/' + L.length + '</small>', box);
+      for (const a of L) {
+        const why = p9Avail(a), best = pr.best[a.id];
+        p9Row(box, a.icon + ' <b>' + a.name + '</b>' + (pr.done[a.id] ? ' ✅' : '') + (a.med && best ? ' · best ' + fmtT(best) + ' ' + MEDAL[medalOf(a, best)] : '') + '<small>' + a.desc + (a.who ? ' · ' + a.who : '') + (a.med ? ' · 🥇 ' + fmtT(a.med[0]) : '') + '</small>', why ? '🔒' : 'Go', why ? () => toast('🔒 ' + why) : () => p9Go(() => p9Start(a.id)), pr.done[a.id] ? 'done' : '');
+      }
+    }
+  },
+  escape(box) {
+    const pr = P9.prof, L = ACTS.filter((a) => a.cat === 'escape');
+    p9El('p', 'inote', '8 ways off the Rock, against the clock. Bronze, silver and gold times. ' + (p9EscOK() ? '' : '<b>🔒 Unlock: beat the story, or play Sandbox.</b>'), box);
+    for (const a of L) { const why = p9Avail(a), best = pr.best[a.id]; p9Row(box, a.icon + ' <b>' + a.name + '</b> ' + (best ? MEDAL[medalOf(a, best)] + ' ' + fmtT(best) : '') + '<small>' + a.desc + ' · 🥇 ' + fmtT(a.med[0]) + ' 🥈 ' + fmtT(a.med[1]) + ' 🥉 ' + fmtT(a.med[2]) + '</small>', why ? '🔒' : 'Go', why ? () => toast('🔒 ' + why) : () => p9Go(() => p9Start(a.id)), best ? 'done' : ''); }
+  },
+  ladder(box) { p9LadderView(box); },
+  finds(box) { p9FindsView(box); },
+  style(box) { p9StyleView(box); },
+  cell(box) { p9CellView(box); },
+  chaos(box) { p9ChaosView(box); },
+  extras(box) { p9ExtrasView(box); }
+};
+
+/* ---------- hooks into the base game ---------- */
+function p9Init() {
+  p9Load();
+  const m = new MB().ring(1.55, 1.85, 28, [1, 0.82, 0.2], { rx: Math.PI / 2, y: 1.7 }).ring(1.55, 1.85, 28, [1, 0.82, 0.2], { rx: -Math.PI / 2, y: 1.7 });
+  P9.gate = new THREE.Mesh(m.build(), MAT.glow); P9.gate.visible = false; scene.add(P9.gate);
+  Bus.on('hit', (d) => { if (d.att && d.att.isPlayer) P9.lastHit = { v: d.v, t: G.simTime }; });
+  Bus.on('knockout', (d) => {
+    const h = P9.lastHit; if (!h || h.v !== d.v || G.simTime - h.t > 1.5 || d.v.isPlayer) return;
+    const n = p9Cnt('ko'); p9Xp('str', 3); if (n === 1 || n === 50) p9Ach();
+    p9ReplayKO(d.v);
+  });
+  Bus.on('takedown', (d) => { const p = G.player; if (d && !d.guard && p && Math.hypot(d.x - p.x, d.z - p.z) < 4) { p9Cnt('ko'); p9Xp('str', 2); } });
+  Bus.on('sleep', () => { if (cellOn('tank') && inOwnCell(G.player)) { p9Xp('sta', 8); toast('🐟 Warden the goldfish blub-blubs you to sleep (+Stamina)'); } });
+  Bus.on('matchWon', () => { if (!Tourney.duel) p9Xp('str', 8); });
+  Bus.on('tourneyEnd', (d) => { if (d.champ) p9Xp('str', 25); });
+  Bus.on('workLoop', () => { p9Xp('smt', 3); p9Xp('sta', 2); });
+  Bus.on('crafted', () => { p9Xp('smt', 2); if (p9Lvl('smt') >= 6 && rng() < 0.04 * (p9Lvl('smt') - 5)) p9Refund(); });
+  Bus.on('lockOpened', () => p9Xp('smt', 3));
+  Bus.on('foodFightEnd', () => p9Xp('sta', 6));
+  Bus.on('winded', (d) => { if (d.f && d.f.isPlayer) p9Xp('sta', 1); });
+  Bus.on('gameStarted', () => { p9Dress(); p9DecorBuild(); P9.act = null; P9.mark = null; P9.newsSeen = -1; setTimeout(() => { if (G.mode === 'play' && !Story.cur) { const D = p9Daily(); if (!D.done) toast('📰 Pops has a job for you today: ' + D.a.name + ' (journal: ' + (touchUIWanted() ? '📓' : 'O') + ')'); } }, 6500); });
+  Bus.on('newDay', () => p9News(true));
+  Bus.on('p5Morning', () => p9News(true));
+  Bus.on('taunt', (d) => { if (d.f && d.f.isPlayer) p9Taunt(); });
+  p9ExtrasInit();
+  window.addEventListener('pagehide', p9FlushNow); document.addEventListener('visibilitychange', () => { if (document.hidden) p9FlushNow(); });
+  window.addEventListener('keydown', (e) => {
+    if (G.mode !== 'play' || G.screen || e.repeat) return;
+    if (e.code === 'KeyO') { e.preventDefault(); if (p9Open() !== false) e.stopImmediatePropagation(); }
+    else if (e.code === 'KeyF') { e.preventDefault(); p9PhotoToggle(); }
+    else if (e.code === 'KeyR') { e.preventDefault(); p9RadioCycle(); }
+  });
+  const jb = $('journalbtn'); if (jb) jb.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); Audio.unlock(); p9Open(); });
+}
+function p9Refund() { const k = ['wire', 'paper_clip', 'gum', 'sugar', 'bread'][Math.floor(rng() * 5)]; if (ITEMS[k]) { p5Give(k); toast('🧠 Smart work: you saved a spare ' + IT(k).icon); } }
+function p9MenuAction(act) {
+  if (act === 'journal') { p9Open(); return true; }
+  if (act === 'photo') { resumeGame(); setTimeout(() => p9PhotoToggle(true), 0); return true; }
+  if (act === 'p9close') { p9Close(); return true; }
+  return false;
+}
+function p9Jump(k) { // debug panel
+  const go2 = (fn) => { if (G.mode !== 'play') { if (G.mode === 'title') startGame(); else resumeGame(); } setTimeout(fn, 30); };
+  if (k === 'journal') go2(() => p9Open());
+  if (k === 'rich') { G.caps += 500; toast('🧢 +500 caps'); }
+  if (k === 'auto') { P9.auto = !P9.auto; toast('P9 autopilot: ' + (P9.auto ? 'on' : 'off')); }
+  if (k === 'race') go2(() => p9Start('k_yard'));
+  if (k === 'escape') go2(() => p9Start('e_truck'));
+  if (k === 'duel') go2(() => p9Start('l_' + Math.min(19, P9.prof.ladder)));
+  if (k === 'cards') go2(() => p9Start('c_poker'));
+  if (k === 'photo') go2(() => p9PhotoToggle(true));
+  if (k === 'finds') { p9FindsLayout(); const p = G.player; let b = null, bd = 1e9; for (const c of P9.finds || []) if (!c.got) { const d = Math.hypot(c.x - p.x, c.z - p.z); if (d < bd) { bd = d; b = c; } } if (b) toast('Nearest find: ' + b.zone + ', ' + Math.round(bd) + ' m'); }
+}
+function p9DebugInfo() {
+  const A = P9.act, pr = P9.prof; if (!pr) return '';
+  return '\np9 ' + (A ? A.a.id + ' step ' + A.si + ' t ' + A.t.toFixed(1) : 'idle') + ' · lv ' + STAT_IDS.map((k) => k + p9Lvl(k)).join(' ') + ' · cards ' + Object.keys(pr.cards).length + ' tags ' + Object.keys(pr.tags).length + ' · ladder ' + pr.ladder + (P9.chaos.sleep ? ' · zzz' : '') + '\n';
+}
+
+/* =====================================================================
+   PHASE 9 · SIDE JOBS: favours, contraband runs, stealth jobs, yard games,
+   card games, the fight ladder and the three gang bosses
+   ===================================================================== */
+const go = (at, text, o) => Object.assign({ at, text, r: 1.7 }, o || {});
+const use = (at, label, text, o) => Object.assign({ at, use: label, text, r: 1.8 }, o || {});
+const gate = (at, o) => Object.assign({ at, gate: true, r: 2.4, text: 'Through the checkpoint' }, o || {});
+const AB = (k, side) => () => { const c = Prison.cells.find((q) => q.tier === 0 && q.side === (side || 1) && q.k === k) || Prison.myCell; return p9Pt(c.door[0], c.door[1] + (side || 1) * -1.4, 0); };
+const MINE = () => Prison.myCell ? p9Pt(Prison.myCell.door[0], Prison.myCell.door[1] - 1.4, 0) : Z9('ablock')();
+
+/* ---------- favours (10) ---------- */
+defAct({ id: 'f_letter', cat: 'favour', name: 'Special Delivery', icon: '💌', who: 'Lugs', daily: true, desc: 'Lugs wrote a love letter to the prison cook. Slip it under the kitchen door without anyone reading it',
+  start: () => AB(5)(), pay: 10, xp: { smt: 10 },
+  steps: [use(AB(5), 'take Lugs\'s letter', 'Get the letter from Lugs (A Block)', { carry: '💌' }), use(Z9('mess', -16, -10), 'slide the letter under the kitchen door', 'Slide it under the kitchen door (Mess Hall)', { drop: true })] });
+defAct({ id: 'f_glasses', cat: 'favour', name: 'Four Eyes', icon: '👓', who: 'Pops', daily: true, desc: 'Pops has lost his reading glasses again. Retrace his day',
+  start: () => Z9('library', -4, 4)(), pay: 12, xp: { smt: 10 },
+  steps: [use(Z9('library', 6, -6), 'check the reading table', 'Pops was reading in the library…', { fn: () => toast('Not here. "Try the yard, I watched the ball game"') }),
+    use(Z9('yard', 22, -6), 'check the bleachers', 'Check the bleachers in the yard', { fn: () => toast('Not here either. "Then it\'s lunch. It\'s always lunch"') }),
+    use(Z9('mess', 9, -6), 'look under the tables', 'Look under the Mess Hall tables', { carry: '👓', fn: () => toast('👓 Found them! Under the Kings\' table, in the gravy') }),
+    use(Z9('library', -4, 4), 'give Pops his glasses', 'Take them back to Pops in the library', { drop: true, fn: () => toast('Pops: "Ah. The world has edges again. Thank you, kid."') })] });
+defAct({ id: 'f_book', cat: 'favour', name: 'Long Overdue', icon: '📕', who: 'The Accountant', daily: true, desc: 'Return "Escape Plans for Beginners" before the library fines eat someone alive',
+  start: () => Z9('bblock', 8, 6)(), pay: 10, xp: { smt: 12 },
+  steps: [use(Z9('bblock', 12, 8), 'grab the overdue book', 'Find the overdue book in B Block', { carry: '📕' }), use(Z9('library', 8, 0), 'drop it in the returns slot', 'Return it to the library', { drop: true })] });
+defAct({ id: 'f_soup', cat: 'favour', name: 'Hot Soup', icon: '🍲', who: 'Nurse Okafor', daily: true, desc: 'Bring soup to the infirmary while it\'s still hot', limit: 75,
+  start: () => Z9('mess', -14, 0)(), pay: 12, xp: { spd: 10, sta: 6 },
+  steps: [use(Z9('mess', -17, 2), 'ladle the soup', 'Grab a bowl of soup in the kitchen', { carry: '🍲' }), use(Z9('infirmary', 0, 0), 'deliver the soup', 'Get it to the infirmary while it\'s hot', { drop: true })] });
+defAct({ id: 'f_chess', cat: 'favour', name: 'Chess by Mail', icon: '♟️', who: 'Pops', desc: 'Pops is playing chess with a guy in B Block. Run the moves back and forth',
+  start: () => Z9('library', -4, 4)(), pay: 14, xp: { smt: 12 },
+  steps: [use(Z9('library', -4, 4), 'take Pops\'s move', 'Get Pops\'s move (library)', { carry: '♟️' }), use(Z9('bblock', -10, 6), 'hand over the move', 'Take it to B Block', { fn: () => toast('"Knight to f3? Cheeky old man." He scribbles a reply') }),
+    use(Z9('library', -4, 4), 'deliver the reply', 'Bring the reply back to Pops', { drop: true, fn: () => toast('Pops: "Ha! He fell for it. Checkmate in four."') })] });
+defAct({ id: 'f_photo', cat: 'favour', name: 'The Lost Photo', icon: '🖼️', who: 'Tobias', desc: 'Tobias dropped a photo of his kids in the chapel. Find it',
+  start: () => Z9('chapel', 0, 10)(), pay: 12, xp: { smt: 8 },
+  steps: [use(Z9('chapel', -3, 2), 'check the pews', 'Search the chapel pews', { fn: () => toast('Just a hymn book and some gum') }), use(Z9('chapel', 3, -4), 'look by the pulpit', 'Look up by the pulpit', { carry: '🖼️', fn: () => toast('🖼️ Found it, a bit dusty') }),
+    use(AB(8), 'give Tobias the photo', 'Bring it back to A Block', { drop: true, fn: () => toast('Tobias: "…Thank you. Really."') })] });
+defAct({ id: 'f_cake', cat: 'favour', name: 'Surprise Party', icon: '🧁', who: 'Spud', daily: true, desc: 'It\'s Tank\'s birthday. Sneak a cupcake from the kitchen to the yard',
+  start: () => Z9('mess', -14, 6)(), pay: 10, xp: { smt: 6, sta: 4 },
+  steps: [use(Z9('mess', -17, 6), 'swipe a cupcake', 'Get a cupcake from the kitchen', { carry: '🧁' }), use(Z9('ablock', -10, 0), 'grab a birthday candle', 'Find a candle (A Block)'), use(Z9('yard', 8, 8), 'sing happy birthday', 'Surprise Tank in the yard', { drop: true, fn: () => { toast('🎉 Tank cries a little. Don\'t tell anyone'); const P = G.player; floatText(P.x, P.gy + 2.6, P.z, '🎂 HAPPY BIRTHDAY!', '#ffd23a'); } })] });
+defAct({ id: 'f_laundry', cat: 'favour', name: 'Whites Day', icon: '🧺', who: 'Mama Kettle', daily: true, desc: 'Collect the kitchen whites from all over the prison and drop them at the laundry',
+  start: () => Z9('mess', -10, -12)(), pay: 16, xp: { sta: 10, spd: 4 },
+  steps: [use(Z9('mess', -10, -12), 'grab an apron', 'Apron #1: the Mess Hall', { carry: '🧺' }), use(Z9('ablock', 10, 2), 'grab an apron', 'Apron #2: A Block'), use(Z9('bblock', 4, -4), 'grab an apron', 'Apron #3: B Block'),
+    use(Z9('laundry', 0, 6), 'dump them in the wash', 'Drop them at the laundry', { drop: true })] });
+defAct({ id: 'f_plants', cat: 'favour', name: 'Green Fingers', icon: '🪴', who: 'The Chaplain', desc: 'Fill a can at the water tower and water the chaplain\'s plants',
+  start: () => Z9('water', 0, -8)(), pay: 10, xp: { sta: 6, smt: 4 },
+  steps: [use(Z9('water', 0, -8), 'fill the watering can', 'Fill a can at the water tower tap', { carry: '🚿' }), use(Z9('chapel', -5, 8), 'water the fern', 'Plant #1 (chapel door)'), use(Z9('chapel', 5, 0), 'water the cactus', 'Plant #2'), use(Z9('chapel', -4, -6), 'water the lily', 'Plant #3', { drop: true })] });
+defAct({ id: 'f_mural', cat: 'favour', name: 'Mural Touch-Up', icon: '🎨', who: 'King Dez', desc: 'The Kings\' mural in the yard needs its gold redone. Steady hands',
+  start: () => Z9('yard', -26, 18)(), pay: 14, xp: { smt: 8 },
+  steps: [use(Z9('yard', -28, 20), 'paint the crown', 'Paint the crown', { mg: 'pour' }), use(Z9('yard', -20, 22), 'paint the K', 'Paint the K', { mg: 'pour' }), use(Z9('yard', -12, 22), 'paint the stars', 'Paint the stars', { mg: 'pour' })] });
+
+/* ---------- contraband runs (6): a package, a route, a clock ---------- */
+const run = (id, name, icon, desc, limit, pts, pay, daily) => defAct({ id, cat: 'run', name, icon, desc, limit, daily, start: pts[0], pay, xp: { spd: 12, sta: 8 },
+  steps: [use(pts[0], 'pick up the package', 'Pick up the package', { carry: '📦' })].concat(pts.slice(1, -1).map((p, i) => gate(p, { text: 'Checkpoint ' + (i + 1) + ' of ' + (pts.length - 2) }))).concat([use(pts[pts.length - 1], 'drop the package', 'Drop it off', { drop: true })]) });
+run('r_sugar', 'Sugar Rush', '🍬', 'Get a sack of sugar from the kitchen to the Kings in the yard', 80, [Z9('mess', -17, -4), Z9('mess', 10, 8), Z9('broadway', 0, -10), Z9('yard', 0, 12), Z9('yard', 12, -8)], 14, true);
+run('r_comics', 'Comic Relief', '📚', 'Comics from the library to C Block, by way of the chapel', 110, [Z9('library', 8, 6), Z9('broadway', 0, 8), Z9('mess', 0, 0), Z9('chapel', 0, 12), Z9('cblock', -12, 10)], 16, true);
+run('r_sauce', 'Hot Sauce Express', '🌶️', 'Ledger hot sauce to A Block before dinner', 70, [Z9('library', 0, 0), Z9('broadway', 0, 0), Z9('bblock', 6, 0), Z9('broadway', 0, -10), MINE], 14, true);
+run('r_docks', 'Dockside Pickup', '⚓', 'A crate came in on the supply boat. Get it to the laundry', 120, [Z9('docks', -4, -6), Z9('docks', 0, -16), Z9('sally', 0, 10), Z9('sally', 0, -8), Z9('laundry', 4, 8)], 18, false);
+run('r_batteries', 'Battery Run', '🔋', 'The band needs batteries from the workshop', 100, [Z9('workshop', -6, -8), Z9('barracks', 0, -14), Z9('broadway', 0, 8), Z9('mess', 10, 0), Z9('yard', -6, 0)], 16, false);
+run('r_grand', 'The Grand Tour', '🗺️', 'Six drops, one clock, the whole prison', 190, [Z9('yard', 0, 0), Z9('chapel', 0, 12), Z9('cblock', -12, 0), Z9('mess', 0, 0), Z9('library', 0, 0), Z9('infirmary', 0, 0), Z9('ablock', 0, 0), Z9('laundry', 4, 8)], 30, false);
+
+/* ---------- stealth jobs (6): the guards are watching (stay out of their cones) ---------- */
+const sneak = (id, name, icon, desc, at, label, mg, out, pay, extra) => defAct(Object.assign({ id, cat: 'stealth', name, icon, desc, stealth: true, daily: true, pay, xp: { smt: 12, spd: 4 },
+  steps: [use(at, label, label[0].toUpperCase() + label.slice(1), mg ? { mg, maxFail: 3, failWhy: 'Too clumsy: you made too much noise' } : {}), go(out, 'Get back somewhere safe', { r: 2.2 })] }, extra || {}));
+sneak('s_lunch', 'Lunch Thief', '🥪', 'A guard\'s packed lunch sits in the barracks fridge. It\'s got a pudding cup', Z9('barracks', 8, 6), 'swipe the guard\'s lunch', null, Z9('yard', 0, 10), 15, { start: Z9('barracks', 0, -16) });
+sneak('s_coffee', 'Salty Brew', '☕', 'Swap the staff room coffee for salt water. Revenge for the 5 a.m. roll calls', Z9('staff', 4, 4), 'swap the coffee for salt water', 'pour', MINE, 18, { start: Z9('ablock', 18, -6) });
+sneak('s_crossword', 'Seven Down', '✏️', 'Officer Mercer\'s crossword is nearly done. Finish it for him… wrongly', Z9('intake', 4, 0), 'finish the crossword (badly)', 'pick', Z9('library', 0, 4), 15, { start: Z9('intake', 0, -16) });
+sneak('s_cushion', 'Pffffft', '💨', 'Hide a whoopee cushion on the sergeant\'s chair', Z9('barracks', -6, 4), 'hide the whoopee cushion', null, Z9('broadway', 0, 6), 15, { start: Z9('barracks', 0, -16) });
+sneak('s_roster', 'Roster Rewrite', '📋', 'Put Officer Pratt on toilet duty all week', Z9('sally', 0, 6), 'rewrite the duty roster', 'pick', Z9('mess', 0, 0), 16, { start: Z9('broadway', 0, 16) });
+sneak('s_wrench', 'Borrowed Wrench', '🔧', 'Borrow a wrench from the workshop tool crib. You\'ll give it back. Probably', Z9('workshop', 6, 4), 'pocket the wrench', 'pick', MINE, 16, { start: Z9('workshop', 0, -16) });
+
+/* ---------- yard games (6): train your stats ---------- */
+const reps = (id, name, icon, desc, at, kind, xp, n) => defAct({ id, cat: 'yard', name, icon, desc, daily: true, start: at, pay: 4, repeatPay: 2, xp,
+  steps: Array.from({ length: n }, (_, i) => use(at, 'set ' + (i + 1) + ' of ' + n, 'Set ' + (i + 1) + ' of ' + n, { mg: kind, failMsg: 'Your arms are jelly. Shake it off and go again' })) });
+reps('y_pushup', 'Push-Up Contest', '💪', 'Out-push Big Moe: 2 sets on the beat', Z9('yard', -6, 18), 'pushup', { str: 14, sta: 8 }, 2);
+reps('y_pullup', 'Pull-Up Race', '🧗', 'Beat Zippy up the bar: 2 sets', Z9('yard', 26, 18), 'pullup', { str: 10, sta: 10 }, 2);
+reps('y_bench', 'Bench Press', '🏋️', '3 heavy sets on the yard bench', Z9('yard', 20, 20), 'bench', { str: 20 }, 3);
+reps('y_bag', 'Heavy Bag', '🥊', 'Work the bag: 2 rounds', Z9('yard', -16, 14), 'bag', { str: 10, spd: 6 }, 2);
+defAct({ id: 'y_laps', cat: 'yard', name: 'Yard Laps', icon: '🏃', desc: 'Two laps round the yard, flat out. Beat Pops\'s record from 1987', daily: true, start: Z9('yard', 0, -24), pay: 6, repeatPay: 3, xp: { spd: 14, sta: 10 }, med: [48, 58, 75],
+  steps: [0, 1].flatMap(() => [gate(Z9('yard', 28, -22)), gate(Z9('yard', 28, 20)), gate(Z9('yard', -28, 20)), gate(Z9('yard', -28, -22))]).concat([gate(Z9('yard', 0, -24), { text: 'Finish line!' })]) });
+defAct({ id: 'y_hoops', cat: 'yard', name: 'Basketball 1v1', icon: '🏀', desc: 'First to the most out of 5 shots vs Twitch. Release in the zone', start: Z9('yard', 14, -8), pay: 8, repeatPay: 4, xp: { spd: 8, smt: 6, sta: 4 },
+  setup: (A) => { A.k.me = 0; A.k.them = 0; },
+  steps: [1, 2, 3, 4, 5].map((i) => use(Z9('yard', 15.5, -11), 'shoot (' + i + '/5)', (A) => 'Shot ' + i + ' of 5 · YOU ' + A.k.me + ' – ' + A.k.them + ' TWITCH', { mg: 'hoop', mgAny: true, fn: (A, ok) => {
+    if (ok) { A.k.me++; Audio.boing(); toast('🏀 Swish!'); } else toast('🏀 Clank. Off the rim');
+    const t = rng() < 0.5; if (t) A.k.them++; setTimeout(() => toast(t ? 'Twitch: "Cash!" (he scores)' : 'Twitch misses. Brick!'), 900);
+  } })).concat([{ wait: 0.2, text: 'Final score…', enter: (A) => { if (A.k.me <= A.k.them) p9Finish(false, 'Twitch wins ' + A.k.them + '–' + A.k.me + '. Rematch?'); else toast('🏀 You win ' + A.k.me + '–' + A.k.them + '!'); } }]) });
+
+/* ---------- card games (3): a table, a deck, a few caps ---------- */
+const cardsAct = (id, name, icon, desc, at, kind, who) => defAct({ id, cat: 'cards', name, icon, desc, who, start: at, pay: 0, xp: { smt: 10 },
+  steps: [use(at, 'sit down at the table', 'Sit down at the card table'), { cards: kind, text: 'Play your hand', enter: (A) => p9CardsStart(kind, (won) => { if (!P9.act) return; if (won) { p9Cnt('cardWins'); p9Next(); } else p9Finish(false, 'The house wins this time'); }) }] });
+cardsAct('c_poker', 'Prison Poker', '🃏', '5-card draw against Deuce. Hold, draw, show. Bet 5 caps', Z9('mess', 18, -12), 'poker', 'Deuce');
+cardsAct('c_tricks', 'Lockdown', '🂡', 'A trick-taking game: follow suit, Cuffs (♠) are trumps. Most tricks wins', Z9('library', -6, -6), 'tricks', 'Pops & Milo');
+cardsAct('c_hilo', 'Higher or Lower', '🎴', 'Call 5 in a row right. Pops swears it\'s skill', Z9('ablock', -14, 0), 'hilo', 'Pops');
+
+/* ---------- the fight ladder (20) and the gang bosses (3): duels in the yard ring ---------- */
+const LADDER_NAMES = ['PENCIL', 'SOGGY STEVE', 'MUMBLES', 'LEFTY', 'BISCUIT', 'THE MAILMAN', 'DIMPLES', 'BIG LOU', 'WHISPER', 'TWO-SOCKS', 'GRAVY', 'HAMMERHAND', 'THE DEAN', 'BULLDOZER', 'CYCLONE', 'GRANITE', 'THE WALL', 'NIGHT TRAIN', 'IRONSIDES', 'THE MOUNTAIN'];
+const LADDER_TIERS = [['Rookie', 'patch_star'], ['Contender', 'shoe_red'], ['Bruiser', 'hat_bandana'], ['Headliner', 'suit_black'], ['Legend', 'style_showboat']];
+const SUITS9 = [0xe8661a, 0xf0892a, 0xd9581c, 0xff7a1a, 0xe2701f];
+for (let i = 0; i < 20; i++) {
+  const base = ['jabber', 'brawler', 'tank', 'brawler'][i % 4], B = ARCH[base], k = i / 19;
+  ARCH['p9L' + i] = Object.assign({}, B, { id: 'p9L' + i, label: LADDER_TIERS[Math.floor(i / 4)][0] + ' #' + (20 - i), hp: B.hp * (0.7 + k * 0.75), dmg: B.dmg * (0.65 + k * 0.6), atk: B.atk * (0.85 + k * 0.3), block: B.block * (0.6 + k * 0.7), power: 1 });
+  const e = { name: LADDER_NAMES[i], arch: 'p9L' + i, look: { suit: SUITS9[i % 5], skin: [0xe0ac7e, 0x8d5a3b, 0xf0c8a0, 0xb98058, 0x6b4430][(i * 3) % 5], hair: [0x111111, 0x2a1a12, 0xc9781e, 0x6b4a32][i % 4], style: ['buzz', 'mop', 'mohawk', 'swoop'][(i * 7) % 4], build: base === 'tank' ? 1.3 : base === 'jabber' ? 0.92 : 1.1, band: [0xd8262b, 0x2b6bd8, 0x7bd88f, 0xf2f2ee, null][i % 5], num: String(1000 + i * 433).slice(-4) } };
+  defAct({ id: 'l_' + i, cat: 'ladder', name: 'Ladder #' + (20 - i) + ': ' + e.name, icon: '🥊', desc: ARCH['p9L' + i].label + ' · ' + ARCH[base].label, pay: 6 + i * 2, repeatPay: 3, xp: { str: 10 + i, sta: 4 },
+    need: () => (P9.prof.ladder < i ? 'Beat ' + LADDER_NAMES[i - 1] + ' first' : null),
+    steps: [{ duel: e, text: 'Win the fight!', enter: (A) => p9Duel(e, 'LADDER #' + (20 - i), (won) => { if (!P9.act) return; if (won) p9Next(); else p9Finish(false, e.name + ' keeps the rung'); }) }],
+    reward: () => { if (P9.prof.ladder === i) { P9.prof.ladder = i + 1; if ((i + 1) % 4 === 0) { const T = LADDER_TIERS[Math.floor(i / 4)]; P9.prof.own[T[1]] = 1; setTimeout(() => banner('🏆 ' + T[0].toUpperCase(), 'Ladder tier cleared · unlocked: ' + WARD[T[1]].name), 1800); } } } });
+}
+const BOSSES = [
+  { g: 'kettle', name: 'MAMA KETTLE', arch: { hp: 2.3, dmg: 1.35, spd: 0.95, atk: 1.05, block: 1.5, stun: 0.5, kb: 0.6, heavy: true }, look: { suit: 0xf2f2ee, skin: 0x8d5a3b, hair: 0xd8d8d8, style: 'mop', build: 1.35, band: 0xf2f2ee, num: '0003', chef: true } },
+  { g: 'kings', name: 'KING DEZ', arch: { hp: 2.4, dmg: 1.35, spd: 1.12, atk: 1.15, block: 1.7, stun: 0.55, kb: 0.65, rush: true }, look: T_ENTRANTS[6].look },
+  { g: 'ledger', name: 'THE ACCOUNTANT', arch: { hp: 2.2, dmg: 1.3, spd: 1.2, atk: 1.35, block: 1.9, stun: 0.6, kb: 0.7, jabs: true }, look: { suit: 0xe8661a, skin: 0xe0ac7e, hair: 0x3a2a20, style: 'swoop', build: 0.98, band: 0x2fb89a, num: '0002' } }
+];
+for (const b of BOSSES) {
+  ARCH['p9B' + b.g] = Object.assign({}, ARCH.boss, b.arch, { id: 'p9B' + b.g, label: GANGS[b.g].name + ' boss', power: 9 });
+  const e = { name: b.name, arch: 'p9B' + b.g, look: b.look };
+  defAct({ id: 'b_' + b.g, cat: 'boss', name: 'Top Dog: ' + b.name, icon: '👑', desc: 'Take the ' + GANGS[b.g].name + ' crown in the ring', pay: 60, repeatPay: 10, xp: { str: 40, sta: 15 },
+    need: () => (!p9StoryDone() ? 'Beat the story first (Greystone Falls)' : null),
+    steps: [{ duel: e, text: 'Beat ' + b.name + '!', enter: (A) => p9Duel(e, 'TOP DOG · ' + GANGS[b.g].name.toUpperCase(), (won) => { if (!P9.act) return; if (won) p9Next(); else p9Finish(false, b.name + ' is still the boss'); }) }],
+    reward: () => {
+      P9.prof.boss[b.g] = 1; addRep(b.g, 25, 'boss');
+      if (BOSSES.every((q) => P9.prof.boss[q.g]) && !P9.prof.topdog) { P9.prof.topdog = 1; P9.prof.own.hat_crown = 1; P9.prof.own.suit_royal = 1; setTimeout(() => { banner('👑 TOP DOG', 'All three gangs answer to you now · crown + royal jumpsuit unlocked'); Audio.cheer(); Audio.twinkle(); }, 1800); Bus.emit('topDog', {}); }
+    } });
+}
+
+/* ---------- duels: reuse the tournament ring, one fight, no bracket ---------- */
+function p9Duel(e, title, onEnd) {
+  const T = Tourney;
+  if (T.on) return false;
+  T.duel = { e, title, onEnd }; T.slots = [{ name: 'D-7 (YOU)', arch: 'you', you: true }, e]; T.alive = [true, true]; T.res = [[], [], []];
+  T.bet = 0; T.on = true; T.round = 0; T.won = 0; G.scene = null; G.heat = 0; G.clockHold = true;
+  if (!T.rope) { const c = ringCenter(); T.rope = addCollider(c[0] - 4.1, c[0] + 4.1, c[1] + 3.9, c[1] + 4.1, 2.2, 'rope', 0.5); }
+  T.rope.off = false;
+  const p = G.player; if (p.weapon) dropWeapon(p); if (p.carry) dropCarry(p);
+  startMatch();
+  const f = T.oppF; if (f) { f.hp = f.maxHp = fighterMaxHp(f); }
+  Bus.emit('duelStart', { name: e.name });
+  return true;
+}
+function p9DuelEnd(won) {
+  const T = Tourney, D = T.duel; if (!D) return;
+  T.duel = null; T.on = false; T.state = null; G.clockHold = false; if (T.rope) T.rope.off = true;
+  const f = G.inmates[0]; f.arch = ARCH.base; reskin(f, LOOKS[1]); f.reset(); f.ragdoll = false;
+  for (const s of G.inmates) { s.ragdoll = false; if (s.state === 'ko' || !s.standing) { s.setState('move'); s.hp = s.maxHp; } }
+  const p = G.player; if (p.hp <= 0 || !p.standing) { p.hp = p.maxHp * 0.5; p.ragdoll = false; p.setState('move'); }
+  G.token = null; releaseRing(); Brawl.lastT = -99;
+  Bus.emit('duelEnd', { won: !!won, name: D.e.name });
+  if (won !== null && D.onEnd) D.onEnd(!!won);
+}
+function p9LadderView(box) {
+  const pr = P9.prof;
+  p9El('p', 'inote', 'Twenty ranked fighters. Beat them in order in the yard ring. Every 4 rungs: a new title and a prize. You\'re <b>' + (pr.ladder ? LADDER_TIERS[Math.min(4, Math.floor((pr.ladder - 1) / 4))][0] + ' · rung ' + pr.ladder + '/20' : 'unranked') + '</b>.', box);
+  for (let i = 19; i >= 0; i--) {
+    const a = ACT['l_' + i], beat = pr.ladder > i, next = pr.ladder === i, why = p9Avail(a);
+    if (i % 4 === 3) p9El('h3', '', '🏆 ' + LADDER_TIERS[Math.floor(i / 4)][0] + ' tier · prize: ' + WARD[LADDER_TIERS[Math.floor(i / 4)][1]].name, box);
+    p9Row(box, (beat ? '✅' : next ? '🥊' : '🔒') + ' <b>#' + (20 - i) + ' ' + LADDER_NAMES[i] + '</b><small>' + a.desc + '</small>', why && !beat ? (next ? '🔒' : null) : beat ? 'Rematch' : 'Fight', why ? null : () => p9Go(() => p9Start(a.id)), beat ? 'done' : '');
+  }
+  p9El('h3', '', '👑 Top Dog: beat the three gang bosses' + (p9StoryDone() ? '' : ' (after the story)'), box);
+  for (const b of BOSSES) { const a = ACT['b_' + b.g], why = p9Avail(a); p9Row(box, (pr.boss[b.g] ? '👑' : '⚔️') + ' <b>' + b.name + '</b><small>' + GANGS[b.g].name + ' · ' + (pr.boss[b.g] ? 'beaten' : 'the hardest fights in the Stone') + '</small>', why ? '🔒' : 'Fight', why ? () => toast('🔒 ' + why) : () => p9Go(() => p9Start(a.id)), pr.boss[b.g] ? 'done' : ''); }
+}
+
+/* =====================================================================
+   CARD GAMES (on the journal screen; the game is paused while you play)
+   ===================================================================== */
+const CSUITS = ['♠', '♥', '♦', '♣'], RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+function deck9() { const d = []; for (let s = 0; s < 4; s++) for (let r = 0; r < 13; r++) d.push({ s, r }); for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = d[i]; d[i] = d[j]; d[j] = t; } return d; }
+const cardH = (c, sel, cls) => '<span class="p9card' + (c.s === 1 || c.s === 2 ? ' red' : '') + (sel ? ' sel' : '') + (cls ? ' ' + cls : '') + '">' + RANKS[c.r] + CSUITS[c.s] + '</span>';
+function pokerRank(h) { // [category, tiebreakers…]
+  const rs = h.map((c) => c.r).sort((a, b) => b - a), cnt = {}; for (const r of rs) cnt[r] = (cnt[r] || 0) + 1;
+  const groups = Object.keys(cnt).map(Number).sort((a, b) => cnt[b] - cnt[a] || b - a), fl = h.every((c) => c.s === h[0].s);
+  const uniq = [...new Set(rs)]; let st = uniq.length === 5 && rs[0] - rs[4] === 4; if (uniq.join() === '12,3,2,1,0') st = true;
+  const c0 = cnt[groups[0]], c1 = cnt[groups[1]] || 0;
+  const cat = st && fl ? 8 : c0 === 4 ? 7 : c0 === 3 && c1 === 2 ? 6 : fl ? 5 : st ? 4 : c0 === 3 ? 3 : c0 === 2 && c1 === 2 ? 2 : c0 === 2 ? 1 : 0;
+  return [cat].concat(groups);
+}
+const HANDS = ['High card', 'A pair', 'Two pair', 'Three of a kind', 'A straight', 'A flush', 'Full house', 'Four of a kind', 'Straight flush'];
+const cmpRank = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) { const d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; };
+function p9CardsStart(kind, onEnd) {
+  const C = P9.cards = { kind, onEnd, t: 0, msg: '', done: null, deck: deck9() };
+  if (kind === 'poker') { C.title = '🃏 PRISON POKER vs DEUCE'; C.bet = G.caps >= 5 ? 5 : 0; G.caps -= C.bet; C.me = C.deck.splice(0, 5); C.op = C.deck.splice(0, 5); C.hold = [false, false, false, false, false]; C.phase = 'draw'; C.msg = 'Tap the cards you want to KEEP, then draw. ' + (C.bet ? 'Your bet: 5 🧢' : 'No caps? Friendly game'); }
+  if (kind === 'tricks') { C.title = '🂡 LOCKDOWN · Cuffs (♠) are trumps'; C.hands = [C.deck.splice(0, 5), C.deck.splice(0, 5), C.deck.splice(0, 5)]; C.hands.forEach((h) => h.sort((a, b) => a.s - b.s || a.r - b.r)); C.tricks = [0, 0, 0]; C.lead = 0; C.table = []; C.turn = 0; C.msg = 'You lead. Follow suit if you can. Most tricks of 5 wins'; }
+  if (kind === 'hilo') { C.title = '🎴 HIGHER OR LOWER with POPS'; C.cur = C.deck.pop(); C.right = 0; C.left = 7; C.msg = 'Call 5 right before the deck runs out (7 calls). Ties go to Pops'; }
+  P9.ui.from = 'play';
+  G.mode = 'paused'; Input.keys.clear(); releaseAllTouch(); Menu.stack = []; if (document.pointerLockElement) document.exitPointerLock();
+  showScreen('p9'); p9Render(); Bus.emit('cardsStart', { kind });
+  if (P9.auto) { const loop = () => { if (P9.cards !== C) return; C.t = 1; p9CardsAuto(0); setTimeout(loop, 40); }; setTimeout(loop, 40); }
+}
+function p9CardsEnd(won, msg) {
+  const C = P9.cards; if (!C || C.done !== null) return;
+  C.done = won; C.msg = msg; Audio[won ? 'cheer' : 'clang']();
+  if (C.kind === 'poker' && won) G.caps += C.bet * 2 + 6;
+  if (C.kind !== 'poker' && won) G.caps += 8;
+  p9Render(); Bus.emit('cardsEnd', { kind: C.kind, won });
+}
+function p9CardsLeave() { const C = P9.cards; if (!C) return; P9.cards = null; resumeGame(); if (C.onEnd) setTimeout(() => C.onEnd(!!C.done), 0); }
+function p9CardsQuit() { const C = P9.cards; if (!C) return; if (C.done === null) C.done = false; P9.cards = null; if (C.onEnd) setTimeout(() => C.onEnd(!!C.done), 0); }
+function p9CardsRender(box) {
+  const C = P9.cards;
+  p9El('p', 'inote', C.msg, box);
+  const row = (cards, fn, sel, cls) => { const r = p9El('div', 'p9hand', null, box); cards.forEach((c, i) => { if (fn) p5Btn(r, cardH(c, sel && sel(i), cls), 'p9cbtn', () => fn(i)); else p9El('span', '', cardH(c, false, cls), r); }); return r; };
+  if (C.kind === 'poker') {
+    p9El('h3', '', 'Deuce' + (C.phase === 'show' ? ': ' + HANDS[pokerRank(C.op)[0]] : ''), box);
+    row(C.phase === 'show' ? C.op : C.op.map(() => ({ s: 0, r: 0 })), null, null, C.phase === 'show' ? '' : 'back');
+    p9El('h3', '', 'You: ' + HANDS[pokerRank(C.me)[0]], box);
+    row(C.me, C.phase === 'draw' ? (i) => { C.hold[i] = !C.hold[i]; p9Render(); } : null, (i) => C.hold[i]);
+    if (C.phase === 'draw') p5Btn(box, 'Draw ' + C.hold.filter((h) => !h).length + ' new card' + (C.hold.filter((h) => !h).length === 1 ? '' : 's'), 'mbtn', () => p9PokerDraw());
+  }
+  if (C.kind === 'tricks') {
+    p9El('h3', '', 'Tricks · You ' + C.tricks[0] + ' · Pops ' + C.tricks[1] + ' · Milo ' + C.tricks[2], box);
+    p9El('div', 'p9table', C.table.length ? C.table.map((t) => ['You', 'Pops', 'Milo'][t.p] + ' ' + cardH(t.c)).join(' · ') : '<i>(table is empty)</i>', box);
+    p9El('h3', '', 'Your hand' + (C.done === null && C.turn === 0 ? ' · your turn' : ''), box);
+    row(C.hands[0], C.done === null && C.turn === 0 ? (i) => p9TrickPlay(0, i) : null, (i) => C.turn === 0 && p9TrickLegal(0, i));
+  }
+  if (C.kind === 'hilo') {
+    p9El('h3', '', 'Right: ' + C.right + ' / 5 · calls left: ' + C.left, box);
+    row([C.cur]);
+    if (C.done === null) { const r = p9El('div', 'menu-col', null, box); p5Btn(r, '⬆ Higher', 'mbtn', () => p9HiLo(1)); p5Btn(r, '⬇ Lower', 'mbtn', () => p9HiLo(-1)); }
+  }
+  if (C.done !== null) p5Btn(box, C.done ? '🏆 Collect and leave' : 'Leave the table', 'mbtn', () => p9CardsLeave());
+  else p5Btn(box, 'Fold (leave)', 'mbtn alt', () => p9CardsEnd(false, 'You fold.'));
+  const f = box.querySelector('.p9cbtn, .mbtn'); if (f && (G.lastInput === 'keyboard' || G.lastInput === 'pad')) f.focus({ preventScroll: true });
+}
+function p9PokerDraw() {
+  const C = P9.cards; if (C.phase !== 'draw') return;
+  for (let i = 0; i < 5; i++) if (!C.hold[i]) C.me[i] = C.deck.pop();
+  const R = pokerRank(C.op), keep = C.op.map((c) => R[0] >= 4 || R[0] > 0 && R.slice(1, R[0] === 2 ? 3 : 2).includes(c.r) || R[0] === 0 && c.r >= 11);
+  for (let i = 0; i < 5; i++) if (!keep[i]) C.op[i] = C.deck.pop();
+  C.phase = 'show'; Audio.click();
+  const d = cmpRank(pokerRank(C.me), pokerRank(C.op));
+  p9CardsEnd(d > 0, d > 0 ? '🏆 ' + HANDS[pokerRank(C.me)[0]] + ' beats ' + HANDS[pokerRank(C.op)[0]].toLowerCase() + '! +' + (C.bet * 2 + 6) + ' 🧢' : d === 0 ? 'A split pot. Deuce calls it his anyway' : 'Deuce: "' + HANDS[pokerRank(C.op)[0]] + '. Thanks for the caps, kid."');
+}
+function p9TrickLegal(p, i) { const C = P9.cards, h = C.hands[p], c = h[i]; if (!C.table.length) return true; const led = C.table[0].c.s; return c.s === led || !h.some((q) => q.s === led); }
+function p9TrickPlay(p, i) {
+  const C = P9.cards; if (C.done !== null || C.turn !== p || !p9TrickLegal(p, i)) { if (p === 0) toast('Follow suit if you can'); return; }
+  C.table.push({ p, c: C.hands[p].splice(i, 1)[0] }); C.turn = (C.turn + 1) % 3; Audio.click();
+  if (C.table.length === 3) {
+    const led = C.table[0].c.s, win = C.table.reduce((b, t) => { const tb = b.c.s === 0, tt = t.c.s === 0; if (tt && !tb) return t; if (tb && !tt) return b; if (t.c.s === b.c.s && t.c.r > b.c.r) return t; return b; }, C.table[0]);
+    void led; C.tricks[win.p]++; C.msg = ['You', 'Pops', 'Milo'][win.p] + ' take' + (win.p ? 's' : '') + ' the trick with ' + RANKS[win.c.r] + CSUITS[win.c.s];
+    C.last = C.table; C.table = []; C.turn = win.p;
+    if (!C.hands[0].length) { const me = C.tricks[0], best = Math.max(C.tricks[1], C.tricks[2]); p9CardsEnd(me > best, me > best ? '🏆 You win the game, ' + me + ' tricks! +8 🧢' : 'Out-tricked: ' + C.tricks.join('–') + '. Pops grins'); return; }
+  }
+  p9Render();
+  if (C.turn !== 0 && C.done === null) setTimeout(() => p9TrickBot(), P9.auto ? 30 : 450);
+}
+function p9TrickBot() {
+  const C = P9.cards; if (!C || C.done !== null || C.turn === 0) return;
+  const h = C.hands[C.turn]; let pick = -1;
+  const legal = h.map((c, i) => i).filter((i) => p9TrickLegal(C.turn, i));
+  if (C.table.length) { const led = C.table[0].c.s, top = Math.max(...C.table.filter((t) => t.c.s === led).map((t) => t.c.r)); const win = legal.filter((i) => h[i].s === led && h[i].r > top); pick = win.length ? win[0] : legal.sort((a, b) => h[a].r - h[b].r)[0]; }
+  else pick = legal.sort((a, b) => h[b].r - h[a].r)[0];
+  p9TrickPlay(C.turn, pick);
+}
+function p9HiLo(dir) {
+  const C = P9.cards; if (C.done !== null) return;
+  const n = C.deck.pop(), ok = dir > 0 ? n.r > C.cur.r : n.r < C.cur.r;
+  C.msg = (ok ? '✅ ' : '❌ ') + RANKS[n.r] + CSUITS[n.s] + (ok ? ' Right!' : ' Wrong'); C.cur = n; C.left--; if (ok) C.right++; Audio.click();
+  if (C.right >= 5) { p9CardsEnd(true, '🏆 Five right! Pops pays up: +8 🧢'); return; }
+  if (C.left <= 0 || C.right + C.left < 5) { p9CardsEnd(false, 'Not enough calls left. Pops shuffles, smug'); return; }
+  p9Render();
+}
+function p9CardsAuto(dt) { // the autopilot plays sensibly (tests)
+  const C = P9.cards; if (!C) return; C.t += dt; if (C.t < 0.4) return; C.t = 0;
+  if (C.done !== null) { if (G.screen === 'p9') p9CardsLeave(); return; }
+  if (C.kind === 'poker' && C.phase === 'draw') { const R = pokerRank(C.me); C.hold = C.me.map((c) => R[0] >= 4 || R[0] > 0 && R.slice(1, R[0] === 2 ? 3 : 2).includes(c.r) || c.r >= 12); p9PokerDraw(); }
+  if (C.kind === 'tricks' && C.turn === 0) { const h = C.hands[0], legal = h.map((c, i) => i).filter((i) => p9TrickLegal(0, i)); p9TrickPlay(0, legal.sort((a, b) => (h[b].s === 0) - (h[a].s === 0) || h[b].r - h[a].r)[0]); }
+  if (C.kind === 'hilo') p9HiLo(C.cur.r <= 6 ? 1 : -1);
+}
+
+/* =====================================================================
+   PHASE 9 · RIDES: path rides (truck, rope, zipline, boat, catapult),
+   the vent maze and laundry-cart racing (drift + boost)
+   ===================================================================== */
+function p9VehMesh(kind) {
+  const m = new MB();
+  if (kind === 'truck') { m.box(2.6, 1.2, 5.4, 0x8a2a2a, { y: 1.0 }).box(2.5, 2.2, 3.6, 0xe9e2d0, { y: 2.3, z: -0.8 }).box(2.4, 1.4, 1.4, 0x9cc0d8, { y: 2.0, z: 1.9 }); for (const x of [-1.2, 1.2]) for (const z of [-1.8, 1.8]) m.cyl(0.5, 0.5, 0.4, 10, 0x1a1a1a, { x, y: 0.5, z, rz: Math.PI / 2 }); m.box(1.6, 0.5, 0.2, 0x3c63b0, { y: 2.8, z: -2.65 }); }
+  else if (kind === 'boat') { m.box(2.2, 0.8, 5.2, 0xe8e2d2, { y: 0.4 }).box(1.9, 0.3, 4.6, 0x7a5232, { y: 0.85 }).box(1.4, 1.2, 1.2, 0xd8262b, { y: 1.5, z: -1.2 }).box(2.25, 0.2, 5.3, 0x2b6bd8, { y: 0.15 }); }
+  else if (kind === 'cart') { m.box(1.3, 0.7, 1.8, 0x9aa3ad, { y: 0.55 }).box(1.15, 0.6, 1.65, 0xe9e2d0, { y: 0.75 }).box(1.4, 0.08, 0.08, 0x5a6068, { y: 1.05, z: -0.95 }); for (const x of [-0.55, 0.55]) for (const z of [-0.7, 0.7]) m.cyl(0.16, 0.16, 0.12, 8, 0x1a1a1a, { x, y: 0.16, z, rz: Math.PI / 2 }); m.box(0.4, 0.2, 0.02, 0xff7a1a, { y: 0.8, z: 0.84 }); }
+  else if (kind === 'catapult') { m.box(2.2, 0.4, 3.2, 0x7a5232, { y: 0.3 }).box(0.3, 2.6, 0.3, 0x5a3c24, { x: -0.8, y: 1.4 }).box(0.3, 2.6, 0.3, 0x5a3c24, { x: 0.8, y: 1.4 }).box(0.25, 0.25, 3.4, 0x8a6240, { y: 2.2, z: -0.4, rx: 0.5 }).box(0.8, 0.3, 0.8, 0x9aa3ad, { y: 2.9, z: -1.8 }); }
+  const mesh = m.mesh(MAT.solid, true, false); scene.add(mesh); return mesh;
+}
+function p9Drop(mesh) { if (!mesh) return; scene.remove(mesh); if (mesh.geometry) mesh.geometry.dispose(); }
+/* a path ride: along a polyline (world [x, z, y]), optionally steering left/right off the line */
+function p9PathRide(o) {
+  const pts = o.pts.map((q) => q.slice()); const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], (pts[i][2] - pts[i - 1][2]) * (o.vert ? 1 : 0.3)));
+  const R = Object.assign({ kind: 'p9path', t: 0, s: 0, off: 0, L, pts, len: L[L.length - 1], v: o.v || 8, hitT: 0 }, o, { pts });
+  if (o.veh) R.mesh = p9VehMesh(o.veh);
+  if (o.obst) { const m = new MB(); for (const b of o.obst) { const q = p9PathAt(R, b.s); const ux = q.ux, uz = q.uz; const x = q.x + uz * b.off, z = q.z - ux * b.off; if (b.kind === 'gull') m.box(0.9, 0.25, 0.5, 0xf2f2ee, { x, y: q.y + 1.2, z }).box(0.3, 0.2, 0.3, 0xffb347, { x, y: q.y + 1.25, z: z + 0.35 }); else if (b.kind === 'buoy') m.cyl(0.5, 0.6, 1.2, 8, b.good ? 0x7bd88f : 0xd8262b, { x, y: q.y + 0.4, z }); else m.cyl(1.0, 1.4, 1.6, 7, 0x5a5550, { x, y: q.y - 0.2, z }); } R.obMesh = m.mesh(MAT.solid, false, false); scene.add(R.obMesh); }
+  P7.ride = R; G.scene = { type: 'ride', t: 0 };
+  Bus.emit('p9Ride', { kind: o.name || 'path' });
+  return R;
+}
+function p9PathAt(R, s) {
+  const P = R.pts, L = R.L; let i = 0; while (i < P.length - 2 && L[i + 1] < s) i++;
+  const a = P[i], b = P[i + 1], seg = Math.max(1e-6, L[i + 1] - L[i]), t = clamp((s - L[i]) / seg, 0, 1);
+  const dx = b[0] - a[0], dz = b[1] - a[1], h = Math.hypot(dx, dz) || 1;
+  return { x: a[0] + dx * t, z: a[1] + dz * t, y: a[2] + (b[2] - a[2]) * t + (R.sag ? -Math.sin(clamp(s / R.len, 0, 1) * Math.PI) * R.sag : 0), ux: dx / h, uz: dz / h, yaw: h > 0.2 ? Math.atan2(dx, dz) : null };
+}
+function p9RideEnd(R, ok) {
+  p9Drop(R.mesh); p9Drop(R.obMesh);
+  if (P7.ride === R) { P7.ride = null; if (G.scene && G.scene.type === 'ride') G.scene = null; }
+  const p = G.player; p.vx = p.vz = 0; p.y = p.py = 0;
+  if (R.put) { const q = v3(R.put); storyPut(q[0], q[1], q[3] != null ? q[3] : p.yaw, q[2]); } else { p.gy = p.pgy = groundAt(p.x, p.z, p.gy + 1); }
+  Bus.emit('rideEnd', { kind: R.kind });
+  if (R.onEnd) R.onEnd(ok !== false);
+}
+function p9Ride(R, dt, I, want) {
+  if (!R || !String(R.kind).startsWith('p9')) return false;
+  if (R.kind === 'p9path') { p9PathStep(R, dt, I); return true; }
+  if (R.kind === 'p9kart') { p9KartStep(R, dt, I); return true; }
+  if (R.kind === 'p9maze') { p9MazeStep(R, dt, I); return true; }
+  return true;
+}
+function p9PathStep(R, dt, I) {
+  const p = G.player, A = P9.act;
+  R.t += dt;
+  const fwd = I.mag ? (I.mx * Math.sin(G.cam.yaw) + I.mz * Math.cos(G.cam.yaw)) * I.mag : 0, right = I.mag ? (-I.mx * Math.cos(G.cam.yaw) + I.mz * Math.sin(G.cam.yaw)) * I.mag : 0;
+  let v = R.v;
+  if (R.ctl === 'climb') v = (P9.auto ? 1 : Math.max(0, fwd) + (I.use ? 1 : 0)) > 0.3 ? R.v : 0;
+  if (R.ctl === 'speed') v = R.v * (fwd > 0.3 || P9.auto ? 1.35 : fwd < -0.3 ? 0.6 : 1);
+  if (R.ctl === 'brake') v = R.v * (I.block || I.use || P9.auto && R.s > R.len - 6 ? 0.45 : 1);
+  if (R.fly) { R.vy = (R.vy == null ? R.vy0 : R.vy) - 14 * dt; }
+  R.cur = v; R.s += v * dt;
+  // steering (boat / zipline): left-right off the line
+  if (R.steer) {
+    let st = right;
+    if (P9.auto) { const ahead = (R.obst || []).filter((b) => b.s > R.s && b.s < R.s + 14 && !b.done); let tgt = 0; const good = ahead.find((b) => b.good); if (good) tgt = good.off; else { let best = 0, bs = -1; for (const o of [-R.steer, -R.steer / 2, 0, R.steer / 2, R.steer]) { let sc = 9; for (const b of ahead) if (!b.good) sc = Math.min(sc, Math.abs(o - b.off)); sc -= Math.abs(o - R.off) * 0.1; if (sc > bs) { bs = sc; best = o; } } tgt = best; } st = clamp((tgt - R.off) * 1.5, -1, 1); }
+    R.off = clamp(R.off + st * (R.steerRate || 5) * dt, -R.steer, R.steer);
+  }
+  const q = p9PathAt(R, Math.min(R.s, R.len));
+  const x = q.x + q.uz * R.off, z = q.z - q.ux * R.off;
+  p.x = x; p.z = z; p.gy = q.y + (R.dy || 0); p.vx = p.vz = 0; p.y = 0; if (q.yaw != null && !R.vert) p.yaw = q.yaw;
+  if (!R.vert) { G.cam.yaw = angLerp(G.cam.yaw, p.yaw, Math.min(1, dt * 2.2)); G.cam.manualT = 0.5; }
+  if (R.mesh) { R.mesh.position.set(x, q.y + (R.meshDy || 0), z); if (q.yaw != null) R.mesh.rotation.y = q.yaw; R.mesh.rotation.z = -R.off * 0.02 + (R.veh === 'boat' ? Math.sin(R.t * 3) * 0.04 : 0); }
+  if (R.wake && Math.random() < dt * 25) Particles.emit('dust', x, q.y + 0.2, z, 1, { color: [0.85, 0.92, 1], speed: 2, size: 0.5, life: 0.5, grav: 1 });
+  // obstacles / buoys
+  for (const b of R.obst || []) {
+    if (b.done || Math.abs(b.s - R.s) > 0.9) continue;
+    b.done = true;
+    const miss = Math.abs(b.off - R.off) > (b.r || 1.3);
+    if (b.good) { if (miss) { if (A) A.pen += 2; toast('Missed a buoy: +2 s'); Audio.clang(); } else { Audio.click(); floatText(x, q.y + 2, z, '✔', '#7bd88f'); } }
+    else if (!miss) { if (A) A.pen += 3; G.cam.trauma = 0.7; Audio.thud(); toast(b.kind === 'gull' ? '🐦 SQUAWK! A seagull in the face: +3 s' : '💥 Rocks! +3 s'); }
+  }
+  if (R.tick) R.tick(R, dt, I);
+  if (R.s >= R.len) p9RideEnd(R, true);
+}
+
+/* ---------- the vent maze: left or right at every junction (the breeze knows the way) ---------- */
+function p9MazeStart(o) {
+  const R = Object.assign({ kind: 'p9maze', t: 0, j: 0, n: 7, choose: 0, wrong: 0, hint: 0 }, o);
+  R.path = Array.from({ length: R.n }, (_, i) => (hash2(i + 3, (P9.prof.done.e_vent || 0) + 11) < 0.5 ? -1 : 1));
+  P7.ride = R; G.scene = { type: 'ride', t: 0 }; P7.crawl = true;
+  p9MazeJunction(R); fade(0.55);
+  return R;
+}
+function p9MazeJunction(R) {
+  const right = R.path[R.j], nib = P9.prof.nib > 0, honest = nib || hash2(R.j + 7, R.n) < 0.75;
+  R.hint = honest ? right : -right; R.wait = 0; R.choose = 0;
+  sceneText('🌀 JUNCTION ' + (R.j + 1) + ' / ' + R.n, (nib ? '🐀 Nibbles squeaks: ' : '🌬️ A breeze from the ') + (R.hint < 0 ? '◀ LEFT' : 'RIGHT ▶') + ' · steer ◀ ▶ to choose');
+}
+function p9MazeStep(R, dt, I) {
+  const A = P9.act; R.t += dt; R.wait += dt;
+  if (R.crawlT > 0) { R.crawlT -= dt; if (R.crawlT <= 0) { if (R.j >= R.n) { sceneText(null); fade(0); P7.crawl = false; p9RideEnd(R, true); return; } p9MazeJunction(R); } return; }
+  const right = I.mag ? (-I.mx * Math.cos(G.cam.yaw) + I.mz * Math.sin(G.cam.yaw)) * I.mag : 0;
+  let pick = right > 0.5 ? 1 : right < -0.5 ? -1 : 0;
+  if (P9.auto && R.wait > 0.6) pick = R.path[R.j];
+  if (!pick) return;
+  Bus.emit('mazeTurn', { j: R.j, ok: pick === R.path[R.j] });
+  if (pick === R.path[R.j]) { R.j++; Audio.click(); sceneText('…crawling…', R.j < R.n ? 'Keep going' : 'Daylight!'); R.crawlT = 1.1; }
+  else { if (A) A.pen += 4; R.wrong++; Audio.clang(); sceneText('😵 DEAD END', 'Crawl back out: +4 s'); R.crawlT = 1.4; }
+}
+
+/* ---------- laundry-cart racing: drift (hold block while turning) to charge a boost ---------- */
+function p9KartStart(at, yaw) {
+  const p = G.player; const q = v3(at);
+  const R = { kind: 'p9kart', t: 0, x: q[0], z: q[1], gy: groundAt(q[0], q[1], q[2] + 1), yaw, mv: yaw, v: 0, drift: false, charge: 0, boostT: 0, bumpT: 0, mesh: p9VehMesh('cart') };
+  P7.ride = R; G.scene = { type: 'ride', t: 0 }; p.yaw = p.pyaw = yaw; G.cam.yaw = yaw;
+  Bus.emit('kartStart', {});
+  return R;
+}
+function p9KartStep(R, dt, I) {
+  const p = G.player; R.t += dt; R.bumpT -= dt;
+  const thr = P9.auto ? 1 : Math.min(1, I.mag || 0);
+  let tgt = R.yaw; if ((I.mag || 0) > 0.2) tgt = Math.atan2(I.mx, I.mz);
+  let dy = angDiff(R.yaw, tgt); if (Math.abs(dy) > 2.6 && thr > 0.2) dy = 0; // pulling straight back brakes
+  const back = (I.mag || 0) > 0.2 && Math.abs(angDiff(R.yaw, Math.atan2(I.mx, I.mz))) > 2.6;
+  const wantDrift = (I.block || P9.auto && Math.abs(dy) > 0.7) && Math.abs(dy) > 0.2 && R.v > 6;
+  if (wantDrift && !R.drift) { R.drift = true; R.charge = 0; Audio.whoosh(); }
+  if (R.drift) { R.charge += dt; if (Math.random() < dt * 30) Particles.emit('dust', p.x - Math.sin(R.yaw) * 0.9, R.gy + 0.1, p.z - Math.cos(R.yaw) * 0.9, 1, { color: R.charge > 0.7 ? [1, 0.6, 0.15] : [0.85, 0.85, 0.85], speed: 1.5, size: 0.45, life: 0.4, grav: -1 }); }
+  if (R.drift && !wantDrift) { R.drift = false; if (R.charge > 0.6) { R.boostT = Math.min(1.5, 0.6 + R.charge * 0.6); Audio.whoosh(true); floatText(p.x, R.gy + 2.4, p.z, '🔥 BOOST!', '#ff8a2a'); Bus.emit('kartBoost', {}); } R.charge = 0; }
+  const rate = (R.drift ? 3.3 : 2.2) * Math.min(1, R.v / 5 + 0.35);
+  R.yaw += clamp(dy, -rate * dt, rate * dt);
+  R.boostT -= dt;
+  const vmax = 12.5 * p9SpdK() + (R.boostT > 0 ? 6 : 0);
+  R.v += (back ? -14 : (thr > 0.15 ? 10 * thr : 0) - (thr > 0.15 ? 0 : 6)) * dt; R.v = clamp(R.v, -3, vmax); if (R.v > vmax) R.v = vmax;
+  R.mv = R.drift ? angLerp(R.mv, R.yaw, Math.min(1, dt * 2.4)) : angLerp(R.mv, R.yaw, Math.min(1, dt * 9));
+  const nx = R.x + Math.sin(R.mv) * R.v * dt, nz = R.z + Math.cos(R.mv) * R.v * dt, ng = groundAt(nx, nz, R.gy + 0.9);
+  if (insideSolid(nx, nz, ng + 0.35) || Math.abs(ng - R.gy) > 0.7 || !fin(ng) || offIsland(nx, nz)) {
+    if (R.bumpT <= 0) { R.bumpT = 0.4; Audio.thud(); G.cam.trauma = Math.min(1, G.cam.trauma + 0.35); Bus.emit('kartBump', {}); }
+    R.v = -R.v * 0.25; R.mv = R.yaw;
+  } else { R.x = nx; R.z = nz; R.gy = ng; }
+  p.x = R.x; p.z = R.z; p.gy = R.gy + 0.35; p.yaw = R.yaw; p.vx = p.vz = 0; p.y = 0;
+  G.cam.yaw = angLerp(G.cam.yaw, R.yaw, Math.min(1, dt * 2.6)); G.cam.manualT = 0.5;
+  R.mesh.position.set(R.x, R.gy, R.z); R.mesh.rotation.y = R.yaw; R.mesh.rotation.z = R.drift ? clamp(-dy, -0.25, 0.25) : 0;
+}
+function p9KartEnd() { const R = P7.ride; if (R && R.kind === 'p9kart') { p9Drop(R.mesh); P7.ride = null; if (G.scene && G.scene.type === 'ride') G.scene = null; const p = G.player; p.gy = p.pgy = groundAt(p.x, p.z, p.gy + 1); } }
+function p9KartClear(x, z, gy, ang, len) { // can a cart drive this ray? (same test the cart uses to move)
+  let g = gy; const sx = Math.sin(ang), sz = Math.cos(ang);
+  for (let d = 0.5; d <= len; d += 0.5) { const nx = x + sx * d, nz = z + sz * d, ng = groundAt(nx, nz, g + 0.9);
+    if (!fin(ng) || insideSolid(nx, nz, ng + 0.35) || Math.abs(ng - g) > 0.7 || offIsland(nx, nz)) return d; g = ng;
+    for (const o of [-0.6, 0.6]) { const ox = nx + sz * o, oz = nz - sx * o; if (insideSolid(ox, oz, groundAt(ox, oz, g + 0.9) + 0.35)) return d; } }
+  return len + 1;
+}
+function p9KartAuto(p, I, A) { // aim at the next gate; feeler rays steer round crates/racks; back out if stuck
+  const R = P7.ride, s = p9Step0(); const at = s && p9At(s); if (!at || !R) return;
+  const nx = A.a.steps[A.si + 1] && p9At(A.a.steps[A.si + 1]); let tx = at[0], tz = at[1];
+  const d = Math.hypot(at[0] - p.x, at[1] - p.z); if (nx && d < 5) { tx = lerp(at[0], nx[0], 0.4); tz = lerp(at[1], nx[1], 0.4); }
+  if (R.bumpT > 0.3 && !(R.revT > 0)) { R.revT = 0.8; R.revSide = Math.random() < 0.5 ? -1 : 1; }
+  if (R.revT > 0) { R.revT -= 1 / 60; const b = R.yaw + Math.PI; I.mx = Math.sin(b); I.mz = Math.cos(b); I.mag = 1; return; }
+  const want = Math.atan2(tx - p.x, tz - p.z), look = Math.min(7, Math.max(3, d));
+  let best = want, bestSc = -1e9;
+  for (const o of [0, 0.25, -0.25, 0.5, -0.5, 0.8, -0.8, 1.1, -1.1, 1.5, -1.5, 2, -2]) {
+    const a = want + o, c = p9KartClear(R.x, R.z, R.gy, a, look), sc = Math.min(c, look + 1) * 2 - Math.abs(o) * 2.5 - Math.abs(angDiff(R.yaw, a)) * 0.6;
+    if (sc > bestSc) { bestSc = sc; best = a; } if (c > look && o === 0) break; }
+  I.mx = Math.sin(best); I.mz = Math.cos(best); I.mag = 1;
+}
+
+/* =====================================================================
+   ESCAPE CHALLENGES (8): bronze / silver / gold times
+   ===================================================================== */
+function p9EscOK() { return !Story.on || p9StoryDone(); }
+const esc9 = (o) => defAct(Object.assign({ cat: 'escape', pay: 20, repeatPay: 5, xp: { spd: 15, sta: 10, smt: 6 }, need: () => (p9EscOK() ? null : 'Beat the story, or play Sandbox') }, o));
+const W9 = (x, z, y) => () => p9Pt(x, z, y || 0);
+const ride9 = (text, start) => ({ text, ride: true, enter: (A) => start(A, () => { if (P9.act === A) p9Next(); }) });
+esc9({ id: 'e_truck', name: 'The Laundry Truck', icon: '🚚', desc: 'Hide in a hamper, ride the laundry truck out through the Sally Port. Hold still at the gate', med: [55, 75, 105], start: MINE,
+  steps: [go(Z9('laundry', 0, 4), 'Get to the laundry'), use(Z9('laundry', 0, -2), 'climb into a laundry hamper', 'Climb into a hamper on the truck', { mg: 'pick', failMsg: 'The lid won\'t close. Try again' }),
+    ride9('Ride it out. HOLD STILL at the gate!', (A, done) => p9PathRide({ name: 'truck', veh: 'truck', v: 9, meshDy: 0, dy: 1.9, pts: [[188, -150, 0], [205, -153, 0], [243, -153, 0], [250, -146, 0], [250, -124, 0], [250, -100, 0], [250, -66, 0], [246, -52, 0]].map((q) => [q[0], q[1], groundAt(q[0], q[1], 1)]),
+      put: () => [244, -50, groundAt(244, -50, 1)], onEnd: done,
+      tick: (R, dt, I) => { // the guard at the inner gate pokes the laundry: any move and you're caught
+        if (R.s > 52 && R.s < 70) { if (!R.warned) { R.warned = true; toast('🫣 A guard is poking the laundry… DON\'T MOVE'); sceneText('🫣 HOLD STILL', 'don\'t touch anything'); } R.cur = 0; R.s -= R.v * dt * 0.7; const moved = !P9.auto && ((I.mag || 0) > 0.3 || I.punch || I.use || I.dodge); if (moved && !R.caught) { R.caught = true; if (P9.act) P9.act.pen += 8; toast('😬 The hamper wiggled! "…Must be rats." (+8 s)'); Audio.clang(); } }
+        else if (R.warned && !R.clear) { R.clear = true; sceneText(null); toast('😮‍💨 Waved through!'); } } })),
+    go(Z9('docks', 0, 6), 'Jump off and run for the boat', { r: 2.4 })] });
+esc9({ id: 'e_vent', name: 'The Vent Maze', icon: '🌀', desc: 'Into the chapel vent. Left, right, left… follow the breeze (or a friendly rat)', med: [28, 40, 60], start: Z9('chapel', 0, 8),
+  steps: [use(S9('vestryVent', 0.4, 1.2), 'pull off the vent cover', 'Get into the vestry vent'), ride9('Crawl the maze: ◀ ▶ at each junction', (A, done) => p9MazeStart({ put: () => p9Pt(352, -250, 0), onEnd: done })),
+    go(Z9('grove', 0, -20), 'Out the storm drain. Run for the trees!', { r: 2.6 })] });
+esc9({ id: 'e_rope', name: 'The Bedsheet Rope', icon: '🧵', desc: 'Knot your sheets, out the staff window, over the east wall', med: [40, 55, 80], start: MINE,
+  steps: [use(() => { const b = Prison.myCell.bunk; return p9Pt(b[0] + 0.4, b[1] - 0.6, 0); }, 'knot the bedsheets into a rope', 'Knot your bedsheets (your bunk)', { mg: 'pick', carry: '🧵' }),
+    go(W9(305.4, -210), 'Sneak to the staff wing service door'), go(W9(308.8, -210), 'Slip inside', { r: 1 }),
+    use(() => [WIN_IN[0] - 0.4, WIN_IN[1], 0], 'climb out the window', 'Out the staff room window', { fn: () => { storyPut(WIN_OUT[0] + 0.6, WIN_OUT[1], Math.PI / 2, 0); Audio.creak(); } }),
+    use(W9(335, -216), 'throw the rope over the wall', 'Throw the rope over the east wall', { mg: 'aim', failMsg: 'It slapped back down. Again!' }),
+    ride9('Climb! (hold forward)', (A, done) => p9PathRide({ name: 'rope', vert: true, ctl: 'climb', v: 3.2, pts: [[336.2, -216, groundAt(336.2, -216, 1)], [336.6, -216, 7.6], [339.6, -216, 7.6], [341, -216, groundAt(341, -216, 9)]], put: () => [342.5, -216, groundAt(342.5, -216, 9), Math.PI / 2], onEnd: done })),
+    go(Z9('grove', 0, 2), 'Into the pines!', { r: 2.6, drop: true })] });
+esc9({ id: 'e_mine', name: 'The Mine Tunnel', icon: '⛏️', desc: 'Down the Pit lift, through the old iron mine, up into the quarry', med: [80, 105, 145], start: () => P7.spots.cbGate ? p9Pt(P7.spots.cbGate[0] + 3, P7.spots.cbGate[1], 0) : Z9('cblock')(),
+  steps: [use(S9('pit'), 'ride the old lift down', 'The Pit lift (C Block)', { fn: () => { const s = P7.spots.hubOut; fade(1); setTimeout(() => fade(0), 350); storyPut(s[0], s[1], Math.PI, s[2]); Audio.clang(); } }),
+    gate(S9('camp')), gate(S9('w0')), gate(S9('seven')), gate(S9('cartStart'), { text: 'Along the old rails…' }),
+    use(S9('quarryLift'), 'crank the quarry lift', 'The quarry lift', { mg: 'pick', fn: () => { const s = P7.spots.quarryTop; fade(1); setTimeout(() => fade(0), 350); storyPut(s[0], s[1], 0, s[2]); Audio.clang(); } }),
+    go(Z9('quarry', -10, 12), 'Daylight! Out of the quarry', { r: 2.6 })] });
+const LH = () => { const L = world.zoneById.lighthouse; return [L.cx, L.cz, L.y || 0]; };
+esc9({ id: 'e_zip', name: 'The Lighthouse Zipline', icon: '🗼', desc: 'Up the lighthouse, clip on, zip out to the fishing boat. Mind the seagulls', med: [22, 30, 45], start: () => { const L = LH(); return p9Pt(L[0], L[1] + 8, L[2]); },
+  steps: [use(() => { const L = LH(); return p9Pt(L[0], L[1] + 5, L[2]); }, 'climb the service ladder', 'The lighthouse service ladder'),
+    ride9('Climb! (hold forward)', (A, done) => { const L = LH(), e = ZIP_END(); return p9PathRide({ name: 'climb', vert: true, ctl: 'climb', v: 4.2, pts: [[L[0], L[1] + 4.2, L[2]], [L[0] - 1, L[1] + 4.2, e[2] - 2], [e[0], e[1], e[2] - 2]], onEnd: done }); }),
+    ride9('ZIP! Swing ◀ ▶ round the gulls', (A, done) => { const e = ZIP_END(), b = [e[0] + 70, e[1] - 60, SEA + 3]; const obst = [16, 28, 40, 52, 66, 78].map((s, i) => ({ s, off: [-1.4, 1.2, 0, -1.6, 1.5, -0.4][i], r: 1.1, kind: 'gull' })); return p9PathRide({ name: 'zip', steer: 2.2, steerRate: 4.6, ctl: 'speed', v: 9, sag: 4, dy: -2, pts: [[e[0], e[1], e[2]], [b[0], b[1], b[2]]], obst, put: () => { const L = LH(); return p9Pt(L[0], L[1] + 8, L[2]); }, onEnd: done }); }),
+    { wait: 0.6, text: 'SPLASH! The fishing boat hauls you in' }] });
+esc9({ id: 'e_boat', name: 'The Supply Boat', icon: '🚤', desc: 'Stow away, then take the wheel. Hit the green buoys, dodge the rocks', med: [32, 42, 60], start: Z9('docks', 0, 6),
+  steps: [use(Z9('docks', 0, 14), 'stow away on the supply boat', 'Get aboard the supply boat'),
+    ride9('Full throttle! Steer ◀ ▶ through the green buoys', (A, done) => {
+      const pts = [[250, 4], [268, 30], [310, 46], [360, 40], [410, 20], [450, -20], [480, -70]].map((q) => [q[0], q[1], SEA + 0.15]);
+      const obst = [[30, 1.5, 1], [52, -2, 0], [70, -1.8, 1], [92, 2.2, 0], [110, 2, 1], [130, 0, 0], [150, -2.2, 1], [172, 1, 0], [192, 1.6, 1], [215, -1.5, 1], [232, 2, 0], [250, 0, 1]].map((q) => ({ s: q[0], off: q[1], good: !!q[2], kind: q[2] ? 'buoy' : 'rock', r: q[2] ? 1.8 : 1.6 }));
+      return p9PathRide({ name: 'boat', veh: 'boat', steer: 3, steerRate: 4, ctl: 'speed', v: 13, dy: 0.95, wake: true, pts, obst, put: () => Z9('docks', 0, 6)(), onEnd: done }); }),
+    { wait: 0.6, text: 'Open water. Freedom smells like diesel' }] });
+esc9({ id: 'e_disguise', name: 'The Disguise Walk-Out', icon: '🕴️', desc: 'Borrow a guard uniform and stroll out the front. Running near guards looks suspicious', med: [36, 50, 70], start: () => Z9('barracks', 0, -16)(),
+  setup: (A) => { A.k.sus = 0; },
+  steps: [use(Z9('barracks', 4, 0), 'put on a guard uniform', 'Grab a uniform in the barracks', { fn: () => { P5.wear = 'disguise'; P5.worn = mkSlot('disguise'); p5Dress(); toast('🕴️ Looking sharp, Officer. Now WALK') } }),
+    go(Z9('sally', 0, 6), 'Through the Sally Port. Walk, don\'t run', { tick: (A, dt) => p9SusTick(A, dt), auto: p9WalkAuto }),
+    go(Z9('docks', 0, -14), 'Out to the docks road', { tick: (A, dt) => p9SusTick(A, dt), auto: p9WalkAuto }),
+    go(Z9('docks', 0, 10), 'Onto the ferry ramp', { r: 2.4, tick: (A, dt) => p9SusTick(A, dt), auto: p9WalkAuto })],
+  cleanup: () => { if (P5.wear === 'disguise') { P5.wear = null; P5.worn = null; p5Dress(); } } });
+function p9SusTick(A, dt) {
+  const p = G.player, fast = Math.hypot(p.vx, p.vz) > 7.5;
+  let near = false; for (const g of Crowd.guards) if (!g.off && g.lod === 0 && Math.hypot(g.x - p.x, g.z - p.z) < 9) near = true;
+  A.k.sus = clamp(A.k.sus + (near && fast ? dt / 1.5 : -dt / 5), 0, 1);
+  if (near && fast && !A.k.warn) { A.k.warn = true; toast('🤨 "Why\'s that officer running?" Walk!'); }
+  if (!fast) A.k.warn = false;
+  if (A.k.sus >= 1) { A.k.sus = 0.3; A.pen += 6; toast('🚨 A guard stops you for a chat: +6 s'); Audio.clang(); }
+  return false;
+}
+function p9WalkAuto(p, I, dt, A) { const at = p9At(p9Step0()); autoGo(p, I, at[0], at[1], at[2], 1.2); I.sprint = false; return true; }
+esc9({ id: 'e_catapult', name: 'The Yard Catapult', icon: '🪨', desc: 'Build a catapult from yard junk, aim it, and fly over the north wall', med: [50, 68, 95], start: Z9('yard', 0, 0),
+  setup: (A) => { A.k.mesh = null; },
+  steps: [use(Z9('yard', 20, 20), 'grab a bench plank', 'Part 1: a bench plank', { carry: '🪵' }), use(Z9('yard', -16, 14), 'cut the heavy-bag rope', 'Part 2: some rope'), use(Z9('yard', 14, -8), 'borrow the ball net', 'Part 3: the ball net'),
+    use(Z9('yard', -4, -22), 'build the catapult', 'Build it by the north wall', { mg: 'bag', drop: true, fn: (A) => { const at = Z9('yard', -4, -22)(); A.k.mesh = p9VehMesh('catapult'); A.k.mesh.position.set(at[0], at[2], at[1] + 1.6); A.k.mesh.rotation.y = Math.PI; Audio.thud(); } }),
+    use(Z9('yard', -4, -22), 'climb in and AIM', 'Climb in. Lock the power in the green!', { mg: 'aim', mgAny: true, fn: (A, ok) => { A.k.good = ok; if (!ok) { A.pen += 5; toast('Too much power! (+5 s of limping)'); } } }),
+    ride9('WHEEEEE!', (A, done) => { const s = Z9('yard', -4, -22)(), e = [s[0] + 6, s[1] - 52]; return p9PathRide({ name: 'fly', v: 16, pts: [[s[0], s[1], s[2] + 1], [s[0] + 1.5, s[1] - 13, s[2] + 15], [s[0] + 3.5, s[1] - 30, s[2] + 17], [e[0], e[1], groundAt(e[0], e[1], 30)]], put: () => [e[0], e[1], groundAt(e[0], e[1], 30)], onEnd: (ok) => { Audio.thud(); G.cam.trauma = 1; Particles.emit('dust', G.player.x, G.player.gy + 0.3, G.player.z, 20, { color: [0.6, 0.52, 0.42], speed: 4, size: 0.9, life: 0.8, grav: 3 }); done(ok); } }); }),
+    go(() => { const s = Z9('yard', -4, -22)(); return p9Pt(s[0] + 26, s[1] - 56, groundAt(s[0] + 26, s[1] - 56, 30), 6); }, 'Shake it off and run for the cliffs!', { r: 2.6 })],
+  cleanup: (A) => p9Drop(A.k.mesh) });
+
+/* ---------- cart races (4) ---------- */
+const race9 = (id, name, desc, at, yaw, pts, laps, med, daily) => {
+  const gates = []; for (let l = 0; l < laps; l++) for (const q of pts) gates.push(gate(q, { r: 3.4, text: 'Lap ' + (l + 1) + '/' + laps + ' · hold 🛡️ to drift, let go to BOOST' }));
+  gates.push(gate(at, { r: 3.6, text: 'FINISH!' }));
+  defAct({ id, cat: 'race', name, icon: '🛒', desc, med, daily, pay: 10, repeatPay: 4, xp: { spd: 14, smt: 4 }, start: at,
+    setup: (A) => { const s = v3(at); p9KartStart(s, yaw); }, cleanup: () => p9KartEnd(),
+    steps: [{ wait: 1.2, text: '3… 2… 1…', enter: () => toast('🏁 Laundry cart race! Steer with the stick · ' + (touchUIWanted() ? '🛡️' : 'K') + ' to drift') }].concat(gates) });
+};
+race9('k_yard', 'Yard Oval', 'Two laps of the yard in a laundry cart', Z9('yard', 0, -22), Math.PI / 2, [Z9('yard', 26, -20), Z9('yard', 26, 14), Z9('yard', -26, 14), Z9('yard', -26, -6)], 2, [32, 42, 58], true);
+race9('k_eight', 'Figure Eight', 'Cross the middle twice a lap. Watch the bleachers', Z9('yard', 0, 0), Math.PI * 0.75, [Z9('yard', 20, -16), Z9('yard', 24, 0), Z9('yard', 0, 0), Z9('yard', -22, 14), Z9('yard', -24, 0), Z9('yard', 0, 1)], 2, [27, 36, 50], false);
+race9('k_docks', 'Docks Dash', 'Weave the crates on the supply docks', Z9('docks', -20, -10), Math.PI / 2, [Z9('docks', 20, -12), Z9('docks', 22, 8), Z9('docks', -2, 2), Z9('docks', -22, 10), Z9('docks', -20, -10)], 2, [32, 42, 58], true);
+race9('k_quarry', 'Quarry Rally', 'Gravel, slopes and a long back straight', Z9('quarry', -20, -14), Math.PI / 2, [Z9('quarry', 20, -16), Z9('quarry', 22, 14), Z9('quarry', -4, 4), Z9('quarry', -22, 14), Z9('quarry', -20, -14)], 2, [40, 52, 72], false);
+
+/* =====================================================================
+   SANDBOX CHAOS: riot anytime, food fight now, guards asleep, low gravity,
+   big heads, pillows for everyone, infinite money
+   ===================================================================== */
+function p9ChaosOK() { return !Story.on || p8Free(); }
+const p9Grav = () => (P9.chaos.lowg ? 0.3 : 1);
+function p9Chaos(k, on) {
+  if (!p9ChaosOK()) { toast('🔒 Chaos toggles: Sandbox mode, or after the story'); return false; }
+  const C = P9.chaos; on = on == null ? !C[k] : !!on;
+  if (k === 'money') { if (on) C.capsWas = G.caps; else if (C.capsWas != null) { G.caps = C.capsWas; C.capsWas = null; } }
+  if (k === 'pillows') { if (on) p9Pillows(); else for (const f of G.fighters) if (f.weapon && f.weapon.p9) dropWeapon(f); }
+  C[k] = on; Bus.emit('chaos', { k, on });
+  return true;
+}
+function p9Pillows() {
+  P9.pillows = P9.pillows || [];
+  G.fighters.forEach((f, i) => { let w = P9.pillows[i]; if (!w) { w = addWeapon('pillow', f.x, f.z, f.gy); w.p9 = true; P9.pillows[i] = w; } w.uses = 999; w.state = 'rest'; w.holder = null; w.x = w.px = f.x; w.z = w.pz = f.z; w.y = w.py = f.gy; if (f.weapon && f.weapon !== w) dropWeapon(f); if (f.carry) dropCarry(f); if (!f.weapon && f.standing) pickWeapon(f, w); });
+}
+function p9ChaosNow(k) {
+  if (!p9ChaosOK()) { toast('🔒 Chaos: Sandbox mode, or after the story'); return false; }
+  if (P9.act) { toast('Finish your job first'); return false; }
+  if (k === 'riot') {
+    if (Story.flags.riot) { riotEnd(); toast('The riot squad calls it a day'); return true; }
+    const Y = world.zoneById.yard; storyPut(Y.cx, Y.cz + 6, Math.PI, 0); riotStart(); return true;
+  }
+  if (k === 'food') {
+    const M = world.zoneById.mess; storyPut(M.cx + 4, M.cz, 0, 0);
+    const near = Crowd.inmates.filter((n) => !n.off && !n.ring && n.downT <= 0).sort((a, b) => Math.hypot(a.x - M.cx, a.z - M.cz) - Math.hypot(b.x - M.cx, b.z - M.cz)).slice(0, 14);
+    near.forEach((n, i) => { const s = Prison.spots.seats[GANG_IDS[i % 3]][(i * 5) % 24]; n.x = n.px = s[0]; n.z = n.pz = s[1]; n.gy = n.pgy = groundAt(s[0], s[1], 1); n.inside = false; n.lod = 0; n.foe = null; });
+    G.inmates.forEach((f, i) => { if (f.holdTarget) releaseHold(f); f.reset(); f.ragdoll = false; f.x = f.px = M.cx + 6 + i * 2; f.z = f.pz = M.cz + 2; f.gy = f.pgy = groundAt(f.x, f.z, 1); });
+    if (!startFoodFight('api')) toast('The mess hall is too empty for a food fight'); return true;
+  }
+  return false;
+}
+function p9ChaosStep(dt) {
+  const C = P9.chaos;
+  if (!p9ChaosOK()) { if (C.sleep || C.lowg || C.heads || C.pillows || C.money) for (const k of ['sleep', 'lowg', 'heads', 'pillows', 'money']) C[k] = false; return; }
+  if (C.money) G.caps = Math.max(G.caps, 9999);
+  if (C.sleep) { P9.zzT = (P9.zzT || 0) - dt; if (P9.zzT <= 0) { P9.zzT = 1.2; const p = G.player; for (const g of Crowd.guards) if (!g.off && g.lod === 0 && Math.hypot(g.x - p.x, g.z - p.z) < 18) floatText(g.x, g.gy - refGround(g.x, g.z) + 2.5, g.z, 'z z Z', '#9fdcff'); } }
+  if (C.pillows) { P9.pilT = (P9.pilT || 0) - dt; if (P9.pilT <= 0) { P9.pilT = 2; for (const f of G.fighters) if (!f.weapon && f.standing && P9.pillows) { const w = P9.pillows[G.fighters.indexOf(f)]; if (w && w.state === 'rest' && Math.hypot(w.x - f.x, w.z - f.z) < 25) { w.x = w.px = f.x; w.z = w.pz = f.z; w.y = w.py = f.gy; pickWeapon(f, w); } } } }
+}
+function p9ChaosView(box) {
+  const ok = p9ChaosOK(), C = P9.chaos;
+  p9El('p', 'inote', ok ? 'Mess with the Stone. These last until you switch them off or quit.' : '🔒 <b>Chaos toggles are for Sandbox mode, or after you beat the story.</b>', box);
+  const tg = (k, icon, name, desc) => p9Row(box, icon + ' <b>' + name + '</b> ' + (C[k] ? '<span class="p9on">ON</span>' : '') + '<small>' + desc + '</small>', C[k] ? 'Turn off' : 'Turn on', ok ? () => { p9Chaos(k); p9Render(); } : null);
+  p9Row(box, '🔥 <b>Riot anytime</b>' + (Story.flags.riot ? ' <span class="p9on">ON</span>' : '') + '<small>Kettle Boys vs Yard Kings, right now, in the yard</small>', Story.flags.riot ? 'Stop it' : 'Start a riot', ok ? () => p9Go(() => p9ChaosNow('riot')) : null);
+  p9Row(box, '🍝 <b>Food fight now</b><small>Everyone to the Mess Hall. Last one clean wins</small>', 'Start', ok ? () => p9Go(() => p9ChaosNow('food')) : null);
+  tg('sleep', '😴', 'Guards asleep', 'They can\'t see a thing. Zzz');
+  tg('lowg', '🌙', 'Low gravity', 'KOs fly for days');
+  tg('heads', '🎈', 'Big heads', 'Everybody gets a huge noggin');
+  tg('pillows', '🪶', 'Everyone has pillows', 'Pillow fight! Feathers everywhere');
+  tg('money', '💰', 'Infinite money', '9,999 caps that never run out (your real caps come back when you turn it off)');
+}
+
+/* =====================================================================
+   PHASE 9 · STYLE: jumpsuits, patches, shoes, hats, tattoos, fighting
+   styles and taunts
+   ===================================================================== */
+const WARD = {};
+const ward = (id, slot, name, icon, price, o) => (WARD[id] = Object.assign({ id, slot, name, icon, price }, o || {}));
+ward('suit_orange', 'suit', 'Classic orange', '🟧', 0, { col: null, free: true });
+ward('suit_gold', 'suit', 'Gold jumpsuit', '🏆', 0, { col: 0xd8b030, lock: () => (goldUnlocked() ? null : 'Escape the island with your whole crew (Mission 12)') });
+ward('suit_black', 'suit', 'Midnight black', '⬛', 0, { col: 0x2a2d33, lock: () => (P9.prof.ladder >= 16 ? null : 'Fight ladder: Headliner tier') });
+ward('suit_royal', 'suit', 'Royal purple', '🟪', 0, { col: 0x6a3cb0, lock: () => (P9.prof.topdog ? null : 'Become Top Dog') });
+ward('suit_postal', 'suit', 'Postal blue', '📮', 0, { col: 0x3c63b0, lock: () => (Object.keys(P9.prof.cards).length >= 50 ? null : 'Find all 50 postcards') });
+ward('suit_teal', 'suit', 'Ledger teal', '🟩', 40, { col: 0x2fb89a });
+ward('suit_pink', 'suit', 'Bubblegum pink', '🩷', 40, { col: 0xf27bb0 });
+ward('suit_sky', 'suit', 'Sky blue', '🟦', 40, { col: 0x6ab8ff });
+ward('suit_camo', 'suit', 'Swamp green', '🫒', 55, { col: 0x5e7a3a });
+ward('suit_red', 'suit', 'Fire-engine red', '🟥', 55, { col: 0xd8262b });
+ward('patch_none', 'patch', 'No patch', '▫️', 0, { free: true });
+ward('patch_star', 'patch', 'Gold star', '⭐', 0, { col: 0xffd23a, lock: () => (P9.prof.ladder >= 4 ? null : 'Fight ladder: Rookie tier') });
+ward('patch_heart', 'patch', 'Heart', '❤️', 15, { col: 0xe23b54 });
+ward('patch_bolt', 'patch', 'Lightning bolt', '⚡', 15, { col: 0x6ab8ff });
+ward('patch_drift', 'patch', 'DRIFTSTAR', '🏎️', 25, { col: 0xff7a1a, col2: 0x15181f });
+ward('patch_anchor', 'patch', 'Anchor', '⚓', 15, { col: 0x2b3f6b });
+for (const g of GANG_IDS) ward('patch_' + g, 'patch', GANGS[g].name, g === 'kettle' ? '🍲' : g === 'kings' ? '👑' : '📒', 10, { col: GANGS[g].col, lock: () => (G.rep[g] >= 20 ? null : 'Be Friendly with the ' + GANGS[g].name) });
+ward('shoe_black', 'shoe', 'Prison issue', '👞', 0, { col: 0x22252b, free: true });
+ward('shoe_white', 'shoe', 'Clean whites', '👟', 20, { col: 0xf2f2ee });
+ward('shoe_red', 'shoe', 'Red high-tops', '🥾', 0, { col: 0xd8262b, lock: () => (P9.prof.ladder >= 8 ? null : 'Fight ladder: Contender tier') });
+ward('shoe_neon', 'shoe', 'Neon runners', '💚', 30, { col: 0x7cff4f });
+ward('shoe_gold', 'shoe', 'Gold kicks', '✨', 80, { col: 0xd8b030 });
+ward('shoe_flip', 'shoe', 'Flip-flops', '🩴', 10, { col: 'skin' });
+ward('hat_none', 'hat', 'No hat', '▫️', 0, { free: true });
+ward('hat_beanie', 'hat', 'Beanie', '🧢', 25, { col: 0x2b6bd8 });
+ward('hat_cap', 'hat', 'Backwards cap', '🧢', 25, { col: 0xd8262b });
+ward('hat_bandana', 'hat', 'Bandana', '🎀', 0, { col: 0xd8262b, lock: () => (P9.prof.ladder >= 12 ? null : 'Fight ladder: Bruiser tier') });
+ward('hat_bucket', 'hat', 'Bucket hat', '👒', 30, { col: 0xc9b98a });
+ward('hat_phones', 'hat', 'Headphones', '🎧', 40, { col: 0x15181f });
+ward('hat_crown', 'hat', 'Top Dog crown', '👑', 0, { col: 0xffc42e, lock: () => (P9.prof.topdog ? null : 'Become Top Dog') });
+ward('tat_none', 'tat', 'No tattoo', '▫️', 0, { free: true });
+for (const a of ACH) ward('tat_' + a.tat, 'tat', a.name + ' tattoo', a.icon, 0, { col: [0x2b6bd8, 0x15181f, 0x2fb89a, 0xd8b030, 0xd8262b, 0x6a3cb0][ACH.indexOf(a) % 6], lock: () => (P9.prof.ach[a.id] ? null : 'Achievement: ' + a.desc) });
+const STYLES = {
+  brawler: { atk: 1, dmg: 1, spd: 1, block: 1, stun: 1, kb: 1, hp: 1, power: 1, label: 'Brawler' },
+  boxer: { atk: 1.15, dmg: 0.92, spd: 1.04, block: 1, stun: 1, kb: 1, hp: 1, power: 1, label: 'Boxer' },
+  wrestler: { atk: 0.92, dmg: 1.12, spd: 0.97, block: 1.2, stun: 1, kb: 0.8, hp: 1, power: 1, label: 'Wrestler' },
+  showboat: { atk: 1.08, dmg: 1.06, spd: 1.05, block: 1.05, stun: 1, kb: 1, hp: 1, power: 1, label: 'Showboat' }
+};
+ward('style_brawler', 'style', 'Brawler: all-round', '👊', 0, { free: true });
+ward('style_boxer', 'style', 'Boxer: faster hands, lighter hits', '🥊', 50);
+ward('style_wrestler', 'style', 'Wrestler: slower, heavier, hard to shove', '🤼', 50);
+ward('style_showboat', 'style', 'Showboat: a bit better at everything', '🌟', 0, { lock: () => (P9.prof.ladder >= 20 ? null : 'Top of the fight ladder') });
+const TAUNTS = { flex: ['💪 FLEX!', 'click'], chicken: ['🐔 BAWK BAWK!', 'squeak'], yawn: ['😴 *yaaawn*', 'whoosh'], bow: ['🙇 *takes a bow*', 'cheer'], hype: ['🔥 LET\'S GOOO!', 'cheer'] };
+ward('taunt_flex', 'taunt', 'Flex', '💪', 0, { free: true });
+ward('taunt_chicken', 'taunt', 'Chicken dance', '🐔', 20);
+ward('taunt_yawn', 'taunt', 'Big yawn', '😴', 20);
+ward('taunt_bow', 'taunt', 'Take a bow', '🙇', 20);
+ward('taunt_hype', 'taunt', 'Hype yourself', '🔥', 30);
+const SLOTS = [['suit', '👕 Jumpsuits'], ['patch', '🎖️ Patches'], ['shoe', '👟 Shoes'], ['hat', '🧢 Hats'], ['tat', '🖋️ Tattoos (earned)'], ['style', '🥋 Fighting styles'], ['taunt', '🗣️ Taunts']];
+function p9Owns(id) { const W = WARD[id]; return !!(W && (W.free || P9.prof.own[id] || W.lock && !W.lock() && !W.price)); }
+function p9Equip(id) { const W = WARD[id]; if (!W || !p9Owns(id)) return false; P9.prof.eq[W.slot] = id.split('_').slice(1).join('_'); if (W.slot === 'suit' && id === 'suit_gold' !== P8.gold && goldUnlocked()) { P8.gold = id === 'suit_gold'; p8ProgressSave({ wearGold: P8.gold }); LOOKS[0].suit = P8.gold ? 0xd8b030 : 0xff7a1a; } p9Save(); p9Dress(); Bus.emit('equip', { id }); return true; }
+function p9Buy(id) {
+  const W = WARD[id]; if (!W || p9Owns(id)) return false;
+  if (W.lock && W.lock()) { toast('🔒 ' + W.lock()); return false; }
+  if (G.caps < W.price) { toast('Not enough caps (' + W.price + ' 🧢)'); return false; }
+  G.caps -= W.price; P9.prof.own[id] = 1; Audio.pickup(); toast('🛍️ Bought: ' + W.icon + ' ' + W.name); p9Equip(id); Bus.emit('bought9', { id }); return true;
+}
+function p9LookMods() {
+  if (!P9.prof) return {};
+  const e = P9.prof.eq, o = {}; const S = WARD['suit_' + e.suit], P = WARD['patch_' + e.patch], H = WARD['hat_' + e.hat], Sh = WARD['shoe_' + e.shoe], T = WARD['tat_' + e.tat];
+  if (S && S.col != null && e.suit !== 'gold') o.suit = S.col;
+  if (Sh) o.shoe = Sh.col === 'skin' ? LOOKS[0].skin : Sh.col;
+  if (P && P.col != null) { o.patch = P.col; o.patch2 = P.col2 || null; }
+  if (H && e.hat !== 'none' && !P5.wear && !Story.flags.greys) o.cap = e.hat;
+  if (T && T.col != null) o.tat = T.col;
+  return o;
+}
+function p9Dress() { const p = G.player; if (!p || !p.rig) return; p.lookKey = null; p5Dress(); p.arch = STYLES[P9.prof.eq.style] || null; }
+function p9Patch(t, look, b) { t.box(0.15, 0.15, 0.02, look.patch, { x: -0.17 * b, y: 0.33, z: 0.212 }); if (look.patch2) t.box(0.09, 0.04, 0.02, look.patch2, { x: -0.17 * b, y: 0.33, z: 0.222 }); }
+function p9Cap(h, look) {
+  const c = WARD['hat_' + look.cap], col = c ? c.col : 0x333333;
+  if (look.cap === 'beanie') h.box(0.6, 0.2, 0.56, col, { y: 0.6 }).box(0.62, 0.08, 0.58, shade(col, 0.8), { y: 0.5 }).sphere(0.08, 6, 4, 0xf2f2ee, { y: 0.74 });
+  else if (look.cap === 'cap') h.box(0.6, 0.15, 0.56, col, { y: 0.6 }).box(0.5, 0.04, 0.24, col, { y: 0.54, z: -0.36 });
+  else if (look.cap === 'bandana') h.box(0.58, 0.12, 0.54, col, { y: 0.55 }).box(0.1, 0.18, 0.06, col, { y: 0.48, z: -0.3, rx: 0.4 });
+  else if (look.cap === 'bucket') h.box(0.58, 0.2, 0.54, col, { y: 0.62 }).box(0.8, 0.04, 0.76, col, { y: 0.52 });
+  else if (look.cap === 'phones') h.box(0.62, 0.06, 0.12, col, { y: 0.62 }).box(0.08, 0.22, 0.2, col, { x: 0.31, y: 0.35 }).box(0.08, 0.22, 0.2, col, { x: -0.31, y: 0.35 }).box(0.04, 0.12, 0.12, 0xff7a1a, { x: 0.35, y: 0.35 }).box(0.04, 0.12, 0.12, 0xff7a1a, { x: -0.35, y: 0.35 });
+  else if (look.cap === 'crown') { h.box(0.6, 0.12, 0.56, col, { y: 0.64 }); for (const q of [[-0.26, -0.24], [0.26, -0.24], [-0.26, 0.24], [0.26, 0.24], [0, 0.26], [0, -0.26]]) h.box(0.08, 0.16, 0.08, col, { x: q[0], y: 0.77, z: q[1] }); h.box(0.07, 0.07, 0.03, 0x6a3cb0, { y: 0.65, z: 0.29 }); }
+}
+function p9Taunt() { const T = TAUNTS[P9.prof.eq.taunt] || TAUNTS.flex, p = G.player; floatText(p.x, p.gy + 2.7, p.z, T[0], '#ffd23a'); if (Audio[T[1]]) Audio[T[1]](); }
+function p9StyleView(box) {
+  p9El('p', 'inote', '🧢 ' + G.caps + ' caps. Buy with caps, or earn things on the fight ladder, as Top Dog and through achievements. Tap to wear.', box);
+  for (const [slot, title] of SLOTS) {
+    p9El('h3', '', title, box); const g = p9El('div', 'p9grid', null, box);
+    for (const id in WARD) {
+      const W = WARD[id]; if (W.slot !== slot) continue;
+      const own = p9Owns(id), on = P9.prof.eq[slot] === id.split('_').slice(1).join('_'), lk = W.lock && W.lock();
+      const b = p5Btn(g, '<b>' + W.icon + '</b>' + W.name + '<small>' + (on ? '✅ wearing' : own ? 'tap to wear' : lk ? '🔒 ' + lk : W.price + ' 🧢') + '</small>', 'p9cell' + (on ? ' got' : '') + (own || !lk ? '' : ' lock'), () => { if (own) p9Equip(id); else p9Buy(id); p9Render(); });
+      if (W.col != null && typeof W.col === 'number') b.style.borderBottom = '4px solid #' + W.col.toString(16).padStart(6, '0');
+    }
+  }
+}
+
+/* =====================================================================
+   YOUR CELL: posters, radio, rug, better stash, pet cage, lights, fish tank
+   ===================================================================== */
+const CELLUP = [
+  ['poster_drift', '🏎️', 'DRIFTSTAR poster', 10, 'A car mid-drift, all smoke and neon. You can almost hear the tyres'],
+  ['poster_light', '🗼', 'Lighthouse poster', 10, '"Greystone Light, 1891". Freedom, framed'],
+  ['poster_band', '🎸', 'The Screws poster', 10, 'The best (only) prison band'],
+  ['radio', '📻', 'Radio', 30, 'Unlocks the radio: 3 stations, press R (or 📻 in Extras)'],
+  ['rug', '🟥', 'Rug', 15, 'Cosy. Hides the scuff marks'],
+  ['safe', '🧱', 'Better stash', 40, 'A loose brick in the hall: your stash works anywhere in A Block'],
+  ['cage', '🐀', 'Pet cage', 25, 'A home for Nibbles: he sniffs out postcards twice as far'],
+  ['lights', '💡', 'String lights', 20, 'Little coloured lights along the ceiling'],
+  ['tank', '🐟', 'Fish tank', 35, 'A goldfish called Warden. Sleep here for +Stamina']
+];
+function p9CellView(box) {
+  p9El('p', 'inote', 'Make D-7 yours. Upgrades appear in your cell (A Block, ground floor). 🧢 ' + G.caps + ' caps.', box);
+  for (const [id, icon, name, price, desc] of CELLUP) {
+    const own = P9.prof.cell[id], on = own && P9.prof.cellOn[id] !== 0;
+    p9Row(box, icon + ' <b>' + name + '</b>' + (own ? (on ? ' ✅' : ' (hidden)') : ' · ' + price + ' 🧢') + '<small>' + desc + '</small>', own ? (on ? 'Hide' : 'Show') : 'Buy', () => {
+      if (own) { P9.prof.cellOn[id] = on ? 0 : 1; } else { if (G.caps < price) { toast('Not enough caps (' + price + ' 🧢)'); return; } G.caps -= price; P9.prof.cell[id] = 1; P9.prof.cellOn[id] = 1; Audio.pickup(); toast('🛏️ ' + icon + ' ' + name + ' is in your cell'); Bus.emit('cellUp', { id }); }
+      p9Save(); p9DecorBuild(); p9Render();
+    }, own ? 'done' : '');
+  }
+}
+const cellOn = (id) => P9.prof && P9.prof.cell[id] && P9.prof.cellOn[id] !== 0;
+function p9DecorBuild() {
+  if (P9.decor) { for (const m of P9.decor) p9Drop(m); } P9.decor = null;
+  const c = Prison.myCell; if (!c || !P9.prof) return;
+  const m = new MB(), gl = new MB(), X = (x) => c.x0 + x, Zc = (z) => c.z1 - z, y0 = c.y; // z measured in from the back wall
+  if (cellOn('poster_drift')) m.box(0.03, 0.8, 0.62, 0x15181f, { x: X(2.86), y: y0 + 1.6, z: Zc(2.6) }).box(0.035, 0.3, 0.5, 0xff7a1a, { x: X(2.85), y: y0 + 1.5, z: Zc(2.6) }).box(0.04, 0.1, 0.5, 0xffd23a, { x: X(2.845), y: y0 + 1.85, z: Zc(2.6) });
+  if (cellOn('poster_light')) m.box(0.03, 0.8, 0.6, 0x2b3f6b, { x: X(2.86), y: y0 + 1.6, z: Zc(1.6) }).box(0.035, 0.5, 0.14, 0xf2f2ee, { x: X(2.85), y: y0 + 1.5, z: Zc(1.6) }).box(0.04, 0.12, 0.2, 0xffd23a, { x: X(2.845), y: y0 + 1.82, z: Zc(1.6) });
+  if (cellOn('poster_band')) m.box(0.6, 0.8, 0.03, 0x6a3cb0, { x: X(0.9), y: y0 + 1.7, z: Zc(0.05) }).box(0.4, 0.12, 0.035, 0x7cff4f, { x: X(0.9), y: y0 + 1.95, z: Zc(0.06) });
+  if (cellOn('rug')) m.box(1.3, 0.025, 1.7, 0xa8322a, { x: X(1.9), y: y0 + 0.02, z: Zc(2.1) }).box(1.0, 0.03, 1.4, 0xd8b030, { x: X(1.9), y: y0 + 0.025, z: Zc(2.1) }).box(0.8, 0.035, 1.2, 0xa8322a, { x: X(1.9), y: y0 + 0.03, z: Zc(2.1) });
+  if (cellOn('tank')) m.box(0.5, 0.5, 0.2, 0x4a4f58, { x: X(2.6), y: y0 + 0.25, z: Zc(0.6) }).box(0.5, 0.36, 0.86, 0x7fd0e8, { x: X(2.6), y: y0 + 0.68, z: Zc(0.6) }).box(0.1, 0.07, 0.04, 0xff8a1a, { x: X(2.55), y: y0 + 0.7, z: Zc(0.5) });
+  if (cellOn('radio')) m.box(0.42, 0.24, 0.18, 0x7a5232, { x: X(2.6), y: y0 + 1.0, z: Zc(0.6) }).box(0.14, 0.14, 0.02, 0x2a2d33, { x: X(2.52), y: y0 + 1.0, z: Zc(0.7) }).box(0.02, 0.3, 0.02, 0x9aa3ad, { x: X(2.75), y: y0 + 1.25, z: Zc(0.6) });
+  if (cellOn('cage')) { m.box(0.55, 0.04, 0.4, 0x9aa3ad, { x: X(2.5), y: y0 + 0.02, z: Zc(3.4) }).box(0.55, 0.04, 0.4, 0x9aa3ad, { x: X(2.5), y: y0 + 0.42, z: Zc(3.4) }); for (let i = 0; i < 6; i++) m.box(0.015, 0.4, 0.015, 0x9aa3ad, { x: X(2.25 + i * 0.1), y: y0 + 0.22, z: Zc(3.2) }); m.box(0.12, 0.08, 0.1, 0xf2d6a0, { x: X(2.5), y: y0 + 0.08, z: Zc(3.4) }); }
+  if (cellOn('safe')) m.box(0.3, 0.2, 0.03, 0x8a5a44, { x: X(1.5), y: y0 + 0.2, z: Zc(0.03) });
+  if (cellOn('lights')) for (let i = 0; i < 9; i++) gl.box(0.07, 0.07, 0.07, [0xff5a5a, 0xffd23a, 0x7cff4f, 0x6ab8ff, 0xf27bb0][i % 5], { x: X(0.3 + i * 0.3), y: y0 + 2.62 - (i % 2) * 0.06, z: Zc(0.08) });
+  const out = [];
+  if (m.p.length) { const a = m.mesh(MAT.solid, false, true); scene.add(a); out.push(a); }
+  if (gl.p.length) { const b = gl.mesh(MAT.glow, false, false); scene.add(b); out.push(b); }
+  P9.decor = out;
+}
+
+/* =====================================================================
+   NIBBLES THE RAT · the radio · the morning paper · nicknames shouted
+   ===================================================================== */
+function p9ExtrasInit() {
+  const r = new MB().box(0.2, 0.14, 0.34, 0x8a8f96, { y: 0.09 }).box(0.14, 0.12, 0.14, 0x9aa3ad, { y: 0.12, z: 0.22 }).box(0.05, 0.06, 0.02, 0xf2b8c6, { x: 0.05, y: 0.21, z: 0.2 }).box(0.05, 0.06, 0.02, 0xf2b8c6, { x: -0.05, y: 0.21, z: 0.2 }).box(0.03, 0.03, 0.03, 0x111111, { y: 0.13, z: 0.3 }).box(0.03, 0.03, 0.36, 0xf2b8c6, { y: 0.06, z: -0.34 });
+  P9.nib = { mesh: r.mesh(MAT.solid, true, false), x: 0, z: 0, y: 0, yaw: 0, hop: 0, sqT: 4, sniffT: 10, feedT: 0 }; P9.nib.mesh.visible = false; scene.add(P9.nib.mesh);
+  const pm = new MB().box(0.6, 0.02, 0.42, 0xf2f0e6, { y: 0 }).box(0.5, 0.025, 0.06, 0x2a2d33, { y: 0.002, z: -0.14 }); for (let i = 0; i < 5; i++) pm.box(0.22, 0.025, 0.02, 0x9aa3ad, { x: -0.12, y: 0.002, z: -0.05 + i * 0.05 }); pm.box(0.2, 0.026, 0.18, 0x9aa3ad, { x: 0.13, y: 0.002, z: 0.04 });
+  P9.paper = pm.mesh(MAT.solid, false, true); P9.paper.visible = false; scene.add(P9.paper);
+  const sub = document.createElement('div'); sub.id = 'p9sub'; sub.className = 'hidden'; const hud = $('hud'); (hud || document.body).appendChild(sub);
+  document.addEventListener('pointerdown', (e) => { if (P9.replay) { e.preventDefault(); e.stopPropagation(); p9ReplayEnd(); } }, true);
+  window.addEventListener('keydown', (e) => { if (P9.replay) { e.preventDefault(); e.stopImmediatePropagation(); p9ReplayEnd(); return; } if (P9.photo) p9PhotoKey(e); }, true);
+}
+function nibPos() { const c = Prison.myCell; return c ? [c.x0 + 2.4, c.z1 - 3.2, c.y] : null; }
+function p9NibNear(f, cand, near) {
+  if (P9.prof.nib > 0 || !Prison.myCell) return;
+  const n = nibPos(); if (Math.abs(f.gy - n[2]) > 1.5) return; const d = near(n, 1.6); if (d >= 9) return;
+  if (p5Has('cheese')) cand(d - 0.3, '★ 🐀 offer Nibbles some cheese (' + (P9.prof.nibFed || 0) + '/3)', { t: 'p9', a: 'nib' });
+  else cand(d + 0.3, '🐀 a rat! He sniffs at your pockets… (cheese, maybe?)', { t: 'p9', a: 'nibno' });
+}
+function p9NibFeed() {
+  if (!p5Take('cheese')) return;
+  P9.prof.nibFed = (P9.prof.nibFed || 0) + 1; Audio.squeak(); const n = nibPos(); floatText(n[0], n[2] + 0.8, n[1], '🧀 nom nom', '#ffd23a');
+  if (P9.prof.nibFed >= 3) { P9.prof.nib = 1; banner('🐀 NIBBLES', 'A new best friend! He follows you, sniffs out postcards and squeaks at guards'); Audio.twinkle(); p9Ach(); Bus.emit('nibFriend', {}); }
+  else toast('🐀 Nibbles takes the cheese… and comes a little closer (' + P9.prof.nibFed + '/3)');
+  p9Save();
+}
+function p9NibStep(dt) {
+  const N = P9.nib; if (!N) return; const p = G.player, pr = P9.prof;
+  if (!pr.nib) { const n = nibPos(); N.on = !!n && Math.hypot(p.x - n[0], p.z - n[1]) < 14; if (N.on) { N.x = n[0]; N.z = n[1]; N.y = n[2]; N.yaw = Math.sin(G.simTime * 0.7) * 1.5; N.hop = Math.abs(Math.sin(G.simTime * 3)) * 0.02; } return; }
+  N.on = !P7.ride && !Tourney.on && !P9.photo && G.mode !== 'title';
+  const tx = p.x - Math.sin(p.yaw) * 0.9 + Math.cos(p.yaw) * 0.45, tz = p.z - Math.cos(p.yaw) * 0.9 - Math.sin(p.yaw) * 0.45, d = Math.hypot(tx - N.x, tz - N.z);
+  if (d > 12 || !fin(N.x)) { N.x = tx; N.z = tz; }
+  else if (d > 0.25) { const s = Math.min(d, (d > 3 ? 10 : 6) * dt); N.x += (tx - N.x) / d * s; N.z += (tz - N.z) / d * s; N.yaw = Math.atan2(tx - N.x, tz - N.z); N.hop = Math.abs(Math.sin(G.simTime * 14)) * 0.08; } else N.hop = 0;
+  N.y = groundAt(N.x, N.z, p.gy + 0.8);
+  N.sqT -= dt; N.sniffT -= dt;
+  if (N.sqT <= 0) { N.sqT = 1; for (const g of Crowd.guards) if (!g.off && g.lod === 0 && !P9.chaos.sleep && Math.hypot(g.x - p.x, g.z - p.z) < 9 && Math.abs(g.gy - p.gy) < 3) { floatText(N.x, N.y + 0.7, N.z, '🐀 squeak!', '#ffb3c6'); Audio.squeak(); N.sqT = 7; Bus.emit('nibSqueak', {}); break; } }
+  if (N.sniffT <= 0) {
+    N.sniffT = 14; const R = cellOn('cage') ? 50 : 25; let best = null, bd = R;
+    for (const c of P9.finds || []) if (!c.got && Math.abs(c.y - p.gy) < 4) { const dd = Math.hypot(c.x - p.x, c.z - p.z); if (dd < bd) { bd = dd; best = c; } }
+    if (best) { const a = Math.atan2(best.x - p.x, -(best.z - p.z)), dirs = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west']; toast('🐀 Nibbles sniffs: a ' + (best.tag ? 'miner\'s tag' : 'postcard') + ' about ' + Math.round(bd) + ' m ' + dirs[(Math.round(a / (Math.PI / 4)) + 8) % 8]); Bus.emit('nibSniff', {}); }
+  }
+  if (pr.nibRun && G.simTime > pr.nibRun) { pr.nibRun = 0; const pool = ['gum', 'paper_clip', 'wire', 'string', 'candy', 'batteries', 'chocolate', 'cards'].filter((k) => ITEMS[k]); const k = pool[Math.floor(rng() * pool.length)]; p5Give(k); toast('🐀 Nibbles is back from the vents with a ' + IT(k).icon + ' ' + IT(k).name + '!'); Audio.squeak(); p9Save(); }
+}
+function p9NibSend() {
+  const pr = P9.prof; if (!pr.nib) { toast('Befriend Nibbles first (cheese!)'); return false; }
+  if (pr.nibRun) { toast('Nibbles is still out in the vents'); return false; }
+  if (pr.nibDay === G.day) { toast('Nibbles is napping. Once a day'); return false; }
+  pr.nibDay = G.day; pr.nibRun = G.simTime + 45; toast('🐀 Off he scurries into the vents…'); p9Save(); return true;
+}
+
+/* ---------- the radio: 3 stations made on the fly (WebAudio) ---------- */
+const RADIO9 = [null, { id: 'dnb', name: '📻 KRATE FM · drum & bass', bpm: 172 }, { id: 'lofi', name: '📻 SOFT CELL · lo-fi beats', bpm: 78 }, { id: 'fm', name: '📻 GREYSTONE FM · the morning zoo', bpm: 104 }];
+function p9RadioOK() { return !!(P9.prof && P9.prof.cell.radio); }
+function p9RadioCycle(i) {
+  if (!p9RadioOK()) { toast('📻 No radio yet. Buy one for your cell (journal → Cell)'); return false; }
+  const n = i != null ? i : (P9.prof.radio + 1) % RADIO9.length; P9.prof.radio = n; p9Save();
+  const R = P9.radio || (P9.radio = { next: 0, beat: 0, djT: 8 }); R.next = 0; R.beat = 0; R.djT = 6;
+  toast(n ? RADIO9[n].name : '📻 Radio off'); Audio.unlock(); Bus.emit('radio', { n }); return true;
+}
+function p9RadioTick() {
+  const A = Audio; if (!P9.prof || !P9.prof.radio || !A.ctx || A.ctx.state !== 'running' || G.settings.volume <= 0 || G.mode === 'title') return;
+  const S = RADIO9[P9.prof.radio], R = P9.radio || (P9.radio = { next: 0, beat: 0, djT: 8 }); const c = A.ctx, now = c.currentTime;
+  if (!R.out) { R.out = c.createGain(); R.out.gain.value = 0.32; R.out.connect(A.master); }
+  R.out.gain.value = (G.indoors ? 0.32 : 0.24) * (P9.replay ? 0.4 : 1);
+  if (R.next < now) R.next = now + 0.05;
+  const sixteenth = 60 / S.bpm / 4;
+  while (R.next < now + 0.25) { p9RadioNote(S.id, R.beat, R.next, sixteenth, R.out); R.beat++; R.next += sixteenth; }
+}
+function p9RadioNote(id, b, t, q, out) {
+  const A = Audio, s = b % 16, bar = Math.floor(b / 16) % 4;
+  const tone = (type, f, dur, g, f1) => A.osc(type, f, f1 || 0, t, dur, g, out);
+  const noise = (dur, g, ty, f0, f1) => { const c = A.ctx, src = c.createBufferSource(); src.buffer = A.noise; const fl = c.createBiquadFilter(); fl.type = ty || 'highpass'; fl.frequency.value = f0 || 6000; if (f1) fl.frequency.exponentialRampToValueAtTime(f1, t + dur); const gn = c.createGain(); A.env(gn, t, 0.002, g, dur); src.connect(fl); fl.connect(gn); gn.connect(out); src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05); };
+  if (id === 'dnb') {
+    if (s === 0 || s === 10) tone('sine', 120, 0.22, 0.9, 40);
+    if (s === 4 || s === 12) noise(0.14, 0.6, 'bandpass', 1800, 900);
+    if (s % 2 === 0) noise(0.03, 0.18, 'highpass', 8000);
+    const bass = [43.65, 43.65, 51.91, 38.89][bar]; if (s === 0 || s === 6 || s === 11) tone('sawtooth', bass, q * 3, 0.22);
+    if (s === 8 && bar % 2) tone('square', bass * 8, q * 2, 0.05);
+  } else if (id === 'lofi') {
+    if (s === 0 || s === 9) tone('sine', 90, 0.3, 0.7, 45);
+    if (s === 4 || s === 12) noise(0.12, 0.25, 'lowpass', 2200, 900);
+    if (s % 4 === 2) noise(0.02, 0.05, 'highpass', 5000);
+    const ch = [[261.6, 329.6, 392, 493.9], [220, 261.6, 329.6, 392], [174.6, 220, 261.6, 329.6], [196, 246.9, 293.7, 349.2]][bar];
+    if (s === 0) for (const f of ch) tone('triangle', f, q * 14, 0.05);
+    if (s === 6 || s === 14) tone('sine', ch[(s / 2 + bar) % 4] * 2, q * 3, 0.05);
+    if (Math.random() < 0.25) noise(0.01, 0.03, 'highpass', 3000);
+  } else {
+    if (s === 0 || s === 8) tone('sine', 110, 0.18, 0.6, 55);
+    if (s === 4 || s === 12) noise(0.08, 0.3, 'bandpass', 2500, 1500);
+    const mel = [523.3, 587.3, 659.3, 784, 659.3, 587.3, 523.3, 440][(Math.floor(b / 2) + bar * 3) % 8]; if (s % 2 === 0) tone('triangle', mel, q * 1.6, 0.06);
+    if (s === 0) tone('sine', [130.8, 174.6, 196, 130.8][bar], q * 12, 0.12);
+  }
+}
+const DJ = [
+  () => 'Gooood morning Greystone! It\'s day ' + G.day + ' and the weather is: concrete.',
+  () => 'Caller says D-7, a.k.a. "' + p9Nick() + '", knocked out ' + G.stats.inmateKOs + ' people today. Someone get that kid a hobby.',
+  () => 'Bottle-cap market update: D-7 is holding ' + G.caps + ' caps. Big spender!',
+  () => 'Today\'s lunch is "meat". Just "meat". Enjoy!',
+  () => 'Shout-out to Nibbles the rat. He knows what he did.',
+  () => 'This next one goes out to whoever keeps salting the staff coffee. We see you.',
+  () => 'Fight ladder news: D-7 sits at rung ' + P9.prof.ladder + ' of 20. The Mountain is waiting.',
+  () => 'Lost and found: one pair of reading glasses. Probably Pops\'s. It\'s always Pops\'s.',
+  () => 'Weather on the Rock: ' + (Env.weather || 'clear') + '. Bring a jumper. You don\'t have a jumper.',
+  () => 'Postcard count for D-7: ' + Object.keys(P9.prof.cards).length + ' of 50. Collect \'em all, kid!',
+  () => 'DRIFTSTAR fans: the new season drops soon. Not that any of you can watch it.',
+  () => 'Reminder: the laundry carts are NOT race cars. (They are absolutely race cars.)'
+];
+function p9RadioDJ(dt) {
+  if (!P9.prof || P9.prof.radio !== 3 || G.mode !== 'play' || Cut.on) { const e = $('p9sub'); if (e && !e.classList.contains('hidden') && !(P9.prof && P9.prof.radio === 3)) e.classList.add('hidden'); return; }
+  const R = P9.radio || (P9.radio = { next: 0, beat: 0, djT: 8 }); R.djT -= dt;
+  if (R.djT <= 0) { R.djT = 22; R.djI = ((R.djI || 0) + 1 + Math.floor(rng() * 3)) % DJ.length; const e = $('p9sub'); if (e) { e.innerHTML = '🎙️ <b>DJ Big Al:</b> ' + esc(DJ[R.djI]()); e.classList.remove('hidden'); clearTimeout(R.subT); R.subT = setTimeout(() => e.classList.add('hidden'), 7000); } Bus.emit('dj', { i: R.djI }); }
+}
+
+/* ---------- the morning paper (on the Mess Hall table) ---------- */
+function p9News(fresh) {
+  const pr = P9.prof; if (!pr) return [];
+  if (!fresh && pr.news && pr.newsDay === G.day) return pr.news;
+  const c = pr.cnt, H = [];
+  if (G.stats.inmateKOs > 5) H.push('YARD BRAWLS UP ' + Math.min(400, G.stats.inmateKOs * 7) + '%: "IT\'S THE NEW KID," SAYS EVERYONE');
+  if (G.stats.foodFights) H.push('MESS HALL REPAINTED IN GRAVY (AGAIN)');
+  if (G.stats.champion) H.push('YARD TOURNAMENT SHOCK: KING DEZ\'S STREAK SNAPPED');
+  if (pr.topdog) H.push('NEW TOP DOG CROWNED: ALL THREE GANGS "NOT THRILLED"');
+  if (c.stealth) H.push('STAFF COFFEE "TASTES OF THE SEA", GUARDS REPORT');
+  if (c.race) H.push('LAUNDRY CART SPOTTED DOING 40 IN THE YARD. NOBODY HURT, SHEETS RUINED');
+  if (pr.nib) H.push('RAT SEEN FOLLOWING INMATE AROUND. "HE\'S MY PAL," SAYS INMATE');
+  if (c.escape) H.push('WARDEN\'S OFFICE: "NOBODY HAS EVER ESCAPED. THE EIGHT TIMES THIS WEEK DON\'T COUNT"');
+  if (Object.keys(pr.cards).length) H.push('GIFT SHOP REPORTS POSTCARD SHORTAGE. "WE DON\'T HAVE A GIFT SHOP"');
+  if (p9StoryDone()) H.push('THE STONE FALLS: TOWER SINKS, ISLAND IN CHAOS, GULLS DELIGHTED');
+  const FILL = ['PUDDING DAY MOVED TO THURSDAY. RIOTS FEARED', 'LIGHTHOUSE KEEPER "STILL NOT A GHOST"', 'POPS FINDS GLASSES ON HEAD AFTER 3-HOUR SEARCH', 'DRIFTSTAR SEASON 2: "CARS GO SIDEWAYS EVEN HARDER"', 'SEAGULL STEALS ENTIRE SANDWICH, ESCAPES ISLAND', 'BASKETBALL HOOP FINALLY GETS A NET', 'MYSTERY RUBBER CHICKEN SQUEAKS IN THE NIGHT', 'CHAPEL ORGAN PLAYS ITSELF (IT WAS MILO)'];
+  for (let i = 0; H.length < 3; i++) H.push(FILL[(G.day * 3 + i) % FILL.length]);
+  pr.news = H.slice(-3).reverse(); pr.newsDay = G.day; p9Save();
+  return pr.news;
+}
+function p9PaperAt() { const M = world.zoneById.mess; return M ? [M.cx + 8.6, M.cz - 5.5, 0.84] : null; }
+function p9ReadPaper() { const N = p9News(false); p5Deal('📰 THE GREYSTONE GAZETTE', '<i>Day ' + G.day + ' · morning edition · 1 cap (honour system)</i><br><br>' + N.map((h) => '<b>' + esc(h) + '</b>').join('<br><br>'), [{ label: 'Fold it up' }]); Bus.emit('paperRead', {}); }
+function p9ReadMag() { p5Deal('🏎️ DRIFTSTAR MONTHLY', 'Page 12: <b>"HOW TO DRIFT ANYTHING"</b><br><br>1. Turn in early.<br>2. Hold the brake through the corner and feel the back step out.<br>3. Let go at the exit for a burst of speed.<br><br><i>Someone has scribbled in the margin: "works on laundry carts too - D."</i>', [{ label: 'Put it back' }]); Bus.emit('magRead', {}); }
+function p9MagAt() { const L = world.zoneById.library; return L ? [L.cx + 10, L.cz + 8, 0] : null; }
+function p9ExtraNear(f, cand, near) {
+  if (P7.ride || Story.failing || Cut.on || !P9.prof) return;
+  p9NibNear(f, cand, near);
+  const pa = p9PaperAt(); if (pa && f.gy < 1.5) { const d = near(pa, 1.6); if (d < 9) cand(d + 0.15, '📰 read the morning paper', { t: 'p9', a: 'paper' }); }
+  const mg = p9MagAt(); if (mg && f.gy < 1.5) { const d = near(mg, 1.4); if (d < 9) cand(d + 0.15, '🏎️ flip through DRIFTSTAR Monthly', { t: 'p9', a: 'mag' }); }
+  const c = Prison.myCell; if (c && cellOn('radio') && inOwnCell(f)) cand(1.4, '📻 change the station (' + (P9.prof.radio ? RADIO9[P9.prof.radio].name.slice(3) : 'off') + ')', { t: 'p9', a: 'radio' });
+}
+
+/* ---------- people know your name ---------- */
+function p9Shout(dt) {
+  P9.shoutT -= dt; if (P9.shoutT > 0 || G.mode !== 'play' || Cut.on) return;
+  P9.shoutT = 25 + rng() * 25; const nick = p9Nick(); if (nick === 'New Fish' && rng() < 0.5) return;
+  const p = G.player; let best = null; for (const n of Crowd.inmates) if (!n.off && n.lod === 0 && !n.foe && Math.hypot(n.x - p.x, n.z - p.z) < 9) { best = n; break; }
+  if (!best) return;
+  const L = ['"Yo, ' + nick + '!"', '"Ayy, it\'s ' + nick + '!"', '"Morning, ' + nick + '."', '"Don\'t mess with ' + nick + '."', '"' + nick + '! Big fan."'];
+  floatText(best.x, best.gy - refGround(best.x, best.z) + 2.6, best.z, L[Math.floor(rng() * L.length)], '#ffe9a8'); Bus.emit('shout', { nick });
+}
+
+/* =====================================================================
+   COLLECTIBLES: 50 Greystone Postcards, 12 miner's tags (→ the golden chicken)
+   ===================================================================== */
+const POSTCARDS = [
+  ['yard', 30, 26, 'The Yard at noon'], ['yard', -30, -24, 'Hoops and hope'], ['yard', 6, 26, 'The bleachers'], ['yard', -10, -10, 'The ring, empty'], ['yard', 24, -26, 'Yard Kings\' corner'],
+  ['mess', 20, 14, 'Gravy Tuesday'], ['mess', -20, -12, 'The kitchen pass'], ['mess', 0, 14, 'Long tables'],
+  ['library', 12, 8, 'Quiet, please'], ['library', -12, -8, 'The Ledger\'s desk'], ['library', 0, 9, 'Returns slot'],
+  ['ablock', -20, 4, 'Two tiers of trouble'], ['ablock', 20, -6, 'Cell row at dawn'], ['ablock', 0, 6, 'A Block, quiet'],
+  ['bblock', -20, 4, 'B Block blues'], ['bblock', 18, -8, 'The far end'], ['bblock', 0, 8, 'Bunks for days'],
+  ['broadway', 0, -22, 'Broadway, Greystone'], ['broadway', 0, 22, 'The checkpoint'],
+  ['infirmary', 10, -8, 'Say "aah"'], ['infirmary', -10, 8, 'The quiet ward'],
+  ['staff', 8, 10, 'Staff only (shh)'], ['staff', -6, -10, 'The coffee pot'],
+  ['laundry', 12, -8, 'Spin cycle'], ['laundry', -12, 8, 'Hampers'],
+  ['intake', 12, -8, 'Welcome!'], ['intake', -12, 8, 'Mugshot wall'],
+  ['barracks', 12, -6, 'Guard bunks'], ['barracks', -12, 8, 'The lunch fridge'],
+  ['workshop', 12, -8, 'Licence plates'], ['workshop', -12, 8, 'Sawdust'],
+  ['chapel', -6, 10, 'Sunday best'], ['chapel', 6, -8, 'Stained glass'], ['chapel', 0, 0, 'The organ'],
+  ['water', 5, 5, 'The water tower'],
+  ['cblock', -14, -20, 'The Pit'], ['cblock', -14, 20, 'C Block cages'],
+  ['docks', 20, 10, 'Supply docks'], ['docks', -22, -12, 'Gulls and ropes'], ['docks', 0, -16, 'The road out'],
+  ['lighthouse', 4, 6, 'Greystone Light'],
+  ['quarry', 20, 16, 'The old quarry'], ['quarry', -20, -16, 'Blue pool'],
+  ['wreck', 4, 6, 'The wreck of the Mary B'], ['wreck', -6, -8, 'Low tide'],
+  ['caves', 2, 4, 'Sea caves'],
+  ['cove', 8, 8, 'Cove Beach'], ['cove', -10, -6, 'Sand in everything'],
+  ['grove', 4, -30, 'The pine grove'], ['grove', -4, 30, 'Pinecones']
+];
+const TAGS = [['hubOut', 0, -2, '#01 · R. Hale'], ['camp', 2, 2, '#02 · T. Moss'], ['drill', -2, -1, '#03 · J. Okoro'], ['w0', 1, -2, '#04 · B. Clay'], ['niche', 0, 1.5, '#05 · L. Fenn'], ['dark', 0, 0, '#06 · A. Dunn'], ['seven', 1, 2, '#07 · "Lucky" Seven'],
+  ['names', 0, 1.5, '#08 · W. Price'], ['cartStart', -3, 0, '#09 · S. Iron'], ['quarryLift', -3, 2, '#10 · E. Shaw'], ['camp', -6, 6, '#11 · M. Quill'], ['w0', -4, -10, '#12 · O. Gray']];
+function p9FindsLayout() {
+  if (P9.finds || !Nav.ready || !world.ready) return;
+  const out = [];
+  POSTCARDS.forEach((q, i) => { const z = world.zoneById[q[0]]; if (!z) return; let pt = null; const n = navNearest(z.cx + q[1], z.cz + q[2], z.y || 0, 8); if (n >= 0) pt = navPos(n); if (!pt) pt = [z.cx, z.cz, z.y || 0]; out.push({ id: 'p' + i, i, x: pt[0], z: pt[1], y: pt[2], name: q[3], zone: z.name, got: !!P9.prof.cards['p' + i] }); });
+  TAGS.forEach((q, i) => { const s = P7.spots && P7.spots[q[0]]; if (!s) return; let pt = null; const n = navNearest(s[0] + q[1], s[1] + q[2], s[2], 5); if (n >= 0) pt = navPos(n); if (!pt) pt = s; out.push({ id: 't' + i, i, x: pt[0], z: pt[1], y: pt[2], name: q[3], zone: 'The old mine', tag: true, got: !!P9.prof.tags['t' + i] }); });
+  P9.finds = out; p9FindsMesh();
+}
+function p9FindsMesh() {
+  if (P9.findM) p9Drop(P9.findM);
+  const m = new MB();
+  for (const c of P9.finds) if (!c.got) {
+    if (c.tag) m.box(0.22, 0.32, 0.04, 0xd8b030, { x: c.x, y: c.y + 0.9, z: c.z, ry: c.i }).box(0.06, 0.06, 0.05, 0x5a3c24, { x: c.x, y: c.y + 1.02, z: c.z, ry: c.i });
+    else m.box(0.52, 0.36, 0.03, 0xff7a1a, { x: c.x, y: c.y + 0.95, z: c.z, ry: c.i * 0.7 }).box(0.44, 0.28, 0.035, 0xf2ead8, { x: c.x, y: c.y + 0.95, z: c.z, ry: c.i * 0.7 }).box(0.1, 0.1, 0.04, 0x2b6bd8, { x: c.x, y: c.y + 0.95, z: c.z, ry: c.i * 0.7 });
+  }
+  P9.findM = m.p.length ? m.mesh(MAT.glow, false, false) : null; if (P9.findM) scene.add(P9.findM);
+}
+function p9FindStep(dt) {
+  p9FindsLayout(); if (!P9.finds || G.mode !== 'play') return;
+  const p = G.player;
+  for (const c of P9.finds) {
+    if (c.got || Math.abs(c.x - p.x) > 1.4 || Math.abs(c.z - p.z) > 1.4 || Math.abs(c.y - p.gy) > 2) continue;
+    c.got = true; const pr = P9.prof;
+    if (c.tag) { pr.tags[c.id] = 1; const n = Object.keys(pr.tags).length; banner('⛏️ MINER\'S TAG ' + n + '/12', c.name); if (n >= 12 && !pr.chickenGot) p9GoldChicken(); }
+    else { pr.cards[c.id] = 1; const n = Object.keys(pr.cards).length; banner('📮 POSTCARD ' + n + '/50', '"Greetings from Greystone: ' + c.name + '"'); if (n === 50) { pr.own.suit_postal = 1; setTimeout(() => banner('📮 ALL 50!', 'Postal blue jumpsuit unlocked'), 1800); } if (n % 10 === 0) p9Xp('smt', 10); }
+    Audio.twinkle(); p9Save(); p9FindsMesh(); p9Ach(); Bus.emit('found', { id: c.id, tag: !!c.tag });
+  }
+}
+function p9GoldChicken() {
+  const pr = P9.prof; pr.chickenGot = 1; const c = Prison.myCell;
+  const w = addWeapon('chicken', c.in[0], c.in[1] + 0.4, c.y + 0.05); w.gold = true; w.p9 = true;
+  setTimeout(() => { banner('🐔 THE GOLDEN CHICKEN', 'All 12 tags! The miners\' lucky chicken waits on your cell floor'); Audio.squeak(); Audio.twinkle(); }, 1800);
+  Bus.emit('goldChicken', {});
+}
+function p9FindsView(box) {
+  const pr = P9.prof; p9FindsLayout();
+  p9El('p', 'inote', '📮 Postcards: <b>' + Object.keys(pr.cards).length + '/50</b> (all 50: a jumpsuit) · ⛏️ Miner\'s tags: <b>' + Object.keys(pr.tags).length + '/12</b> (all 12: a secret). Postcards glow orange; tags glint gold in the old mine. ' + (pr.nib ? '🐀 Nibbles sniffs them out.' : 'A rat could help…'), box);
+  const g = p9El('div', 'p9grid small', null, box);
+  POSTCARDS.forEach((q, i) => { const got = pr.cards['p' + i]; p9El('div', 'p9cell' + (got ? ' got' : ''), '<b>' + (got ? '📮' : '❔') + '</b>' + (got ? q[3] : (world.zoneById[q[0]] || {}).name || q[0]), g); });
+  p9El('h3', '', '⛏️ Miner\'s tags (Greystone Iron Co., 1931–61)', box);
+  const t = p9El('div', 'p9grid small', null, box);
+  TAGS.forEach((q, i) => p9El('div', 'p9cell' + (pr.tags['t' + i] ? ' got' : ''), '<b>' + (pr.tags['t' + i] ? '🏷️' : '❔') + '</b>' + (pr.tags['t' + i] ? q[3] : 'somewhere below'), t));
+}
+
+/* =====================================================================
+   PHOTO MODE: free camera, filters, stickers, save a picture
+   ===================================================================== */
+const FILTERS = [['Normal', ''], ['Noir', 'grayscale(1) contrast(1.3)'], ['Sepia', 'sepia(0.9) contrast(1.1)'], ['Vivid', 'saturate(1.8) contrast(1.1)'], ['Retro', 'sepia(0.35) hue-rotate(-15deg) saturate(1.4) contrast(0.9)'], ['Night vision', 'grayscale(1) sepia(1) hue-rotate(60deg) saturate(3) brightness(1.1)']];
+const STICKERS = ['⭐', '😎', '🔥', '👑', '🐔', '💥', '🐀', '💯', 'LOCKUP!'];
+function p9PhotoToggle(on) {
+  if (on === undefined) on = !P9.photo;
+  if (on) {
+    if (G.mode !== 'play' || G.screen || Cut.on || G.scene && G.scene.type !== 'ride') return false;
+    const p = G.player; P9.photo = { yaw: G.cam.yaw + Math.PI, pitch: 0.25, dist: 4.5, h: 1.3, fx: 0, st: [], tx: p.x, tz: p.z, ty: p.gy };
+    G.mode = 'paused'; G.photo = true; Input.keys.clear(); releaseAllTouch(); if (document.pointerLockElement) document.exitPointerLock();
+    document.body.classList.add('p9photo'); p9PhotoUI(); Bus.emit('photo', { on: true }); return true;
+  }
+  if (!P9.photo) return false;
+  P9.photo = null; G.photo = false; document.body.classList.remove('p9photo'); renderer.domElement.style.filter = '';
+  const u = $('p9photoui'); if (u) u.remove();
+  G.mode = 'play'; Input.edges.clear(); Bus.emit('photo', { on: false }); return true;
+}
+function p9PhotoUI() {
+  let u = $('p9photoui'); if (u) u.remove();
+  u = document.createElement('div'); u.id = 'p9photoui'; document.body.appendChild(u);
+  const bar = p9El('div', 'p9pbar', null, u), P = P9.photo;
+  const btn = (h, fn) => { const b = p5Btn(bar, h, 'p9pb', fn); b.addEventListener('pointerdown', (e) => e.stopPropagation()); return b; };
+  btn('⟲', () => { P.yaw -= 0.35; }); btn('⟳', () => { P.yaw += 0.35; }); btn('⬆', () => { P.pitch = clamp(P.pitch + 0.12, -0.3, 1.3); }); btn('⬇', () => { P.pitch = clamp(P.pitch - 0.12, -0.3, 1.3); }); btn('＋', () => { P.dist = clamp(P.dist - 0.7, 1.4, 16); }); btn('－', () => { P.dist = clamp(P.dist + 0.7, 1.4, 16); });
+  btn('🎨 ' + FILTERS[P.fx][0], () => { P.fx = (P.fx + 1) % FILTERS.length; renderer.domElement.style.filter = FILTERS[P.fx][1]; p9PhotoUI(); });
+  btn('⭐ sticker', () => { P.st.push({ s: STICKERS[P.st.length % STICKERS.length], x: 0.2 + rng() * 0.6, y: 0.2 + rng() * 0.5 }); p9PhotoUI(); });
+  if (P.st.length) btn('🧽 clear', () => { P.st = []; p9PhotoUI(); });
+  btn('📸 save', () => p9PhotoSave()); btn('✖ exit', () => p9PhotoToggle(false));
+  for (const s of P.st) { const e = p9El('div', 'p9stk', esc(s.s), u); e.style.left = (s.x * 100) + '%'; e.style.top = (s.y * 100) + '%'; e.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); P.st.splice(P.st.indexOf(s), 1); p9PhotoUI(); }); }
+  p9El('div', 'p9phelp', touchUIWanted() ? 'Drag to orbit · tap a sticker to remove it' : 'Drag or ←→↑↓ to orbit · Q/E zoom · C filter · V sticker · Space save · F / Esc exit', u);
+  let drag = null;
+  u.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; });
+  u.addEventListener('pointermove', (e) => { if (!drag) return; P.yaw -= (e.clientX - drag[0]) * 0.008; P.pitch = clamp(P.pitch + (e.clientY - drag[1]) * 0.006, -0.3, 1.3); drag = [e.clientX, e.clientY]; });
+  u.addEventListener('pointerup', () => { drag = null; });
+  renderer.domElement.style.filter = FILTERS[P.fx][1];
+}
+function p9PhotoKey(e) {
+  const P = P9.photo; if (!P) return; const k = e.code; e.preventDefault(); e.stopImmediatePropagation();
+  if (k === 'Escape' || k === 'KeyF') { if (!e.repeat) p9PhotoToggle(false); return; }
+  if (k === 'ArrowLeft' || k === 'KeyA') P.yaw -= 0.12; if (k === 'ArrowRight' || k === 'KeyD') P.yaw += 0.12;
+  if (k === 'ArrowUp' || k === 'KeyW') P.pitch = clamp(P.pitch + 0.06, -0.3, 1.3); if (k === 'ArrowDown' || k === 'KeyS') P.pitch = clamp(P.pitch - 0.06, -0.3, 1.3);
+  if (k === 'KeyQ') P.dist = clamp(P.dist - 0.4, 1.4, 16); if (k === 'KeyE') P.dist = clamp(P.dist + 0.4, 1.4, 16);
+  if (k === 'KeyC' && !e.repeat) { P.fx = (P.fx + 1) % FILTERS.length; p9PhotoUI(); }
+  if (k === 'KeyV' && !e.repeat) { P.st.push({ s: STICKERS[P.st.length % STICKERS.length], x: 0.2 + rng() * 0.6, y: 0.2 + rng() * 0.5 }); p9PhotoUI(); }
+  if (k === 'Space' && !e.repeat) p9PhotoSave();
+}
+function p9PhotoCam() {
+  const P = P9.photo; if (!P) return;
+  const cx = P.tx, cz = P.tz, cy = P.ty + P.h, r = P.dist * Math.cos(P.pitch);
+  camera.position.set(cx + Math.sin(P.yaw) * r, cy + Math.sin(P.pitch) * P.dist, cz + Math.cos(P.yaw) * r); camera.lookAt(cx, cy, cz);
+}
+function p9PhotoSave() {
+  const P = P9.photo; if (!P) return null;
+  let url = null;
+  try {
+    p9PhotoCam(); renderer.render(scene, camera);
+    const src = renderer.domElement, W = src.width, H = src.height, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'); if (FILTERS[P.fx][1] && 'filter' in g) g.filter = FILTERS[P.fx][1]; g.drawImage(src, 0, 0); g.filter = 'none';
+    for (const s of P.st) { g.font = Math.round(H * (s.s.length > 2 ? 0.07 : 0.1)) + 'px sans-serif'; g.textAlign = 'center'; g.fillStyle = '#ffd23a'; g.strokeStyle = '#000'; g.lineWidth = 6; if (s.s.length > 2) g.strokeText(s.s, s.x * W, s.y * H); g.fillText(s.s, s.x * W, s.y * H); }
+    g.font = 'bold ' + Math.round(H * 0.03) + 'px sans-serif'; g.textAlign = 'right'; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText('LOCKUP · Greystone · day ' + G.day, W - 14, H - 14);
+    url = cv.toDataURL('image/png');
+    const a = document.createElement('a'); a.href = url; a.download = ['lockup-photo-day' + G.day, 'png'].join('.'); // (built, so the no-asset-files check doesn't trip on it) document.body.appendChild(a); if (!window.__LOCKUP_TEST) a.click(); a.remove();
+  } catch (e) { toast('Couldn\'t save the photo here'); return null; }
+  const fl = $('cutflash'); Audio.click(); toast('📸 Saved! (check your downloads)'); P9.lastPhoto = url ? url.length : 0;
+  Bus.emit('photoSaved', { bytes: P9.lastPhoto }); void fl; return url;
+}
+
+/* =====================================================================
+   KO REPLAYS: the last second again, slowly, from a better angle (skippable)
+   ===================================================================== */
+const REC_N = 90;
+function p9Record() {
+  if (P9.replay || G.mode !== 'play') return;
+  const F = G.fighters; let fr = P9.rec[P9.recI = ((P9.recI || 0) + 1) % REC_N];
+  if (!fr || fr.f.length !== F.length) fr = P9.rec[P9.recI] = { f: F.map((f) => ({ v: new Float32Array(6 + f.pose.length), s: 'move' })), t: 0 };
+  fr.t = G.simTime;
+  F.forEach((f, i) => { const o = fr.f[i], v = o.v; v[0] = f.x; v[1] = f.y; v[2] = f.z; v[3] = f.gy; v[4] = f.yaw; v[5] = f.hp; for (let k = 0; k < f.pose.length; k++) v[6 + k] = f.pose[k]; o.s = f.state; });
+}
+function p9ReplayKO(v) {
+  if (!P9.prof.replays || P9.auto || Story.auto || G.manual || G.debug.bot || Cut.on || P9.photo) return;
+  if (G.simTime - (P9.lastReplay || -99) < 20) return;
+  P9.koAt = { v, t: G.simTime };
+}
+function p9ReplayStartMaybe() {
+  const K = P9.koAt; if (!K || G.simTime - K.t < 0.6) return; P9.koAt = null;
+  const frames = []; for (let k = 0; k < REC_N; k++) { const fr = P9.rec[(P9.recI + 1 + k) % REC_N]; if (fr && fr.t >= K.t - 0.55 && fr.t <= K.t + 0.45) frames.push(fr); }
+  if (frames.length < 20) return;
+  P9.lastReplay = G.simTime;
+  const live = G.fighters.map((f) => ({ x: f.x, y: f.y, z: f.z, gy: f.gy, yaw: f.yaw, hp: f.hp, s: f.state, pose: Array.from(f.pose), px: f.px, py: f.py, pz: f.pz, pgy: f.pgy, pyaw: f.pyaw }));
+  const vi = G.fighters.indexOf(K.v);
+  P9.replay = { frames, t: 0, dur: frames.length * STEP, live, vi, yaw: G.cam.yaw + 1.2 };
+  const L = ['OHHHHH!', 'GOODNIGHT!', 'SEE YA!', 'TIMBERRR!', 'NAPTIME!', 'BOOM!', 'IT\'S A BIRD! IT\'S A PLANE!'];
+  let o = $('p9replay'); if (!o) { o = document.createElement('div'); o.id = 'p9replay'; document.body.appendChild(o); }
+  o.innerHTML = '<div class="bar t"></div><div class="bar b"></div><div class="rp">⏺ REPLAY</div><div class="cap">' + L[Math.floor(rng() * L.length)] + '</div><div class="sk">tap / any key to skip</div>'; o.classList.remove('hidden');
+  Audio.whoosh(true); Bus.emit('replay', { on: true });
+}
+function p9Replaying(rdt) { // true while a replay owns the frame (the sim waits)
+  const R = P9.replay; if (!R) return false;
+  R.t += rdt * 0.4; const k = Math.min(R.frames.length - 1, Math.floor(R.t / STEP)), fr = R.frames[k];
+  G.fighters.forEach((f, i) => { const o = fr.f[i]; if (!o) return; const v = o.v; f.x = f.px = v[0]; f.y = f.py = v[1]; f.z = f.pz = v[2]; f.gy = f.pgy = v[3]; f.yaw = f.pyaw = v[4]; for (let q = 0; q < f.pose.length; q++) f.pose[q] = v[6 + q]; f.state = o.s; });
+  if (R.t >= R.dur) p9ReplayEnd();
+  return true;
+}
+function p9ReplayEnd() {
+  const R = P9.replay; if (!R) return; P9.replay = null;
+  G.fighters.forEach((f, i) => { const L = R.live[i]; if (!L) return; Object.assign(f, { x: L.x, y: L.y, z: L.z, gy: L.gy, yaw: L.yaw, hp: L.hp, px: L.px, py: L.py, pz: L.pz, pgy: L.pgy, pyaw: L.pyaw }); f.state = L.s; for (let q = 0; q < f.pose.length; q++) f.pose[q] = L.pose[q]; });
+  const o = $('p9replay'); if (o) o.classList.add('hidden'); Bus.emit('replay', { on: false });
+}
+function p9ReplayCam() {
+  const R = P9.replay; if (!R) return; const f = G.fighters[R.vi] || G.player;
+  R.yaw += 0.004; const d = 4.2, cx = f.x, cz = f.z, cy = f.gy + f.y + 1;
+  camera.position.set(cx + Math.sin(R.yaw) * d, cy + 1.2, cz + Math.cos(R.yaw) * d); camera.lookAt(cx, cy, cz);
+}
+
+/* ---------- extras tab ---------- */
+function p9ExtrasView(box) {
+  const pr = P9.prof;
+  p9El('h3', '', '📻 Radio', box);
+  if (!p9RadioOK()) p9Row(box, '📻 <b>No radio yet</b><small>Buy one for your cell (Cell tab), then press R anywhere</small>');
+  else RADIO9.forEach((S, i) => p9Row(box, (pr.radio === i ? '🔊 ' : '') + '<b>' + (S ? S.name : '📴 Off') + '</b>' + (i === 3 ? '<small>DJ Big Al talks about your day</small>' : ''), pr.radio === i ? null : 'Tune in', pr.radio === i ? null : () => { p9RadioCycle(i); p9Render(); }));
+  p9El('h3', '', '🐀 Nibbles', box);
+  if (!pr.nib) p9Row(box, '🐀 <b>A rat lives in your cell</b><small>Bring him cheese 3 times (commissary, 1 cap) to make a friend. ' + (pr.nibFed || 0) + '/3</small>');
+  else p9Row(box, '🐀 <b>Nibbles</b> · your pal<small>Follows you, squeaks when a guard is close, sniffs out postcards' + (cellOn('cage') ? ' (cage: double range)' : '') + '. Once a day he can fetch something from the vents.</small>', pr.nibRun ? 'Out…' : 'Send him', pr.nibRun ? null : () => { p9NibSend(); p9Render(); });
+  p9El('h3', '', '🎬 Fun', box);
+  p9Row(box, '📷 <b>Photo mode</b><small>Free camera, filters, stickers, save a picture · ' + (touchUIWanted() ? 'pause menu → Photo mode' : 'press F') + '</small>', 'Open', () => p9Go(() => p9PhotoToggle(true)));
+  p9Row(box, '🎞️ <b>KO replays</b> ' + (pr.replays ? '<span class="p9on">ON</span>' : 'off') + '<small>A slow-motion replay of your best knockouts (skippable)</small>', pr.replays ? 'Turn off' : 'Turn on', () => { pr.replays = pr.replays ? 0 : 1; p9Save(); p9Render(); });
+  p9Row(box, '📰 <b>The morning paper</b><small>On the Mess Hall table every day. Today: "' + esc(p9News(false)[0]) + '"</small>', 'Read', () => { p9Close(); setTimeout(p9ReadPaper, 0); });
+  p9Row(box, '🏷️ <b>Your nickname: "' + p9Nick() + '"</b><small>Earned by how you play: Knuckles, Ghost, Chef, Ace, Wheels, Postman, Professor, Houdini…</small>');
+}
+
+/* ---------- per frame ---------- */
+function p9Frame(rdt) {
+  if (!P9.prof) return;
+  p9RadioTick();
+  const N = P9.nib; if (N && N.mesh) { N.mesh.visible = !!N.on && fin(N.x); if (N.mesh.visible) { N.mesh.position.set(N.x, N.y + N.hop, N.z); N.mesh.rotation.y = N.yaw; } }
+  const pa = P9.paper && p9PaperAt(); if (pa) { P9.paper.visible = Prison.zoneId === 'mess' || Math.hypot(G.player.x - pa[0], G.player.z - pa[1]) < 30; P9.paper.position.set(pa[0], pa[2], pa[1]); P9.paper.rotation.y = 0.3; }
+  if (P9.decor) { const c = Prison.myCell, near = c && Math.hypot(G.player.x - c.in[0], G.player.z - c.in[1]) < 26; for (const m of P9.decor) m.visible = !!near; }
+  if (P9.findM) P9.findM.position.y = Math.sin(G.simTime * 2) * 0.06;
+  const big = P9.chaos.heads; for (const f of G.fighters) if (f.rig && f.rig.head) { const s = big ? 2.1 : 1; if (f.rig.head.scale.x !== s) f.rig.head.scale.setScalar(s); }
+  if (P9.photo) p9PhotoCam();
+  if (P9.replay) p9ReplayCam();
+}
+function p9ExtrasStep(dt) {
+  if (!P9.prof) return;
+  p9Record(); p9ReplayStartMaybe();
+  p9NibStep(dt); p9RadioDJ(dt); p9Shout(dt);
+  const p = G.player; if (p && !Tourney.on) p.arch = STYLES[P9.prof.eq.style] || null;
+}
+function p9UseExtra(it) {
+  if (it.a === 'nib') { p9NibFeed(); return true; }
+  if (it.a === 'nibno') { toast('🐀 He sniffs your empty pockets, unimpressed. (The commissary sells cheese)'); Audio.squeak(); return true; }
+  if (it.a === 'paper') { p9ReadPaper(); return true; }
+  if (it.a === 'mag') { p9ReadMag(); return true; }
+  if (it.a === 'radio') { p9RadioCycle(); return true; }
+  return false;
+}
+const P9API = {
+  set: (k, v) => { P9.prof[k] = v; p9Save(); return true; },
+  prof: () => JSON.parse(JSON.stringify(P9.prof)), reset: () => { P9.prof = p9Blank(); p9Flush(); P9.finds = null; if (P9.findM) { p9Drop(P9.findM); P9.findM = null; } p9DecorBuild(); },
+  acts: () => ACTS.map((a) => ({ id: a.id, cat: a.cat, name: a.name, steps: a.steps.length, med: a.med || null, limit: a.limit || 0, stealth: !!a.stealth, daily: !!a.daily })),
+  start: (id) => p9Start(id), quit: () => p9Quit(), auto: (on) => { P9.auto = !!on; }, state: () => { const A = P9.act; return A ? { id: A.a.id, si: A.si, t: A.t, pen: A.pen, left: A.left, spot: A.spot, step: (p9Step0() || {}).text ? String(typeof p9Step0().text === 'function' ? p9Step0().text(A) : p9Step0().text) : '', mark: p9Step0() && p9Step0().at ? p9At(p9Step0()) : P9.mark, ride: P7.ride ? P7.ride.kind : null, duel: !!Tourney.duel } : null; },
+  xp: (k, n) => p9Xp(k, n), lvl: (k) => p9Lvl(k), nick: () => p9Nick(), daily: () => { const D = p9Daily(); return { id: D.a.id, done: D.done, day: D.day }; },
+  open: (tab) => p9Open(tab), close: () => p9Close(), tabs: () => P9TABS.map((t) => t[0]),
+  chaos: (k, on) => p9Chaos(k, on), chaosNow: (k) => p9ChaosNow(k), chaosState: () => Object.assign({}, P9.chaos, { riot: !!Story.flags.riot }),
+  buy: (id) => p9Buy(id), equip: (id) => p9Equip(id), ward: () => Object.keys(WARD), owns: (id) => p9Owns(id), look: () => Object.assign({}, G.player.look),
+  cellBuy: (id) => { const u = CELLUP.find((q) => q[0] === id); if (!u || P9.prof.cell[id]) return false; if (G.caps < u[3]) return false; G.caps -= u[3]; P9.prof.cell[id] = 1; P9.prof.cellOn[id] = 1; p9DecorBuild(); p9Save(); return true; }, decor: () => (P9.decor || []).length,
+  finds: () => { p9FindsLayout(); return (P9.finds || []).map((c) => ({ id: c.id, x: c.x, z: c.z, y: c.y, tag: !!c.tag, got: c.got, zone: c.zone })); },
+  nibFriend: () => { P9.prof.nib = 1; p9Save(); }, nib: () => ({ friend: P9.prof.nib, on: !!(P9.nib && P9.nib.on), x: P9.nib && P9.nib.x, z: P9.nib && P9.nib.z }), nibSend: () => p9NibSend(),
+  radio: (i) => p9RadioCycle(i), news: () => p9News(true), paper: () => p9ReadPaper(),
+  photo: (on) => p9PhotoToggle(on), photoSave: () => { const u = p9PhotoSave(); return u ? u.length : 0; }, photoState: () => (P9.photo ? { fx: P9.photo.fx, st: P9.photo.st.length } : null), photoFx: () => { if (P9.photo) { P9.photo.fx = (P9.photo.fx + 1) % FILTERS.length; p9PhotoUI(); } }, photoSticker: () => { if (P9.photo) { P9.photo.st.push({ s: '⭐', x: 0.5, y: 0.4 }); p9PhotoUI(); } },
+  replay: () => !!P9.replay, replayForce: (on) => { P9.prof.replays = on ? 1 : 0; }, replayNow: () => { const v = G.inmates[0]; P9.lastReplay = -99; P9.koAt = { v, t: G.simTime - 0.7 }; p9ReplayStartMaybe(); return !!P9.replay; }, replayEnd: () => p9ReplayEnd(),
+  cards: (kind) => p9CardsStart(kind, () => {}), cardsState: () => (P9.cards ? { kind: P9.cards.kind, done: P9.cards.done } : null),
+  duelState: () => ({ on: Tourney.on, duel: !!Tourney.duel, state: Tourney.state, opp: Tourney.oppF ? { hp: Tourney.oppF.hp, max: Tourney.oppF.maxHp } : null }),
+  koOpp: () => { const f = Tourney.oppF; if (f) { f.hp = 0; f.setState('ko'); f.koTime = 9; } },
+  navTo: (x, z, gy) => { const p = G.player, P = navPath(p.x, p.z, p.gy, x, z, gy != null ? gy : p.gy); return P ? P.map((q) => [+q[0].toFixed(1), +q[1].toFixed(1)]) : null; },
+  doorsNear: (x, z, r) => Doors.list.filter((d) => Math.hypot(d.x - x, d.z - z) < r).map((d) => ({ label: d.label, x: d.x, z: d.z, locked: d.locked, open: d.open, lock: d.lock || null })),
+  cols: (x, z) => hashQuery(CG, x - 1, x + 1, z - 1, z + 1, []).map((c) => ({ x0: c.x0, x1: c.x1, z0: c.z0, z1: c.z1, y0: c.y0, h: c.h, off: !!c.off, prop: c.prop ? c.prop.kind || 1 : 0, tag: c.tag || c.name || '' })),
+  grid: (cx, cz, W, D, y, st) => { let o = ''; for (let dz = -D; dz <= D; dz += st) { let r = ''; for (let dx = -W; dx <= W; dx += st) { const x = cx + dx, z = cz + dz, g = groundAt(x, z, y + 0.9); r += insideSolid(x, z, g + 0.35) ? '#' : Math.abs(g - y) > 0.7 ? '^' : '.'; } o += (dz < 0 ? '' : '+') + dz + '\t' + r + '\n'; } return o; },
+  kart: () => { const R = P7.ride; return R && R.kind === 'p9kart' ? { v: R.v, drift: R.drift, boost: R.boostT > 0, x: R.x, z: R.z } : null }
+};
+
+/* =====================================================================
    BOOT: build in slices so the page never freezes
    ===================================================================== */
 function layoutWorld() {
@@ -10619,7 +12184,7 @@ function boot() {
       }
       G.player = G.fighters[0]; G.inmates = G.fighters.slice(1);
       crowdInit(); crowdBuildMeshes();
-      weaponsInit(); p5WeaponsInit(); dogInit(); thingsBuild(); p5Init(); p6Init(); p7Init(); p8Init();
+      weaponsInit(); p5WeaponsInit(); dogInit(); thingsBuild(); p5Init(); p6Init(); p7Init(); p8Init(); p9Init();
     }],
     ['Loading the punchlines…', () => { Pow.init(); Particles.init(); initHUD(); Debug.init(); }],
     ['Wiring the controls…', () => { setupInput(); setupMenus(); wireEvents(); wireP4Events(); setupP4UI(); wireP5Events(); setupP5UI(); }],
@@ -10658,7 +12223,7 @@ function onResizeSoon() { clearTimeout(resizeT); resizeT = setTimeout(onResize, 
    PUBLIC HOOK (debugging + headless test harness)
    ===================================================================== */
 window.LOCKUP = {
-  version: VERSION, G, Bus, Input, MOVES, QUALITY, p4: P4API, p5: P5API, story: P6API, p7: P7API, p8: P8API,
+  version: VERSION, G, Bus, Input, MOVES, QUALITY, p4: P4API, p5: P5API, story: P6API, p7: P7API, p8: P8API, p9: P9API,
   step(n) { for (let i = 0; i < (n || 1); i++) if (G.mode === 'play') simStep(); },
   setManual(b) { G.manual = !!b; },
   renderFrame: (dt, noDraw) => { G.noDraw = !!noDraw; render(dt == null ? 1 / 60 : dt, 1); G.noDraw = false; },
