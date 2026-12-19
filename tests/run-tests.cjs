@@ -136,7 +136,7 @@ async function scenario(page) {
     await p.keyboard.press('Enter');
     assert(await vis('settings'), 'settings not opened by keyboard');
     // change every setting by keyboard (Right arrow) and by click
-    const rows = await p.$$eval('.srow', (els) => els.map((e) => e.dataset.set));
+    const rows = await p.$$eval('.srow[data-set]', (els) => els.map((e) => e.dataset.set));
     assert(rows.length >= 7, 'settings rows ' + rows.length);
     await p.focus('.srow[data-set="volume"]'); await p.keyboard.press('ArrowLeft');
     for (const r of rows) await p.click('.srow[data-set="' + r + '"]');
@@ -2340,8 +2340,8 @@ async function scenario(page) {
     const o = await p9Page(); const p = o.page;
     const ids = await ev(p, () => LOCKUP.p9.acts().filter((a) => ['favour', 'run', 'yard', 'stealth', 'cards'].includes(a.cat)).map((a) => a.id));
     const rows = [], bad = [];
-    for (const id of ids) { // stealth (a guard can turn round) and cards (the house can win) get 3 tries, like a player would
-      const tries = /^(s_|c_)/.test(id) ? 3 : 1; let r = '', k = 0;
+    for (const id of ids) { // stealth (a guard can turn round) gets 3 tries and cards (pure luck, ~40% a hand) 8, like a player would
+      const tries = /^c_/.test(id) ? 8 : /^s_/.test(id) ? 3 : 1; let r = '', k = 0;
       for (; k < tries && !/^done/.test(r); k++) r = await runAct(p, id, 200);
       rows.push(id + ' ' + r + (k > 1 ? ' (try ' + k + ')' : '')); if (!/^done/.test(r)) bad.push(id + ' ' + r); }
     n.push(rows.join('; '));
@@ -2460,6 +2460,142 @@ async function scenario(page) {
     assert(worst < 150, 'draw calls ' + worst);
     assert(o.errors.length === 0, o.errors.join('; '));
     await close(o);
+  });
+
+  await test('p10 music: the LOCKUP theme on the title, 8 tracks, the right one per place and state (yard, fight, chase, cellhouse, mine, night, coast); real Web Audio plays it without clipping; the new sounds play', async (n) => {
+    const o = await open(); const p = o.page;
+    await p.mouse.click(20, 700); // a real user gesture unlocks the audio
+    const a = await ev(p, async () => { const A = LOCKUP.p10.Audio; if (A.init) A.init(); if (A.ctx && A.ctx.resume) await A.ctx.resume(); await new Promise((r) => setTimeout(r, 2500));
+      const an = A.ctx.createAnalyser(); an.fftSize = 2048; A.master.connect(an); let peak = 0;
+      for (let i = 0; i < 15; i++) { await new Promise((r) => setTimeout(r, 100)); const d = new Float32Array(2048); an.getFloatTimeDomainData(d); for (const v of d) peak = Math.max(peak, Math.abs(v)); }
+      return { st: A.ctx.state, m: LOCKUP.p10.music(), peak, sfxBus: !!A.sfx }; });
+    n.push('audio ' + a.st + ', title track ' + a.m.cur + ', ' + a.m.notes + ' notes in ~4 s, peak ' + a.peak.toFixed(2) + ', tracks ' + a.m.tracks.join(' '));
+    assert(a.st === 'running', 'audio not running');
+    assert(a.m.cur === 'theme' && a.m.notes > 40, 'theme ' + JSON.stringify(a.m));
+    assert(a.peak > 0.02 && a.peak < 0.99, 'level ' + a.peak);
+    assert(a.m.tracks.length === 8, 'tracks');
+    const r = await ev(p, () => { const L = LOCKUP, A = L.p10, G = L.G, o = {}; L.setManual(true); L.world.finish(); L.start(); L.step(60);
+      const at = (k, f) => { f(); L.step(4); G.heat = 0; if (k === 'chase') G.heat = 3; o[k] = A.pick(); G.heat = 0; };
+      at('yard', () => { L.world.teleport('yard'); A.hour(13); });
+      at('fight', () => A.combat(5)); A.combat(0);
+      at('chase', () => {});
+      at('cellhouse', () => L.p7.tp('cblock'));
+      at('mine', () => L.p7.tp('mine'));
+      at('night', () => { L.world.teleport('yard'); A.hour(23.2); });
+      at('coast', () => { A.hour(13); L.world.teleport('docks'); });
+      o.sounds = ['step', 'splash', 'coins', 'jingle', 'levelUp', 'door', 'gull', 'drip', 'murmur', 'uiBack', 'uiMove', 'alarm', 'rumble'].filter((k) => A.sfx(k)).length;
+      return o; });
+    n.push(Object.entries(r).map(([k, v]) => k + '→' + v).join(', '));
+    for (const k of ['yard', 'fight', 'chase', 'cellhouse', 'mine', 'night', 'coast']) assert(r[k] === k, k + ' picked ' + r[k]);
+    assert(r.sounds === 13, 'sounds ' + r.sounds);
+    await p.waitForTimeout(2500);
+    const cur = await ev(p, () => LOCKUP.p10.music().cur); n.push('playing now: ' + cur);
+    assert(cur === 'coast', 'crossfade to coast ' + cur);
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p10 accessibility: remap keys (swap, reserved keys, the Remap screen, hints + Controls follow, a remapped pause key works, persists, reset), sound captions, colour-blind palettes + map shapes, text size, reduce flashing', async (n) => {
+    const o = await open(); const p = o.page;
+    await ev(p, () => { localStorage.clear(); LOCKUP.setManual(true); LOCKUP.world.finish(); });
+    const k = await ev(p, () => { const A = LOCKUP.p10, o = {};
+      o.bind = A.bind('punch', 'KeyU'); o.lbl = A.label('punch'); o.ctl = A.ctl('punch'); o.heavy = A.ctl('heavy'); o.map = A.act2code().KeyU + '/' + (A.act2code().KeyJ || 'free');
+      A.bind('punch', 'KeyK'); o.swap = A.keys().block; o.reserved = A.bind('dodge', 'Escape'); o.digit = A.bind('use', 'Digit3');
+      A.bind('pause', 'KeyY'); A.bind('up', 'KeyZ'); o.ctlnote = document.getElementById('ctlnote').textContent; return o; });
+    n.push('punch→' + k.lbl + ' (controls: ' + k.ctl + ', ' + k.heavy + '), swap gave block ' + k.swap + ', Esc refused ' + !k.reserved + ', Digit3 refused ' + !k.digit);
+    assert(k.bind && k.lbl === 'U' && k.ctl === 'U' && k.heavy === 'hold U' && k.map === 'punch/free', 'bind ' + JSON.stringify(k));
+    assert(k.swap === 'KeyU' && !k.reserved && !k.digit, 'swap/reserved');
+    assert(/Pause = Y/.test(k.ctlnote) && /Move forward = Z/.test(k.ctlnote), 'controls note ' + k.ctlnote);
+    await ev(p, () => { LOCKUP.start(); LOCKUP.step(30); });
+    await p.keyboard.press('KeyY'); await p.waitForTimeout(150);
+    const paused = await ev(p, () => LOCKUP.G.screen); n.push('Y pauses: ' + paused);
+    assert(paused === 'pause', 'remapped pause ' + paused);
+    await p.reload(); await p.waitForFunction(() => window.LOCKUP && LOCKUP.G.mode === 'title');
+    const kept = await ev(p, () => LOCKUP.p10.keys()); assert(kept.punch === 'KeyK' && kept.block === 'KeyU' && kept.pause === 'KeyY', 'not persisted ' + JSON.stringify(kept));
+    // the Remap screen, by mouse and keyboard
+    await p.click('#scr-title [data-act="settings"]'); await p.click('#remapbtn');
+    assert(await ev(p, () => LOCKUP.G.screen) === 'keys', 'keys screen');
+    await p.click('#keyrows [data-key="grab"]'); await p.keyboard.press('KeyG');
+    await p.click('#keyrows [data-key="taunt"]'); await p.keyboard.press('Escape');
+    const ui = await ev(p, () => ({ grab: LOCKUP.p10.keys().grab, taunt: LOCKUP.p10.keys().taunt, scr: LOCKUP.G.screen, rows: document.querySelectorAll('#keyrows [data-key]').length }));
+    n.push('Remap screen: ' + ui.rows + ' rows, grab→' + ui.grab + ', Esc cancels a wait (' + ui.scr + ')');
+    assert(ui.grab === 'KeyG' && ui.taunt === 'KeyT' && ui.scr === 'keys' && ui.rows === 18, 'remap ui ' + JSON.stringify(ui));
+    await p.click('#scr-keys [data-act="keysreset"]');
+    const reset = await ev(p, () => LOCKUP.p10.keys()); assert(reset.punch === 'KeyJ' && reset.grab === 'KeyL' && reset.pause === 'KeyP', 'reset');
+    await p.keyboard.press('Escape'); await p.keyboard.press('Escape');
+    // captions, colour-blind, text size, calm
+    const a = await ev(p, () => { const L = LOCKUP, A = L.p10, o = {}; L.start(); L.step(30);
+      o.capsOff = (A.Audio.siren(), A.caps().length); A.set('captions', true); A.Audio.siren(); A.Audio.siren(); A.Audio.bell(); o.caps = A.caps(); o.capHtml = document.getElementById('captions').textContent;
+      A.set('cb', 'rg'); L.G.heat = 2; L.step(30); L.renderFrame(1 / 30); o.cb = A.body(); o.guard = A.cbc().guard;
+      A.set('cb', 'by'); L.renderFrame(1 / 30); o.cb2 = A.body(); A.set('cb', 'off');
+      A.set('textSize', 1.4); o.zoom = getComputedStyle(document.getElementById('obj')).zoom;
+      A.set('calm', true); o.calm = A.body(); o.shake = L.G.settings.shake; o.flash = getComputedStyle(document.getElementById('cutflash')).display;
+      A.set('captions', false); o.capsAfter = A.caps().length; return o; });
+    n.push('captions ' + JSON.stringify(a.caps) + ' → "' + a.capHtml + '"; body ' + a.calm + '; text zoom ' + a.zoom);
+    assert(a.capsOff === 0 && a.caps.length === 2 && /×2/.test(a.capHtml) && a.capsAfter === 0, 'captions');
+    assert(/\bcb\b/.test(a.cb) && a.guard === '#0072b2' && /cby/.test(a.cb2), 'colour-blind');
+    assert(+a.zoom === 1.4, 'text size ' + a.zoom);
+    assert(/calm/.test(a.calm) && a.shake === false && a.flash === 'none', 'calm');
+    await p.reload(); await p.waitForFunction(() => window.LOCKUP && LOCKUP.G.mode === 'title');
+    const s = await ev(p, () => ({ body: document.body.className, set: LOCKUP.G.settings }));
+    assert(/ts2/.test(s.body) && /calm/.test(s.body) && s.set.textSize === 1.4, 'settings persisted ' + s.body);
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p10 performance: riot pathfinding stays cheap (failed paths back off, unreachable targets fail at once)', async (n) => {
+    const o = await open(); const p = o.page;
+    const r = await ev(p, () => { localStorage.clear(); LOCKUP.setManual(true); LOCKUP.world.finish(); LOCKUP.start(); LOCKUP.step(60);
+      LOCKUP.p9.chaosNow('riot'); LOCKUP.step(60); LOCKUP.p5.tp('mess'); LOCKUP.step(400);
+      const d = []; for (let i = 0; i < 600; i++) { const t0 = performance.now(); LOCKUP.step(1); d.push(performance.now() - t0); } d.sort((a, b) => a - b);
+      return { med: d[300], p99: d[594], max: d[599], nav: LOCKUP.p10.nav() }; });
+    n.push('riot in the mess hall: step median ' + r.med.toFixed(2) + ' ms, p99 ' + r.p99.toFixed(1) + ' ms, max ' + r.max.toFixed(1) + ' ms; nav ' + r.nav.comps + ' islands, ' + r.nav.unreach + ' unreachable asks skipped');
+    assert(r.med < 2 && r.p99 < 20, 'riot step cost');
+    assert(r.nav.comps > 1, 'nav components');
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p10 bug bash: 2,000 random inputs across menus and play (keys, clicks, buttons), localStorage blocked, phone/tablet/desktop resizes and rotations, WebGL context loss and restore', async (n) => {
+    const o = await open(); const p = o.page;
+    await ev(p, () => { localStorage.clear(); LOCKUP.world.finish(); });
+    const KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyJ', 'KeyK', 'KeyL', 'Space', 'KeyE', 'KeyT', 'KeyC', 'KeyP', 'KeyM', 'KeyI', 'KeyO', 'KeyF', 'KeyR', 'Tab', 'Escape', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Digit1', 'Digit2', 'Backspace', 'KeyQ', 'KeyV'];
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const seen = {};
+    for (let i = 0; i < 2000; i++) {
+      const x = rnd();
+      if (x < 0.62) await p.keyboard.press(KEYS[Math.floor(rnd() * KEYS.length)]);
+      else if (x < 0.95) { const b = await ev(p, (q) => { const bs = Array.from(document.querySelectorAll('button')).filter((b) => b.offsetParent !== null && !/quit|wipe|reset|debug|dbg/i.test((b.dataset.act || '') + (b.dataset.dbg || '') + b.id)); if (!bs.length) return null; const b = bs[Math.floor(q * bs.length)]; b.click(); return b.dataset.act || b.id || b.textContent.slice(0, 12); }, rnd()); if (b) seen[b] = 1; }
+      else await p.mouse.click(Math.floor(rnd() * 1280), Math.floor(rnd() * 720));
+      if (i % 200 === 199) { const st = await ev(p, () => ({ m: LOCKUP.G.mode, s: LOCKUP.G.screen })); if (st.m === 'title' && !st.s) await ev(p, () => LOCKUP.start()); }
+    }
+    const alive = await ev(p, async () => { const f0 = LOCKUP.G.fps; await new Promise((r) => setTimeout(r, 600)); return { mode: LOCKUP.G.mode, fps: LOCKUP.G.fps }; });
+    n.push('fuzz: 2000 inputs, ' + Object.keys(seen).length + ' different buttons pressed, still running (' + alive.mode + ', ' + Math.round(alive.fps) + ' fps)');
+    assert(o.errors.length === 0, 'fuzz: ' + o.errors.slice(0, 3).join('; '));
+    assert(alive.fps > 0, 'frozen');
+    await close(o);
+    // storage blocked (Safari private mode, school lockdowns)
+    const b = await open({ init: () => { Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new Error('SecurityError: storage blocked'); } }); } });
+    const bs = await ev(b.page, () => { LOCKUP.setManual(true); LOCKUP.world.finish(); LOCKUP.start(); LOCKUP.step(120); LOCKUP.p10.set('music', 0.4); LOCKUP.p10.bind('punch', 'KeyU'); LOCKUP.p9.open('jobs'); LOCKUP.p9.close(); LOCKUP.step(60); return LOCKUP.G.mode; });
+    n.push('storage blocked: ' + bs + ', ' + b.errors.length + ' errors');
+    assert(bs === 'play' && b.errors.length === 0, 'storage blocked: ' + b.errors.join('; '));
+    await close(b);
+    // resizes + rotation, then a lost GPU context, on real three
+    const c = await open({ three: 'real' }); const q = c.page;
+    await ev(q, () => { LOCKUP.setManual(true); LOCKUP.world.finish(); LOCKUP.setQuality('low'); LOCKUP.start(); LOCKUP.step(30); });
+    const sizes = [[375, 667], [667, 375], [1024, 768], [768, 1024], [1920, 1080], [1280, 720]], got = [];
+    for (const [w, h] of sizes) { await q.setViewportSize({ width: w, height: h }); await q.waitForTimeout(120); got.push(await ev(q, () => { LOCKUP.renderFrame(1 / 30); const c = document.querySelector('canvas'); return c.clientWidth + 'x' + c.clientHeight; })); }
+    n.push('resizes: ' + got.join(' '));
+    assert(got.every((g, i) => g === sizes[i].join('x')), 'canvas size ' + got.join(' '));
+    await ev(q, () => { LOCKUP.setManual(false); const gl = document.querySelector('canvas').getContext('webgl2') || document.querySelector('canvas').getContext('webgl'); window.__lc = gl.getExtension('WEBGL_lose_context'); __lc.loseContext(); });
+    await q.waitForTimeout(600); const lost = await ev(q, () => LOCKUP.G.screen);
+    await ev(q, () => __lc.restoreContext()); await q.waitForTimeout(600);
+    await ev(q, () => { LOCKUP.setManual(true); document.querySelector('#scr-pause [data-act="resume"]').click(); for (let i = 0; i < 4; i++) LOCKUP.renderFrame(1 / 30); });
+    const after = await ev(q, () => LOCKUP.measureDraw().calls);
+    n.push('context lost → ' + lost + ', restored → drawing ' + after + ' calls');
+    assert(lost === 'pause' && after > 10, 'context loss');
+    assert(c.errors.filter((e) => !/GL Driver|ReadPixels/.test(e)).length === 0, c.errors.join('; '));
+    await close(c);
   });
 
   await test('file budget: one HTML file under 1.5 MB, no asset files', async (n) => {

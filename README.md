@@ -3,10 +3,11 @@
 Third-person prison brawler and escape game set on Greystone Island, for Chromebooks and iPads.
 One HTML file, three.js r128 from cdnjs, all art and audio generated in code.
 
-**Current build: Phase 9 — reasons to keep playing** (new: the 📓 **Journal** (O) with **51 side activities**. That's 10 favours, 6 timed contraband runs, 6 stealth jobs, 6 yard games, 3 card games and a 20-fighter ladder, plus a **daily job** from Pops. There are **8 escape challenges** with bronze/silver/gold times, **laundry cart racing** with drift and boost (4 tracks), and **Top Dog**: beat the 3 gang bosses after the finale. You also get stats (Strength, Speed, Stamina, Smarts), **50 postcards + 12 miner's tags** (the golden rubber chicken), 9 cell upgrades, 54 wardrobe items (jumpsuits, patches, shoes, hats, tattoos from 12 achievements, fighting styles, taunts), **sandbox chaos toggles**, Nibbles the rat, the radio (3 stations), nicknames and morning headlines, **photo mode** and slow-mo KO replays. Your profile carries across games.) Phase 8 finished the story: **New game** plays Missions 1–12, ending in Greystone Falls and 3 endings. **Sandbox** unlocks after Mission 4.
+**Current build: v1.0.0 — Phase 10, ship it** (new: **music**, 8 tracks generated in code: the aggressive LOCKUP theme, fight, chase, yard, cellhouse, night, mine and a sea shanty, crossfading with what you're doing. Also a **full sound pass** (footsteps, doors, coins, jingles, alarms, ambience) and **accessibility**: ⌨️ **remap any key** (Settings → Remap keys; hints follow your keys), **sound captions**, **colour-blind markers** (red–green / blue–yellow palettes plus shapes on the map), **text size** and **reduce flashing & motion**. There are separate music and sound-effects volumes, a performance fix for riots on low-end Chromebooks, and a bug bash.) Phase 9 added the 📓 **Journal** (O) with 51 side activities, 8 escape challenges, cart racing, Top Dog, collectibles, cosmetics and photo mode. Phase 8 finished the story: **New game** plays Missions 1–12, ending in Greystone Falls and 3 endings. **Sandbox** unlocks after Mission 4.
 
 ## Play
 Open `index.html` in Chrome, Edge or Safari (needs internet the first time for three.js from cdnjs).
+Keyboard keys below are the defaults; every one except Esc/Tab/arrows/1–6 can be changed in Settings → ⌨️ Remap keys.
 
 | Action | Keyboard | Touch (iPad/iPhone) | Gamepad |
 |---|---|---|---|
@@ -33,6 +34,7 @@ Open `index.html` in Chrome, Edge or Safari (needs internet the first time for t
 | Cart race: steer · drift (let go = BOOST) | Stick/WASD · K | Stick · 🛡️ | Left stick · RB |
 | Radio station (once your cell has a radio) | R | Journal → Extras | — |
 | Pause (Save game) | Esc / P | II button | Start |
+| Remap keys · captions · colour-blind · text size · reduce flashing | Settings (title or pause menu) | Settings | Settings |
 | Debug panel | ` (backquote) | Triple-tap the FPS counter or the top-left corner | — |
 
 ## Docs
@@ -47,6 +49,7 @@ Open `index.html` in Chrome, Edge or Safari (needs internet the first time for t
 - `docs/PHASE7_REPORT.md` — Phase 7 (story part 2: missions 7–11, the mine, the Warden Tower) walkthrough, test report, bugs fixed, decisions and known issues.
 - `docs/PHASE8_REPORT.md` — Phase 8 (the finale: Mission 12 Greystone Falls, the 3 endings, the credits) walkthrough, test report, bugs fixed, decisions and known issues.
 - `docs/PHASE9_REPORT.md` — Phase 9 (reasons to keep playing: side activities, escapes, racing, Top Dog, collectibles, cosmetics, extras) test report, bugs fixed, decisions and known issues.
+- `docs/PHASE10_REPORT.md` — Phase 10 / v1.0 (music, sound pass, accessibility, UI polish, performance, bug bash, tutorial review) test report, decisions and known issues.
 
 ## Tests
 ```
