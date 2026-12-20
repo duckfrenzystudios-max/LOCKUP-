@@ -18,6 +18,12 @@
 | A yellow line to where you're supposed to go on the minimap | **Added.** A yellow route follows the walkable path to your story, job or schedule objective. It re-plans only when you leave it, so it's cheap on Chromebooks. It's on the full map too. If there's no walkable way (a locked door), it shows a dashed straight line instead |
 | Be able to set waypoints | **Added.** On the full map (M, or tap the minimap), tap or click anywhere to drop a 📍 waypoint. It snaps to the nearest walkable ground and gets a pink light beam in the world. The yellow line leads there first. Tap the pin again, press "Remove waypoint", or walk up to it to clear it |
 | Theme music: catchier, more aggressive, less off-key | **Rewritten** in plain E minor, 152 bpm: Em–C–D–Em, then Em–C–G–D. It has a galloping bass, power-chord stabs on the off-beats, a crash every 4 bars and a snare roll into the loop. The hook is one shout-along motif (E E G E D B) moved through the chords, so every note sits in the chord under it; the old phrygian riff was moved onto other roots, and that's what clashed. The second half doubles the hook an octave higher. A pitch analysis of a recording shows only E-minor notes in the melody and chords. The snare's pitched body is now tuned to B→G, in key for every track |
+| The Skip button doesn't work in cutscenes | **Fixed.** On a phone or tablet the invisible touch-control layer sat on top of the cutscene and swallowed taps on **Skip ⏭** and on the subtitle box. The touch controls now hide during cutscenes, so tapping the box advances a line and Skip ends the scene. The hint says "▶ tap" on touch screens. The test taps through a cutscene on an iPad |
+| Sandbox unlocked from the first boot | **Done.** Sandbox is on the title screen from the very first launch. You don't need to finish Act 4 any more |
+| The UI is cluttered and the camera clips, which makes it almost impossible to play | **Cleaned up.** Changes: the FPS counter is off by default (Settings turns it back on); empty pocket slots are hidden; the score and schedule panels fade out when idle and come back when something changes or you're in a fight; the zone card lost its dark band; an empty dark "hint" bar that sat across the top of the screen on phones is gone; health bars are smaller on phones; on short screens, toasts sit between the bars and the clock and the USE prompt moves to the bottom middle, between the stick and the buttons. **Camera:** indoors it sits closer (4.9 m), and in tight spots it rises and looks down. In a cell it swings round to the open side. It no longer climbs onto bunks or the upper walkway (that caused the full-screen grey or white "clip"), and it hides you if it would end up inside your head. A new test checks all of this on an iPhone-sized screen |
+
+![Phone HUD after the clean-up](phase10-clean-hud-phone.png)
+![In a cell: the camera swings to the open side and stays under the walkway](phase10-cell-camera.png)
 
 ## Music: 8 tracks, all generated in code
 The music has its own volume (Settings → Music volume, default 60%).
@@ -122,7 +128,7 @@ I couldn't test on physical Chromebooks or iPads from here. I used CPU-throttled
 - The tips that said "press E", "press M" and "(I / 🎒)" now show your keys.
 
 ## Test report
-`cd tests && npm test` runs the full suite: **90 tests**. That's the 84 earlier tests plus 6 new Phase 10 tests (route + waypoints and touch are listed in the feedback section above):
+`cd tests && npm test` runs the full suite: **91 tests**. That's the 84 earlier tests plus 7 new Phase 10 tests (route + waypoints, touch and clean HUD + camera are listed in the feedback section above):
 | Test | Result |
 |---|---|
 | p10 music: theme on the title, 8 tracks, the right one for yard / fight / chase / cellhouse / mine / night / coast, real Web Audio playing without clipping, 13 new sounds | ✅ 112 notes in ~4 s, peak 0.22; crossfade to coast confirmed |

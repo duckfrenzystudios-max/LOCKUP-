@@ -144,7 +144,7 @@ async function scenario(page) {
     for (const r of ['mouseLook', 'shake', 'showFps']) await p.click('.srow[data-set="' + r + '"]');
     await p.click('.srow[data-set="touch"]'); await p.click('.srow[data-set="touch"]');
     const saved = await ev(p, () => JSON.parse(localStorage.getItem('lockup.settings')));
-    assert(saved && saved.v === 1 && saved.s, 'settings not saved');
+    assert(saved && saved.v === 2 && saved.s && saved.s.showFps === false, 'settings not saved (v2, fps off by default)');
     n.push('saved settings: ' + JSON.stringify(saved.s));
     await p.keyboard.press('Escape');
     assert(await vis('title'), 'Escape did not go back to title');
@@ -1853,11 +1853,12 @@ async function scenario(page) {
     return ev(p, () => LOCKUP.story.get());
   };
 
-  await test('p6 menus: New game starts the story (Mission 1 cutscene), E/Space/tap advance lines, ⏭ and the pause menu skip, objective HUD + marker, Sandbox locked until Mission 4', async (n) => {
+  await test('p6 menus: New game starts the story (Mission 1 cutscene), E/Space/tap advance lines, ⏭ and the pause menu skip, objective HUD + marker, Sandbox open from the first boot', async (n) => {
     const o = await storyPage(); const p = o.page;
     await ev(p, () => LOCKUP.toTitle()); await p.waitForTimeout(200);
     const sb = await p.$eval('#scr-title [data-act="sandbox"]', (b) => [b.textContent, b.classList.contains('locked')]);
     await p.click('#scr-title [data-act="sandbox"]'); const still = await ev(p, () => [LOCKUP.G.mode, LOCKUP.Bus.counts.sandboxLocked || 0]);
+    await ev(p, () => LOCKUP.toTitle()); await p.waitForTimeout(150);
     await p.click('#scr-title [data-act="play"]'); await p.waitForTimeout(100);
     const g0 = await ev(p, () => LOCKUP.story.get());
     const cutVis = await p.$eval('#cut', (e) => !e.classList.contains('hidden'));
@@ -1873,7 +1874,7 @@ async function scenario(page) {
     // the ⏭ button on the next cutscene
     await ev(p, () => { LOCKUP.story.auto(true); for (let k = 0; k < 7200 && !LOCKUP.story.get().cut; k++) LOCKUP.step(1); LOCKUP.story.auto(false); LOCKUP.renderFrame(1 / 60, true); }); await ev(p, () => document.getElementById('cutskip').click()); await steps(p, 2); const g2 = await ev(p, () => LOCKUP.story.get());
     n.push('sandbox button "' + sb[0] + '"; cut lines ' + [i1, i2, i3].join('→') + '; HUD "' + hud.head + ' · ' + hud.txt + '" hint "' + hud.hint + '"; after ⏭ step ' + g2.step + ' (' + g2.type + ')');
-    assert(sb[1] && still[0] === 'title' && still[1] === 1, 'sandbox should be locked ' + JSON.stringify([sb, still]));
+    assert(!sb[1] && sb[0] === 'Sandbox' && still[0] === 'play' && still[1] === 0, 'sandbox should be open from the start ' + JSON.stringify([sb, still]));
     assert(g0.on && g0.cur === 1 && g0.cut && cutVis && /PORT HALDEN/i.test(card), 'story did not open on the ferry cutscene ' + JSON.stringify(g0) + card);
     assert(i1 === 1 && i2 === 2 && i3 === 3, 'E / Space / tap should each advance one line: ' + [i1, i2, i3]);
     assert(pz[0] === 'paused' && pz[1], 'pause menu skip button ' + pz);
@@ -2619,6 +2620,28 @@ async function scenario(page) {
     await close(o);
   });
 
+  await test('p10 clean HUD + camera: fps off by default, empty pocket slots hidden, score/schedule fade when idle, the empty hint bar never shows, the camera stays out of your head and under the walkway in a cell', async (n) => {
+    const o = await open({ device: require('playwright').devices['iPhone 13 landscape'] }); const p = o.page;
+    const r = await ev(p, () => { const L = LOCKUP, G = L.G, o = {}; localStorage.clear(); L.setManual(true); L.world.finish(); L.start(); L.step(60);
+      for (let i = 0; i < 200; i++) L.renderFrame(1 / 30);
+      const vis = (id) => { const e = document.getElementById(id); if (!e) return false; const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.05 && e.getBoundingClientRect().width > 0; };
+      o.fps = G.settings.showFps; o.fpsVis = vis('fps');
+      o.empty = [...document.querySelectorAll('#pockbar .e')].filter((e) => getComputedStyle(e).display !== 'none').length;
+      o.score = document.getElementById('score').classList.contains('quiet') ? 0 : 1;
+      const h = document.getElementById('hint'); h.classList.remove('hidden'); h.textContent = ''; o.hint = getComputedStyle(h).display; h.classList.add('hidden');
+      L.p5.tp('cell'); L.step(20); for (let i = 0; i < 120; i++) L.renderFrame(1 / 30);
+      const C = G.cam; o.d = Math.hypot(C.x - C.tx, C.y - C.ty, C.z - C.tz); o.cy = C.y; o.ty = C.ty; o.pv = G.player.rig.root.visible;
+      return o; });
+    n.push('fps ' + r.fps + ', visible empty slots ' + r.empty + ', score opacity ' + r.score + ', empty hint display ' + r.hint + '; cell camera ' + r.d.toFixed(2) + ' m from you at y ' + r.cy.toFixed(2) + ', you visible ' + r.pv);
+    assert(r.fps === false && !r.fpsVis, 'fps counter on by default');
+    assert(r.empty === 0, 'empty pocket slots showing');
+    assert(+r.score < 0.1, 'score did not fade');
+    assert(r.hint === 'none', 'empty hint bar shows');
+    assert(r.d > 1.7 && r.cy < 3.2 && r.pv, 'cell camera ' + JSON.stringify(r));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
   await test('p10 touch: the stick never sticks: drag, the app goes to the background (no finger-up), come back, a new drag moves you; a menu opened mid-drag too', async (n) => {
     const o = await open({ device: require('playwright').devices['iPad (gen 7) landscape'] }); const p = o.page;
     await ev(p, () => { LOCKUP.world.finish(); LOCKUP.start(); }); await p.waitForTimeout(300);
@@ -2633,6 +2656,13 @@ async function scenario(page) {
     await T('touchStart', 3, 160, 600); await T('touchMove', 3, 230, 600); const d = await sx(); await T('touchEnd', 3, 0, 0); const e = await sx();
     n.push('drag ' + a + ' → background ' + b + ' → new drag ' + c + ' → after a menu ' + d + ' → let go ' + e);
     assert(a > 0.5 && b === 0 && c < -0.5 && d > 0.5 && e === 0, 'stick');
+    // cutscenes on a touch screen: the controls layer must not cover ⏭ Skip or the text box
+    await ev(p, () => { LOCKUP.toTitle(); localStorage.removeItem('lockup.save'); }); await p.waitForTimeout(150); await p.tap('#scr-title [data-act="play"]'); await p.waitForTimeout(900);
+    const c0 = await ev(p, () => ({ scene: LOCKUP.G.scene && LOCKUP.G.scene.type, i: LOCKUP.story.get().cutI, hint: document.getElementById('cutnext').textContent }));
+    await p.tap('#cutbox'); await p.waitForTimeout(150); const c1 = await ev(p, () => LOCKUP.story.get().cutI);
+    await p.tap('#cutskip'); await p.waitForTimeout(400); const c2 = await ev(p, () => ({ scene: LOCKUP.G.scene && LOCKUP.G.scene.type, touch: getComputedStyle(document.getElementById('touch')).display }));
+    n.push('cutscene on iPad: hint "' + c0.hint + '", tap the text ' + c0.i + '→' + c1 + ', tap ⏭ → ' + (c2.scene || 'playing') + ', controls back: ' + c2.touch);
+    assert(c0.scene === 'cut' && c1 > c0.i && !c2.scene && c2.touch !== 'none', 'touch skip ' + JSON.stringify([c0, c1, c2]));
     assert(o.errors.length === 0, o.errors.join('; '));
     await close(o);
   });

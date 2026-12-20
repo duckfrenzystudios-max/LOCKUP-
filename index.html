@@ -164,11 +164,12 @@ button.irow.off{opacity:.45}button.irow.craft.ok{background:#2a4a33;border-color
 #tgfill{background:linear-gradient(#ff8a6b,#e2452e)}
 #banner{position:absolute;left:0;right:0;top:30%;text-align:center;font-family:Impact,"Arial Black",sans-serif;font-size:clamp(40px,11vmin,110px);
   color:#ffe14d;-webkit-text-stroke:3px #111;text-shadow:0 6px 0 #111;letter-spacing:.05em;opacity:0;transform:scale(.6);transition:none}
-#banner.show{animation:pop 1.6s ease-out forwards}#banner.msn{font-size:clamp(26px,6.2vmin,62px);top:36%;padding:0 4vw}body.cutting #mapwrap,body.cutting #obj,body.cutting #ohint,body.cutting #pockbar,body.cutting #zonecard{visibility:hidden}body.cutting #toast{top:calc(11vh + 64px)}
+#banner.show{animation:pop 1.6s ease-out forwards}#banner.msn{font-size:clamp(26px,6.2vmin,62px);top:36%;padding:0 4vw}body.cutting #mapwrap,body.cutting #obj,body.cutting #ohint,body.cutting #pockbar,body.cutting #zonecard{visibility:hidden}body.cutting #toast{top:calc(11vh + 64px)}body.cutting #touch{display:none!important}
 #banner small{display:block;font-size:.32em;color:#fff;-webkit-text-stroke:1px #111;letter-spacing:.12em}
 @keyframes pop{0%{opacity:0;transform:scale(.4) rotate(-6deg)}12%{opacity:1;transform:scale(1.12) rotate(2deg)}22%{transform:scale(1) rotate(0)}80%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
 #hint{position:absolute;left:50%;bottom:calc(18px + var(--sab));transform:translateX(-50%);background:rgba(10,12,16,.72);border:2px solid #0b0d11;border-radius:12px;
   padding:8px 14px;font-size:clamp(12px,2.2vmin,15px);font-weight:700;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;transition:opacity .4s}
+#hint:empty{display:none!important}
 body.touchui #hint{bottom:auto;top:calc(64px + var(--sat));white-space:normal;text-align:center;width:min(560px,60vw)}
 body.touchui #prompt{bottom:auto;top:calc(120px + var(--sat))}
 #prompt{position:absolute;left:50%;bottom:calc(64px + var(--sab));transform:translateX(-50%);background:#ffe14d;color:#111;border:3px solid #111;border-radius:12px;
@@ -252,6 +253,11 @@ body.ts2 #obj,body.ts2 #prompt,body.ts2 #toast,body.ts2 #banner,body.ts2 #cutbox
 #maphint{margin:0;color:#cfd6e2;text-align:center;max-width:min(560px,92vw)}
 @media (min-width:820px) and (min-aspect-ratio:4/3){#scr-settings .panel{width:min(880px,94vw)}#setrows{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}}
 body.calm #cutflash{display:none}body.calm .screen:not(.hidden) .panel{animation:none}
+#score{transition:opacity .6s}#score.quiet{opacity:0}#sched{transition:opacity .5s}#sched.quiet{display:none}
+#pockbar span.e{display:none}body.touchui #pockbar span.bag{display:none}
+#zonecard{background:none!important;box-shadow:none!important;border:0!important;top:17%!important;font-size:clamp(20px,4.6vmin,42px)!important;text-shadow:0 2px 0 #000,0 0 12px rgba(0,0,0,.6)}
+body.touchui #bars{width:min(230px,27vw)}
+@media (max-height:540px){#banner{font-size:clamp(26px,8vmin,64px)!important;top:24%!important}#banner small{font-size:.38em}#bars{width:min(220px,26vw)}#score{font-size:11px!important}#clock{font-size:11px}#toast{font-size:12px;top:calc(48px + var(--sat))}#prompt{font-size:13px!important;padding:4px 10px!important}#sched span{display:none}body.touchui #toast{left:54%;max-width:30vw;white-space:normal;text-align:center;font-size:11px}body.touchui #prompt{top:auto;bottom:calc(10px + var(--sab));max-width:36vw;white-space:normal;text-align:center}:root{--btn:clamp(50px,11vmin,84px)}}
 </style>
 </head>
 <body>
@@ -573,11 +579,12 @@ const Bus = {
 
 /* ---------- settings (versioned, migrated) ---------- */
 const SETTINGS_KEY = 'lockup.settings';
-const SETTINGS_VERSION = 1;
-const DEFAULT_SETTINGS = { difficulty: 'pro', quality: 'auto', volume: 0.8, mouseLook: false, sens: 1, showFps: true, touch: 'auto', shake: true, music: 0.6, sfx: 1, captions: false, cb: 'off', textSize: 1, calm: false, keys: {} };
+const SETTINGS_VERSION = 2;
+const DEFAULT_SETTINGS = { difficulty: 'pro', quality: 'auto', volume: 0.8, mouseLook: false, sens: 1, showFps: false, touch: 'auto', shake: true, music: 0.6, sfx: 1, captions: false, cb: 'off', textSize: 1, calm: false, keys: {} };
 function migrateSettings(raw) {
   if (!raw || typeof raw !== 'object') return null;
   if (raw.v === SETTINGS_VERSION) return raw.s;
+  if (raw.v === 1 && raw.s) return Object.assign({}, raw.s, { showFps: false }); // v1.0: the FPS counter is off unless you turn it on
   return null; // future versions add migration steps here
 }
 function loadSettings() {
@@ -4017,15 +4024,17 @@ function updateCamera(dt, alpha) {
       const a = Math.atan2(f.x - px, f.z - pz), dd = angDiff(C.yaw, a);
       if (Math.abs(dd) > 0.7) C.yaw += (dd - Math.sign(dd) * 0.7) * (1 - Math.exp(-1.2 * dt));
     }
-    C.pitch = damp(C.pitch, 0.34, 1.5, dt);
+    C.pitch = damp(C.pitch, (C.pull != null && C.pull < 0.6 ? 0.72 : G.indoors ? 0.5 : 0.34), C.pull != null && C.pull < 0.6 ? 2.5 : 1.5, dt); // boxed in: look down over your shoulder
   }
+  if (G.mode === 'play' && G.indoors && C.manualT <= 0 && !p.combat) camFindRoom(C, p, dt); // boxed in a cell: swing round to the open side
   C.yaw = wrapA(C.yaw);
   const gyy = lerp(p.pgy, p.gy, alpha);
   const tx = px, ty = gyy + py * 0.5 + (P7.crawl ? 0.55 : 1.45), tz = pz;
   C.tx = damp(C.tx, tx, 14, dt); C.ty = damp(C.ty, ty, 8, dt); C.tz = damp(C.tz, tz, 14, dt);
   const sprint = Math.hypot(p.vx, p.vz) > 7.6;
   const tight = P7.ride && P7.ride.kind === 'boat' ? 11 : P7.ride && P7.ride.kind === 'zip' ? 6.5 : P7.crawl ? 2.2 : P7.ride && P7.ride.kind === 'ladder' ? 3.4 : P7.capY != null ? 4.6 : 0; // vents, ladders, tunnels: a closer camera
-  C.dist = damp(C.dist, tight || (sprint ? 7.2 : 6.4), tight ? 6 : 2, dt);
+  const inside = G.indoors && !tight;
+  C.dist = damp(C.dist, tight || (inside ? 4.9 : sprint ? 7.2 : 6.4), tight ? 6 : 2, dt);
   const fx = Math.sin(C.yaw), fz = Math.cos(C.yaw), cp = Math.cos(C.pitch), sp = Math.sin(C.pitch);
   let cx = C.tx - fx * C.dist * cp, cy = C.ty + C.dist * sp, cz = C.tz - fz * C.dist * cp;
   // keep the camera out of walls (ray against the box colliders) and above the ground
@@ -4033,7 +4042,8 @@ function updateCamera(dt, alpha) {
   C.pull = tHit < C.pull ? tHit : damp(C.pull == null ? 1 : C.pull, tHit, 3, dt);
   const t = clamp(C.pull, 0.12, 1), dx = cx - C.tx, dz = cz - C.tz;
   cx = C.tx + dx * t; cz = C.tz + dz * t; cy = C.ty + (cy - C.ty) * t;
-  cy = Math.max(groundAt(cx, cz, cy) + 0.45, cy);
+  cy = Math.max(groundAt(cx, cz, Math.min(cy, C.ty)) + 0.45, cy); // floors at your level, not the walkway overhead
+  cy = camOverProps(cx, cy, cz, C.ty);
   if (G.indoors && G.insideZone) cy = Math.min(cy, G.insideZone.y + (G.insideZone.H || 6) - 0.4);
   if (P7.capY != null) cy = Math.min(cy, Math.max(P7.capY, C.ty + 0.05));
   // shake
@@ -4041,10 +4051,42 @@ function updateCamera(dt, alpha) {
   const sh = G.settings.shake ? C.trauma * C.trauma : 0, tm = performance.now() / 1000;
   const ox = sh * 0.35 * Math.sin(tm * 47.3), oy = sh * 0.3 * Math.sin(tm * 53.1 + 1), oz = sh * 0.35 * Math.sin(tm * 41.7 + 2);
   C.x = cx; C.y = cy; C.z = cz;
+  { const near = Math.hypot(cx - C.tx, cy - C.ty, cz - C.tz) < 1.7 && !Cut.on, R = p.rig && p.rig.root; // the lens would be inside your head: hide yourself
+    if (R) { if (near) { if (R.visible) { R.visible = false; C.hidP = true; } } else if (C.hidP) { R.visible = true; C.hidP = false; } } }
   camera.position.set(cx + ox, cy + oy, cz + oz);
   camera.lookAt(C.tx + ox * 0.5, C.ty + oy * 0.5, C.tz + oz * 0.5);
 }
-const RBUF = [];
+const RBUF = [], RBUF2 = [];
+function camOverProps(x, y, z, ty) { // a bunk, a table, a crate: lift the lens over it; a floor overhead: stay under it
+  const L = hashQuery(CG, x - 0.4, x + 0.4, z - 0.4, z + 0.4, RBUF2);
+  let cap = Infinity;
+  for (const c of L) {
+    if (c.off || c.tag === 'rope' || c.tag === 'lamp') continue;
+    if (!(x > c.x0 - 0.3 && x < c.x1 + 0.3 && z > c.z0 - 0.3 && z < c.z1 + 0.3)) continue;
+    if (c.y0 > ty + 0.3) { cap = Math.min(cap, c.y0 - 0.3); continue; } // tier floor, bunk above, ceiling slab
+    if (y > c.y0 - 0.2 && y < c.h + 0.3 && c.h - c.y0 < 2.2 && c.h < ty + 0.6) y = c.h + 0.35;
+  }
+  const l = FG[hcx(x) + hcz(z) * HN];
+  if (l) for (let n = 0; n < l.length; n++) { const f = l[n]; if (x < f.x0 - 0.3 || x > f.x1 + 0.3 || z < f.z0 - 0.3 || z > f.z1 + 0.3) continue; const t = floorTop(f, clamp(x, f.x0, f.x1), clamp(z, f.z0, f.z1)); if (t > ty + 0.5) cap = Math.min(cap, t - 0.6); }
+  return Math.max(Math.min(y, cap), ty + 0.15);
+}
+function camFindRoom(C, p, dt) {
+  if (Math.hypot(p.vx, p.vz) > 2.5) { C.roomT = 0; return; }
+  if (C.pull == null || C.pull > 0.6) { C.roomYaw = null; return; }
+  C.roomT = (C.roomT || 0) - dt;
+  if (C.roomT <= 0) {
+    C.roomT = 0.4;
+    const cp = Math.cos(C.pitch), sp = Math.sin(C.pitch), d = C.dist || 4.9;
+    let best = null, bs = C.pull + 0.25;
+    for (let i = 0; i < 16; i++) {
+      const a = C.yaw + i * Math.PI / 8, f = camRay(C.tx, C.ty, C.tz, C.tx - Math.sin(a) * d * cp, C.ty + d * sp, C.tz - Math.cos(a) * d * cp);
+      const sc = f - Math.abs(angDiff(C.yaw, a)) * 0.04;
+      if (sc > bs) { bs = sc; best = a; }
+    }
+    if (best != null) C.roomYaw = best;
+  }
+  if (C.roomYaw != null) { const dd = angDiff(C.yaw, C.roomYaw); C.yaw += dd * (1 - Math.exp(-2.2 * dt)); if (Math.abs(dd) < 0.05) C.roomYaw = null; }
+}
 function camRay(ax, ay, az, bx, by, bz) { // fraction of the segment that is free of tall colliders
   let tMin = 1;
   const L = hashQuery(CG, Math.min(ax, bx) - 0.3, Math.max(ax, bx) + 0.3, Math.min(az, bz) - 0.3, Math.max(az, bz) + 0.3, RBUF);
@@ -7936,7 +7978,7 @@ function p5HUD() {
   const show = G.mode === 'play' || G.mode === 'paused';
   if (P5.dirty || (P5.hudT = (P5.hudT || 0) + 1) % 30 === 0) {
     P5.dirty = false;
-    let h = ''; for (let i = 0; i < 6; i++) { const s = P5.pockets[i]; h += '<span' + (s && IT(s.id).c ? ' class="c"' : '') + '>' + (s ? IT(s.id).icon : '') + '<small>' + (i + 1) + '</small></span>'; }
+    let h = ''; for (let i = 0; i < 6; i++) { const s = P5.pockets[i]; h += '<span' + (s ? (IT(s.id).c ? ' class="c"' : '') : ' class="e"') + '>' + (s ? IT(s.id).icon : '') + '<small>' + (i + 1) + '</small></span>'; }
     for (let i = 0; i < P5.sockN; i++) { const s = P5.sock[i]; h += '<span class="sock">' + (s ? IT(s.id).icon : '🧦') + '</span>'; }
     h += '<span class="bag">🎒</span>';
     setText('pockbar', h);
@@ -8171,7 +8213,7 @@ function cutStart(shots, end) {
   if (p.weapon) dropWeapon(p); if (p.carry) dropCarry(p); if (p.holdTarget) releaseHold(p);
   Cut.on = true; Cut.list = shots; Cut.i = -1; Cut.end = end || null; Cut.played++;
   G.scene = { type: 'cut', t: 0 }; P5.mg = null; P5.act = null;
-  $('cut').classList.remove('hidden'); document.body.classList.add('cutting'); cutNext();
+  $('cut').classList.remove('hidden'); document.body.classList.add('cutting'); releaseAllTouch(); cutNext();
   Bus.emit('cutStart', { n: shots.length });
 }
 function cutShotSpan(s) { return s.dur != null ? s.dur : s.say ? clamp(1.6 + s.say.length * 0.045, 2.4, 7) : 2.2; }
@@ -8190,7 +8232,7 @@ function cutNext() {
   $('cutbox').classList.toggle('card', !!s.card);
   if (s.card) { $('cutwho').classList.add('hidden'); $('cuttxt').innerHTML = s.card; }
   if (s.sfx && Audio[s.sfx]) Audio[s.sfx]();
-  $('cutnext').innerHTML = s.noskip ? '' : '▶ ' + ctl('use') + (ctlMode() === 'touch' ? '' : ' / tap');
+  $('cutnext').innerHTML = s.noskip ? '' : ctlMode() === 'touch' ? '▶ tap' : '▶ ' + ctl('use') + ' / tap';
 }
 function cutSkip() {
   if (!Cut.on) return;
@@ -8297,7 +8339,7 @@ function storyHUD() {
            limit (s, timer), fail() → message, enter(), exit(), done(), auto(p, I, dt), noHeat, hold (clock) } */
 function storyLoadProgress() { try { const o = JSON.parse(localStorage.getItem(STORY_PROGRESS) || '{}'); return { done: clamp(+o.done || 0, 0, MISSIONS.length), sandbox: !!o.sandbox }; } catch (e) { return { done: 0, sandbox: false }; } }
 function storySaveProgress() { const o = storyLoadProgress(); try { localStorage.setItem(STORY_PROGRESS, JSON.stringify({ done: Math.max(o.done, Story.done), sandbox: o.sandbox || Story.done >= 4 })); } catch (e) { /* storage blocked */ } }
-function sandboxUnlocked() { const o = storyLoadProgress(); return o.sandbox || o.done >= 4; }
+function sandboxUnlocked() { return true; } // open from the first boot (owner's call); the story still unlocks escapes etc. in Story mode
 function storyNewGame() { // title → New game: the story from the ferry
   startGame(); Story.on = true; Story.done = 0; Story.flags = {}; Story.cur = null; Story.log = []; Story.met = {};
   storyApplyLocks(); p5Dress();
@@ -12551,7 +12593,7 @@ function p10TrickPick() { // the autopilot's Lockdown hand
 function p10Frame(rdt) {
   if (NavC.busy && Nav.ready) navCompStep(1.5);
   if (Audio.ctx && !Audio.sfx) sfxInit();
-  routeTick(rdt); musicTick(rdt); sfxAmbience(rdt); sfxSteps(rdt); p10CapsTick();
+  routeTick(rdt); p10CleanHUD(rdt); musicTick(rdt); sfxAmbience(rdt); sfxSteps(rdt); p10CapsTick();
 }
 function p10Calm() { return !!G.settings.calm; }
 
@@ -12673,6 +12715,30 @@ function p10TouchReset() {
   const s = Input._stick; if (s && s.id !== null) { s.id = null; const b = $('stickbase'), k = $('stickknob'); if (b) b.classList.add('hidden'); if (k) k.classList.add('hidden'); }
   if (Input._cam) Input._cam.id = null;
   if (Input._tbIds) for (const ids of Input._tbIds) ids.clear();
+}
+
+/* =====================================================================
+   v1.0 CLEAN HUD: only what you need right now
+   - the KO / caps line shows when it changes (and in fights), then fades
+   - the schedule card shrinks away once you're where you should be
+   - the zone name never stacks on a big banner
+   ===================================================================== */
+const Clean = { scoreTxt: '', scoreT: 0, schedTxt: '', schedT: 0 };
+function p10CleanHUD(rdt) {
+  if (G.mode !== 'play') return;
+  const sc = $('score'), sd = $('sched'), p = G.player;
+  if (sc) {
+    if (sc.innerHTML !== Clean.scoreTxt) { Clean.scoreTxt = sc.innerHTML; Clean.scoreT = 5; }
+    Clean.scoreT -= rdt;
+    const busy = (p && p.combat) || Tourney.on || FF.on || (Story.flags && Story.flags.riot);
+    sc.classList.toggle('quiet', Clean.scoreT <= 0 && !busy);
+  }
+  if (sd) {
+    const t = sd.textContent; if (t !== Clean.schedTxt) { const first = Clean.schedTxt.split(' ')[0] !== t.split(' ')[0]; Clean.schedTxt = t; if (first || !/✓|✔/.test(t)) Clean.schedT = 8; }
+    Clean.schedT -= rdt;
+    sd.classList.toggle('quiet', Clean.schedT <= 0 && /✓|✔/.test(t));
+  }
+  const b = $('banner'); if (b && b.classList.contains('show')) { const z = $('zonecard'); if (z) z.style.opacity = 0; }
 }
 
 /* =====================================================================
