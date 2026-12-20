@@ -3,7 +3,9 @@
 Third-person prison brawler and escape game set on Greystone Island, for Chromebooks and iPads.
 One HTML file, three.js r128 from cdnjs, all art and audio generated in code.
 
-**Current build: v1.0.0 — Phase 10, ship it** (new: **music**, 8 tracks generated in code: the aggressive LOCKUP theme, fight, chase, yard, cellhouse, night, mine and a sea shanty, crossfading with what you're doing. Also a **full sound pass** (footsteps, doors, coins, jingles, alarms, ambience) and **accessibility**: ⌨️ **remap any key** (Settings → Remap keys; hints follow your keys), **a yellow route line** to your objective and **📍 waypoints** you drop on the full map, **sound captions**, **colour-blind markers** (red–green / blue–yellow palettes plus shapes on the map), **text size** and **reduce flashing & motion**. There are separate music and sound-effects volumes, a performance fix for riots on low-end Chromebooks, and a bug bash.) Phase 9 added the 📓 **Journal** (O) with 51 side activities, 8 escape challenges, cart racing, Top Dog, collectibles, cosmetics and photo mode. Phase 8 finished the story: **New game** plays Missions 1–12, ending in Greystone Falls and 3 endings. **Sandbox** (free play) is open from the start.
+**Current build: v1.1 — Phase 11: characters, talking, fun.** Every crowd character has their own detailed face (blinking eyes, brows, hair, beards, hats, glasses, tattoos), **inmates always wear orange, guards always wear blue**, and **everyone talks**: a dialogue tree for every inmate, guard, gang boss and cast member, with rumours that mark your map. New: **Smuggs** the contraband dealer, **join a gang**, a **crew of up to 3** that fights for you, **riots anywhere**, **break out**: over the wall, steal a boat at the docks and hold out 15 s, beatdowns and shakedowns that pay. In Sandbox nothing is locked (except cells), and Lugs, Spud and Tank only fight if you start it.
+
+Phase 10 (v1.0) added (new: **music**, 8 tracks generated in code: the aggressive LOCKUP theme, fight, chase, yard, cellhouse, night, mine and a sea shanty, crossfading with what you're doing. Also a **full sound pass** (footsteps, doors, coins, jingles, alarms, ambience) and **accessibility**: ⌨️ **remap any key** (Settings → Remap keys; hints follow your keys), **a yellow route line** to your objective and **📍 waypoints** you drop on the full map, **sound captions**, **colour-blind markers** (red–green / blue–yellow palettes plus shapes on the map), **text size** and **reduce flashing & motion**. There are separate music and sound-effects volumes, a performance fix for riots on low-end Chromebooks, and a bug bash.) Phase 9 added the 📓 **Journal** (O) with 51 side activities, 8 escape challenges, cart racing, Top Dog, collectibles, cosmetics and photo mode. Phase 8 finished the story: **New game** plays Missions 1–12, ending in Greystone Falls and 3 endings. **Sandbox** (free play) is open from the start.
 
 ## Play
 Open `index.html` in Chrome, Edge or Safari (needs internet the first time for three.js from cdnjs).
@@ -19,6 +21,7 @@ Keyboard keys below are the defaults; every one except Esc/Tab/arrows/1–6 can 
 | Grab → slam / throw | L → J / L | ✋ → 👊 / ✋ | Y / △ |
 | Dodge roll | Space | 💨 Dodge button, or quick swipe-and-release on the stick side | A / ✕ |
 | Pick up / throw chair, open doors, read signs, sleep in your bunk | E | Use | B / ○ |
+| Talk to anyone (pick an answer with 1–9) | E, then 1–9 / click | Use, then tap | B |
 | Map | M | Tap the minimap | Back / Select |
 | Route + waypoint: a yellow line on the minimap leads to your objective; on the full map tap/click to drop a 📍 waypoint (tap it again to remove) | M, then click | Tap the minimap, then tap the map | — |
 | Taunt / finisher (meter full) | T | 😜 / ⭐ | D-pad up |
@@ -51,6 +54,7 @@ Keyboard keys below are the defaults; every one except Esc/Tab/arrows/1–6 can 
 - `docs/PHASE8_REPORT.md` — Phase 8 (the finale: Mission 12 Greystone Falls, the 3 endings, the credits) walkthrough, test report, bugs fixed, decisions and known issues.
 - `docs/PHASE9_REPORT.md` — Phase 9 (reasons to keep playing: side activities, escapes, racing, Top Dog, collectibles, cosmetics, extras) test report, bugs fixed, decisions and known issues.
 - `docs/PHASE10_REPORT.md` — Phase 10 / v1.0 (music, sound pass, accessibility, UI polish, performance, bug bash, tutorial review) test report, decisions and known issues.
+- `docs/PHASE11_REPORT.md` — Phase 11 (unique faces, the orange/blue colour rule, dialogue trees for everyone, Smuggs, gangs, crews, riots, breakouts, sandbox fixes) test report, decisions and known issues.
 
 ## Tests
 ```

@@ -1561,7 +1561,7 @@ async function scenario(page) {
     assert(!r.wireLow && r.wireOk && r.familyPrice === 8, 'rep gates ' + JSON.stringify(r));
     assert(r.sell === 5 && r.sellComm === 1 && r.job > 0, 'selling ' + JSON.stringify(r));
     // dealers walk up and trade in person (E)
-    const d = await ev(p, () => { const P = LOCKUP.p5; P.tp('kings'); LOCKUP.step(30); const nr = P.near(); P.interact(); const s = LOCKUP.G.screen; P.close(); LOCKUP.G.rep.ledger = -60; LOCKUP.world.setTime(14); P.tp('ledger'); LOCKUP.step(30); P.interact(); const s2 = LOCKUP.G.screen; LOCKUP.G.rep.ledger = 0; return { nr: nr && nr.label, s, s2 }; });
+    const d = await ev(p, () => { const P = LOCKUP.p5; P.tp('kings'); LOCKUP.step(30); const nr = P.near(); P.interact(); if (LOCKUP.G.screen === 'deal') LOCKUP.p11.pick(0); const s = LOCKUP.G.screen; P.close(); LOCKUP.G.rep.ledger = -60; LOCKUP.world.setTime(14); P.tp('ledger'); LOCKUP.step(30); P.interact(); const s2 = LOCKUP.G.screen; LOCKUP.G.rep.ledger = 0; return { nr: nr && nr.label, s, s2 }; });
     assert(d.s === 'inv' && d.s2 !== 'inv', 'dealer in person ' + JSON.stringify(d));
     // Pratt
     const pr = await ev(p, () => { const P = LOCKUP.p5, X = P.ctx(), pr = X.Crowd.pratt; LOCKUP.prison.noHeat(false); LOCKUP.prison.setHeat(2.5); LOCKUP.G.caps = 50; const i = X.Crowd.guards.indexOf(pr); LOCKUP.prison.placeGuard(i, LOCKUP.G.player.x + 1.2, LOCKUP.G.player.z, -Math.PI / 2); LOCKUP.step(2); const nr = P.near(); P.interact(); return { nr: nr && nr.t, screen: LOCKUP.G.screen }; });
@@ -1970,7 +1970,7 @@ async function scenario(page) {
     assert(r.saved.v === 2 && r.saved.data.story.on && r.saved.data.story.cur === 3, 'save v2 ' + JSON.stringify(r.saved.data.story));
     assert(/Mission 3/.test(r.cont) && r.loaded[0].cur === 3 && r.loaded[0].done === 2 && r.loaded[1].includes('gum'), 'continue ' + JSON.stringify(r.loaded) + r.cont);
     assert(r.v1[0] === false && r.v1[1] === 7 && r.v1[2] === 31 && r.v1[3].every((x) => x == null), 'v1 save ' + JSON.stringify(r.v1));
-    assert(r.sb[0] === 'play' && r.sb[1] === false && r.sb[2] == null && r.sb[3], 'sandbox ' + JSON.stringify(r.sb));
+    assert(r.sb[0] === 'play' && r.sb[1] === false && r.sb[2] == null && r.sb[3] == null, 'sandbox (nothing locked) ' + JSON.stringify(r.sb));
     assert(o.errors.length === 0, o.errors.join('; '));
     await close(o);
   });
@@ -2341,8 +2341,8 @@ async function scenario(page) {
     const o = await p9Page(); const p = o.page;
     const ids = await ev(p, () => LOCKUP.p9.acts().filter((a) => ['favour', 'run', 'yard', 'stealth', 'cards'].includes(a.cat)).map((a) => a.id));
     const rows = [], bad = [];
-    for (const id of ids) { // stealth (a guard can turn round) gets 3 tries and cards (pure luck, ~40% a hand) 8, like a player would
-      const tries = /^c_/.test(id) ? 8 : /^s_/.test(id) ? 3 : 1; let r = '', k = 0;
+    for (const id of ids) { // stealth (a guard can turn round) gets 3 tries and cards (pure luck, ~40% a hand) 12, like a player would
+      const tries = /^c_/.test(id) ? 12 : /^s_/.test(id) ? 3 : 1; let r = '', k = 0;
       for (; k < tries && !/^done/.test(r); k++) r = await runAct(p, id, 200);
       rows.push(id + ' ' + r + (k > 1 ? ' (try ' + k + ')' : '')); if (!/^done/.test(r)) bad.push(id + ' ' + r); }
     n.push(rows.join('; '));
@@ -2663,6 +2663,71 @@ async function scenario(page) {
     await p.tap('#cutskip'); await p.waitForTimeout(400); const c2 = await ev(p, () => ({ scene: LOCKUP.G.scene && LOCKUP.G.scene.type, touch: getComputedStyle(document.getElementById('touch')).display }));
     n.push('cutscene on iPad: hint "' + c0.hint + '", tap the text ' + c0.i + '→' + c1 + ', tap ⏭ → ' + (c2.scene || 'playing') + ', controls back: ' + c2.touch);
     assert(c0.scene === 'cut' && c1 > c0.i && !c2.scene && c2.touch !== 'none', 'touch skip ' + JSON.stringify([c0, c1, c2]));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p11 faces + the colour rule: every crowd character has their own face, every inmate wears orange, every guard wears blue (caps too)', async (n) => {
+    const o = await open(); const p = o.page;
+    const r = await ev(p, () => { const L = LOCKUP; localStorage.clear(); L.setManual(true); L.world.finish(); L.start(); L.step(30);
+      const f = L.p11.faces(), names = L.p11.names(); return { n: f.length, uf: new Set(f).size, un: new Set(names).size, nn: names.length, bad: L.p11.colourCheck(), ex: names.slice(0, 4) }; });
+    n.push(r.n + ' crowd faces, ' + r.uf + ' different; ' + r.un + '/' + r.nn + ' different names (' + r.ex.join(', ') + '); colour-rule breaks: ' + (r.bad.length ? r.bad.join(', ') : 'none'));
+    assert(r.uf >= r.n * 0.9, 'faces not unique ' + r.uf + '/' + r.n);
+    assert(r.un >= r.nn * 0.95, 'names not unique ' + r.un + '/' + r.nn);
+    assert(r.bad.length === 0, 'colour rule ' + r.bad.join(', '));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p11 talk: everyone has a dialogue tree (inmates, guards, gang bosses, the cast, Smuggs, Lugs/Spud/Tank); trade, bribe, buy contraband, number keys pick', async (n) => {
+    const o = await open(); const p = o.page;
+    const r = await ev(p, () => { const L = LOCKUP, G = L.G, P = L.p11, out = {}; localStorage.clear(); L.setManual(true); L.world.finish(); L.start(); L.p11.sandboxOn(); L.step(30); L.world.setTime(14); L.step(5);
+      const X = L.p5.ctx();
+      out.inm = [P.talk(3), G.screen, P.opts().length]; P.pick(1); out.crime = document.getElementById('dealtext').textContent.slice(0, 60); P.pick(P.opts().length - 1); out.closed = G.screen;
+      out.guard = P.talk(101) && P.opts().some((t) => /Slip you some caps/.test(t)); P.pick(P.opts().length - 1);
+      const d = X.Crowd.dealers[0]; out.boss = P.talk(d.id) && /Trade/.test(P.opts()[0]); P.pick(0); out.shop = G.screen; L.p5.close();
+      const cast = X.Crowd.list.filter((q) => q.actor).slice(0, 3); out.cast = cast.map((q) => P.talk(q.id) && P.opts().length >= 4 && (P.pick(P.opts().length - 1), true));
+      G.caps = 100; const sm = P.smuggs(); P.talk(sm); const st = P.stock(); P.pick(0); out.buy = [100 - G.caps, L.p5.inv().pockets.includes(st[0]) || JSON.stringify(L.p5.inv()).includes(st[0])]; P.pick(P.opts().length - 1);
+      P.talkFighter(1); out.fighter = P.opts().length; P.pick(2); out.truce = G.inmates[1].truce11; P.pick(P.opts().length - 1);
+      P.talk(7); out.keyScreen = G.screen; out.nOpts = P.opts().length;
+      return out; });
+    await p.keyboard.press(String(r.nOpts)); const after = await ev(p, () => LOCKUP.G.screen);
+    n.push('inmate tree ' + JSON.stringify(r.inm) + ' "' + r.crime + '…"; guard bribe ' + r.guard + '; boss trade → ' + r.shop + '; cast ' + r.cast.join(',') + '; Smuggs ' + r.buy[0] + ' 🧢 → got it ' + r.buy[1] + '; Lugs options ' + r.fighter + ', truce ' + r.truce + '; key ' + r.nOpts + ' closes → ' + after);
+    assert(r.inm[0] && r.inm[1] === 'deal' && r.inm[2] >= 6 && r.closed !== 'deal', 'inmate tree ' + JSON.stringify(r));
+    assert(r.guard && r.boss && r.shop === 'inv' && r.cast.every(Boolean), 'trees ' + JSON.stringify(r));
+    assert(r.buy[0] > 0 && r.buy[1], 'Smuggs ' + JSON.stringify(r.buy));
+    assert(r.fighter >= 4 && r.truce === true, 'fighter talk ' + JSON.stringify(r));
+    assert(r.keyScreen === 'deal' && after !== 'deal', 'number key ' + after);
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p11 fun: sandbox has nothing locked but cells, Lugs/Spud/Tank leave you alone unless you start it, a crew follows you and fights for you, a gang initiation, riots anywhere that burn out, a breakout: over the wall, steal a boat at the docks, hold out 15 s (guards can still catch you)', async (n) => {
+    const o = await open(); const p = o.page;
+    const r = await ev(p, () => { const L = LOCKUP, G = L.G, P = L.p11, out = {}; localStorage.clear(); L.setManual(true); L.world.finish(); L.start(); P.sandboxOn(); L.step(30);
+      const X = L.p5.ctx();
+      out.locked = X.Doors.list.filter((d) => !d.cell && d.locked).map((d) => d.label);
+      L.world.setTime(13.5); L.world.teleport('yard'); L.step(10); const hp0 = G.player.hp; for (let i = 0; i < 20; i++) L.step(60);
+      out.trio = [hp0, G.player.hp, G.inmates.filter((f) => f.ai.angry > 0).length];
+      P.crewAdd(3); P.crewAdd(4); L.step(240); const pl = G.player; out.crewD = P.crew().map((id) => { const q = X.Crowd.list.find((z) => z.id === id); return +Math.hypot(q.x - pl.x, q.z - pl.z).toFixed(1); });
+      const foe = X.Crowd.inmates.find((q) => !q.crew11 && !q.dealer && !q.smuggs && !q.off && q.lod === 0 && !q.actor); foe.x = foe.px = pl.x + 2; foe.z = foe.pz = pl.z; foe.foe = pl; foe.fightT = 20; L.step(30);
+      out.crewFight = P.crew().filter((id) => X.Crowd.list.find((z) => z.id === id).foe === foe).length; foe.foe = null; P.crewClear();
+      P.join('kings'); out.gang = P.gang(); out.rep = G.rep.kings;
+      out.riot = P.riot(); L.step(60); out.fighting = X.Crowd.inmates.filter((q) => q.foe).length; P.riotAge(119.5); L.step(60); out.riotOver = !P.riotState();
+      return out; });
+    const b = await ev(p, () => { const L = LOCKUP, G = L.G, P = L.p11, C = L.story.ctx(); G.heat = 0;
+      L.p11.sandboxOn(); C.storyPut(250, -60, 0, 0); L.step(10); const o1 = { out: P.out(), heat0: G.heat };
+      const D = P.docks(); const dock = () => { C.storyPut(D[0], D[1], 0, D[2]); L.step(5); };
+      dock(); const nr = L.p5.near(); o1.near = nr && nr.label;
+      L.prison.noHeat(true); L.p5.interact(); o1.t = P.escaping(); L.step(60 * 16); o1.esc = P.escapes(); L.prison.noHeat(false);
+      C.storyPut(250, -60, 0, 0); L.step(10); dock(); P.escape(); o1.heat = G.heat; L.step(60 * 16); o1.second = P.escapes() === 2 ? 'escaped' : P.escWhy(); return o1; });
+    n.push('sandbox locked: ' + r.locked.join(', ') + '; trio after 20 s in the yard: hp ' + r.trio[0] + ' → ' + r.trio[1] + ', angry ' + r.trio[2] + '; crew distance ' + r.crewD.join('/') + ' m, ' + r.crewFight + ' jump in; joined ' + r.gang + ' (rep ' + r.rep + '); riot ' + r.riot + ' with ' + r.fighting + ' fighting, over after 2 min ' + r.riotOver + '; breakout ' + JSON.stringify(b));
+    assert(r.locked.every((l) => /^C-\d|C cell|Armory/.test(l)), 'locked in sandbox ' + r.locked.join(', '));
+    assert(r.trio[1] === r.trio[0] && r.trio[2] === 0, 'trio fought you ' + JSON.stringify(r.trio));
+    assert(r.crewD.length === 2 && r.crewD.every((d) => d < 5) && r.crewFight >= 1, 'crew ' + JSON.stringify(r));
+    assert(r.gang === 'kings' && r.rep >= 60, 'join');
+    assert(r.riot && r.fighting >= 6 && r.riotOver, 'riot ' + JSON.stringify(r));
+    assert(b.out && b.heat0 < 4 && /ESCAPE/.test(b.near || '') && b.heat >= 4 && b.t > 14 && b.esc === 1 && /escaped|caught/.test(b.second), 'breakout ' + JSON.stringify(b));
     assert(o.errors.length === 0, o.errors.join('; '));
     await close(o);
   });

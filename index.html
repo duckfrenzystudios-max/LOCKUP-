@@ -150,6 +150,8 @@ button.irow.off{opacity:.45}button.irow.craft.ok{background:#2a4a33;border-color
 .mbtn.sm{width:auto;display:inline-block;padding:9px 14px;font-size:14px;margin:0}
 .mbtn.off{opacity:.45}
 #dealbtns .mbtn{margin-bottom:8px}
+#dealbtns.p11{display:grid;grid-template-columns:1fr 1fr;gap:8px;clear:both;max-height:62vh;overflow:auto}#dealbtns.p11 .mbtn{width:auto;margin:0;padding:10px 12px;font-size:clamp(13px,2.2vmin,16px);letter-spacing:.03em;text-transform:none}#scr-deal .panel{max-height:96vh;overflow:auto}#p11por{image-rendering:pixelated}
+@media (max-height:480px){#p11por{width:64px;height:64px}#dealbtns.p11 .mbtn{padding:7px 10px}#dealtitle{font-size:22px;margin:0 0 4px}}
 @media (max-height:480px){body.touchui #mapwrap{display:grid;grid-template-columns:auto 76px;grid-template-areas:'c m' 's m';justify-items:end;align-items:start;right:calc(var(--btn)*.81 + var(--sar) + 8px)}body.touchui #minimap{width:76px;height:76px;grid-area:m}body.touchui #clock{grid-area:c}body.touchui #sched{grid-area:s}body.touchui #sched{max-width:190px}}
 #obj{position:absolute;left:calc(12px + var(--sal,0px));top:calc(130px + var(--sat));max-width:min(340px,44vw);background:rgba(10,12,16,.76);border:2px solid #0b0d11;border-left:4px solid #ffd23a;border-radius:9px;padding:6px 10px;color:#fff;font:700 clamp(11px,1.9vmin,14px)/1.35 system-ui,sans-serif;text-shadow:0 1px 0 #000}#objhead{font:900 .76em/1.2 system-ui,sans-serif;color:#ffd23a;letter-spacing:.06em;margin-bottom:2px}.otime{color:#ff8a6a;font-weight:900;white-space:nowrap}#ohint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(112px + var(--sab));max-width:min(620px,80vw);background:rgba(10,12,16,.8);border:2px solid #ffd23a;border-radius:10px;padding:5px 14px;color:#fff;font:700 clamp(12px,2vmin,15px)/1.4 system-ui,sans-serif;text-align:center}#ohint b{color:#ffd23a}#cut{position:absolute;inset:0;z-index:5}#cut .bar{position:absolute;left:0;right:0;height:11vh;background:#000}#cut .bar.t{top:0}#cut .bar.b{bottom:0}#cutbox{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(11vh + 14px);width:min(760px,88vw);background:rgba(8,10,14,.88);border:2px solid #2b2f38;border-radius:12px;padding:10px 16px 16px;color:#fff;font:600 clamp(14px,2.4vmin,19px)/1.45 system-ui,sans-serif;pointer-events:auto;cursor:pointer}#cutbox.card{bottom:auto;top:50%;transform:translate(-50%,-50%);text-align:center;background:rgba(0,0,0,.62);border-color:#ffd23a;font-size:clamp(16px,3vmin,24px)}#cutbox b{color:#ffd23a}#cutwho{font:900 .8em/1.2 system-ui,sans-serif;color:#ffd23a;margin-bottom:3px;letter-spacing:.04em}#cutwho i{color:#aab3c2;font-weight:700;font-style:normal}#cutnext{position:absolute;right:12px;bottom:3px;font:700 11px system-ui,sans-serif;color:#8a93a3}#cutnext b{color:#ffd23a}#cutskip{position:absolute;right:calc(14px + var(--sar));top:calc(11vh + 10px);background:rgba(20,24,30,.88);color:#fff;border:2px solid #556;border-radius:10px;padding:8px 14px;font:800 14px system-ui,sans-serif;cursor:pointer;pointer-events:auto}#cutflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.mbtn.locked{opacity:.6}
 #tb-inv{width:calc(var(--btn)*.66);height:calc(var(--btn)*.66);right:calc(var(--btn)*.15 + var(--sar));bottom:calc(var(--btn)*4.05 + var(--sab));background:rgba(38,44,55,.85);font-size:calc(var(--btn)*.32)}
@@ -2700,6 +2702,7 @@ const LOOKS = [
 ];
 
 function buildRig(look, isPlayer) {
+  if (look.hat) { look = Object.assign({}, look, { suit: p11Blue(look.suit, 1), hat: p11Blue(look.hat, 2) }); } else if (!look.staff && !/WARDEN|VOSS|NURSE|CHAPLAIN|MERCER/i.test(look.name || '') && look.num !== 'VOSS') look = Object.assign({}, look, { suit: p11Orange(look.suit, 0) });
   const sk = look.skin, su = look.suit, suD = shade(su, 0.75), shoe = look.shoe != null ? look.shoe : 0x22252b;
   const root = new THREE.Group();
   const pivot = new THREE.Group(); pivot.position.y = PIV; root.add(pivot);
@@ -2773,7 +2776,7 @@ function buildRig(look, isPlayer) {
   // only the big parts cast shadows (arms/shins add draw calls, not much shape)
   const shadowParts = meshes.filter((m) => m.parent === torso || m.parent === head || m.parent === hips || m.parent === legL || m.parent === legR);
   for (const m of meshes) m.castShadow = shadowParts.includes(m);
-  return { root, pivot, hips, torso, head, armL, armR, elbowL, elbowR, legL, legR, kneeL, kneeR, stars, blob, ring, meshes, shadowParts, shadowOn: true };
+  return { suit: su, root, pivot, hips, torso, head, armL, armR, elbowL, elbowR, legL, legR, kneeL, kneeR, stars, blob, ring, meshes, shadowParts, shadowOn: true };
 }
 function makeBlob(size) { const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), MAT.shadowBlob); m.rotation.x = -Math.PI / 2; m.renderOrder = 2; return m; }
 function shade(hx, k) { const r = Math.min(255, ((hx >> 16) & 255) * k) | 0, g = Math.min(255, ((hx >> 8) & 255) * k) | 0, b = Math.min(255, (hx & 255) * k) | 0; return (r << 16) | (g << 8) | b; }
@@ -3621,6 +3624,7 @@ function tokenManager(dt) {
     let best = null, bw = -1;
     for (const f of G.inmates) {
       if (!f.standing || f.ai.cool > 0 && f.ai.angry <= 0) continue;
+      if ((G.sandbox || f.truce11) && f.ai.angry <= 0 && !(f.gang && G.rep[f.gang] <= -60)) continue; // sandbox: Lugs, Spud and Tank only fight when you start it
       if (f.gang && G.rep[f.gang] >= 20 && f.ai.angry <= 0) continue; // Friendly / Family gangs leave you alone
       if (!brawlerHome(f)[3]) continue;
       if (Math.hypot(f.x - p.x, f.z - p.z) > 12) continue;
@@ -4576,7 +4580,7 @@ function menuAction(act) {
     case 'gold': p8Gold(!P8.gold); p6PauseRefresh(); break;
     case 'closemap': closeMap(); break;
     case 'quit': toTitle(); break;
-    case 'continue': case 'save': case 'closeinv': p5MenuAction(act); break;
+    case 'continue': case 'save': case 'closeinv': p5MenuAction(act); if (act === 'continue' && G.mode === 'play' && !Story.on) p11SandboxOn(); break;
     case 'wayclear': p10Waypoint(null); Minimap.drawFull(); break;
     case 'keysreset': keysReset(); p10KeysRender(); toast('Keys reset to defaults'); break;
     default: p9MenuAction(act);
@@ -4649,6 +4653,7 @@ function resetYard() {
 }
 function prisonReset() { Prison.period = null; Prison.lastSeenT = 99; Prison.offense = null; if (Crowd.list.length) { if (Prison.solRoom) Prison.solRoom.mesh.visible = false; crowdRegoal(true); for (const d of Doors.list) if (d.cell) d.locked = null; } }
 function startGame() {
+  G.sandbox = false; p11CrewClear(); P11T.outside = false; P11T.esc = null; P11T.riot = null; P11T.gang = null; P11T.init = null;
   resetYard();
   for (const k in G.stats) G.stats[k] = 0;
   G.mode = 'play'; G.playTime = 0; Menu.stack = [];
@@ -5039,14 +5044,14 @@ function crowdInit() {
     const gang = GANG_IDS[i % 3], c = cellsLeft[(i * 7) % cellsLeft.length];
     const n = mkNPC({ id: i, kind: 'inmate', gang, gi: gi[gang]++, cell: null, suit: SUITS[i % SUITS.length], skin: SKINS[(i * 3) % SKINS.length], hair: HAIRS[(i * 5) % HAIRS.length], build: 0.92 + ((i * 37) % 30) / 100, spdW: rnd(2.9, 3.3) });
     if (!c.owner) { c.owner = n; n.cell = c; } else { const c2 = cellsLeft.find((q) => !q.owner); c2.owner = n; n.cell = c2; }
-    Crowd.list.push(n); Crowd.inmates.push(n);
+    Crowd.list.push(n); Crowd.inmates.push(n); if (i === 34) n.smuggs = true; // Smuggs, the contraband man
   }
   GUARD_ROUTES.forEach((r, i) => { const g = mkNPC({ id: 100 + i, kind: 'guard', route: r, suit: 0x2b3f6b, skin: SKINS[(i * 2 + 1) % SKINS.length], hair: 0x1d2a48, build: 1.02 + (i % 3) * 0.06, spdW: 1.7 }); Crowd.list.push(g); Crowd.guards.push(g); });
   { // Sergeant Hale walks Biscuit round the Yard, and the alleys the rest of the day
     const r = { name: 'Dog patrol', pts: [[237, 311], [177, 311], [177, 259], [237, 259]], loop: 1, d: 1, n: 1, alt: [[166.5, 154], [166.5, 252.5], [296, 252.5], [333.5, 252.5], [333.5, 154]] };
     const g = mkNPC({ id: 110, kind: 'guard', route: r, hale: true, suit: 0x1e2c4e, skin: 0x8d5a3b, hair: 0x111111, build: 1.22, spdW: 1.7, capCol: 0x8a1f1f }); Crowd.list.push(g); Crowd.guards.push(g);
   }
-  for (let i = 0; i < 4; i++) { const g = mkNPC({ id: 200 + i, kind: 'guard', riot: true, route: null, suit: 0x253043, skin: SKINS[i % SKINS.length], hair: 0x151a24, build: 1.15, spdW: 2, off: true }); Crowd.list.push(g); Crowd.guards.push(g); Crowd.riot.push(g); }
+  for (let i = 0; i < 4; i++) { const g = mkNPC({ id: 200 + i, kind: 'guard', riot: true, route: null, suit: 0x24407a, skin: SKINS[i % SKINS.length], hair: 0x151a24, build: 1.15, spdW: 2, off: true }); Crowd.list.push(g); Crowd.guards.push(g); Crowd.riot.push(g); }
   // gun towers (corners, long-side middles, C Block)
   Crowd.towers = [[WALL.x0, WALL.z0], [WALL.x1, WALL.z0], [WALL.x0, WALL.z1], [WALL.x1, WALL.z1], [WALL.x0, (WALL.z0 + WALL.z1) / 2], [WALL.x1, (WALL.z0 + WALL.z1) / 2], [330, 261]].map((t, i) => {
     const x = t[0], z = -t[1], base = Math.atan2(250 - x, -216 - z);
@@ -5438,6 +5443,7 @@ function npcStep(n, dt, think, thinkDt) {
   if (n.flinchT > 0 && !n.foe) { n.flinchT -= dt; return; }
   if (n.ff) { ffNpcStep(n, dt); return; }
   if (n.foe && npcMelee(n, dt)) return;
+  if (n.crew11 && p11CrewStep(n, dt)) return;
   if (n.ring) { ringStep(n, dt); return; }
   if (n.kind === 'guard') return guardStep(n, dt, think, thinkDt);
   if (think && n.lod === 0 && n.emoteT < 0 && n.atGoal && G.rep && n.gang) emoteNear(n);
@@ -5583,19 +5589,10 @@ const CP = {}; // part name → { mesh, per (instances per NPC) }
 function crowdBuildMeshes() {
   const W = 0xffffff, cap = Crowd.list.length;
   const geo = {
-    body: new MB().box(0.52, 0.26, 0.34, W, { y: 1.0 }).box(0.54, 0.07, 0.36, 0x404040, { y: 1.1 }).box(0.66, 0.5, 0.4, W, { y: 1.33 }).box(0.6, 0.12, 0.42, 0xbfbfbf, { y: 1.55 }),
-    head: new MB().box(0.54, 0.52, 0.5, W, { y: 0.27 }).box(0.06, 0.08, 0.02, 0x101010, { x: 0.12, y: 0.3, z: 0.255 }).box(0.06, 0.08, 0.02, 0x101010, { x: -0.12, y: 0.3, z: 0.255 })
-      .box(0.1, 0.12, 0.08, 0xe0e0e0, { y: 0.21, z: 0.28 }).box(0.2, 0.04, 0.02, 0x502020, { y: 0.1, z: 0.255 }).box(0.06, 0.12, 0.1, 0xe6e6e6, { x: 0.29, y: 0.27 }).box(0.06, 0.12, 0.1, 0xe6e6e6, { x: -0.29, y: 0.27 }),
-    cap: new MB().box(0.6, 0.16, 0.56, W, { y: 0.58 }).box(0.5, 0.04, 0.24, W, { y: 0.5, z: 0.34 }).box(0.58, 0.14, 0.1, W, { y: 0.44, z: -0.24 }).box(0.14, 0.07, 0.02, 0xd8d8d8, { y: 0.6, z: 0.285 }), // gang colours (inmates) / navy (guards)
-    arm: new MB().box(0.21, 0.34, 0.21, W, { y: -0.15 }).box(0.18, 0.28, 0.18, W, { y: -0.44 }).sphere(0.15, 6, 4, 0xb0b0b0, { y: -0.64 }),
-    leg: new MB().box(0.25, 0.44, 0.27, W, { y: -0.21 }).box(0.23, 0.36, 0.25, W, { y: -0.6 }).box(0.26, 0.13, 0.4, 0x2a2a2a, { y: -0.84, z: 0.06 }),
     baton: new MB().cyl(0.04, 0.04, 0.6, 6, 0x1a1c20, { y: -0.68, z: 0.22, rx: Math.PI / 2 }),
-    shield: new MB().box(0.75, 1.05, 0.06, 0x8fb0c8, { y: -0.35, z: 0.32 }).box(0.6, 0.1, 0.07, 0x222831, { y: -0.05, z: 0.33 }),
-    hair: new MB().box(0.58, 0.14, 0.54, W, { y: 0.56 }).box(0.58, 0.3, 0.1, W, { y: 0.42, z: -0.24 }).box(0.08, 0.2, 0.4, W, { x: 0.28, y: 0.46, z: -0.04 }).box(0.08, 0.2, 0.4, W, { x: -0.28, y: 0.46, z: -0.04 }),
-    glasses: new MB().box(0.2, 0.15, 0.03, W, { x: 0.13, y: 0.31, z: 0.27 }).box(0.2, 0.15, 0.03, W, { x: -0.13, y: 0.31, z: 0.27 }).box(0.08, 0.03, 0.03, W, { y: 0.34, z: 0.27 }).box(0.56, 0.03, 0.03, W, { y: 0.34, z: 0.25 }),
-    beard: new MB().box(0.5, 0.26, 0.1, W, { y: 0.06, z: 0.24 }).box(0.3, 0.12, 0.1, W, { y: -0.08, z: 0.22 }).box(0.08, 0.2, 0.3, W, { x: 0.25, y: 0.14, z: 0.14 }).box(0.08, 0.2, 0.3, W, { x: -0.25, y: 0.14, z: 0.14 })
+    shield: new MB().box(0.75, 1.05, 0.06, 0x8fb0c8, { y: -0.35, z: 0.32 }).box(0.6, 0.1, 0.07, 0x222831, { y: -0.05, z: 0.33 })
   };
-  const per = { body: 1, head: 1, cap: 1, arm: 2, leg: 2, baton: 1, shield: 1, hair: 1, glasses: 1, beard: 1 };
+  const per = { baton: 1, shield: 1 };
   const c = new THREE.Color();
   for (const k in geo) {
     const n = cap * per[k];
@@ -5609,6 +5606,7 @@ function crowdBuildMeshes() {
     if (im.instanceColor) im.instanceColor.needsUpdate = true;
     scene.add(im); CP[k] = { mesh: im, per: per[k] };
   }
+  p11BuildCrowd(c);
   // guard vision cones (floor light), tower spotlights and their beams
   const fan = new MB(); const A = 35 * Math.PI / 180, seg = 10;
   for (let i = 0; i < seg; i++) { const a0 = -A + 2 * A * i / seg, a1 = -A + 2 * A * (i + 1) / seg; fan.tri([0, 0, 0], [Math.sin(a0), 0, Math.cos(a0)], [Math.sin(a1), 0, Math.cos(a1)], [1, 1, 1], [0.15, 0.15, 0.15], [0.15, 0.15, 0.15], null); }
@@ -5643,6 +5641,7 @@ function crowdRender(alpha) {
   if (!CM) CM = { root: new THREE.Matrix4(), part: new THREE.Matrix4(), out: new THREE.Matrix4(), rx: new THREE.Matrix4(), zero: new THREE.Matrix4().makeScale(0, 0, 0), q: new THREE.Quaternion(), e: new THREE.Euler(), v: new THREE.Vector3(), s: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0), dir: new THREE.Vector3(), c: new THREE.Color() };
   const cx = camera.position.x, cz = camera.position.z, far = Math.min(80, QUALITY[G.quality].far), t = G.simTime;
   const used = {}; for (const k in CP) used[k] = false;
+  const fnow = performance.now() / 1000, fdt = clamp(fnow - (P11.ft || fnow), 0, 0.1); P11.ft = fnow; let faceDirty = false;
   const interiorShown = (z) => { const Z = world.zoneById[z]; return Z && Z.igroup && Z.igroup.visible; };
   const chVis = interiorShown('cellhouse');
   const P = (k, idx, m) => { CP[k].mesh.setMatrixAt(idx, m); };
@@ -5652,7 +5651,7 @@ function crowdRender(alpha) {
     let vis = !n.off && !n.inside && n.lod < 2 && Math.hypot(x - cx, z - cz) < far;
     if (vis && !chVis && Math.abs(x - 250) < 80 && Math.abs(z + 203) < 47) vis = false; // inside the cellhouse, roof on
     const guard = n.kind === 'guard';
-    if (!vis) { for (const k of ['body', 'head', 'cap', 'baton', 'shield', 'hair', 'glasses', 'beard']) P(k, i, CM.zero); for (const k of ['arm', 'leg']) { P(k, i * 2, CM.zero); P(k, i * 2 + 1, CM.zero); } continue; }
+    if (!vis) { for (const k of ['body', 'head', 'baton', 'shield']) P(k, i, CM.zero); for (const k of ['arm', 'leg']) { P(k, i * 2, CM.zero); P(k, i * 2 + 1, CM.zero); } continue; }
     // pose
     const act = n.downT > 0 ? 'down' : n.ff ? (n.ff.out ? 'covered' : 'ffstand') : n.foe ? 'fight' : n.ring && n.ringAt ? 'cheer' : n.atGoal && n.goal ? n.goal.act : n.walkAmt > 0.05 ? 'walk' : 'idle';
     const simple = n.lod === 1;
@@ -5689,8 +5688,6 @@ function crowdRender(alpha) {
     CM.root.compose(CM.v, CM.q, CM.s);
     const part = (k, idx, px, py, pz, rx, rz) => { CM.e.set(rx, 0, rz, 'XYZ'); CM.q.setFromEuler(CM.e); CM.v.set(px, py, pz); CM.s.set(1, 1, 1); CM.part.compose(CM.v, CM.q, CM.s); CM.out.multiplyMatrices(CM.root, CM.part); P(k, idx, CM.out); used[k] = true; };
     part('body', i, 0, 0, 0, 0, 0);
-    part('head', i, 0, 1.58, 0, 0, 0);
-    part('cap', i, 0, 1.58, 0, 0, 0);
     const ax = 0.4 * (n.build || 1);
     part('arm', i * 2, ax, 1.48, 0, armL, spreadL);
     part('arm', i * 2 + 1, -ax, 1.48, 0, armR, -spreadR);
@@ -5698,10 +5695,11 @@ function crowdRender(alpha) {
     if (guard && !n.riot) part('baton', i, -ax, 1.48, 0, armR, -spreadR); else P('baton', i, CM.zero);
     if (n.riot) part('shield', i, ax, 1.48, 0, -1.2, 0.1); else P('shield', i, CM.zero);
     const accNear = Math.abs(n.x - camera.position.x) + Math.abs(n.z - camera.position.z) < 40; // hair / glasses / beards: too small to see further out, and each is a draw call
-    if (n.noCap) P('cap', i, CM.zero); if (n.noCap && n.hair && accNear) part('hair', i, 0, 1.58, 0, 0, 0); else P('hair', i, CM.zero);
-    if (n.glasses && accNear) part('glasses', i, 0, 1.58, 0, 0, 0); else P('glasses', i, CM.zero); if (n.beard && accNear) part('beard', i, 0, 1.58, 0, 0, 0); else P('beard', i, CM.zero);
+    if (p11FaceTick(n, i, fdt, n.talking ? 'talk' : act, accNear)) faceDirty = true; // blinks, eyes that follow you, fight faces
+    p11HeadMatrix(n.face, CM.root, CM.out); P('head', i, CM.out); used.head = true;
   }
-  for (const k of ['body', 'head', 'cap', 'arm', 'leg', 'baton', 'shield', 'hair', 'glasses', 'beard']) { const im = CP[k].mesh; im.visible = used[k]; if (used[k]) im.instanceMatrix.needsUpdate = true; }
+  for (const k of ['body', 'head', 'arm', 'leg', 'baton', 'shield']) { const im = CP[k].mesh; im.visible = used[k]; if (used[k]) im.instanceMatrix.needsUpdate = true; }
+  if (faceDirty) for (const k of ['body', 'head', 'arm', 'leg']) for (const a in CP[k].at) CP[k].at[a].needsUpdate = true;
   // vision cones: faint by day, torch-bright at night, red when they know
   {
     const im = CP.cone.mesh; let any = false;
@@ -6820,10 +6818,10 @@ function crowdTint() {
     const k = (n.goo || 0) * 0.7; if (Math.abs(k - (n.gooShown || 0)) < 0.02) return;
     n.gooShown = k; dirty = true;
     const set = (part, idx, hx) => { c.setHex(hx); c.r = lerp(c.r, GOO[0], k); c.g = lerp(c.g, GOO[1], k); c.b = lerp(c.b, GOO[2], k); CP[part].mesh.setColorAt(idx, c); };
-    set('body', i, n.suit); set('head', i, n.skin); set('cap', i, n.capCol || (n.gang ? GANGS[n.gang].col : 0x1d2a48));
-    set('arm', i * 2, n.suit); set('arm', i * 2 + 1, n.suit); set('leg', i * 2, n.suit); set('leg', i * 2 + 1, n.suit);
+    set('body', i, 0xffffff); set('head', i, 0xffffff);
+    set('arm', i * 2, 0xffffff); set('arm', i * 2 + 1, 0xffffff); set('leg', i * 2, 0xffffff); set('leg', i * 2 + 1, 0xffffff);
   });
-  if (dirty) for (const k of ['body', 'head', 'cap', 'arm', 'leg']) if (CP[k].mesh.instanceColor) CP[k].mesh.instanceColor.needsUpdate = true;
+  if (dirty) for (const k of ['body', 'head', 'arm', 'leg']) if (CP[k].mesh.instanceColor) CP[k].mesh.instanceColor.needsUpdate = true;
 }
 
 /* ---------- per step + per frame ---------- */
@@ -7223,7 +7221,7 @@ function p5Stations() {
 }
 function p5CrowdInit() { // dealers (gang bosses), Officer Brick, and Officer Pratt (called from crowdInit)
   const spots = { kettle: [zl('mess', -15.6, 14.5), Math.PI], kings: [zl('yard', -22, 21), Math.PI], ledger: [zl('library', 11.8, 5.6), -Math.PI / 2] };
-  const looks = { kettle: { suit: 0xf2f2ee, skin: 0x8d5a3b, hair: 0xd8d0c0, build: 1.28 }, kings: { suit: 0xffc42e, skin: 0x6b4430, hair: 0x111111, build: 1.3 }, ledger: { suit: 0x2b6b5e, skin: 0xf0c8a0, hair: 0x6b4a32, build: 0.9 } };
+  const looks = { kettle: { suit: 0xe8661a, skin: 0x8d5a3b, hair: 0xd8d0c0, build: 1.28 }, kings: { suit: 0xf0892a, skin: 0x6b4430, hair: 0x111111, build: 1.3 }, ledger: { suit: 0xd9581c, skin: 0xf0c8a0, hair: 0x6b4a32, build: 0.9 } };
   Crowd.dealers = [];
   GANG_IDS.forEach((g, i) => {
     const s = spots[g], p = [s[0][0], s[0][1], 0, s[1], 'stand'];
@@ -7308,7 +7306,7 @@ function p5Near(f, bd) {
   // people: gang bosses, Officer Pratt
   for (const n of Crowd.dealers || []) if (!n.off && n.lod === 0) { const d = near([n.x, n.z], 2.0); if (d < 9) cand(d, 'trade with ' + n.boss, { t: 'dealer', n }); }
   const pr = Crowd.pratt; if (pr && !pr.off && pr.lod === 0 && !pr.inside && pr.downT <= 0) { const d = near([pr.x, pr.z], 2.0); if (d < 9 && pr.mode !== 'chase') cand(d, 'talk to Officer Pratt 😎', { t: 'pratt' }); }
-  p6Near(f, cand, near); p7Near(f, cand, near); p8Near(f, cand, near); p9Near(f, cand, near);
+  p6Near(f, cand, near); p7Near(f, cand, near); p8Near(f, cand, near); p9Near(f, cand, near); p11Near(f, cand, near);
   return best;
 }
 function p5Use(it) {
@@ -7317,6 +7315,7 @@ function p5Use(it) {
   if (it.t === 'p7') return p7Use(it);
   if (it.t === 'p8') return p8Use(it);
   if (it.t === 'p9') return p9Use(it);
+  if (it.t === 'p11') return p11Use(it);
   switch (it.t) {
     case 'ground': { const i = P5.ground.indexOf(it.g); if (i >= 0) { P5.ground.splice(i, 1); const w = p5Give(it.g.s); Audio.pickup(); toast(IT(it.g.s.id).icon + ' ' + IT(it.g.s.id).name + (w === 'floor' ? '' : ' → ' + w)); } return true; }
     case 'cont': {
@@ -7339,7 +7338,7 @@ function p5Use(it) {
     case 'commissary': if (!p5CommOpen()) { toast('Commissary\'s shutter is down. Open 12:00–20:00'); return true; } p5OpenInv({ kind: 'shop', shop: 'commissary' }); return true;
     case 'board': p5JobBoard(); return true;
     case 'work': p5WorkUse(it.st); return true;
-    case 'dealer': p5Dealer(it.n); return true;
+    case 'dealer': if (p11DealerOK(it.n)) p11Talk(it.n); else p5Dealer(it.n); return true;
     case 'pratt': p5Pratt(); return true;
   }
   return false;
@@ -7551,9 +7550,9 @@ function p5Changing() { // a change of clothes where nobody's looking cools you 
 function p5Dress() {
   const p = G.player; if (!p || !p.rig) return;
   const base = Object.assign({}, LOOKS[0], p9LookMods()); if (P5.band != null) base.band = P5.band;
-  if (Story.flags.greys) Object.assign(base, { suit: 0x8a8f96, band: null, num: '' }); // arrival greys (Mission 1)
+  if (Story.flags.greys) Object.assign(base, { band: null, num: '' }); // arrival greys (Mission 1)
   if (P5.wear === 'disguise') Object.assign(base, { suit: 0x2b3f6b, band: null, hat: 0x1d2a48, num: '' });
-  if (P5.wear === 'whites') Object.assign(base, { suit: 0xf2f2ee, band: null, chef: true });
+  if (P5.wear === 'whites') Object.assign(base, { band: null, chef: true });
   const key = JSON.stringify(base); if (p.lookKey === key) return; p.lookKey = key;
   reskin(p, base); p.name = 'YOU';
 }
@@ -7692,7 +7691,8 @@ function p5Pratt() {
   p5Deal('😎 OFFICER PRATT', '"Sunglasses indoors? It\'s a lifestyle." He leans in. "What can I do for you, D-7?"', [
     { label: 'Make my Heat go away — ' + cost + ' 🧢', on: G.heat >= 0.5 && G.caps >= cost, fn: () => { G.caps -= cost; G.heat = 0; Prison.lastSeenT = 99; for (const g of Crowd.guards) { g.knows = false; g.sus = 0; if (g.mode === 'follow' || g.mode === 'frisk') { g.mode = 'search'; g.searchT = 1; } } toast('Pratt: "I\'ll file it under \'never happened\'." Heat cleared'); Bus.emit('bribe', { what: 'heat', cost }); } },
     { label: 'Look the other way for 2 minutes — 5 🧢', on: G.caps >= 5, fn: () => { G.caps -= 5; P5.prattT = 120; toast('Pratt studies the ceiling very closely. (He won\'t see you for 2 min)'); Bus.emit('bribe', { what: 'look', cost: 5 }); } },
-    { label: '"Nothing. Nice shades."' }
+    { label: '"Nothing. Nice shades."' },
+    { label: '💬 Just chat', fn: () => setTimeout(() => p11Talk(Crowd.pratt), 0) }
   ]);
 }
 
@@ -7739,7 +7739,7 @@ function p5Deal(title, text, opts) {
   if (G.screen === 'inv') { G.screen = null; } else if (G.mode !== 'play' || G.screen) return;
   G.mode = 'paused'; Input.keys.clear(); releaseAllTouch(); Menu.stack = []; if (document.pointerLockElement) document.exitPointerLock();
   $('dealtitle').textContent = title; $('dealtext').innerHTML = text;
-  const box = $('dealbtns'); box.innerHTML = '';
+  const box = $('dealbtns'); box.innerHTML = ''; box.classList.remove('p11'); P11T.opts = null;
   for (const o of opts) {
     const b = document.createElement('button'); b.className = 'mbtn' + (o.fn ? '' : ' alt'); b.textContent = o.label;
     if (o.fn && o.on === false) b.classList.add('off');
@@ -8137,7 +8137,7 @@ const Story = {
 /* ---------- the cast (crowd NPCs: cheap instanced bodies + a few accessory parts) ---------- */
 const CAST = {
   milo: { name: 'Milo', role: 'your cellmate', look: { suit: 0xff8a2a, skin: 0xf0c8a0, hair: 0x4a3020, build: 0.84, glasses: 1, noCap: 1 }, line: '"I\'m not a snitch! I just… notice things."' },
-  pops: { name: 'Pops', role: 'forty years on the Stone', look: { suit: 0x8a5a3a, skin: 0xd8a880, hair: 0xeeeeea, build: 1.04, beard: 0xeeeeea, noCap: 1 }, line: '"The rock talks, kid. You just have to be quiet enough to hear it."' },
+  pops: { name: 'Pops', role: 'forty years on the Stone', look: { suit: 0xd9661f, skin: 0xd8a880, hair: 0xeeeeea, build: 1.04, beard: 0xeeeeea, noCap: 1 }, line: '"The rock talks, kid. You just have to be quiet enough to hear it."' },
   voss: { name: 'Warden Voss', role: 'the Warden', look: { suit: 0x6b6f78, skin: 0xf0c8a0, hair: 0x9a9a9a, build: 1.06, noCap: 1 }, line: '"Behave, and you\'ll never know I\'m here."' },
   reyes: { name: 'Captain Reyes', role: 'head guard', line: '"Rules are rules, D-7. Even for me."' },
   brick: { name: 'Officer Brick', role: 'guard', line: '"Zzz… huh? I\'m awake! I was resting my eyes."' },
@@ -8302,7 +8302,7 @@ function storyApplyLocks() {
     d.locked = Story.done >= L[1] ? (builtLocked ? null : d.baseLocked) : '🔒 ' + L[2] + ' opens after Mission ' + L[1] + ': ' + MISSIONS[L[1] - 1].name;
     if (d.locked) d.hold = false;
   }
-  p8PostStory();
+  p8PostStory(); if (G.sandbox) p11SandboxOn();
 }
 function storyZoneLocked(zid) { // the schedule never asks you to be somewhere the story hasn't opened yet
   if (!Story.on) return false;
@@ -8573,6 +8573,7 @@ function p6Use(it) {
   }
   if (it.a === 'start') { missionStart(it.n); return true; }
   if (it.a === 'key') { if (!has('supply_key')) { p5Give('supply_key'); Audio.pickup(); Bus.emit('storyItem', { id: 'supply_key' }); } return true; }
+  if (it.a === 'chat' && castNpc(it.id) && p11Talk(castNpc(it.id))) return true;
   if (it.a === 'chat') { const L = CHAT[it.id], n = castNpc(it.id); if (n) { n.yaw = Math.atan2(G.player.x - n.x, G.player.z - n.z); floatText(n.x, n.gy - refGround(n.x, n.z) + 2.6, n.z, CAST[it.id].name, '#ffd23a'); } toast(CAST[it.id].name + ': ' + L[(Story.chatI = (Story.chatI || 0) + 1) % L.length]); Bus.emit('chat', { who: it.id }); return true; }
   return false;
 }
@@ -8979,7 +8980,7 @@ function p6Render(rdt) {
 }
 function p6Sandbox() {
   if (!sandboxUnlocked()) { toast('🔒 Sandbox unlocks after Mission 4: Wrong Table'); Bus.emit('sandboxLocked', {}); return false; }
-  startGame(); return true;
+  startGame(); p11SandboxOn(); return true;
 }
 function p6TitleRefresh() {
   const b = document.querySelector('#scr-title [data-act="sandbox"]'); if (b) { const ok = sandboxUnlocked(); b.textContent = ok ? 'Sandbox' : '🔒 Sandbox'; b.classList.toggle('locked', !ok); b.title = ok ? 'Free play: the whole prison, no story' : 'Unlocks after Mission 4'; }
@@ -9379,8 +9380,8 @@ function p7MineMesh() { const B = new Builder(P7.mineZ, 'mesh', 'int'); buildMin
 /* ---------- the new cast (Phase 7) ---------- */
 Object.assign(CAST, {
   tobias: { name: 'Big Tobias', role: 'King Dez\'s muscle', look: { suit: 0xe2701f, skin: 0x7a4a30, hair: 0x111111, build: 1.42, noCap: 1, beard: 0x1a1a1a }, line: '"I lift doors. Gently. Doors have feelings too."' },
-  quill: { name: 'Quill', role: 'the forger', look: { suit: 0x6a5a8a, skin: 0xe8c0a0, hair: 0x2a1a3a, build: 0.9, glasses: 1, glassCol: 0x2a2a6a, noCap: 1 }, line: '"Ink is just patience you can read."' },
-  sparrow: { name: 'Sparrow', role: 'lockpick + vent crawler', look: { suit: 0x4a5a6a, skin: 0xd8a880, hair: 0x5a3a20, build: 0.74, noCap: 1 }, line: '"Vents are just hallways for small people."' },
+  quill: { name: 'Quill', role: 'the forger', look: { suit: 0xf07a28, skin: 0xe8c0a0, hair: 0x2a1a3a, build: 0.9, glasses: 1, glassCol: 0x2a2a6a, noCap: 1 }, line: '"Ink is just patience you can read."' },
+  sparrow: { name: 'Sparrow', role: 'lockpick + vent crawler', look: { suit: 0xe0701e, skin: 0xd8a880, hair: 0x5a3a20, build: 0.74, noCap: 1 }, line: '"Vents are just hallways for small people."' },
   okafor: { name: 'Nurse Okafor', role: 'the infirmary', look: { suit: 0xe8eef2, skin: 0x6b4430, hair: 0x1a1210, build: 0.98, noCap: 1 }, line: '"Sit. Breathe. Tell me where it hurts, and then tell me the truth."' },
   mercer: { name: 'Cole Mercer', role: 'the Warden\'s fixer', look: { suit: 0x4a2e1e, skin: 0xf0c8a0, hair: 0xc9a24a, build: 1.04, noCap: 1, glasses: 1, glassCol: 0xc9a24a }, line: '"Everybody has a price. I just read the tag."' },
   chaplain: { name: 'Chaplain Abbott', role: 'the chapel', look: { suit: 0x22252b, skin: 0xf0d0b0, hair: 0xd8d8d8, build: 1.0, noCap: 1 }, line: '"Every soul has a door. Some just need oiling."' },
@@ -9394,7 +9395,7 @@ function p7CrowdInit() { // after p6CrowdInit: more actors, and two Night Shift 
     Crowd.list.push(n); Crowd.cast[id] = n;
   });
   Crowd.night = [];
-  for (let i = 0; i < 2; i++) { const g = mkNPC({ id: 210 + i, kind: 'guard', night: true, route: null, suit: 0x3a3a2e, skin: SKINS[(i * 3 + 2) % SKINS.length], hair: 0x151a24, build: 1.1, spdW: 1.5, capCol: 0xffc42e, off: true }); Crowd.list.push(g); Crowd.guards.push(g); Crowd.night.push(g); }
+  for (let i = 0; i < 2; i++) { const g = mkNPC({ id: 210 + i, kind: 'guard', night: true, route: null, suit: 0x2b3f6b, skin: SKINS[(i * 3 + 2) % SKINS.length], hair: 0x151a24, build: 1.1, spdW: 1.5, capCol: 0xffc42e, off: true }); Crowd.list.push(g); Crowd.guards.push(g); Crowd.night.push(g); }
 }
 const p7Walkable = (x, z, y) => { if (!Nav.ready) return [x, z, y || 0]; const n = navNearest(x, z, y != null ? y : null, 4); return n >= 0 ? navPos(n) : [x, z, y || 0]; };
 function p7ActorGoal(n, pid) { // where the new cast spend the day (null = not one of ours)
@@ -9520,6 +9521,7 @@ function p7Use(it) {
   if (it.a === 'nope') { toast('🔒 Not yet: ' + it.L.label); Audio.clunk(); return true; }
   if (it.a === 'step') { const s = Story.st; if (s && s.use7 && s.use7.fn) s.use7.fn(s); return true; }
   if (it.a === 'read') { toast(READ7[it.what]); Bus.emit('read7', { what: it.what }); if (it.what === 'names') Story.flags.readNames = true; return true; }
+  if (it.a === 'chat' && castNpc(it.id) && p11Talk(castNpc(it.id))) return true;
   if (it.a === 'chat') { const L = CHAT7[it.id], n = castNpc(it.id); if (n) { n.yaw = Math.atan2(G.player.x - n.x, G.player.z - n.z); floatText(n.x, n.gy - refGround(n.x, n.z) + 2.6, n.z, CAST[it.id].name, '#ffd23a'); } toast(CAST[it.id].name + ': ' + L[(Story.chatI = (Story.chatI || 0) + 1) % L.length]); Bus.emit('chat', { who: it.id }); return true; }
   return false;
 }
@@ -10873,7 +10875,7 @@ function p9At(s) { return s.at ? v3(s.at) : null; }
 function p9Step(dt) {
   if (!P9.prof) return;
   if (P9.saveT > 0) { P9.saveT -= dt; if (P9.saveT <= 0) p9Flush(); }
-  p9ChaosStep(dt); p9ExtrasStep(dt); p9FindStep(dt);
+  p11Step(dt); p9ChaosStep(dt); p9ExtrasStep(dt); p9FindStep(dt);
   const A = P9.act; if (!A) return;
   const p = G.player, s = p9Step0(); if (!s) return;
   if (Story.cur || Cut.on) { p9Finish(false, 'A mission started'); return; }
@@ -11204,7 +11206,7 @@ for (let i = 0; i < 20; i++) {
     reward: () => { if (P9.prof.ladder === i) { P9.prof.ladder = i + 1; if ((i + 1) % 4 === 0) { const T = LADDER_TIERS[Math.floor(i / 4)]; P9.prof.own[T[1]] = 1; setTimeout(() => banner('🏆 ' + T[0].toUpperCase(), 'Ladder tier cleared · unlocked: ' + WARD[T[1]].name), 1800); } } } });
 }
 const BOSSES = [
-  { g: 'kettle', name: 'MAMA KETTLE', arch: { hp: 2.3, dmg: 1.35, spd: 0.95, atk: 1.05, block: 1.5, stun: 0.5, kb: 0.6, heavy: true }, look: { suit: 0xf2f2ee, skin: 0x8d5a3b, hair: 0xd8d8d8, style: 'mop', build: 1.35, band: 0xf2f2ee, num: '0003', chef: true } },
+  { g: 'kettle', name: 'MAMA KETTLE', arch: { hp: 2.3, dmg: 1.35, spd: 0.95, atk: 1.05, block: 1.5, stun: 0.5, kb: 0.6, heavy: true }, look: { suit: 0xe8661a, skin: 0x8d5a3b, hair: 0xd8d8d8, style: 'mop', build: 1.35, band: 0xf2f2ee, num: '0003', chef: true } },
   { g: 'kings', name: 'KING DEZ', arch: { hp: 2.4, dmg: 1.35, spd: 1.12, atk: 1.15, block: 1.7, stun: 0.55, kb: 0.65, rush: true }, look: T_ENTRANTS[6].look },
   { g: 'ledger', name: 'THE ACCOUNTANT', arch: { hp: 2.2, dmg: 1.3, spd: 1.2, atk: 1.35, block: 1.9, stun: 0.6, kb: 0.7, jabs: true }, look: { suit: 0xe8661a, skin: 0xe0ac7e, hair: 0x3a2a20, style: 'swoop', build: 0.98, band: 0x2fb89a, num: '0002' } }
 ];
@@ -11216,7 +11218,7 @@ for (const b of BOSSES) {
     steps: [{ duel: e, text: 'Beat ' + b.name + '!', enter: (A) => p9Duel(e, 'TOP DOG · ' + GANGS[b.g].name.toUpperCase(), (won) => { if (!P9.act) return; if (won) p9Next(); else p9Finish(false, b.name + ' is still the boss'); }) }],
     reward: () => {
       P9.prof.boss[b.g] = 1; addRep(b.g, 25, 'boss');
-      if (BOSSES.every((q) => P9.prof.boss[q.g]) && !P9.prof.topdog) { P9.prof.topdog = 1; P9.prof.own.hat_crown = 1; P9.prof.own.suit_royal = 1; setTimeout(() => { banner('👑 TOP DOG', 'All three gangs answer to you now · crown + royal jumpsuit unlocked'); Audio.cheer(); Audio.twinkle(); }, 1800); Bus.emit('topDog', {}); }
+      if (BOSSES.every((q) => P9.prof.boss[q.g]) && !P9.prof.topdog) { P9.prof.topdog = 1; P9.prof.own.hat_crown = 1; P9.prof.own.suit_royal = 1; setTimeout(() => { banner('👑 TOP DOG', 'All three gangs answer to you now · crown + royal tangerine jumpsuit unlocked'); Audio.cheer(); Audio.twinkle(); }, 1800); Bus.emit('topDog', {}); }
     } });
 }
 
@@ -11664,15 +11666,15 @@ function p9ChaosView(box) {
 const WARD = {};
 const ward = (id, slot, name, icon, price, o) => (WARD[id] = Object.assign({ id, slot, name, icon, price }, o || {}));
 ward('suit_orange', 'suit', 'Classic orange', '🟧', 0, { col: null, free: true });
-ward('suit_gold', 'suit', 'Gold jumpsuit', '🏆', 0, { col: 0xd8b030, lock: () => (goldUnlocked() ? null : 'Escape the island with your whole crew (Mission 12)') });
-ward('suit_black', 'suit', 'Midnight black', '⬛', 0, { col: 0x2a2d33, lock: () => (P9.prof.ladder >= 16 ? null : 'Fight ladder: Headliner tier') });
-ward('suit_royal', 'suit', 'Royal purple', '🟪', 0, { col: 0x6a3cb0, lock: () => (P9.prof.topdog ? null : 'Become Top Dog') });
-ward('suit_postal', 'suit', 'Postal blue', '📮', 0, { col: 0x3c63b0, lock: () => (Object.keys(P9.prof.cards).length >= 50 ? null : 'Find all 50 postcards') });
-ward('suit_teal', 'suit', 'Ledger teal', '🟩', 40, { col: 0x2fb89a });
-ward('suit_pink', 'suit', 'Bubblegum pink', '🩷', 40, { col: 0xf27bb0 });
-ward('suit_sky', 'suit', 'Sky blue', '🟦', 40, { col: 0x6ab8ff });
-ward('suit_camo', 'suit', 'Swamp green', '🫒', 55, { col: 0x5e7a3a });
-ward('suit_red', 'suit', 'Fire-engine red', '🟥', 55, { col: 0xd8262b });
+ward('suit_gold', 'suit', 'Golden orange jumpsuit', '🏆', 0, { col: 0xf5a01e, lock: () => (goldUnlocked() ? null : 'Escape the island with your whole crew (Mission 12)') });
+ward('suit_black', 'suit', 'Burnt orange', '🟫', 0, { col: 0xa8420e, lock: () => (P9.prof.ladder >= 16 ? null : 'Fight ladder: Headliner tier') });
+ward('suit_royal', 'suit', 'Royal tangerine', '👑', 0, { col: 0xff6a00, lock: () => (P9.prof.topdog ? null : 'Become Top Dog') });
+ward('suit_postal', 'suit', 'Postal orange', '📮', 0, { col: 0xff8c3a, lock: () => (Object.keys(P9.prof.cards).length >= 50 ? null : 'Find all 50 postcards') });
+ward('suit_teal', 'suit', 'Pumpkin', '🎃', 40, { col: 0xd96a1a });
+ward('suit_pink', 'suit', 'Peach', '🍑', 40, { col: 0xf5a06a });
+ward('suit_sky', 'suit', 'Neon orange', '🍊', 40, { col: 0xff7a00 });
+ward('suit_camo', 'suit', 'Rust', '🟠', 55, { col: 0xb8501e });
+ward('suit_red', 'suit', 'Red-orange', '🔶', 55, { col: 0xe0441a });
 ward('patch_none', 'patch', 'No patch', '▫️', 0, { free: true });
 ward('patch_star', 'patch', 'Gold star', '⭐', 0, { col: 0xffd23a, lock: () => (P9.prof.ladder >= 4 ? null : 'Fight ladder: Rookie tier') });
 ward('patch_heart', 'patch', 'Heart', '❤️', 15, { col: 0xe23b54 });
@@ -12006,7 +12008,7 @@ function p9FindStep(dt) {
     if (c.got || Math.abs(c.x - p.x) > 1.4 || Math.abs(c.z - p.z) > 1.4 || Math.abs(c.y - p.gy) > 2) continue;
     c.got = true; const pr = P9.prof;
     if (c.tag) { pr.tags[c.id] = 1; const n = Object.keys(pr.tags).length; banner('⛏️ MINER\'S TAG ' + n + '/12', c.name); if (n >= 12 && !pr.chickenGot) p9GoldChicken(); }
-    else { pr.cards[c.id] = 1; const n = Object.keys(pr.cards).length; banner('📮 POSTCARD ' + n + '/50', '"Greetings from Greystone: ' + c.name + '"'); if (n === 50) { pr.own.suit_postal = 1; setTimeout(() => banner('📮 ALL 50!', 'Postal blue jumpsuit unlocked'), 1800); } if (n % 10 === 0) p9Xp('smt', 10); }
+    else { pr.cards[c.id] = 1; const n = Object.keys(pr.cards).length; banner('📮 POSTCARD ' + n + '/50', '"Greetings from Greystone: ' + c.name + '"'); if (n === 50) { pr.own.suit_postal = 1; setTimeout(() => banner('📮 ALL 50!', 'Postal orange jumpsuit unlocked'), 1800); } if (n % 10 === 0) p9Xp('smt', 10); }
     Audio.twinkle(); p9Save(); p9FindsMesh(); p9Ach(); Bus.emit('found', { id: c.id, tag: !!c.tag });
   }
 }
@@ -12742,6 +12744,809 @@ function p10CleanHUD(rdt) {
 }
 
 /* =====================================================================
+   PHASE 11 · FACES: every crowd character gets a real face and a real outfit.
+   One instanced mesh per body part (head, body, arms, legs) carries every
+   option (12 haircuts, 7 kinds of facial hair, 6 hats, glasses, scars, plasters,
+   earrings, freckles, 6 mouths, coloured eyes); a few numbers per character pick
+   theirs, so the whole prison stays at the same draw-call count.
+   ===================================================================== */
+class TB extends MB { // a tagged builder: every vertex knows its colour slot, which option it belongs to, and its feature pivot
+  constructor() { super(); this.tg = []; this.pv = []; this.cur = [0, 0, 0, 0]; this.piv = [0, 0, 0]; }
+  tag(tint, cat, sel, kind, piv) { this.cur = [tint || 0, cat || 0, sel || 0, kind || 0]; this.piv = piv || [0, 0, 0]; return this; }
+  tri(a, b, c, ca, cb, cc, cen) { super.tri(a, b, c, ca, cb, cc, cen); for (let i = 0; i < 3; i++) { this.tg.push(this.cur[0], this.cur[1], this.cur[2], this.cur[3]); this.pv.push(this.piv[0], this.piv[1], this.piv[2]); } }
+  build() { const g = super.build(); g.setAttribute('aTag', new THREE.BufferAttribute(new Float32Array(this.tg), 4)); g.setAttribute('aPiv', new THREE.BufferAttribute(new Float32Array(this.pv), 3)); return g; }
+}
+// colour slots (aTag.x): 0 = the vertex colour as it is, 1–4 = iCol.x/y/z/w (head: skin, hair, hat, eyes · body: suit, skin, accent, shoes)
+// options (aTag.y = cat, aTag.z = sel): 1 haircut (hidden under a hat), 2 facial hair, 3 hat, 4 accessory bit, 5 mouth, 6 hair under a hat, 7 outfit
+// features (aTag.w): 1/2 eye L/R, 3/4 brow L/R, 5 mouth, 6 nose, 7/8 iris L/R
+function p11Mat() {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', [
+      '#include <common>',
+      'attribute vec4 aTag; attribute vec3 aPiv; attribute vec4 iCol; attribute vec4 iSty; attribute vec4 iF1; attribute vec4 iF2; attribute vec4 iF3;',
+      'vec3 unC(float v){ float r=floor(v/65536.0); float g=floor((v-r*65536.0)/256.0); float b=v-r*65536.0-g*256.0; return vec3(r,g,b)/255.0; }',
+      'float bitOn(float w,float k){ return mod(floor(w/exp2(k)),2.0); }',
+      'mat2 rot2(float a){ float c=cos(a),s=sin(a); return mat2(c,s,-s,c); }'
+    ].join('\n')).replace('#include <begin_vertex>', [
+      'vec3 transformed = vec3(position);',
+      '{ float cat=aTag.y, sel=aTag.z, kind=aTag.w, vis=1.0, acc=mod(iSty.w,128.0), mo=floor(iSty.w/128.0);',
+      '  bool cover = iSty.z>0.5 && iSty.z<4.5;',
+      '  if (cat>0.5&&cat<1.5) vis = (abs(iSty.x-sel)<0.5 && !cover) ? 1.0 : 0.0;',
+      '  else if (cat>1.5&&cat<2.5) vis = abs(iSty.y-sel)<0.5 ? 1.0 : 0.0;',
+      '  else if (cat>2.5&&cat<3.5) vis = abs(iSty.z-sel)<0.5 ? 1.0 : 0.0;',
+      '  else if (cat>3.5&&cat<4.5) vis = bitOn(acc,sel);',
+      '  else if (cat>4.5&&cat<5.5) vis = abs(mo-sel)<0.5 ? 1.0 : 0.0;',
+      '  else if (cat>5.5&&cat<6.5) vis = (cover && iSty.x>0.5) ? 1.0 : 0.0;',
+      '  else if (cat>6.5&&cat<7.5) vis = abs(iSty.x-sel)<0.5 ? 1.0 : 0.0;',
+      '  vec3 p = transformed - aPiv; vec3 off = vec3(0.0);',
+      '  if (kind>0.5) {',
+      '    float side = (kind<1.5 || (kind>2.5&&kind<3.5) || (kind>6.5&&kind<7.5)) ? 1.0 : -1.0;',
+      '    if (kind<2.5 || kind>6.5) { float bl=iF2.w; p.x*=iF1.x; p.y*=iF1.y*bl; p.xy=rot2(iF2.x*side)*p.xy; off=vec3(side*iF1.z,iF1.w,0.0); if (kind>6.5) { p.xy*=0.85; off.x+=iF3.w; if (bl<0.35) p*=0.0; } }',
+      '    else if (kind<4.5) { p.xy=rot2(iF2.y*side)*p.xy; off=vec3(side*iF1.z*0.8,iF1.w+iF2.z,0.0); }',
+      '    else if (kind<5.5) { p.x*=iF3.x; p.xy=rot2(iF3.y)*p.xy; }',
+      '    else if (kind<6.5) { p*=vec3(iF3.z,iF3.z*1.08,iF3.z); }',
+      '  }',
+      '  transformed = (aPiv + p + off) * vis; }'
+    ].join('\n')).replace('#include <color_vertex>', [
+      'vColor = color;',
+      '{ float t=aTag.x; vec3 tc=vec3(1.0); if(t>0.5&&t<1.5) tc=unC(iCol.x); else if(t>1.5&&t<2.5) tc=unC(iCol.y); else if(t>2.5&&t<3.5) tc=unC(iCol.z); else if(t>3.5&&t<4.5) tc=unC(iCol.w); vColor*=tc; }',
+      '#ifdef USE_INSTANCING_COLOR',
+      'vColor.xyz *= instanceColor.xyz;',
+      '#endif'
+    ].join('\n'));
+  };
+  m.customProgramCacheKey = () => 'p11crowd';
+  return m;
+}
+function p11HeadGeo() {
+  const b = new TB(), S = 1, SK = 0xffffff, RAW = 0;
+  const T = (tint, cat, sel, kind, piv) => b.tag(tint, cat, sel, kind, piv);
+  // skull, ears, neck
+  T(1); b.box(0.54, 0.52, 0.5, SK, { y: 0.27 }).box(0.06, 0.12, 0.1, 0xe6e6e6, { x: 0.29, y: 0.27 }).box(0.06, 0.12, 0.1, 0xe6e6e6, { x: -0.29, y: 0.27 })
+    .box(0.03, 0.06, 0.05, 0xc8c8c8, { x: 0.31, y: 0.27 }).box(0.03, 0.06, 0.05, 0xc8c8c8, { x: -0.31, y: 0.27 }).box(0.22, 0.14, 0.22, 0xe2e2e2, { y: -0.02 })
+    .box(0.44, 0.06, 0.02, 0xf2e0e0, { y: 0.2, z: 0.251 }); // a hint of cheek colour
+  // nose (scales per character)
+  T(1, 0, 0, 6, [0, 0.21, 0.28]); b.box(0.1, 0.12, 0.08, 0xdcdcdc, { y: 0.21, z: 0.28 }).box(0.08, 0.04, 0.05, 0xd0d0d0, { y: 0.16, z: 0.3 });
+  T(1, 0, 0, 6, [0, 0.21, 0.28]); b.box(0.025, 0.02, 0.01, 0x6a5050, { x: 0.025, y: 0.145, z: 0.322 }).box(0.025, 0.02, 0.01, 0x6a5050, { x: -0.025, y: 0.145, z: 0.322 });
+  for (const s of [1, -1]) {
+    const ex = 0.12 * s, eye = [ex, 0.31, 0.255], kE = s > 0 ? 1 : 2, kI = s > 0 ? 7 : 8, kB = s > 0 ? 3 : 4;
+    T(RAW, 0, 0, kE, eye); b.box(0.12, 0.09, 0.02, 0xf6f6f2, { x: ex, y: 0.31, z: 0.255 }).box(0.13, 0.016, 0.024, 0x1c1616, { x: ex, y: 0.357, z: 0.258 });
+    T(4, 0, 0, kI, eye); b.box(0.062, 0.074, 0.012, 0xffffff, { x: ex, y: 0.305, z: 0.266 });
+    T(RAW, 0, 0, kI, eye); b.box(0.032, 0.04, 0.01, 0x0b0b0b, { x: ex, y: 0.305, z: 0.273 }).box(0.016, 0.016, 0.006, 0xffffff, { x: ex + 0.014, y: 0.322, z: 0.279 });
+    T(1, 4, 6, kE, eye); b.box(0.13, 0.05, 0.026, 0xd8d8d8, { x: ex, y: 0.338, z: 0.263 }); // sleepy lids
+    T(2, 0, 0, kB, [ex, 0.4, 0.26]); b.box(0.16, 0.045, 0.03, 0xcfcfcf, { x: ex, y: 0.4, z: 0.26, rz: -0.12 * s });
+  }
+  // mouths (kind 5)
+  const mp = [0, 0.1, 0.255], LIP = 0x8a4038;
+  T(1, 5, 0, 5, mp); b.box(0.2, 0.04, 0.02, LIP, { y: 0.1, z: 0.255 }); // neutral
+  T(1, 5, 1, 5, mp); b.box(0.15, 0.035, 0.02, LIP, { y: 0.094, z: 0.255 }).box(0.06, 0.035, 0.02, LIP, { x: 0.092, y: 0.11, z: 0.255, rz: 0.55 }).box(0.06, 0.035, 0.02, LIP, { x: -0.092, y: 0.11, z: 0.255, rz: -0.55 }); // smile
+  T(RAW, 5, 2, 5, mp); b.box(0.22, 0.085, 0.02, 0x3a1414, { y: 0.1, z: 0.255 }).box(0.19, 0.034, 0.012, 0xfafaf0, { y: 0.118, z: 0.263 }).box(0.08, 0.02, 0.01, 0xd06070, { y: 0.075, z: 0.262 }); // grin
+  T(1, 5, 3, 5, mp); b.box(0.15, 0.035, 0.02, LIP, { y: 0.104, z: 0.255 }).box(0.06, 0.035, 0.02, LIP, { x: 0.092, y: 0.088, z: 0.255, rz: -0.55 }).box(0.06, 0.035, 0.02, LIP, { x: -0.092, y: 0.088, z: 0.255, rz: 0.55 }); // frown
+  T(RAW, 5, 4, 5, mp); b.box(0.1, 0.1, 0.02, 0x3a1414, { y: 0.09, z: 0.255 }).box(0.07, 0.03, 0.01, 0xd06070, { y: 0.06, z: 0.263 }); // open "O"
+  T(1, 5, 5, 5, mp); b.box(0.14, 0.035, 0.02, LIP, { x: -0.015, y: 0.098, z: 0.255 }).box(0.07, 0.035, 0.02, LIP, { x: 0.08, y: 0.112, z: 0.255, rz: 0.45 }); // smirk
+  // facial hair (cat 2, hair colour)
+  T(2, 2, 1); b.box(0.5, 0.15, 0.1, SK, { y: 0.0, z: 0.235 }).box(0.3, 0.1, 0.1, SK, { y: -0.1, z: 0.22 }).box(0.08, 0.26, 0.3, SK, { x: 0.255, y: 0.12, z: 0.13 }).box(0.08, 0.26, 0.3, SK, { x: -0.255, y: 0.12, z: 0.13 }).box(0.28, 0.06, 0.06, SK, { y: 0.145, z: 0.27 }).box(0.08, 0.1, 0.06, SK, { x: 0.15, y: 0.08, z: 0.26 }).box(0.08, 0.1, 0.06, SK, { x: -0.15, y: 0.08, z: 0.26 }); // full beard
+  T(2, 2, 2); b.box(0.24, 0.05, 0.05, SK, { y: 0.145, z: 0.275 }).box(0.05, 0.08, 0.05, SK, { x: 0.12, y: 0.115, z: 0.27 }).box(0.05, 0.08, 0.05, SK, { x: -0.12, y: 0.115, z: 0.27 }); // moustache
+  T(2, 2, 3); b.box(0.14, 0.12, 0.06, SK, { y: 0.015, z: 0.265 }).box(0.2, 0.04, 0.05, SK, { y: 0.145, z: 0.272 }); // goatee
+  T(2, 2, 4); b.box(0.48, 0.06, 0.08, SK, { y: -0.02, z: 0.22 }).box(0.06, 0.26, 0.3, SK, { x: 0.255, y: 0.1, z: 0.12 }).box(0.06, 0.26, 0.3, SK, { x: -0.255, y: 0.1, z: 0.12 }); // chin strap
+  T(2, 2, 5); b.box(0.46, 0.2, 0.012, 0xa8a8a8, { y: 0.06, z: 0.252 }).box(0.012, 0.2, 0.3, 0xa8a8a8, { x: 0.274, y: 0.12, z: 0.1 }).box(0.012, 0.2, 0.3, 0xa8a8a8, { x: -0.274, y: 0.12, z: 0.1 }); // stubble
+  T(2, 2, 6); b.box(0.26, 0.05, 0.05, SK, { y: 0.145, z: 0.275 }).box(0.05, 0.09, 0.05, SK, { x: 0.15, y: 0.17, z: 0.27, rz: -0.4 }).box(0.05, 0.09, 0.05, SK, { x: -0.15, y: 0.17, z: 0.27, rz: 0.4 }); // handlebar
+  T(2, 2, 7); b.box(0.06, 0.22, 0.16, SK, { x: 0.28, y: 0.25, z: 0.1 }).box(0.06, 0.22, 0.16, SK, { x: -0.28, y: 0.25, z: 0.1 }); // big sideburns
+  // haircuts (cat 1, hidden under hats)
+  const H = (sel) => T(2, 1, sel);
+  H(1); b.box(0.56, 0.08, 0.52, SK, { y: 0.55 }).box(0.02, 0.2, 0.4, 0xd8d8d8, { x: 0.276, y: 0.43, z: -0.04 }).box(0.02, 0.2, 0.4, 0xd8d8d8, { x: -0.276, y: 0.43, z: -0.04 }).box(0.56, 0.22, 0.02, 0xd8d8d8, { y: 0.42, z: -0.255 }); // buzz
+  H(2); b.box(0.6, 0.16, 0.56, SK, { y: 0.58 }).box(0.6, 0.22, 0.12, SK, { y: 0.47, z: -0.24 }).box(0.5, 0.08, 0.1, SK, { y: 0.48, z: 0.24 }).box(0.07, 0.18, 0.42, SK, { x: 0.29, y: 0.46, z: -0.04 }).box(0.07, 0.18, 0.42, SK, { x: -0.29, y: 0.46, z: -0.04 }); // mop
+  H(3); b.box(0.12, 0.22, 0.52, SK, { y: 0.63 }).box(0.56, 0.035, 0.52, 0x8c8c8c, { y: 0.53 }).box(0.1, 0.12, 0.1, SK, { y: 0.66, z: 0.25 }); // mohawk
+  H(4); b.box(0.58, 0.14, 0.54, SK, { y: 0.57 }).box(0.36, 0.12, 0.2, SK, { x: 0.08, y: 0.6, z: 0.2, rz: 0.15 }).box(0.58, 0.2, 0.1, SK, { y: 0.46, z: -0.24 }).box(0.05, 0.14, 0.36, SK, { x: 0.285, y: 0.47, z: -0.06 }).box(0.05, 0.14, 0.36, SK, { x: -0.285, y: 0.47, z: -0.06 }); // swoop
+  H(5); b.box(0.76, 0.38, 0.7, SK, { y: 0.64, z: -0.02 }).box(0.1, 0.28, 0.52, SK, { x: 0.33, y: 0.42, z: -0.05 }).box(0.1, 0.28, 0.52, SK, { x: -0.33, y: 0.42, z: -0.05 }).box(0.66, 0.3, 0.12, SK, { y: 0.4, z: -0.3 }); // afro
+  H(6); b.box(0.58, 0.14, 0.54, SK, { y: 0.57 }).box(0.58, 0.64, 0.1, SK, { y: 0.27, z: -0.27 }).box(0.06, 0.44, 0.32, SK, { x: 0.29, y: 0.33, z: -0.08 }).box(0.06, 0.44, 0.32, SK, { x: -0.29, y: 0.33, z: -0.08 }).box(0.5, 0.07, 0.08, SK, { y: 0.49, z: 0.25 }); // long
+  H(7); b.box(0.56, 0.08, 0.52, SK, { y: 0.55 }); for (const q of [[-0.18, -0.15, 0.3], [0, -0.17, 0], [0.18, -0.15, -0.3], [-0.16, 0.1, 0.25], [0.02, 0.12, -0.1], [0.18, 0.1, -0.35], [0, 0.24, 0.1]]) b.box(0.12, 0.18, 0.12, SK, { x: q[0], y: 0.64, z: q[1], rz: q[2], rx: q[1] * 0.8 }); // spiky
+  H(8); for (let i = -2; i <= 2; i++) b.box(0.07, 0.05, 0.54, SK, { x: i * 0.11, y: 0.545 }); b.box(0.56, 0.2, 0.03, SK, { y: 0.42, z: -0.255 }); // cornrows
+  H(9); b.box(0.57, 0.09, 0.53, SK, { y: 0.55 }).box(0.57, 0.2, 0.05, SK, { y: 0.43, z: -0.25 }).sphere(0.13, 7, 5, SK, { y: 0.68, z: -0.12 }); // bun
+  H(10); b.box(0.58, 0.2, 0.12, SK, { y: 0.42, z: -0.24 }).box(0.06, 0.18, 0.34, SK, { x: 0.285, y: 0.42, z: -0.06 }).box(0.06, 0.18, 0.34, SK, { x: -0.285, y: 0.42, z: -0.06 }); // receding
+  H(11); b.box(0.58, 0.12, 0.54, SK, { y: 0.565 }).box(0.24, 0.1, 0.52, SK, { x: -0.18, y: 0.62, rz: 0.12 }).box(0.58, 0.18, 0.08, SK, { y: 0.45, z: -0.25 }).box(0.05, 0.14, 0.36, SK, { x: 0.285, y: 0.46, z: -0.06 }).box(0.05, 0.14, 0.36, SK, { x: -0.285, y: 0.46, z: -0.06 }); // side part
+  T(2, 6, 0); b.box(0.58, 0.14, 0.08, SK, { y: 0.44, z: -0.255 }).box(0.04, 0.1, 0.3, SK, { x: 0.285, y: 0.44, z: -0.06 }).box(0.04, 0.1, 0.3, SK, { x: -0.285, y: 0.44, z: -0.06 }); // hair under a hat
+  // hats (cat 3, hat colour)
+  T(3, 3, 1); b.box(0.6, 0.16, 0.56, SK, { y: 0.58 }).box(0.5, 0.04, 0.26, SK, { y: 0.5, z: 0.36 }).box(0.6, 0.12, 0.1, 0xd0d0d0, { y: 0.46, z: -0.24 }).box(0.08, 0.06, 0.08, 0xe0e0e0, { y: 0.67 });
+  T(0, 3, 1); b.box(0.14, 0.07, 0.02, 0xf2f2ee, { y: 0.6, z: 0.285 }); // cap + logo
+  T(3, 3, 2); b.box(0.6, 0.24, 0.56, SK, { y: 0.6 }).box(0.48, 0.07, 0.44, SK, { y: 0.74 }).box(0.62, 0.09, 0.58, 0xb8b8b8, { y: 0.48 }).sphere(0.07, 6, 4, 0xe8e8e8, { y: 0.8 }); // beanie + bobble
+  T(3, 3, 3); b.box(0.58, 0.15, 0.54, SK, { y: 0.565 }).box(0.6, 0.06, 0.56, 0xc8c8c8, { y: 0.48 }).box(0.11, 0.1, 0.08, SK, { y: 0.48, z: -0.3 }).box(0.07, 0.18, 0.03, SK, { x: 0.04, y: 0.38, z: -0.31, rx: 0.3, rz: 0.15 }).box(0.07, 0.18, 0.03, SK, { x: -0.04, y: 0.38, z: -0.31, rx: 0.3, rz: -0.15 }); // bandana
+  T(3, 3, 4); b.box(0.62, 0.16, 0.58, SK, { y: 0.6 }).box(0.64, 0.05, 0.6, 0x9a9a9a, { y: 0.52 });
+  T(0, 3, 4); b.box(0.52, 0.04, 0.26, 0x15181f, { y: 0.53, z: 0.36 }).box(0.13, 0.11, 0.02, 0xffd34d, { y: 0.62, z: 0.3 }); // guard cap
+  T(3, 3, 5); b.box(0.57, 0.07, 0.53, SK, { y: 0.44 }).box(0.06, 0.16, 0.05, SK, { x: -0.12, y: 0.36, z: -0.28, rx: 0.3 }).box(0.06, 0.14, 0.05, SK, { x: -0.04, y: 0.35, z: -0.28, rx: 0.2 }); // headband
+  T(0, 3, 6); b.box(0.56, 0.12, 0.52, 0xf2f2ee, { y: 0.6 }).box(0.5, 0.34, 0.46, 0xffffff, { y: 0.82 }).sphere(0.27, 7, 5, 0xffffff, { y: 1.0 }); // chef's hat
+  // accessories (cat 4 bits)
+  T(0, 4, 0); for (const s of [1, -1]) b.box(0.2, 0.022, 0.03, 0x1a1a1a, { x: 0.13 * s, y: 0.38, z: 0.272 }).box(0.2, 0.022, 0.03, 0x1a1a1a, { x: 0.13 * s, y: 0.24, z: 0.272 }).box(0.022, 0.16, 0.03, 0x1a1a1a, { x: 0.23 * s, y: 0.31, z: 0.272 }).box(0.022, 0.16, 0.03, 0x1a1a1a, { x: 0.03 * s, y: 0.31, z: 0.272 }).box(0.02, 0.03, 0.3, 0x1a1a1a, { x: 0.275 * s, y: 0.36, z: 0.12 });
+  T(0, 4, 0); b.box(0.06, 0.025, 0.03, 0x1a1a1a, { y: 0.34, z: 0.272 }); // glasses
+  T(0, 4, 1); b.box(0.2, 0.13, 0.03, 0x101418, { x: 0.13, y: 0.32, z: 0.274 }).box(0.2, 0.13, 0.03, 0x101418, { x: -0.13, y: 0.32, z: 0.274 }).box(0.08, 0.03, 0.03, 0x101418, { y: 0.36, z: 0.274 }).box(0.02, 0.03, 0.3, 0x101418, { x: 0.275, y: 0.36, z: 0.12 }).box(0.02, 0.03, 0.3, 0x101418, { x: -0.275, y: 0.36, z: 0.12 }).box(0.06, 0.03, 0.01, 0x8fb0d0, { x: 0.17, y: 0.35, z: 0.291 }); // shades
+  T(0, 4, 2); b.box(0.03, 0.2, 0.012, 0xc98078, { x: -0.17, y: 0.31, z: 0.257, rz: 0.3 }); for (let i = 0; i < 3; i++) b.box(0.07, 0.012, 0.013, 0xe8c8c0, { x: -0.17 + (i - 1) * 0.02, y: 0.31 + (1 - i) * 0.055, z: 0.259, rz: 0.3 }); // scar
+  T(0, 4, 3); b.box(0.13, 0.05, 0.012, 0xe8c79a, { x: 0.14, y: 0.19, z: 0.257, rz: -0.35 }).box(0.04, 0.038, 0.014, 0xf6e4c4, { x: 0.14, y: 0.19, z: 0.258, rz: -0.35 }); // plaster
+  T(0, 4, 4); b.box(0.035, 0.05, 0.035, 0xffd34d, { x: 0.31, y: 0.19 }).box(0.035, 0.05, 0.035, 0xffd34d, { x: -0.31, y: 0.19 }); // earrings
+  T(1, 4, 5); for (const q of [[0.1, 0.235], [0.15, 0.25], [0.19, 0.225], [0.13, 0.205], [-0.1, 0.235], [-0.15, 0.25], [-0.19, 0.225], [-0.13, 0.205], [0.03, 0.25], [-0.03, 0.25]]) b.box(0.02, 0.02, 0.008, 0xa06048, { x: q[0], y: q[1], z: 0.253 }); // freckles
+  return b.build();
+}
+function p11BodyGeo() { // body-local, like the old crowd body (feet at 0)
+  const b = new TB(), W = 0xffffff, T = (t, c, s) => b.tag(t, c, s);
+  T(1); b.box(0.52, 0.26, 0.34, W, { y: 1.0 }).box(0.66, 0.5, 0.4, W, { y: 1.33 }).box(0.6, 0.12, 0.42, 0xc4c4c4, { y: 1.55 });
+  T(2); b.box(0.2, 0.12, 0.2, 0xe2e2e2, { y: 1.56 });
+  T(0); b.box(0.54, 0.07, 0.36, 0x2a2520, { y: 1.1 }).box(0.09, 0.06, 0.02, 0xb8b8b0, { y: 1.1, z: 0.185 });
+  // inmate: collar, number patch on the back, chest pocket, stencil
+  T(1, 7, 0); b.box(0.36, 0.06, 0.1, 0xa8a8a8, { y: 1.575, z: 0.16 }).box(0.13, 0.11, 0.02, 0xb8b8b8, { x: 0.16, y: 1.4, z: 0.205 }).box(0.008, 0.48, 0.41, 0xb0b0b0, { x: 0.33, y: 1.33 }).box(0.008, 0.48, 0.41, 0xb0b0b0, { x: -0.33, y: 1.33 });
+  T(0, 7, 0); b.box(0.3, 0.16, 0.02, 0xf2f2ee, { y: 1.38, z: -0.205 }).box(0.14, 0.04, 0.012, 0xf2f2ee, { x: -0.15, y: 1.46, z: 0.203 }); for (let i = 0; i < 4; i++) b.box(0.035, 0.09, 0.01, 0x222222, { x: -0.09 + i * 0.06, y: 1.38, z: -0.217 });
+  // guard: badge, name tag, tie, epaulettes, radio
+  T(0, 7, 1); b.box(0.08, 0.09, 0.02, 0xffd34d, { x: 0.16, y: 1.44, z: 0.205 }).box(0.13, 0.035, 0.015, 0xf2f2ee, { x: -0.16, y: 1.44, z: 0.205 }).box(0.065, 0.28, 0.015, 0x15181f, { y: 1.36, z: 0.207 }).box(0.07, 0.13, 0.05, 0x15181f, { x: 0.21, y: 1.5, z: 0.2 }).box(0.015, 0.12, 0.015, 0x15181f, { x: 0.23, y: 1.62, z: 0.2 }).box(0.08, 0.12, 0.08, 0x15181f, { x: 0.26, y: 1.02, z: 0.08 });
+  T(1, 7, 1); b.box(0.15, 0.04, 0.15, 0x8a8a8a, { x: 0.27, y: 1.615 }).box(0.15, 0.04, 0.15, 0x8a8a8a, { x: -0.27, y: 1.615 });
+  // staff (warden, fixer, chaplain): lapels, shirt, tie in the accent colour
+  T(1, 7, 2); b.box(0.1, 0.32, 0.02, 0xc8c8c8, { x: 0.1, y: 1.38, z: 0.205, rz: 0.22 }).box(0.1, 0.32, 0.02, 0xc8c8c8, { x: -0.1, y: 1.38, z: 0.205, rz: -0.22 });
+  T(0, 7, 2); b.box(0.13, 0.2, 0.012, 0xf2f2ee, { y: 1.46, z: 0.203 });
+  T(3, 7, 2); b.box(0.06, 0.26, 0.015, W, { y: 1.37, z: 0.212 });
+  // nurse: a red cross and a name badge
+  T(0, 7, 3); b.box(0.05, 0.14, 0.015, 0xd8262b, { x: 0.16, y: 1.43, z: 0.205 }).box(0.14, 0.05, 0.015, 0xd8262b, { x: 0.16, y: 1.43, z: 0.205 }).box(0.12, 0.035, 0.015, 0x2f6fb5, { x: -0.16, y: 1.44, z: 0.205 });
+  return b.build();
+}
+function p11ArmGeo() { // shoulder at 0, hangs down
+  const b = new TB(), W = 0xffffff, T = (t, c, s) => b.tag(t, c, s);
+  T(1); b.box(0.21, 0.34, 0.21, W, { y: -0.15 }).sphere(0.13, 6, 4, W, { y: 0 });
+  T(1, 7, 0); b.box(0.18, 0.28, 0.18, W, { y: -0.44 }).box(0.19, 0.05, 0.19, 0xa0a0a0, { y: -0.565 });
+  T(2, 7, 1); b.box(0.17, 0.27, 0.17, W, { y: -0.44 });
+  T(1, 7, 1); b.box(0.22, 0.07, 0.22, 0xd0d0d0, { y: -0.31 });
+  T(2); b.sphere(0.15, 6, 4, 0xf0f0f0, { y: -0.64 }).box(0.08, 0.05, 0.12, 0xdadada, { x: 0.1, y: -0.62, z: 0.05 });
+  T(3, 3, 1); b.box(0.22, 0.06, 0.22, W, { y: -0.08 });
+  T(0, 4, 0); b.box(0.02, 0.13, 0.11, 0x2a4a8a, { x: 0.088, y: -0.44 }).box(0.022, 0.05, 0.05, 0xd8262b, { x: 0.089, y: -0.42 });
+  return b.build();
+}
+function p11LegGeo() {
+  const b = new TB(), W = 0xffffff, T = (t) => b.tag(t);
+  T(1); b.box(0.25, 0.44, 0.27, W, { y: -0.21 }).box(0.23, 0.36, 0.25, W, { y: -0.6 }).box(0.25, 0.06, 0.27, 0xa8a8a8, { y: -0.75 });
+  T(4); b.box(0.26, 0.13, 0.4, W, { y: -0.84, z: 0.06 }).box(0.12, 0.02, 0.12, 0xd8d8d8, { y: -0.772, z: 0.14 });
+  T(0); b.box(0.27, 0.035, 0.41, 0x1a1a1a, { y: -0.9, z: 0.06 });
+  return b.build();
+}
+
+/* ---------- who looks like what ---------- */
+const P11_EYES = [0x3a2414, 0x2a1a10, 0x5a3a1a, 0x2a5aa8, 0x3f7f4a, 0x6a5a30, 0x56606a, 0x1a1a1a];
+const P11_SHOES = [0x22252b, 0xeeeeea, 0x22252b, 0x8a5a3a, 0xd8262b, 0x2f6fb5, 0x22252b, 0x3a3a3a];
+const P11_CAST = { // hair, facial hair, hat, accessory bits (1 glasses, 2 shades, 4 scar, 8 plaster, 16 earring, 32 freckles, 64 sleepy), mouth, outfit, sleeves
+  milo: [2, 0, 0, 1 | 32, 4, 0, 0], pops: [10, 1, 0, 64, 1, 0, 1], voss: [11, 0, 0, 0, 5, 2, 0, 0x7a1f1f], reyes: [9, 0, 4, 4, 0, 1, 0], brick: [1, 2, 4, 64, 4, 1, 0], pratt: [4, 4, 4, 2, 5, 1, 0],
+  hale: [1, 6, 4, 0, 0, 1, 0], kettle: [9, 0, 6, 16, 1, 0, 1], kings: [8, 3, 5, 16, 2, 0, 1], ledger: [11, 0, 0, 1, 0, 0, 0], tobias: [0, 4, 0, 4, 3, 0, 1], quill: [6, 0, 0, 1, 5, 0, 0],
+  sparrow: [7, 0, 0, 8 | 32, 2, 0, 1], okafor: [9, 0, 0, 0, 1, 3, 0], mercer: [4, 0, 0, 0, 5, 2, 0, 0x2a2d33], chaplain: [10, 0, 0, 1, 1, 2, 0, 0xf2f2ee]
+};
+
+/* THE COLOUR RULE: inmates wear orange, guards wear blue. No exceptions (staff in their own clothes). */
+const P11_ORANGE = [0xe8661a, 0xf07a28, 0xd9581c, 0xff7a1a, 0xe2701f, 0xf0892a, 0xd96a1a];
+const P11_BLUE = [0x2b3f6b, 0x24407a, 0x22365e, 0x2e4a80];
+function p11Hue(c) { const r = (c >> 16 & 255) / 255, g = (c >> 8 & 255) / 255, b = (c & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (d < 0.12) return -1; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; return h < 0 ? h + 360 : h; }
+function p11IsOrange(c) { const h = p11Hue(c & 0xffffff); return h >= 12 && h <= 42 && ((c >> 16) & 255) > 150; }
+function p11IsBlue(c) { const h = p11Hue(c & 0xffffff); return h >= 200 && h <= 245; }
+function p11Orange(c, k) { return p11IsOrange(c) ? c : P11_ORANGE[Math.abs(k | 0) % P11_ORANGE.length]; }
+function p11Blue(c, k) { return p11IsBlue(c) ? c : P11_BLUE[Math.abs(k | 0) % P11_BLUE.length]; }
+function p11CastKey(n) { return n.actor || n.dealer || (n.smuggs ? 'smuggs' : null) || (n.reyes ? 'reyes' : n.brick ? 'brick' : n.pratt ? 'pratt' : n.hale ? 'hale' : null); }
+function p11Face(n) { // everything about a face, picked once per character from their id
+  if (n.face) return n.face;
+  const h = (k) => hash2(n.id * 7 + 3, k * 13 + 1), pick = (k, a) => a[Math.floor(h(k) * a.length) % a.length], guard = n.kind === 'guard';
+  const F = { hair: 0, fac: 0, hat: 0, acc: 0, mouth: 0, outfit: guard ? 1 : 0, sleeve: 0, tie: 0x7a1f1f };
+  F.hair = pick(1, [1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0, 1, 4, 8]);
+  const fr = h(2); F.fac = n.beard ? 1 : fr < 0.5 ? 0 : fr < 0.6 ? 5 : fr < 0.68 ? 2 : fr < 0.76 ? 3 : fr < 0.83 ? 4 : fr < 0.88 ? 1 : fr < 0.94 ? 6 : 7;
+  if (guard) F.hat = n.noCap ? 0 : 4;
+  else if (!n.noCap) F.hat = pick(3, [1, 1, 2, 3, 5, 5, 0, 1, 2, 3]); // gang colours on a cap, beanie, bandana or headband (or just the armband)
+  if (n.glasses) F.acc |= n.pratt ? 2 : 1;
+  if (h(4) < 0.1) F.acc |= 1; if (h(5) < 0.14) F.acc |= 4; if (h(6) < 0.12) F.acc |= 8; if (h(7) < 0.14) F.acc |= 16; if (h(8) < 0.12 && ((n.skin >> 16) & 255) > 0xc0) F.acc |= 32; if (h(9) < 0.12) F.acc |= 64;
+  if (guard && h(10) < 0.12) F.acc |= 2;
+  F.mouth = pick(11, [0, 0, 1, 1, 2, 3, 5, 0, 1, 3]);
+  F.sleeve = guard ? 0 : h(12) < 0.45 ? 1 : 0;
+  if (F.sleeve && h(13) < 0.5) F.tat = 1;
+  const ck = p11CastKey(n), C = ck && P11_CAST[ck];
+  if (C) { F.hair = C[0]; F.fac = C[1]; F.hat = C[2]; F.acc = C[3]; F.mouth = C[4]; F.outfit = C[5]; F.sleeve = C[6]; if (C[7] != null) F.tie = C[7]; F.cast = ck; if (n.beard) F.fac = 1; }
+  if (n.riot) { F.hat = 4; F.acc |= 2; }
+  F.eye = n.eyeCol || pick(14, P11_EYES); F.shoe = guard ? 0x15181f : pick(15, P11_SHOES);
+  F.ex = 0.82 + h(16) * 0.42; F.ey = 0.75 + h(17) * 0.5; F.gap = -0.02 + h(18) * 0.045; F.eyY = -0.02 + h(19) * 0.035; F.tilt = -0.15 + h(20) * 0.3;
+  F.brow = -0.28 + h(21) * 0.52; F.browY = -0.015 + h(22) * 0.04; F.mw = 0.75 + h(23) * 0.5; F.mt = -0.1 + h(24) * 0.2; F.nose = 0.75 + h(25) * 0.7;
+  F.hw = 0.93 + h(26) * 0.14; F.hh = 0.94 + h(27) * 0.13;
+  F.blinkT = 1 + h(28) * 4; F.blink = 1; F.look = 0; F.hy = 0;
+  return (n.face = F);
+}
+const P11 = { meshes: null };
+function p11BuildCrowd(c) { // replaces the old body/head/cap/arm/leg/hair/glasses/beard meshes (8 draws → 4)
+  const mat = p11Mat(); materials.push(mat); MAT.crowdFace = mat;
+  const N = Crowd.list.length, geo = { body: p11BodyGeo(), head: p11HeadGeo(), arm: p11ArmGeo(), leg: p11LegGeo() }, per = { body: 1, head: 1, arm: 2, leg: 2 };
+  for (const n of Crowd.list) p11Face(n);
+  for (const k in geo) {
+    const n = N * per[k], g = geo[k];
+    const A = (name) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(name, a); return a; };
+    const at = { iCol: A('iCol'), iSty: A('iSty'), iF1: A('iF1'), iF2: A('iF2'), iF3: A('iF3') };
+    const im = new THREE.InstancedMesh(g, mat, n); im.frustumCulled = false; im.castShadow = false; im.receiveShadow = false;
+    for (let i = 0; i < n; i++) { c.setRGB(1, 1, 1); im.setColorAt(i, c); }
+    if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    scene.add(im); CP[k] = { mesh: im, per: per[k], at };
+  }
+  p11WriteAll();
+}
+function p11WriteAll() { for (let i = 0; i < Crowd.list.length; i++) p11Write(Crowd.list[i], i); for (const k of ['body', 'head', 'arm', 'leg']) for (const a in CP[k].at) CP[k].at[a].needsUpdate = true; }
+function p11Write(n, i) {
+  const F = p11Face(n), guard = n.kind === 'guard', gangCol = guard ? p11Blue(n.capCol || 0x1d2a48, n.id) : n.capCol || (n.gang ? GANGS[n.gang].col : 0x3a3a3a);
+  if (guard) n.suit = p11Blue(n.suit, n.id); else if (F.outfit === 0) n.suit = p11Orange(n.suit, n.id);
+  const set = (k, idx, a, x, y, z, w) => { const A = CP[k].at[a].array, o = idx * 4; A[o] = x; A[o + 1] = y; A[o + 2] = z; A[o + 3] = w; };
+  set('head', i, 'iCol', n.skin & 0xffffff, (n.hair || 0x2a1a12) & 0xffffff, (F.outfit === 2 ? F.tie : gangCol) & 0xffffff, F.eye);
+  const mouth = F.mouthNow != null ? F.mouthNow : F.mouth;
+  set('head', i, 'iSty', F.hair, F.fac, F.hat, mouth * 128 + F.acc);
+  set('head', i, 'iF1', F.ex, F.ey, F.gap, F.eyY);
+  set('head', i, 'iF2', F.tilt, F.brow + (F.browNow || 0), F.browY, F.blink);
+  set('head', i, 'iF3', F.mw, F.mt, F.nose, F.look);
+  const bc = [n.suit & 0xffffff, n.skin & 0xffffff, (F.outfit === 2 ? F.tie : gangCol) & 0xffffff, F.shoe];
+  set('body', i, 'iCol', bc[0], bc[1], bc[2], bc[3]); set('body', i, 'iSty', F.outfit, 0, 0, 0);
+  for (const s of [0, 1]) {
+    set('arm', i * 2 + s, 'iCol', bc[0], bc[1], gangCol, bc[3]); set('arm', i * 2 + s, 'iSty', F.sleeve, 0, !guard && n.gang && !F.hat && s === 0 ? 1 : 0, F.tat && s === 0 ? 1 : 0);
+    set('leg', i * 2 + s, 'iCol', bc[0], bc[1], bc[2], bc[3]); set('leg', i * 2 + s, 'iSty', 0, 0, 0, 0);
+  }
+}
+function p11FaceTick(n, i, dt, act, near) { // blinks, eyes that follow you, faces that react
+  const F = n.face; if (!F) return false;
+  let dirty = false;
+  F.blinkT -= dt;
+  if (F.blinkT <= 0) { F.blink = 0.1; if (F.blinkT < -0.12) { F.blink = 1; F.blinkT = 1.6 + hash2(n.id, Math.floor(G.simTime)) * 4.5; } dirty = true; } else if (F.blink !== 1) { F.blink = 1; dirty = true; }
+  const p = G.player, d = Math.hypot(p.x - n.x, p.z - n.z);
+  let look = 0, hy = 0;
+  if (near && d < 6 && act !== 'down' && act !== 'sleep') { const a = angDiff(n.yaw, Math.atan2(p.x - n.x, p.z - n.z)); if (Math.abs(a) < 2.2) { hy = clamp(a, -0.8, 0.8); look = clamp((a - hy) * 0.03, -0.02, 0.02); } }
+  if (act === 'talk') { const a = angDiff(n.yaw, Math.atan2(p.x - n.x, p.z - n.z)); hy = clamp(a, -1, 1); }
+  F.hy = lerp(F.hy, hy, Math.min(1, dt * 4));
+  if (Math.abs(look - F.look) > 0.002) { F.look = look; dirty = true; }
+  const mouth = act === 'fight' ? 2 : act === 'down' || act === 'cheer' ? 4 : act === 'sleep' ? 0 : null, brow = act === 'fight' ? -0.35 : act === 'down' ? 0.25 : 0;
+  if (mouth !== F.mouthNow || brow !== (F.browNow || 0)) { F.mouthNow = mouth; F.browNow = brow; dirty = true; }
+  if (act === 'sleep' || act === 'down' && n.ko) { if (F.blink !== 0.1) { F.blink = 0.1; dirty = true; } F.blinkT = 0.5; }
+  if (dirty) p11Write(n, i);
+  return dirty;
+}
+function p11HeadMatrix(F, root, out) { // root × lift to the neck × turn toward you × head shape
+  CM.e.set(0, F.hy || 0, 0, 'XYZ'); CM.q.setFromEuler(CM.e); CM.v.set(0, 1.58, 0); CM.s.set(F.hw, F.hh, (F.hw + 1) / 2);
+  CM.part.compose(CM.v, CM.q, CM.s); out.multiplyMatrices(root, CM.part);
+}
+// a little 2D portrait for the talk screen, drawn from the same face numbers
+function p11Portrait(n, cv) {
+  const F = p11Face(n), g = cv.getContext('2d'); if (!g) return; const W = cv.width, s = W / 1.1;
+  const hx = (v) => '#' + (v & 0xffffff).toString(16).padStart(6, '0'), sh = (v, k) => hx(shade(v, k));
+  const X = (x) => W / 2 + x * s, Y = (y) => W * 0.62 - (y - 0.27) * s;
+  const R = (x, y, w, h, col, rot) => { g.save(); g.translate(X(x), Y(y)); if (rot) g.rotate(-rot); g.fillStyle = col; g.fillRect(-w * s / 2, -h * s / 2, w * s, h * s); g.restore(); };
+  g.clearRect(0, 0, W, W); g.fillStyle = n.gang ? GANGS[n.gang].css : n.kind === 'guard' ? '#2b3f6b' : '#555'; g.globalAlpha = 0.35; g.fillRect(0, 0, W, W); g.globalAlpha = 1;
+  const skin = n.skin, hair = n.hair || 0x2a1a12, hatC = F.outfit === 2 ? F.tie : n.kind === 'guard' ? p11Blue(n.capCol || 0x1d2a48, n.id) : n.capCol || (n.gang ? GANGS[n.gang].col : 0x3a3a3a);
+  R(0, -0.18, 0.7, 0.3, hx(n.suit)); R(0, -0.04, 0.22, 0.14, sh(skin, 0.88));
+  if (F.hair === 5 && !(F.hat > 0 && F.hat < 5)) R(0, 0.5, 0.78, 0.5, hx(hair));
+  if (F.hair === 6 && !(F.hat > 0 && F.hat < 5)) R(0, 0.27, 0.66, 0.6, hx(hair));
+  R(0.3, 0.27, 0.07, 0.13, sh(skin, 0.9)); R(-0.3, 0.27, 0.07, 0.13, sh(skin, 0.9));
+  R(0, 0.27, 0.54 * F.hw, 0.52 * F.hh, hx(skin));
+  const cover = F.hat > 0 && F.hat < 5;
+  if (!cover && F.hair && F.hair !== 5 && F.hair !== 6) { const tops = { 1: [0.56, 0.08, 0.55], 2: [0.6, 0.18, 0.57], 3: [0.12, 0.24, 0.63], 4: [0.6, 0.16, 0.57], 7: [0.56, 0.2, 0.6], 8: [0.56, 0.07, 0.545], 9: [0.56, 0.1, 0.55], 10: [0.0, 0, 0], 11: [0.58, 0.14, 0.57] }[F.hair]; if (tops && tops[0]) R(0, tops[2], tops[0], tops[1], hx(hair)); if (F.hair === 9) R(0, 0.68, 0.2, 0.16, hx(hair)); if (F.hair === 10) { R(0.28, 0.42, 0.05, 0.2, hx(hair)); R(-0.28, 0.42, 0.05, 0.2, hx(hair)); } if (F.hair === 11) R(-0.18, 0.63, 0.26, 0.1, hx(hair), 0.12); }
+  if (cover) { R(0, 0.6, 0.62, 0.2, hx(F.hat === 4 ? hatC : hatC)); if (F.hat === 1 || F.hat === 4) R(0, 0.5, 0.56, 0.05, F.hat === 4 ? '#15181f' : hx(hatC)); if (F.hat === 4) R(0, 0.62, 0.13, 0.1, '#ffd34d'); if (F.hat === 2) R(0, 0.49, 0.64, 0.09, sh(hatC, 0.75)); }
+  if (F.hat === 5) R(0, 0.44, 0.58, 0.07, hx(hatC)); if (F.hat === 6) { R(0, 0.84, 0.5, 0.36, '#fff'); R(0, 0.6, 0.56, 0.12, '#f2f2ee'); }
+  for (const sd of [1, -1]) {
+    const ex = (0.12 + F.gap) * sd, ey = 0.31 + F.eyY;
+    R(ex, ey, 0.12 * F.ex, 0.09 * F.ey, '#f6f6f2', F.tilt * sd); R(ex, ey - 0.005, 0.055 * F.ex, 0.065 * F.ey, hx(F.eye)); R(ex, ey - 0.005, 0.028, 0.034, '#0b0b0b'); R(ex + 0.014, ey + 0.012, 0.014, 0.014, '#fff');
+    R(ex, ey + 0.048, 0.13 * F.ex, 0.014, '#1c1616', F.tilt * sd);
+    if (F.acc & 64) R(ex, ey + 0.028, 0.13 * F.ex, 0.045, sh(skin, 0.85));
+    R((0.12 + F.gap * 0.8) * sd, 0.4 + F.eyY + F.browY, 0.16, 0.045, sh(hair, 0.85), (-0.12 + F.brow) * sd);
+  }
+  R(0, 0.21, 0.1 * F.nose, 0.12 * F.nose, sh(skin, 0.86));
+  const lip = sh(skin, 0.55), mw = F.mw;
+  if (F.mouth === 2) { R(0, 0.1, 0.22 * mw, 0.085, '#3a1414'); R(0, 0.118, 0.19 * mw, 0.034, '#fafaf0'); }
+  else if (F.mouth === 4) R(0, 0.09, 0.1, 0.1, '#3a1414');
+  else { R(0, 0.1, (F.mouth === 1 || F.mouth === 3 ? 0.15 : 0.2) * mw, 0.036, lip, F.mt); if (F.mouth === 1) { R(0.09 * mw, 0.112, 0.06, 0.035, lip, 0.55); R(-0.09 * mw, 0.112, 0.06, 0.035, lip, -0.55); } if (F.mouth === 3) { R(0.09 * mw, 0.088, 0.06, 0.035, lip, -0.55); R(-0.09 * mw, 0.088, 0.06, 0.035, lip, 0.55); } if (F.mouth === 5) R(0.08 * mw, 0.112, 0.07, 0.035, lip, 0.45); }
+  const fh = hx(hair);
+  if (F.fac === 1) { R(0, 0.0, 0.5, 0.15, fh); R(0, -0.1, 0.3, 0.1, fh); R(0.25, 0.12, 0.06, 0.26, fh); R(-0.25, 0.12, 0.06, 0.26, fh); R(0, 0.145, 0.28, 0.06, fh); }
+  if (F.fac === 2 || F.fac === 6) { R(0, 0.145, 0.25, 0.05, fh); if (F.fac === 6) { R(0.15, 0.17, 0.05, 0.09, fh, -0.4); R(-0.15, 0.17, 0.05, 0.09, fh, 0.4); } }
+  if (F.fac === 3) { R(0, 0.015, 0.14, 0.12, fh); R(0, 0.145, 0.2, 0.04, fh); }
+  if (F.fac === 4) { R(0, -0.02, 0.48, 0.06, fh); R(0.255, 0.1, 0.06, 0.26, fh); R(-0.255, 0.1, 0.06, 0.26, fh); }
+  if (F.fac === 5) { g.globalAlpha = 0.35; R(0, 0.06, 0.46, 0.2, fh); g.globalAlpha = 1; }
+  if (F.fac === 7) { R(0.27, 0.25, 0.06, 0.22, fh); R(-0.27, 0.25, 0.06, 0.22, fh); }
+  if (F.acc & 1) for (const sd of [1, -1]) { g.strokeStyle = '#1a1a1a'; g.lineWidth = Math.max(2, s * 0.022); g.strokeRect(X(0.13 * sd) - 0.1 * s, Y(0.31) - 0.075 * s, 0.2 * s, 0.15 * s); }
+  if (F.acc & 2) { R(0.13, 0.32, 0.2, 0.13, '#101418'); R(-0.13, 0.32, 0.2, 0.13, '#101418'); R(0, 0.36, 0.08, 0.03, '#101418'); }
+  if (F.acc & 4) R(-0.17, 0.31, 0.03, 0.2, '#c98078', 0.3);
+  if (F.acc & 8) R(0.14, 0.19, 0.13, 0.05, '#e8c79a', -0.35);
+  if (F.acc & 16) { R(0.31, 0.19, 0.035, 0.05, '#ffd34d'); R(-0.31, 0.19, 0.035, 0.05, '#ffd34d'); }
+  if (F.acc & 32) for (const q of [[0.1, 0.235], [0.15, 0.25], [0.19, 0.225], [-0.1, 0.235], [-0.15, 0.25], [-0.19, 0.225]]) R(q[0], q[1], 0.02, 0.02, '#a06048');
+}
+const P11API = {
+  list: () => Crowd.list, face: (id) => { const n = Crowd.list.find((q) => q.id === id); return n ? p11Face(n) : null; },
+  faces: () => Crowd.list.map((n) => { const F = p11Face(n); return [F.hair, F.fac, F.hat, F.acc, F.mouth, F.eye, F.outfit].join(','); })
+};
+
+/* =====================================================================
+   PHASE 11 · TALK: everybody has a name, a story and their own dialogue tree.
+   Inmates, guards, the gang bosses, the cast, Lugs/Spud/Tank, and Smuggs the
+   contraband man. Uses the deal screen, stays open between nodes, number keys pick.
+   ===================================================================== */
+const P11N = {
+  first: ['Benny', 'Rico', 'Dwayne', 'Mo', 'Clint', 'Arlo', 'Teddy', 'Gus', 'Vinnie', 'Marcus', 'Luis', 'Otis', 'Ray', 'Hector', 'Sully', 'Wes', 'Darnell', 'Pete', 'Ivan', 'Jojo', 'Kwame', 'Lenny', 'Manny', 'Nico', 'Oscar', 'Paulie', 'Quentin', 'Ronnie', 'Stan', 'Tyrell', 'Ulysses', 'Vic', 'Walt', 'Xavier', 'Yusuf', 'Zeke', 'Abe', 'Bruno', 'Carlos', 'Desmond', 'Eddie', 'Floyd', 'Grady', 'Huck', 'Iggy', 'Jerome', 'Kenji', 'Lamar', 'Milo', 'Norm', 'Ozzie', 'Rufus', 'Sal', 'Tito', 'Barney', 'Emeka', 'Raj', 'Sven', 'Dmitri', 'Fergus'],
+  last: ['Moreno', 'Kowalski', 'Okoro', 'Fitch', 'Delgado', 'Brannigan', 'Nakamura', 'Pike', 'Russo', 'Achebe', 'Lindqvist', 'Mahoney', 'Duarte', 'Haddad', 'Pruitt', 'Vance', 'Castillo', 'Oyelaran', 'Bishop', 'Kerrigan', 'Petrov', 'Sandoval', 'Whitaker', 'Ng', 'Bello', 'Gallo', 'Jansen', 'Mbeki', 'Quinlan', 'Rourke', 'Tanaka', 'Underwood', 'Varga', 'Webb', 'Yilmaz', 'Zamora', 'Cobb', 'Dunne', 'Fogarty', 'Grimes'],
+  nick: ['Noodle', 'Biscuit', 'Two-Socks', 'Lefty', 'Moose', 'Professor', 'Whisper', 'Gravy', 'Hammerhead', 'Pickles', 'Lucky', 'Domino', 'Sunny', 'Brick Jr.', 'Tadpole', 'Stretch', 'Meatball', 'Ghost', 'Buttons', 'Snooze', 'Rocket', 'Crumbs', 'Weasel', 'Tiny', 'Cupcake', 'Thunder', 'Wobbles', 'Chef', 'Socks', 'Doc', 'Sparky', 'Mumbles', 'Bones', 'Peaches', 'Hambone', 'Scooter', 'Fingers', 'Jellybean', 'Captain', 'Slick', 'Mittens', 'Turbo', 'Waffles', 'Bigfoot', 'Peanut', 'Hoagie', 'Rerun', 'Banjo', 'Duke', 'Kazoo'],
+  town: ['Bayport', 'Old Mill Creek', 'East Cranston', 'Port Malloy', 'Sunvale', 'the Docklands', 'Pine Hollow', 'Rustbelt Junction', 'Gullhaven', 'New Harlow', 'Copper Flats', 'Maple Bend', 'the Heights', 'Fogwater', 'Kingsferry', 'Little Lisbon', 'Saltmarsh', 'Ironside', 'Westgate', 'Pelican Point'],
+  crime: ['borrowed 400 rubber ducks from a charity race and "forgot" to return them', 'ran an unlicensed pigeon racing league out of a parking garage', 'parked a hot-dog cart in a bank lobby. Sold out, too', 'forged library late-fee waivers. For the whole county', 'repainted the mayor\'s car bright pink. With glitter', 'sold "genuine moon rocks" that were mostly gravel', 'swapped every sign at the zoo. The penguins were "Lions" for a week', 'drove a stolen ice-cream van in a police chase at 12 mph', 'released 3,000 crickets at a fancy dinner party', 'counterfeited bowling alley coupons', 'took a museum suit of armour for a walk. Wearing it', 'ran a fake lottery where the prize was a fake lottery ticket', 'hot-wired a street sweeper and cleaned the whole town. Badly', 'sold the same used car to four people. On the same day', 'smuggled 200 cheese wheels across a border. Mostly cheddar', 'hacked the stadium screen to show cat videos at the final', 'kept a llama in a hotel room for six months', 'printed fake parking tickets and made a fortune', 'dug a tunnel into a bakery. For the croissants', 'painted a mural on the side of the courthouse. A big one. Of the judge', 'ate the evidence. It was cake', 'took a tour bus on a tour nobody asked for', 'sold bottled "mountain air" from a car park', 'ran a casino in a laundromat. The dryers were roulette', 'impersonated a pastry inspector at nine bakeries', 'switched every doorbell on Elm Street to play the same song', 'borrowed a fire truck for a birthday party', 'started a fake fan club for a band that doesn\'t exist. 9,000 members', 'climbed the town clock and set it an hour fast', 'taught the neighbour\'s parrot to call the police'],
+  dream: ['open a food truck called "Second Helpings"', 'see the ocean from a beach instead of a fence', 'learn the saxophone properly', 'win a bodybuilding trophy, a real one', 'write a cookbook of jail recipes', 'get my old job back at the bowling alley', 'take my kid to a ball game', 'start a dog-walking business', 'run a marathon somewhere warm', 'build a boat and name it after my mum', 'paint something that goes in a gallery', 'never eat another mystery loaf', 'open a barbershop with a pinball machine', 'finish my GED. Two classes to go', 'go to space. Or Florida. Either'],
+  quirk: ['counts every step he takes. Out loud', 'is teaching a cockroach called Steve to sit', 'only eats food in alphabetical order', 'hums the same song all day, every day', 'collects bottle caps but won\'t spend them', 'talks to the yard pigeons by name', 'does push-ups whenever anyone says "lunch"', 'wears his socks on his hands at night', 'has a lucky spoon and nobody touches the spoon', 'writes poems on toilet paper', 'keeps a diary about the weather. Only the weather', 'is convinced the mess hall soup is a government test', 'sleeps standing up, like a horse', 'can name every guard\'s favourite sandwich', 'laughs at his own jokes before the punchline']
+};
+// personalities: greeting lines, a special topic, and how they take a fight
+const P11ARCH = [
+  { id: 'joker', mood: '😄', hi: ['"Hey! You wanna hear a joke? Too bad, I\'m telling it anyway."', '"D-7! My favourite audience."', '"Why did the inmate bring a ladder to the yard? To get over it. Ha!"'], topic: 'Tell me a joke', say: ['"What do you call a guard who never smiles? Officer Pratt without sunglasses."', '"I asked the warden for a room with a view. He gave me a window. Of the wall."', '"The food here is so bad, the rats bring packed lunches."'], fight: '"Ooh, a comedy sketch! I\'ll be the one who wins."' },
+  { id: 'tough', mood: '😤', hi: ['"What are you looking at?"', '"Make it quick, fish."', '"You lost? This is my spot."'], topic: 'Respect?', say: ['"Respect is simple. Don\'t touch my tray. Don\'t touch my bench. Don\'t touch me."', '"I\'ve bench-pressed the yard table. Twice. With people on it."'], fight: '"Finally. Something to do."' },
+  { id: 'schemer', mood: '🤔', hi: ['"Psst. You look like someone with ambitions."', '"Everybody\'s got an angle. What\'s yours?"', '"Keep your voice down. Walls have ears. Guards have bigger ones."'], topic: 'Got any schemes?', say: ['"The laundry carts go out at dawn. Nobody checks the bottom of a laundry cart."', '"The commissary sells soap for 1 cap. The kitchen pays 3 caps a bar. Do the maths."', '"Get Pratt to look away and the service door\'s just a lockpick away."'], fight: '"Violence? So crude. But fine."' },
+  { id: 'gentle', mood: '🙂', hi: ['"Oh, hello. Lovely day for a yard, isn\'t it?"', '"Hi friend. You eating enough?"', '"Mind the puddle. I mean it kindly."'], topic: 'Are you OK in here?', say: ['"I keep my head down and water the tomato in my window. Things grow anywhere."', '"I write letters to my nan every Sunday. She thinks I\'m at sea."'], fight: '"I\'d really rather not. But if you insist…"' },
+  { id: 'paranoid', mood: '😰', hi: ['"Who sent you? Was it the soup people?"', '"Don\'t stand there, the cameras can read lips."', '"Shh! Are you being followed? Don\'t look!"'], topic: 'What are you afraid of?', say: ['"The island hums at night. Everyone says it\'s the generator. EVERYONE says that."', '"They swapped the mystery loaf recipe on Tuesday. Why Tuesday?"'], fight: '"I KNEW this was a trap!"' },
+  { id: 'thinker', mood: '🧐', hi: ['"Ah. A fellow traveller on the road of life. With bars."', '"Do you ever wonder if the guards are the real prisoners?"', '"Hello. I was just contemplating the meaning of porridge."'], topic: 'Philosophy?', say: ['"A wall is just a door with no imagination."', '"If a riot happens and no warden hears it… did it happen? Yes. Yes, it did."'], fight: '"Conflict is the engine of history. Fine."' },
+  { id: 'gossip', mood: '😏', hi: ['"Oh, D-7! You will NOT believe what I just heard."', '"Sit down, sit down. Have I got news."', '"I know things. Ask me things."'], topic: 'What\'s the latest?', say: ['"Brick snores so loud the chaplain counts it as a hymn."', '"Mama Kettle put hot sauce in the guards\' pudding. Allegedly."', '"King Dez lost an arm-wrestle last week. Nobody\'s allowed to say so."'], fight: '"Ooh, wait till everyone hears about this!"' },
+  { id: 'gym', mood: '💪', hi: ['"Do you even lift, bro?"', '"Hey! You\'re in my rest-set zone."', '"Protein. That\'s all I\'m saying. Protein."'], topic: 'Training tips?', say: ['"Squats, then the pull-up bar, then squats about the pull-up bar."', '"Hit the yard weights every day. You\'ll punch harder, I promise."'], fight: '"YES! Cardio day!"' },
+  { id: 'artist', mood: '🎨', hi: ['"Don\'t move! The light on your face… no, it\'s gone."', '"Hey. I carved a swan out of soap. Wanna see? It\'s a duck now."', '"Art is everywhere. Even here. Especially here."'], topic: 'Show me your art', say: ['"This is a portrait of the warden. In soap. As a potato."', '"I\'m painting the mess hall mural. Using ketchup. It\'s abstract."'], fight: '"Fine. This will be my performance piece."' },
+  { id: 'foodie', mood: '😋', hi: ['"Smell that? That\'s Thursday. Thursday is fish sticks."', '"You got any chips? I\'ll trade you a very good fact."', '"Hey D-7. Is it lunch yet? It feels like lunch."'], topic: 'Best food here?', say: ['"Mama Kettle\'s chilli. Once a week. Tears in my eyes. Good tears."', '"Never trust the grey gravy. The brown gravy, sure. Never the grey."'], fight: '"After lunch. No, you know what, right now."' },
+  { id: 'grump', mood: '😒', hi: ['"Ugh. What."', '"If this is about the bunk, it wasn\'t me."', '"Go bother someone younger."'], topic: 'Why so grumpy?', say: ['"Thirty years I\'ve been asked why I\'m grumpy. That\'s why."', '"They changed the TV channel in \'98. I\'m still not over it."'], fight: '"Fine. Get off my lawn. It\'s a yard. Same thing."' },
+  { id: 'dreamer', mood: '✨', hi: ['"When I get out, I\'m going to see everything."', '"Oh, hey D-7. Look at those clouds. That one\'s a boat."', '"Someday this will all be a funny story."'], topic: 'What\'s your dream?', say: null, fight: '"Okay, but after this we\'re friends."' }
+];
+const P11G_ARCH = [
+  { id: 'stickler', hi: ['"Inmate. State your business."', '"Shirt tucked. Number visible. Good."', '"Rule 14: no loitering. Rule 15: no talking. Go on, then."'], chat: ['"I\'ve read the rulebook nine times. There\'s a typo on page forty."', '"Order. Routine. Clean boots. That\'s all a man needs."'], bribe: 0.15 },
+  { id: 'lazy', hi: ['"*yawn* Oh. You. What?"', '"Is it the end of my shift yet? No? Ugh."', '"If you\'re going to cause trouble, do it on the next guy\'s shift."'], chat: ['"Best thing about this job? The chair in the tower. Very comfy."', '"I count the inmates. Then I lose count. Then I nap."'], bribe: 0.85 },
+  { id: 'kind', hi: ['"Morning, D-7. Keeping out of trouble?"', '"You doing alright? Eating?"', '"Hey. Stay safe out there, yeah?"'], chat: ['"Got a kid about your age. Well, younger. Stay out of fights, eh?"', '"The chaplain makes great coffee. Don\'t tell the warden I said."'], bribe: 0.5 },
+  { id: 'grumpy', hi: ['"Move along."', '"I\'ve got eyes on you, D-7."', '"Whatever it is, the answer\'s no."'], chat: ['"Twenty years on this rock. The seagulls still steal my sandwich."', '"Don\'t make me write a report. I hate writing reports."'], bribe: 0.35 },
+  { id: 'rookie', hi: ['"H-hello! I mean. Halt! I mean… hello, inmate."', '"Is it okay if I stand here? I mean, I\'m allowed to stand here."', '"First week! Hah. Don\'t tell anyone."'], chat: ['"Sergeant Hale says I hold my baton like a spoon."', '"Do you know where the staff room is? Asking for… me."'], bribe: 0.65 },
+  { id: 'nervous', hi: ['"Don\'t— don\'t make any sudden moves, OK?"', '"Everything\'s fine. Is everything fine? Everything\'s fine."', '"Oh! You scared me. You didn\'t scare me."'], chat: ['"The riot last year… I hid in a laundry basket. For six hours."', '"I hear noises from under the warden tower. Don\'t tell anyone I said."'], bribe: 0.55 }
+];
+const P11BOSS = {
+  kettle: { hi: ['"You hungry, sugar? Everyone\'s hungry in here."', '"Wipe your feet. This is a kitchen."'], about: ['"Thirty years of feeding this rock. Nobody fights in my kitchen. Not twice."', '"Kettle Boys look after their own. Bring me loyalty, I bring you seconds."'] },
+  kings: { hi: ['"The King sees you. Approach."', '"You\'re standing in the royal court, fish. The weights are the throne."'], about: ['"The yard is mine because I earned it. One push-up at a time."', '"Kings don\'t run. Kings don\'t hide. Kings lift."'] },
+  ledger: { hi: ['"Ah. A customer. Or a liability. Let\'s find out."', '"Mind the books. They\'re older than you."'], about: ['"Everything in here has a price. Everything is in the ledger."', '"Muscle is a short-term investment. Information compounds."'] }
+};
+const P11CAST = { // a special topic for each of the cast, plus whether they'd roll with you
+  milo: { topic: 'How are you holding up?', say: ['"Honestly? Better since you showed up. Don\'t tell Brick I said that."', '"I\'ve started a vegetable patch behind the mess. It\'s one carrot. It\'s doing great."'], crew: true },
+  pops: { topic: 'Tell me about the old days', say: ['"In \'86 a guy escaped in a laundry cart. Came back next day. Forgot his glasses."', '"The Stone was a mine once. Some of those tunnels never got filled in."'], crew: true },
+  voss: { topic: 'Why run a prison, Warden?', say: ['"Somebody has to keep order, D-7. I simply happen to be very good at it."', '"My door is always open. The one to the tower. Not the island\'s."'] },
+  tobias: { topic: 'What do you like?', say: ['"Birds. And soup. And picking up heavy things carefully."', '"I lifted a car once. To get a cat out. The cat was fine."'], crew: true },
+  quill: { topic: 'What are you working on?', say: ['"A hall pass so perfect it has a watermark. Of a smaller hall pass."', '"Birthday cards for the guards. They never ask who signs them."'], crew: true },
+  sparrow: { topic: 'How do you get everywhere?', say: ['"Vents. Pipes. Dumb waiters. I\'m small and I don\'t mind dust."', '"Every door on this rock has a weak pin. Every. Single. One."'], crew: true },
+  okafor: { topic: 'Any medical advice?', say: ['"Drink water. Eat the green things. Stop punching walls."', '"If you\'re hurt, come see me. No questions. Well, a few questions."'] },
+  mercer: { topic: 'What do you actually do here?', say: ['"I fix things, D-7. Pipes, lights, problems."', '"You don\'t want to know what\'s under the tower. Trust me."'] },
+  chaplain: { topic: 'Got any wisdom?', say: ['"Patience opens more doors than keys. Keys help, though."', '"Everyone gets a second chance in my chapel. And a biscuit."'] }
+};
+const P11FIGHTER = {
+  LUGS: { hi: ['"Oh, look. The new kid. Want another round?"', '"Lugs. Like the luggage. Because I carry the yard."'], about: '"I run the yard\'s fight card. Win in the ring, and you get respect. Lose, and you get a nap."' },
+  SPUD: { hi: ['"Spud\'s the name. Potatoes are the game. Wait, no. Fighting is."', '"Hey! I\'m fast. Like a fast potato."'], about: '"Mama Kettle named me after the thing I peel. I peel a lot of things."' },
+  TANK: { hi: ['"…"', '"Tank. Big. Hit hard. Talk small."'], about: '"Tank used to be a bouncer. Tank bounced a lot of people. Tank misses it."' }
+};
+const P11T = { n: null, f: null, ix: 0, crew: [], gang: null, init: null, hired: 0, talks: 0 };
+function p11R(n, k, L) { return L[Math.floor(hash2(n.id + 17, k) * L.length) % L.length]; }
+function p11Who(n) { // who this is, picked once from their id
+  if (n.who11) return n.who11;
+  const W = {};
+  const ck = p11CastKey(n);
+  W.arch = n.kind === 'guard' ? P11G_ARCH[Math.floor(hash2(n.id + 3, 41) * P11G_ARCH.length) % P11G_ARCH.length] : P11ARCH[Math.floor(hash2(n.id + 3, 41) * P11ARCH.length) % P11ARCH.length];
+  W.first = p11R(n, 1, P11N.first); W.last = p11R(n, 2, P11N.last); W.nick = p11R(n, 3, P11N.nick);
+  W.town = p11R(n, 4, P11N.town); W.crime = p11R(n, 5, P11N.crime); W.dream = p11R(n, 6, P11N.dream); W.quirk = p11R(n, 7, P11N.quirk);
+  if (n.actor && CAST[n.actor]) W.name = CAST[n.actor].name;
+  else if (n.dealer) W.name = DEALERS[n.dealer].boss;
+  else if (n.smuggs) { W.name = 'Smuggs'; W.arch = P11ARCH[2]; }
+  else if (n.pratt) W.name = 'Officer Pratt';
+  else if (n.brick) W.name = 'Officer Brick';
+  else if (n.hale) W.name = 'Sergeant Hale';
+  else if (n.reyes) W.name = 'Officer Reyes';
+  else if (n.kind === 'guard') W.name = (n.riot ? 'Riot Officer ' : n.id >= 210 ? 'Night Officer ' : 'Officer ') + W.last;
+  else W.name = W.first + ' "' + W.nick + '" ' + W.last;
+  W.short = n.kind === 'guard' || n.actor || n.dealer || n.smuggs ? W.name : '"' + W.nick + '"';
+  W.ck = ck;
+  return (n.who11 = W);
+}
+function p11Name(n) { return p11Who(n).name; }
+
+/* ---------- the talk screen ---------- */
+function p11Box(title, html, opts) {
+  if (G.screen !== 'deal') {
+    if (G.screen === 'inv') G.screen = null; else if (G.mode !== 'play' || G.screen) return false;
+    G.mode = 'paused'; Input.keys.clear(); releaseAllTouch(); Menu.stack = []; if (document.pointerLockElement) document.exitPointerLock();
+    showScreen('deal'); Bus.emit('dealOpen', { title });
+  }
+  $('dealtitle').textContent = title;
+  const T = P11T, n = T.n;
+  $('dealtext').innerHTML = (n ? '<canvas id="p11por" width="88" height="88" style="float:left;margin:0 10px 4px 0;border-radius:10px;background:#1b2030"></canvas>' : '') + html;
+  if (n) { const cv = $('p11por'); if (cv) try { p11Portrait(n, cv); } catch (e) { cv.remove(); } }
+  const box = $('dealbtns'); box.innerHTML = ''; box.classList.add('p11');
+  opts.forEach((o, i) => {
+    const b = document.createElement('button'); b.className = 'mbtn' + (o.go || o.fn ? '' : ' alt'); b.textContent = (i < 9 ? (i + 1) + '. ' : '') + o.label;
+    if (o.on === false) b.classList.add('off');
+    b.addEventListener('click', (e) => { e.stopPropagation(); Audio.click(); p11Pick(o); });
+    box.appendChild(b);
+  });
+  T.opts = opts;
+  return true;
+}
+function p11Pick(o) {
+  if (o.on === false) { toast(o.why || 'Can\'t do that right now'); return; }
+  let next = null;
+  if (o.go) next = o.go();
+  if (o.fn) { p11Close(); o.fn(); return; }
+  if (next) return; // the option drew the next node itself
+  p11Close();
+}
+function p11Close() {
+  const T = P11T; if (T.n) T.n.talking = false; T.n = null; T.f = null; T.opts = null;
+  if (G.screen === 'deal') p5CloseUI();
+}
+function p11Face2(n) { const p = G.player; n.yaw = Math.atan2(p.x - n.x, p.z - n.z); }
+function p11Say(n, title, line, opts) { return p11Box(title, '<p>' + line + '</p>', opts); }
+
+/* ---------- entry: who are we talking to? ---------- */
+function p11Talk(n) {
+  if (!n) return false;
+  const T = P11T; T.n = n; T.f = null; n.talking = true; p11Face2(n); T.talks++;
+  Bus.emit('p11Talk', { id: n.id, who: p11Name(n) });
+  if (n.dealer) return p11Boss(n, true);
+  if (n.smuggs) return p11Smuggs(n, true);
+  if (n.kind === 'guard') return p11Guard(n, true);
+  if (n.actor) return p11Cast(n, true);
+  return p11Inmate(n, true);
+}
+const p11Back = (fn) => ({ label: '↩ Back', go: () => { fn(); return true; } });
+const p11Bye = (n) => ({ label: p11R(n, 9, ['Later.', 'See you around.', 'Bye.', 'Gotta go.']) });
+function p11Hi(n, W, first) {
+  const lv = n.gang ? repLevel(G.rep[n.gang]) : '';
+  if (first && lv === 'Enemy' && !P11T.crew.includes(n)) return '"You\'ve got some nerve talking to me. ' + GANGS[n.gang].name + ' remember what you did."';
+  if (first && P11T.crew.includes(n)) return p11R(n, 11, ['"Boss! What\'s the plan?"', '"I\'m right behind you. Literally."', '"Say the word and I start swinging."']);
+  if (first) return W.arch.hi[Math.floor(rng() * W.arch.hi.length)];
+  return p11R(n, 12 + P11T.talks % 5, ['"Anything else?"', '"What else?"', '"Go on."', '"Mm-hm?"', '"Still here?"']);
+}
+function p11Title(n) { const W = p11Who(n); return (n.kind === 'guard' ? '👮 ' : n.dealer ? '👑 ' : n.smuggs ? '🕶️ ' : n.actor ? '⭐ ' : (W.arch.mood || '💬') + ' ') + W.name.toUpperCase(); }
+
+/* ---------- ordinary inmates ---------- */
+function p11Inmate(n, first) {
+  const W = p11Who(n), T = P11T, inCrew = T.crew.includes(n), lv = n.gang ? repLevel(G.rep[n.gang]) : 'Neutral';
+  const gname = n.gang ? GANGS[n.gang].name : 'nobody';
+  const opts = [
+    { label: 'Who are you?', go: () => p11Say(n, p11Title(n), '"' + W.first + ' ' + W.last + '. They call me ' + W.nick + '. From ' + W.town + '. I roll with ' + gname + '."<br><small>' + W.nick + ' ' + W.quirk + '.</small>', [{ label: 'What do you want out of life?', go: () => p11Say(n, p11Title(n), '"Someday I\'m gonna ' + W.dream + '."', [p11Back(() => p11Inmate(n)), p11Bye(n)]) }, p11Back(() => p11Inmate(n)), p11Bye(n)]) },
+    { label: 'What are you in for?', go: () => p11Say(n, p11Title(n), '"Me? I ' + W.crime + '."' + (hash2(n.id, 77) < 0.5 ? ' <small>' + W.nick + ' looks a bit proud of it.</small>' : ''), [p11Back(() => p11Inmate(n)), p11Bye(n)]) },
+    { label: W.arch.topic, go: () => p11Say(n, p11Title(n), W.arch.say ? W.arch.say[(T.talks + n.id) % W.arch.say.length] : '"I\'m gonna ' + W.dream + '. You\'ll see. You\'ll all see."', [p11Back(() => p11Inmate(n)), p11Bye(n)]) },
+    { label: 'Heard anything? (rumours & gossip)', go: () => p11Rumour(n, () => p11Inmate(n)) },
+    { label: '🤝 Gang & crew…', go: () => p11CrewMenu(n) },
+    { label: '👊 Trouble…', go: () => p11Trouble(n) },
+    p11Bye(n)
+  ];
+  if (lv === 'Enemy' && !inCrew) opts.splice(0, 3, { label: 'Sorry about before (5 🧢)', on: G.caps >= 5, why: 'Not enough caps', go: () => { G.caps -= 5; addRep(n.gang, 8, 'sorry'); return p11Say(n, p11Title(n), '"…Fine. Apology accepted. This time."', [p11Back(() => p11Inmate(n)), p11Bye(n)]); } });
+  return p11Box(p11Title(n), '<p>' + p11Hi(n, W, first) + '</p><small>' + (n.gang ? GANGS[n.gang].name + ' · ' + lv : 'no gang') + (inCrew ? ' · 🤝 in your crew' : '') + '</small>', opts);
+}
+
+/* ---------- rumours: useful tips, with a waypoint ---------- */
+function p11Tips() {
+  const Z = world.zoneById, z = (id, dx, dz) => (Z[id] ? [Z[id].cx + (dx || 0), Z[id].cz + (dz || 0)] : null), L = [];
+  const sm = Crowd.list.find((q) => q.smuggs);
+  if (sm && !sm.off) L.push({ t: '"Want stuff the commissary doesn\'t sell? Smuggs. Shades, beanie, smirk. He\'s always somewhere he shouldn\'t be."', at: () => [sm.x, sm.z], what: 'Smuggs' });
+  if (STATIONS.commissary) L.push({ t: '"The commissary opens at noon. Bottle caps buy snacks. Snacks buy friends."', at: () => STATIONS.commissary, what: 'the commissary' });
+  if (STATIONS.board) L.push({ t: '"The job board pays caps for kitchen and library shifts. Four loops in a row and they pay a bonus."', at: () => STATIONS.board, what: 'the job board' });
+  if (Z.yard) L.push({ t: '"Yard time, 13:00. Lugs runs fights by the weights. Win a tournament and people treat you different."', at: () => z('yard'), what: 'the yard' });
+  L.push({ t: '"Officer Pratt takes bribes. Shades indoors, can\'t miss him. Caps make your Heat go away."', at: () => { const p = Crowd.pratt; return p && !p.off ? [p.x, p.z] : null; }, what: 'Officer Pratt' });
+  if (typeof WEAK !== 'undefined' && WEAK) L.push({ t: '"The wall behind the poster in your cell? Crumbly. A digging spoon (spoon + tape) goes right through."', at: () => [WEAK.x, WEAK.z - 0.7], what: 'your cell wall' });
+  if (typeof WIN_IN !== 'undefined' && WIN_IN) L.push({ t: '"Staff room window drops to the east alley. Tie a bedsheet rope (sheet + sheet + rope) and down you go."', at: () => WIN_IN, what: 'the staff window' });
+  if (Z.docks) L.push({ t: '"Get over the wall, steal a boat at the docks, and hold out while the engine catches. That\'s freedom, kid. For about an hour."', at: () => z('docks'), what: 'the docks' });
+  if (Z.mess) L.push({ t: '"Mama Kettle trades in the kitchen pantry. Soap, oil, pepper… and things that aren\'t on the menu."', at: () => z('mess'), what: 'the mess hall' });
+  if (Z.library) L.push({ t: '"The Accountant runs the Ledger from the library. Never borrow from him. Never."', at: () => z('library'), what: 'the library' });
+  if (Z.chapel) L.push({ t: '"The chaplain lets anybody in. Quiet place. Good place to lose a guard."', at: () => z('chapel'), what: 'the chapel' });
+  L.push({ t: '"Start a riot with the right people beside you and the whole block goes up. Gang friends will join in."', at: null });
+  L.push({ t: '"Get a gang to like you and they\'ll jump in when you fight. Join one and they\'ll follow you around."', at: null });
+  return L;
+}
+function p11Gossip(n) {
+  const others = Crowd.list.filter((q) => q !== n && (q.actor || q.dealer || q.pratt || q.brick || q.hale || q.smuggs || (q.kind === 'inmate' && hash2(q.id, 90) < 0.4)));
+  const o = others[(n.id * 7 + P11T.talks) % Math.max(1, others.length)]; if (!o) return '"Nothing worth telling."';
+  const W = p11Who(o), nm = W.name;
+  const L = o.kind === 'guard' ? ['"' + nm + '? Watch that one. Counts everything twice."', '"' + nm + ' sleeps on night shift. Everybody knows."', '"' + nm + ' is soft on anyone who says please."']
+    : ['"' + nm + '? They ' + W.crime + '. True story."', '"' + nm + ' ' + (W.quirk || 'is a bit odd') + '. I\'m not making it up."', '"' + nm + ' wants to ' + W.dream + '. Bless."', '"Don\'t lend ' + nm + ' anything. You won\'t see it again."'];
+  return L[(n.id + P11T.talks) % L.length];
+}
+function p11Rumour(n, back) {
+  const L = p11Tips(), r = L[(n.id * 3 + P11T.talks++) % L.length];
+  const opts = [];
+  if (r.at) opts.push({ label: '📍 Mark ' + r.what + ' on my map', go: () => { const a = r.at(); if (a) p10Waypoint([a[0], a[1]]); else toast('Can\'t find them right now'); return back ? (back(), true) : false; } });
+  opts.push({ label: 'Any gossip?', go: () => p11Say(n, p11Title(n), p11Gossip(n), [p11Back(back), p11Bye(n)]) });
+  opts.push(p11Back(back), p11Bye(n));
+  return p11Say(n, p11Title(n), r.t, opts);
+}
+
+/* ---------- gang & crew ---------- */
+function p11CrewMenu(n) {
+  const T = P11T, g = n.gang, inCrew = T.crew.includes(n), lv = g ? repLevel(G.rep[g]) : 'Neutral', mine = T.gang && T.gang === g;
+  const opts = [];
+  if (inCrew) opts.push({ label: 'Go do your own thing', go: () => { p11CrewDrop(n, true); return p11Say(n, p11Title(n), '"Alright. Holler if you need me."', [p11Bye(n)]); } });
+  else {
+    const can = mine || (g && G.rep[g] >= 40);
+    opts.push({ label: '🤝 Roll with me' + (can ? '' : ' (8 🧢)'), on: T.crew.length < 3 && !Story.cur && (can || G.caps >= 8), why: T.crew.length >= 3 ? 'Your crew is full (3 max)' : Story.cur ? 'Not during a mission' : 'Not enough caps (8 🧢)',
+      go: () => { if (!can) G.caps -= 8; p11CrewAdd(n); return p11Say(n, p11Title(n), can ? '"For ' + (mine ? 'the family' : 'a friend of ' + GANGS[g].name) + '? Lead the way."' : '"Eight caps? I\'ll watch your back till lights out."', [p11Bye(n)]); } });
+  }
+  if (g && !T.gang) opts.push({ label: 'How do I get into ' + GANGS[g].name + '?', go: () => p11Say(n, p11Title(n), '"Talk to ' + DEALERS[g].boss + '. ' + (G.rep[g] >= 20 ? 'They already like you. Ask to join."' : 'Do us favours, or knock out a few of our rivals, and they\'ll listen."'), [{ label: '📍 Where is ' + DEALERS[g].boss + '?', go: () => { const b = (Crowd.dealers || []).find((q) => q.dealer === g); if (b) p10Waypoint([b.x, b.z]); p11Inmate(n); return true; } }, p11Back(() => p11Inmate(n)), p11Bye(n)]) });
+  if (T.gang && g && T.gang !== g) opts.push({ label: 'Thoughts on ' + GANGS[T.gang].name + '?', go: () => p11Say(n, p11Title(n), '"Your lot? ' + (lv === 'Enemy' || lv === 'Unfriendly' ? 'Wouldn\'t trust them with a spoon."' : 'They\'re alright. For ' + GANGS[T.gang].name + '."'), [p11Back(() => p11Inmate(n)), p11Bye(n)]) });
+  opts.push(p11Back(() => p11Inmate(n)), p11Bye(n));
+  return p11Say(n, p11Title(n), mine ? '"Family. What do you need?"' : inCrew ? '"I\'m with you, boss."' : '"Crew business, huh?"', opts);
+}
+function p11Trouble(n) {
+  const T = P11T, W = p11Who(n);
+  const riotOK = !Story.cur && !Story.flags.riot && !G.scene && (T.crew.includes(n) || (n.gang && G.rep[n.gang] >= 20) || n.actor === 'tobias');
+  return p11Say(n, p11Title(n), '"Trouble? ' + p11R(n, 21, ['I love trouble."', 'What kind of trouble?"', 'Keep your voice down…"']), [
+    { label: '👊 Fight me!', fn: () => p11Fight(n, true) },
+    { label: '💰 Hand over your caps', fn: () => p11Shake(n) },
+    { label: '🔥 Let\'s start a riot', on: riotOK, why: Story.cur ? 'Not during a mission' : Story.flags.riot ? 'There\'s already a riot on!' : 'They won\'t riot for you. Get a gang to like you (Friendly) first', fn: () => { floatText(n.x, n.gy - refGround(n.x, n.z) + 2.6, n.z, '🔥 RIOT!', '#ff7a1a'); p11Riot(n.x, n.z, n.gy); } },
+    p11Back(() => p11Inmate(n)), p11Bye(n)
+  ]);
+}
+function p11Fight(n, asked) {
+  const p = G.player; if (n.hp == null) npcHpInit(n); n.ko = false;
+  const W = p11Who(n); floatText(n.x, n.gy - refGround(n.x, n.z) + 2.6, n.z, W.arch.fight ? W.arch.fight.replace(/"/g, '') : '👊', '#ffd23a');
+  if (n.kind === 'guard') { npcAggro(n, p); addHeat(1, 5, 'fight'); }
+  else { n.foe = p; n.fightT = 20; n.ring = null; n.duel11 = true; }
+  if (P11T.crew.includes(n)) p11CrewDrop(n, false);
+  Bus.emit('p11Fight', { id: n.id });
+}
+function p11Shake(n) {
+  const p = G.player, s = (P9.prof && P9.prof.stats) ? (P9.prof.stats.str || 0) : 0;
+  const scared = P11T.crew.length * 0.15 + (G.stats.kos || 0) * 0.01 + s * 0.05 + (n.duelLost11 ? 0.5 : 0) + 0.25 > hash2(n.id, (G.day || 1) + P11T.talks);
+  if (scared) { const c = 2 + Math.floor(hash2(n.id, G.day || 1) * 5); G.caps += c; floatText(n.x, n.gy - refGround(n.x, n.z) + 2.6, n.z, '😨 +' + c + ' 🧢', '#ffd23a'); toast(p11Who(n).short + ' hands over ' + c + ' caps. Somebody saw that…'); if (n.gang) addRep(n.gang, -6, 'shakedown'); addHeat(0.6, 3, 'shakedown'); Bus.emit('p11Shake', { id: n.id, ok: true, c }); }
+  else { floatText(n.x, n.gy - refGround(n.x, n.z) + 2.6, n.z, '😠 Make me.', '#ff6a4a'); p11Fight(n, false); Bus.emit('p11Shake', { id: n.id, ok: false }); }
+}
+
+/* ---------- guards ---------- */
+function p11Guard(n, first) {
+  const W = p11Who(n), A = W.arch;
+  const hi = n.pratt ? '"Sunglasses indoors? It\'s a lifestyle."' : n.hale ? '"Biscuit, sit. Good boy. Not you, D-7. You, stand still."' : n.brick ? '"Mmf. Was I asleep? I wasn\'t asleep."' : n.reyes ? '"Keep it moving, D-7. I\'ve got a whole block to count."' : A.hi[Math.floor(rng() * A.hi.length)];
+  const cost = 4 + Math.ceil(G.heat) * 3;
+  const opts = [
+    { label: 'How\'s the shift?', go: () => p11Say(n, p11Title(n), n.hale ? '"Biscuit found three sandwiches and a lockpick today. Good dog."' : n.brick ? '"Long. Quiet. Comfy pew in the chapel. Don\'t tell Voss."' : A.chat[(P11T.talks++ + n.id) % A.chat.length], [p11Back(() => p11Guard(n)), p11Bye(n)]) },
+    { label: 'Any news around the block?', go: () => p11Rumour(n, () => p11Guard(n)) }
+  ];
+  if (n.pratt) opts.push({ label: '😎 Business… (bribes)', fn: () => setTimeout(() => p5Pratt(), 0) });
+  else opts.push({ label: 'Slip you some caps? (' + cost + ' 🧢)', on: G.caps >= cost, why: 'Not enough caps', go: () => {
+    const yes = hash2(n.id, G.day || 1) < A.bribe || n.brick;
+    if (yes) { G.caps -= cost; G.heat = Math.max(0, G.heat - 1.5); n.knows = false; n.sus = 0; Bus.emit('bribe', { what: 'p11', cost }); return p11Say(n, p11Title(n), '"I didn\'t see anything. I never see anything." <small>(Heat down)</small>', [p11Bye(n)]); }
+    addHeat(0.8, 5, 'bribe'); return p11Say(n, p11Title(n), '"Are you trying to BRIBE me? That\'s going in the report." <small>(Heat up)</small>', [p11Bye(n)]);
+  } });
+  opts.push({ label: '🤬 Your uniform looks like a blue bin bag', fn: () => { floatText(n.x, n.gy - refGround(n.x, n.z) + 2.6, n.z, '😡 Oh, really?', '#7fb2ff'); addHeat(1, 5, 'insult'); n.knows = true; } });
+  opts.push({ label: '👊 Fight me!', fn: () => p11Fight(n, true) });
+  opts.push(p11Bye(n));
+  return p11Box(p11Title(n), '<p>' + (first ? hi : p11Hi(n, W, false)) + '</p><small>Guard · Heat ' + G.heat.toFixed(1) + '★</small>', opts);
+}
+
+/* ---------- the cast ---------- */
+function p11Cast(n, first) {
+  const id = n.actor, C = CAST[id] || { name: id, role: '' }, X = P11CAST[id] || {}, W = p11Who(n);
+  const L = (typeof CHAT !== 'undefined' && CHAT[id]) || (typeof CHAT7 !== 'undefined' && CHAT7[id]) || [C.line || '"Hm."'];
+  Bus.emit('chat', { who: id });
+  const opts = [
+    { label: 'What\'s new?', go: () => p11Say(n, p11Title(n), L[(Story.chatI = (Story.chatI || 0) + 1) % L.length], [p11Back(() => p11Cast(n)), p11Bye(n)]) },
+    { label: 'Who are you, really?', go: () => p11Say(n, p11Title(n), (C.role ? '<b>' + C.name + '</b>, ' + C.role + '. ' : '') + (C.line || ''), [p11Back(() => p11Cast(n)), p11Bye(n)]) }
+  ];
+  if (X.topic) opts.push({ label: X.topic, go: () => p11Say(n, p11Title(n), X.say[(P11T.talks++) % X.say.length], [p11Back(() => p11Cast(n)), p11Bye(n)]) });
+  opts.push({ label: 'Heard anything?', go: () => p11Rumour(n, () => p11Cast(n)) });
+  if (X.crew && !Story.cur) opts.push(P11T.crew.includes(n) ? { label: 'Go do your own thing', go: () => { p11CrewDrop(n, true); return p11Say(n, p11Title(n), '"Right. I\'ll be around."', [p11Bye(n)]); } }
+    : { label: '🤝 Come with me', on: P11T.crew.length < 3, why: 'Your crew is full (3 max)', go: () => { p11CrewAdd(n); return p11Say(n, p11Title(n), '"Lead the way, D-7."', [p11Bye(n)]); } });
+  if (id === 'tobias' && !Story.cur) opts.push({ label: '🔥 Start a riot, big man', on: !Story.flags.riot && !G.scene, why: 'There\'s already a riot on!', fn: () => p11Riot(n.x, n.z, n.gy) });
+  opts.push(p11Bye(n));
+  return p11Box(p11Title(n), '<p>' + (first ? (X.say ? L[0] : C.line || '"Hm."') : '"Anything else?"') + '</p>' + (C.role ? '<small>' + C.role + '</small>' : ''), opts);
+}
+
+/* ---------- gang bosses: trade, join, borrow muscle ---------- */
+function p11Boss(n, first) {
+  const g = n.dealer, B = P11BOSS[g] || { hi: ['"Yes?"'], about: ['"Hm."'] }, lv = repLevel(G.rep[g]), T = P11T, mine = T.gang === g;
+  const opts = [{ label: '💰 Trade', fn: () => p5Dealer(n) }];
+  opts.push({ label: 'Tell me about ' + GANGS[g].name, go: () => p11Say(n, p11Title(n), B.about[(T.talks++) % B.about.length], [p11Back(() => p11Boss(n)), p11Bye(n)]) });
+  if (!mine) opts.push({ label: '✋ I want in', go: () => p11Join(n) });
+  else opts.push({ label: '💪 Lend me some muscle', on: T.crew.length < 3 && !Story.cur, why: T.crew.length >= 3 ? 'Your crew is full' : 'Not during a mission', go: () => { const k = p11Muscle(g, 3 - T.crew.length); return p11Say(n, p11Title(n), k ? '"Take ' + k + ' of my best. Bring them back in one piece."' : '"Everyone\'s busy. Try again later."', [p11Bye(n)]); } });
+  if (mine || G.rep[g] >= 60) opts.push({ label: '🔥 Start a riot', on: !Story.cur && !Story.flags.riot && !G.scene, why: Story.cur ? 'Not during a mission' : 'There\'s already a riot on!', fn: () => p11Riot(n.x, n.z, n.gy) });
+  opts.push({ label: 'Heard anything?', go: () => p11Rumour(n, () => p11Boss(n)) });
+  opts.push(p11Bye(n));
+  return p11Box(p11Title(n), '<p>' + (first ? B.hi[Math.floor(rng() * B.hi.length)] : '"What else?"') + '</p><small>' + GANGS[g].name + ' · you are ' + (mine ? 'FAMILY (member)' : lv) + '</small>', opts);
+}
+function p11Join(n) {
+  const g = n.dealer, T = P11T;
+  if (T.gang && T.gang !== g) return p11Say(n, p11Title(n), '"You already wear ' + GANGS[T.gang].name + ' colours. Leave them first."', [{ label: 'Quit ' + GANGS[T.gang].name, go: () => { addRep(T.gang, -30, 'quit'); T.gang = null; p11CrewClear(); return p11Join(n); } }, p11Back(() => p11Boss(n)), p11Bye(n)]);
+  if (G.rep[g] >= 20) return p11Say(n, p11Title(n), '"You\'ve done right by us. Welcome to ' + GANGS[g].name + '."', [{ label: '🤝 Shake on it', go: () => { p11JoinNow(g); return p11Boss(n); } }]);
+  const rivals = GANG_IDS.filter((q) => q !== g).map((q) => GANGS[q].name).join(' or ');
+  if (T.init && T.init.g === g) return p11Say(n, p11Title(n), '"' + T.init.k + ' of 3 so far. Knock out ' + (3 - T.init.k) + ' more ' + rivals + '. Then we talk."', [p11Back(() => p11Boss(n)), p11Bye(n)]);
+  return p11Say(n, p11Title(n), '"In? Prove it. Knock out three ' + rivals + '. I\'ll hear about it."', [{ label: '👊 Deal', go: () => { T.init = { g, k: 0 }; toast('Initiation: knock out 3 ' + rivals); Bus.emit('p11Init', { g }); return p11Boss(n); } }, p11Back(() => p11Boss(n)), p11Bye(n)]);
+}
+function p11JoinNow(g) {
+  const T = P11T; T.gang = g; T.init = null;
+  G.rep[g] = Math.max(G.rep[g], 60); for (const o of GANG_IDS) if (o !== g) addRep(o, -15, 'joined');
+  banner('🤝 YOU JOINED ' + GANGS[g].name.toUpperCase(), 'They fight beside you now. Ask the boss for muscle.');
+  Audio.cheer && Audio.cheer(); Bus.emit('p11Join', { g });
+}
+function p11Muscle(g, k) {
+  const p = G.player; let got = 0;
+  const L = Crowd.inmates.filter((q) => q.gang === g && !q.off && !q.inside && q.downT <= 0 && !q.foe && !q.dealer && !q.smuggs && !P11T.crew.includes(q)).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z));
+  for (const q of L) { if (got >= k) break; p11CrewAdd(q, true); got++; }
+  return got;
+}
+
+/* ---------- Smuggs: the contraband man ---------- */
+const P11SMUGGS = [['lockpick', 9], ['smoke_bomb', 10], ['guard_key', 25], ['sneeze_powder', 6], ['grease_bomb', 6], ['master_pick', 18], ['fake_pass', 15], ['disguise', 30], ['sheet_rope', 10], ['espresso', 4], ['marked_cards', 9], ['first_aid', 6], ['taped_fists', 8], ['radio', 14], ['keycard', 35]];
+function p11Stock() { const d = (G.day || 1), L = []; for (let i = 0; i < P11SMUGGS.length && L.length < 6; i++) { const r = P11SMUGGS[(i * 7 + d * 3) % P11SMUGGS.length]; if (!L.includes(r) && typeof IT === 'function' && IT(r[0])) L.push(r); } return L; }
+function p11Smuggs(n, first) {
+  const S = p11Stock();
+  const opts = S.map((r) => { const T = IT(r[0]); return { label: T.icon + ' ' + T.name + ' · ' + r[1] + ' 🧢', on: G.caps >= r[1], why: 'Not enough caps (' + r[1] + ' 🧢)', go: () => { G.caps -= r[1]; const w = p5Give(r[0]); Audio.pickup(); toast('Bought ' + T.icon + ' ' + T.name + (w && w !== 'pockets' ? ' (→ ' + w + ')' : '')); P11T.bought = (P11T.bought || 0) + 1; Bus.emit('p11Buy', { id: r[0], cost: r[1] }); return p11Smuggs(n); } }; });
+  opts.push({ label: 'Who are you?', go: () => p11Say(n, p11Title(n), '"Smuggs. Freelance. No gang, no questions, no refunds. Stock changes every day."', [p11Back(() => p11Smuggs(n)), p11Bye(n)]) });
+  opts.push({ label: 'Heard anything?', go: () => p11Rumour(n, () => p11Smuggs(n)) });
+  opts.push(p11Bye(n));
+  return p11Box('🕶️ SMUGGS · CONTRABAND', '<p>' + (first ? p11R(n, P11T.talks, ['"Pssst. Over here. Got what you need. Got what you don\'t need, too."', '"Don\'t look at me. Look at the merchandise."', '"Fresh in today. Fell off a laundry cart."']) : '"Anything else catch your eye?"') + '</p><small>You have ' + G.caps + ' 🧢 · new stock every day</small>', opts);
+}
+
+/* ---------- Lugs, Spud and Tank ---------- */
+function p11TalkFighter(f) {
+  const T = P11T; T.n = null; T.f = f; T.talks++;
+  const key = (String(f.name || '').match(/"([A-Z]+)"/) || [])[1] || 'LUGS', X = P11FIGHTER[key] || P11FIGHTER.LUGS, nm = key.charAt(0) + key.slice(1).toLowerCase();
+  Bus.emit('p11Talk', { id: 'f' + key, who: nm });
+  const show = (line) => p11Box('🥊 ' + nm.toUpperCase(), '<p>' + line + '</p><small>' + (f.truce11 ? 'Truce: leaves you alone' : 'Yard fighter') + '</small>', [
+    { label: 'Who are you?', go: () => show(X.about) },
+    { label: '🥊 Fight me!', fn: () => { f.truce11 = false; f.ai.angry = 25; f.ai.cool = 0; Bus.emit('p11Spar', { who: key }); } },
+    f.truce11 ? { label: '😤 Truce is off', fn: () => { f.truce11 = false; f.ai.angry = 10; } } : { label: '🤝 Truce? Leave me alone for a bit', go: () => { f.truce11 = true; f.ai.angry = 0; f.ai.cool = 999; if (G.token === f) G.token = null; Bus.emit('p11Truce', { who: key }); return show('"Fine. Truce. But the ring\'s always open."'); } },
+    { label: 'Bye.' }
+  ]);
+  return show(X.hi[T.talks % X.hi.length]);
+}
+
+/* ---------- number keys pick options ---------- */
+addEventListener('keydown', (e) => {
+  if (G.screen !== 'deal' || !P11T.opts) return;
+  const k = e.key >= '1' && e.key <= '9' ? +e.key - 1 : -1; if (k < 0) return;
+  const b = document.querySelectorAll('#dealbtns button')[k]; if (b) { e.preventDefault(); b.click(); }
+});
+Bus.on('resumed', () => { if (P11T.n) P11T.n.talking = false; P11T.n = null; P11T.f = null; P11T.opts = null; });
+
+/* ---------- who can I talk to? (called from p5Near) ---------- */
+function p11Near(f, cand, near) {
+  if (G.scene || Story.st && Story.st.type === 'fight') return;
+  if (P11T.outside && !P11T.esc && p11OutOK()) { const D = p11Docks(); if (D) { const d = near(D, 12); if (d < 9) cand(d * 0.3, '⛵ steal a boat and ESCAPE', { t: 'p11', esc: true }); } }
+  let best = null, bd = 1.7;
+  for (const n of Crowd.active || Crowd.list) {
+    if (n.off || n.inside || n.lod > 0 || n.downT > 0 || n.foe || n.dealer || n.pratt || n.actor || n.ff || n.mode === 'chase' || n.mode === 'fight') continue;
+    if (Math.abs(n.gy - f.gy) > 1.4) continue;
+    const d = Math.hypot(n.x - f.x, n.z - f.z); if (d < bd) { bd = d; best = n; }
+  }
+  if (best) cand(bd + 0.55, (best.smuggs ? '🕶️ talk to Smuggs (contraband)' : 'talk to ' + p11Who(best).short), { t: 'p11', n: best });
+  for (const q of G.inmates) {
+    if (!q.standing || q.ai.angry > 0 || G.token === q || q.ai.mode === 'circle' && q.ai.cool <= 0 || Math.abs(q.gy - f.gy) > 1.4) continue;
+    const d = Math.hypot(q.x - f.x, q.z - f.z); if (d < 1.9) cand(d + 0.5, 'talk to ' + ((String(q.name || '').match(/"([A-Z]+)"/) || [])[1] || 'them').toLowerCase().replace(/^./, (c) => c.toUpperCase()), { t: 'p11', fighter: q });
+  }
+}
+function p11Use(it) { if (it.esc) return p11EscapeStart(), true; if (it.fighter) return p11TalkFighter(it.fighter), true; p11Talk(it.n); return true; }
+function p11DealerOK(n) { const lv = repLevel(G.rep[n.dealer]); if (Story.on && Story.done < 4 && !(Story.cur && Story.cur.n >= 4)) return false; return lv !== 'Enemy' && lv !== 'Unfriendly'; }
+P11_CAST.smuggs = [0, 2, 2, 18, 5, 0, 1];
+
+/* =====================================================================
+   PHASE 11 · FUN: a crew that fights for you, riots anywhere, free-roam
+   breakouts, beatdowns that pay, and a sandbox with nothing locked.
+   ===================================================================== */
+/* ---------- crew: up to 3 followers who fight whoever you fight ---------- */
+function p11CrewAdd(n, quiet) {
+  const T = P11T; if (T.crew.includes(n) || T.crew.length >= 3) return false;
+  T.crew.push(n); n.crew11 = true; n.ring = null; n.inside = false; n.atGoal = false; n.path = null; if (n.hp == null) npcHpInit(n);
+  floatText(n.x, n.gy - refGround(n.x, n.z) + 2.6, n.z, '🤝 ' + (quiet ? 'With you, boss' : 'I got you'), '#7dff9a');
+  Bus.emit('p11Crew', { id: n.id, n: T.crew.length });
+  return true;
+}
+function p11CrewDrop(n, wave) {
+  const T = P11T, i = T.crew.indexOf(n); if (i < 0) return;
+  T.crew.splice(i, 1); n.crew11 = false; n.backup = false; n.ally = false; n.atGoal = false; n.path = null; if (n.lod < 2) requestPath(n);
+  if (wave) floatText(n.x, n.gy - refGround(n.x, n.z) + 2.6, n.z, '👋', '#fff');
+}
+function p11CrewClear() { for (const n of P11T.crew.slice()) p11CrewDrop(n, false); }
+function p11Threat() { // only someone actually fighting you (or someone you started on)
+  const p = G.player; let best = null, bd = 12;
+  for (const n of Crowd.active || Crowd.list) if (n.foe === p && n.downT <= 0 && !n.crew11 && !n.off) { const d = Math.hypot(n.x - p.x, n.z - p.z); if (d < bd) { bd = d; best = n; } }
+  for (const f of G.inmates) if (f.standing && (G.token === f && f.ai.angry > 0 || f.ai.angry > 0 || G.token === f && !G.sandbox)) { const d = Math.hypot(f.x - p.x, f.z - p.z); if (d < bd) { bd = d; best = f; } }
+  return best;
+}
+function p11CrewStep(n, dt) { // runs in npcStep before the ring/schedule; true = handled
+  if (!n.crew11) return false;
+  const p = G.player;
+  if (n.off || Story.cur || G.scene && G.scene.type !== 'ride') { p11CrewDrop(n, false); return false; }
+  n.ring = null; n.inside = false;
+  const tgt = p11Threat();
+  if (tgt && tgt !== n && !n.foe) { n.foe = tgt; n.fightT = 25; n.ally = true; n.backup = true; if (rng() < 0.4) floatText(n.x, n.gy - refGround(n.x, n.z) + 2.6, n.z, p11R(n, Math.floor(G.simTime), ['👊 Leave my boss alone!', '💪 Get off them!', '🔥 Crew!']), '#7dff9a'); return true; }
+  const k = P11T.crew.indexOf(n), a = Math.atan2(-Math.sin(p.yaw || 0), -Math.cos(p.yaw || 0)) + (k - 1) * 0.9;
+  const tx = p.x + Math.sin(a) * 2.2, tz = p.z + Math.cos(a) * 2.2, d = Math.hypot(tx - n.x, tz - n.z);
+  if (d > 26 || Math.abs(n.gy - p.gy) > 2.2 || n.lod === 2) { const S = p7Walkable(tx, tz, p.gy); n.x = n.px = S[0]; n.z = n.pz = S[1]; n.gy = n.pgy = S[2]; return true; }
+  if (d > 0.6) moveToward(n, tx, tz, n.spdW * (d > 5 ? 1.9 : 1.3), dt, true);
+  else n.yaw = angLerp(n.yaw, p.yaw || 0, Math.min(1, dt * 4));
+  n.atGoal = false; n.path = null;
+  return true;
+}
+
+/* ---------- riots, anywhere ---------- */
+function p11Riot(x, z, gy) {
+  if (Story.cur || Story.flags.riot) return false;
+  const p = G.player; x = x == null ? p.x : x; z = z == null ? p.z : z; gy = gy == null ? p.gy : gy;
+  Story.flags.riot = true; P11T.riot = { t: 0, x, z, gy }; startAlarm(); G.guardFightT = G.simTime;
+  const list = Crowd.inmates.filter((n) => !n.off && !n.inside && !n.crew11 && !n.dealer && Math.hypot(n.x - x, n.z - z) < 34 && Math.abs(n.gy - gy) < 3);
+  for (let i = 0; i + 1 < list.length; i += 2) { const a = list[i], b = list[i + 1]; if (a.hp == null) npcHpInit(a); if (b.hp == null) npcHpInit(b); a.foe = b; a.fightT = 20; a.ring = null; b.foe = a; b.fightT = 20; b.ring = null; }
+  for (const g of Crowd.riot) { const S = p7Walkable(x + rnd(-12, 12), z + rnd(-12, 12), gy); g.x = g.px = S[0]; g.z = g.pz = S[1]; g.gy = g.pgy = S[2]; g.off = false; g.inside = false; }
+  for (const g of Crowd.guards) if (!g.off && !g.riot && Math.hypot(g.x - x, g.z - z) < 30 && list.length) { if (g.hp == null) npcHpInit(g); g.foe = list[Math.floor(rng() * list.length)]; g.fightT = 15; }
+  banner('🔥 RIOT!', 'The whole block is swinging. Riot squad incoming. It burns out in two minutes');
+  Audio.siren && Audio.siren(); G.stats.riots11 = (G.stats.riots11 || 0) + 1;
+  Bus.emit('riot', { p11: true });
+  return true;
+}
+function p11RiotStep(dt) {
+  const R = P11T.riot; if (!R) return;
+  if (!Story.flags.riot || Story.cur) { P11T.riot = null; return; }
+  R.t += dt; R.k = (R.k || 0) - dt;
+  if (R.k <= 0) { R.k = 2.5; const idle = Crowd.inmates.filter((n) => !n.off && !n.inside && !n.foe && !n.crew11 && !n.dealer && n.downT <= 0 && Math.hypot(n.x - R.x, n.z - R.z) < 32); if (idle.length >= 2) { const a = idle[0], b = idle[1]; if (a.hp == null) npcHpInit(a); if (b.hp == null) npcHpInit(b); a.foe = b; a.fightT = 15; b.foe = a; b.fightT = 15; } }
+  if (R.t > 120) { riotEnd(); P11T.riot = null; banner('RIOT OVER', 'The riot squad mops up. Everyone back to the schedule'); G.heat = Math.min(G.heat, 2); Bus.emit('p11RiotEnd', {}); }
+}
+
+/* ---------- breakout: get over the wall, then run for the docks ---------- */
+function p11Free() { return !Story.cur && !G.scene && !(P9 && P9.act) && !Tourney.on && !(P7 && P7.ride) && G.mode === 'play' && !(typeof P8 !== 'undefined' && P8.run); }
+function p11OutOK() { return (G.sandbox || Story.on) && Prison.on && p11Free() && !p8Free(); }
+function p11Docks() { const D = world.zoneById.docks; return D ? [D.cx, D.cz] : null; }
+function p11OutStep(dt) {
+  const p = G.player, T = P11T;
+  if (T.esc) { // hold out while the boat's engine catches
+    const D = p11Docks(); T.esc.t -= dt;
+    if (!D || Math.hypot(p.x - D[0], p.z - D[1]) > 26) { T.esc = null; T.escWhy = 'left'; toast('You left the boat behind. The escape is off'); return; }
+    if (T.esc.t <= 0) {
+      T.esc = null; T.escapes = (T.escapes || 0) + 1; G.stats.escapes11 = T.escapes;
+      banner('⛵ ESCAPED!', 'A stolen skiff and the open sea… for about an hour. The coast guard says hi. Back to your cell');
+      Audio.cheer && Audio.cheer(); G.caps += 15; Bus.emit('p11Escaped', { n: T.escapes });
+      if (Prison.alarm) endAlarm(); G.heat = 0; Route.way = null; T.outside = false;
+      const c = Prison.myCell; if (c) storyPut(c.in[0], c.in[1], 0, c.y || 0); fade(1); setTimeout(() => fade(0), 600);
+    } else if (Math.ceil(T.esc.t) !== T.esc.s) { T.esc.s = Math.ceil(T.esc.t); if (T.esc.s % 5 === 0 || T.esc.s <= 3) toast('⛵ Engine catching… hold them off ' + T.esc.s + ' s'); }
+    return;
+  }
+  if (!p11OutOK()) return;
+  const out = !inPrison(p.x, -p.z) && p.gy > -3;
+  if (out && !T.outside) { T.outside = true; toast('🏃 You\'re outside the walls. Steal a boat at the docks to ESCAPE'); Bus.emit('p11Out', {}); }
+  else if (!out && T.outside) T.outside = false;
+}
+function p11EscapeStart() {
+  const T = P11T; if (T.esc) return false;
+  T.esc = { t: 15, s: 15 };
+  banner('🏃 BREAKOUT!', 'The engine needs 15 seconds. Don\'t get caught, don\'t leave the dock');
+  if (!heatOff()) { G.heat = Math.max(G.heat, 4.2); Bus.emit('heatChanged', { from: 0, to: G.heat, why: 'breakout' }); Audio.whistle(); }
+  if (!Prison.alarm) startAlarm();
+  Bus.emit('p11Breakout', {});
+  return true;
+}
+Bus.on('caught', () => { if (P11T.esc) { P11T.esc = null; P11T.escWhy = 'caught'; toast('Caught before the engine caught. So close'); } });
+
+/* ---------- beatdowns pay, initiations count ---------- */
+Bus.on('npcHit', (d) => {
+  if (!d.ko || d.by !== 'player') return;
+  const n = Crowd.list.find((q) => q.id === d.n); if (!n) return;
+  if (!d.guard && !n.crew11 && rng() < 0.45) { const c = 1 + Math.floor(rng() * 4); G.caps += c; floatText(n.x, n.gy + 1.6, n.z, '+' + c + ' 🧢', '#ffd23a'); }
+  if (n.duel11) { n.duel11 = false; n.duelLost11 = true; }
+  const I = P11T.init; if (I && !d.guard && n.gang && n.gang !== I.g) { I.k++; toast('Initiation: ' + I.k + '/3 ' + GANGS[I.g].name + ' rivals down'); if (I.k >= 3) { p11JoinNow(I.g); } }
+});
+
+/* ---------- sandbox: nothing locked; Lugs, Spud and Tank only fight when provoked ---------- */
+function p11SandboxOn() {
+  G.sandbox = true;
+  for (const d of Doors.list) { if (d.cell || /^C-\d|^C cell|Armory/.test(d.label)) continue; d.locked = null; d.hold = false; if (d.baseLocked !== undefined) d.sbOpen = true; }
+  for (const id in WARD) { const W = WARD[id]; if (W.lock && !W.sbWrap) { const L = W.lock; W.lock = () => (G.sandbox ? null : L()); W.sbWrap = true; } }
+  if (G.token && G.token.ai && G.token.ai.angry <= 0) { G.token.ai.mode = 'circle'; G.token = null; }
+  Bus.emit('p11Sandbox', {});
+}
+function p11Step(dt) {
+  if (G.mode !== 'play') return;
+  p11RiotStep(dt); p11OutStep(dt);
+  if (G.sandbox && P11T.lockT == null) P11T.lockT = 0;
+  if (G.sandbox) { P11T.lockT -= dt; if (P11T.lockT <= 0) { P11T.lockT = 5; for (const d of Doors.list) if (d.sbOpen && d.locked) { d.locked = null; d.hold = false; } } }
+}
+Object.assign(P11API, {
+  who: (id) => { const n = Crowd.list.find((q) => q.id === id); return n ? Object.assign({}, p11Who(n), { arch: p11Who(n).arch.id }) : null; },
+  names: () => Crowd.list.map((n) => p11Name(n)),
+  talk: (id) => { const n = Crowd.list.find((q) => q.id === id); return n ? p11Talk(n) : false; },
+  talkFighter: (i) => p11TalkFighter(G.inmates[i]),
+  opts: () => Array.from(document.querySelectorAll('#dealbtns button')).map((b) => b.textContent),
+  pick: (i) => { const b = document.querySelectorAll('#dealbtns button')[i]; if (b) b.click(); return G.screen; },
+  crew: () => P11T.crew.map((n) => n.id), crewAdd: (id) => p11CrewAdd(Crowd.list.find((q) => q.id === id)), crewClear: () => p11CrewClear(),
+  riot: () => p11Riot(), riotState: () => (P11T.riot ? { t: P11T.riot.t } : null),
+  join: (g) => p11JoinNow(g), gang: () => P11T.gang, init: () => P11T.init,
+  out: () => !!P11T.outside, escape: () => p11EscapeStart(), escaping: () => (P11T.esc ? P11T.esc.t : null), escWhy: () => P11T.escWhy || null, escapes: () => P11T.escapes || 0,
+  colourCheck: () => { const bad = []; for (const n of Crowd.list) { const F = p11Face(n); if (n.kind === 'guard' && !p11IsBlue(n.suit)) bad.push(n.id + ' guard suit'); if (n.kind === 'guard' && n.capCol && !p11IsBlue(n.capCol) && !p11IsBlue(p11Blue(n.capCol, n.id))) bad.push(n.id + ' cap'); if (n.kind !== 'guard' && F.outfit === 0 && !p11IsOrange(n.suit)) bad.push(n.id + ' inmate suit'); } for (const f of G.fighters) if (!f.isPlayer && f.rig && f.rig.suit != null && !p11IsOrange(f.rig.suit)) bad.push('fighter ' + f.name); return bad; },
+  docks: () => { const D = world.zoneById.docks; return D ? [D.cx, D.cz, D.y || 0] : null; },
+  tris: () => ['head', 'body', 'arm', 'leg'].map((k) => { const g = CP[k].mesh.geometry; return [k, (g.index ? g.index.count : g.attributes.position.count) / 3, CP[k].mesh.count]; }),
+  triTags: () => { const g = CP.head.mesh.geometry, T = g.attributes.aTag, I = g.index, m = {}, N = I ? I.count : g.attributes.position.count; for (let i = 0; i < N; i += 3) { const v = I ? I.array[i] : i, k = T.getY(v) + ':' + T.getZ(v); m[k] = (m[k] || 0) + 1; } return m; },
+  riotAge: (t) => { if (P11T.riot) P11T.riot.t = t; },
+  sandboxOn: () => p11SandboxOn(), smuggs: () => { const n = Crowd.list.find((q) => q.smuggs); return n ? n.id : null; }, stock: () => p11Stock().map((r) => r[0])
+});
+
+/* =====================================================================
    BOOT: build in slices so the page never freezes
    ===================================================================== */
 function layoutWorld() {
@@ -12832,7 +13637,7 @@ function onResizeSoon() { clearTimeout(resizeT); resizeT = setTimeout(onResize, 
    PUBLIC HOOK (debugging + headless test harness)
    ===================================================================== */
 window.LOCKUP = {
-  version: VERSION, G, Bus, Input, MOVES, QUALITY, p4: P4API, p5: P5API, story: P6API, p7: P7API, p8: P8API, p9: P9API, p10: P10API,
+  version: VERSION, G, Bus, Input, MOVES, QUALITY, p4: P4API, p5: P5API, story: P6API, p7: P7API, p8: P8API, p9: P9API, p10: P10API, p11: P11API,
   step(n) { for (let i = 0; i < (n || 1); i++) if (G.mode === 'play') simStep(); },
   setManual(b) { G.manual = !!b; },
   renderFrame: (dt, noDraw) => { G.noDraw = !!noDraw; render(dt == null ? 1 / 60 : dt, 1); G.noDraw = false; },
