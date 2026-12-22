@@ -170,3 +170,22 @@ Screenshots:
   - low quality about 493K
   - Draw calls went down, and the frame-time tests pass. A real Chromebook check is still worth doing.
 - Generated names are drawn from lists, so the odd repeat can happen. 65 of 66 are different.
+
+## Play update: jump, activities, your own gang
+
+| Added | How it works |
+|---|---|
+| Jump / climb | Space / ⤴ / pad A. Hops tables and benches, climbs fences up to 7 m. Outer prison walls and cell bars stay unclimbable. |
+| Flying kick | Punch while in the air. |
+| Streetball | 1v1 to 11: aim meter, dunks, steals, blocks, five opponents. |
+| Fight Night | Five boxers, 75 s bouts, belt at the top. |
+| Iron Crew | Four-lane rhythm workout, strength and stamina XP. |
+| Yard Gauntlet | Timed run with medals. |
+| Your gang | Name and colour, 8 members, 3 follow, turf wars in 6 areas, daily pay. |
+
+Decisions I made (easy to change):
+- **Controls moved:** Space is now Jump, so Dodge is on **Q** (gamepad: Jump = A, Dodge = RT, which was a second punch button). Both can be remapped.
+- Gang colours are on bandanas and armbands only. Inmate suits stay orange and guards stay blue.
+- Activities are free-roam only: not during missions or riots.
+
+96/96 headless tests pass. Not yet tried on a real phone or Chromebook.

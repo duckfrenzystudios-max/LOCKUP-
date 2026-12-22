@@ -2520,7 +2520,7 @@ async function scenario(page) {
     await p.click('#keyrows [data-key="taunt"]'); await p.keyboard.press('Escape');
     const ui = await ev(p, () => ({ grab: LOCKUP.p10.keys().grab, taunt: LOCKUP.p10.keys().taunt, scr: LOCKUP.G.screen, rows: document.querySelectorAll('#keyrows [data-key]').length }));
     n.push('Remap screen: ' + ui.rows + ' rows, grab→' + ui.grab + ', Esc cancels a wait (' + ui.scr + ')');
-    assert(ui.grab === 'KeyG' && ui.taunt === 'KeyT' && ui.scr === 'keys' && ui.rows === 18, 'remap ui ' + JSON.stringify(ui));
+    assert(ui.grab === 'KeyG' && ui.taunt === 'KeyT' && ui.scr === 'keys' && ui.rows === 20, 'remap ui ' + JSON.stringify(ui));
     await p.click('#scr-keys [data-act="keysreset"]');
     const reset = await ev(p, () => LOCKUP.p10.keys()); assert(reset.punch === 'KeyJ' && reset.grab === 'KeyL' && reset.pause === 'KeyP', 'reset');
     await p.keyboard.press('Escape'); await p.keyboard.press('Escape');
@@ -2751,6 +2751,54 @@ async function scenario(page) {
     assert(r.fit[0] <= r.fit[1], 'button off screen ' + r.fit);
     assert(!leaked.length && !r.gangNew, 'leak ' + leaked + ' ' + r.gangNew);
     assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  await test('p12 play: Space jumps and climbs the yard fence, flying kick, streetball + dunk, Fight Night, Iron Crew, the Gauntlet, your own gang, turf war, save and continue', async (n) => {
+    const o = await open(); const p = o.page;
+    await ev(p, () => { localStorage.clear(); LOCKUP.setManual(true); LOCKUP.world.finish(); });
+    await p.click('#scr-title [data-act="sandbox"]');
+    const r = await ev(p, () => {
+      const P = LOCKUP.p11.p12, L = LOCKUP, out = {};
+      const down = (c) => window.dispatchEvent(new KeyboardEvent('keydown', { code: c })), up = (c) => window.dispatchEvent(new KeyboardEvent('keyup', { code: c }));
+      const tap = (c) => { down(c); up(c); };
+      L.prison.noHeat(true); L.G.debug.passiveAI = true; L.step(30);
+      const cz = P.spot('run')[1] - 9, cx = P.spot('run')[0];
+      P.put(cx, cz + 4); L.step(5); tap('Space'); L.step(10); out.jumpY = P.player().y; L.step(90); out.landed = P.player().state;
+      P.put(cx - 34.3, cz - 12, -Math.PI / 2); L.step(3); tap('Space'); L.step(120); out.overFence = P.player().x < cx - 35.3;
+      const b = P.spot('ball'); P.put(b[0], b[1]); L.step(20); out.ball = P.start('ball'); L.step(40);
+      P.put(b[0], b[1] - 6, Math.PI); L.step(2); tap('Space'); L.step(10); tap('KeyJ'); L.step(80); out.dunkPts = P.act() && P.act().me;
+      P.auto(true); let k = 0; while (P.act() && k++ < 300) { const a = P.act(); if (a.ball.state === 'held' && a.ball.own === 0) { down('KeyJ'); L.step(20); up('KeyJ'); } L.step(20); } P.auto(false);
+      out.ballDone = !P.act(); out.ballWins = P.stats().best.ball || 0;
+      const x = P.spot('box'); P.put(x[0], x[1]); L.step(20); out.box = P.start('box'); L.step(200); out.boxState = P.act() && P.act().state; P.hurtFoe(); L.step(200); out.rank = P.stats().rank; out.boxDone = !P.act();
+      const g = P.spot('gym'); P.put(g[0], g[1]); L.step(20); out.gym = P.start('gym'); P.auto(true); L.step(1900); P.auto(false); out.gymBest = P.stats().best.gym || 0;
+      const s = P.spot('run'); P.put(s[0], s[1]); L.step(20); out.run = P.start('run'); L.step(90); out.runT = P.act() && P.act().kind; P.quit(); L.step(5);
+      P.found(null, 2); const ids = P.recruitables(); ids.slice(0, 4).forEach((id) => P.recruit(id)); L.step(10);
+      out.members = P.gang().members.length; out.followers = L.p11.crew().length;
+      P.menu(); out.menu = L.G.screen; out.opts = L.p11.opts().length; L.p11.pick(out.opts - 1);
+      P.put(s[0], s[1]); L.step(10); out.turf = P.turf(); L.step(60); P.koRivals(); L.step(10); P.koRivals(); L.step(10);
+      out.turfOwned = P.gang().turf; out.income = P.income(); out.colour = L.p11.colourCheck();
+      out.draw = L.measureDraw().calls;
+      return out;
+    });
+    n.push(JSON.stringify(r));
+    assert(r.jumpY > 0.5 && r.landed === 'move', 'jump');
+    assert(r.overFence, 'fence climb');
+    assert(r.ball && r.dunkPts >= 2 && r.ballDone, 'streetball/dunk');
+    assert(r.box && r.boxState === 'fight' && r.rank === 1 && r.boxDone, 'boxing');
+    assert(r.gym && r.gymBest > 1000, 'gym');
+    assert(r.run && r.runT === 'run', 'gauntlet');
+    assert(r.members === 4 && r.followers === 3 && r.menu === 'deal', 'gang');
+    assert(r.turf && r.turfOwned.length === 1 && r.income > 0, 'turf');
+    assert(!r.colour.length && r.draw < 150, 'colour/draw ' + r.colour + ' ' + r.draw);
+    await ev(p, () => { LOCKUP.p5.save(); });
+    await p.reload(); await p.waitForFunction(() => window.LOCKUP && LOCKUP.G.mode === 'title');
+    await ev(p, () => { LOCKUP.setManual(true); LOCKUP.world.finish(); });
+    await p.click('#scr-title [data-act="continue"]');
+    const c = await ev(p, () => { LOCKUP.step(20); return { gang: LOCKUP.p11.p12.gang(), rank: LOCKUP.p11.p12.stats().rank }; });
+    n.push('after continue: ' + JSON.stringify(c));
+    assert(c.gang && c.gang.members.length === 4 && c.gang.turf.length === 1 && c.rank === 1, 'persist');
+    assert(!o.errors.length, 'errors ' + o.errors.join(' | '));
     await close(o);
   });
 

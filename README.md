@@ -19,7 +19,9 @@ Keyboard keys below are the defaults; every one except Esc/Tab/arrows/1–6 can 
 | Haymaker | Hold J | Hold 👊 | Hold X / □ |
 | Block (tap just before a hit = parry) | K / right click | 🛡️ | RB / R1 |
 | Grab → slam / throw | L → J / L | ✋ → 👊 / ✋ | Y / △ |
-| Dodge roll | Space | 💨 Dodge button, or quick swipe-and-release on the stick side | A / ✕ |
+| **Jump / climb fences** (jump + punch = flying kick) | Space | ⤴ Jump button | A / ✕ |
+| Dodge roll | Q | 💨 Dodge button, or quick swipe-and-release on the stick side | RT |
+| **Gang menu** (your gang, turf wars, things to do) | G | 🏴 button (top right) | — |
 | Pick up / throw chair, open doors, read signs, sleep in your bunk | E | Use | B / ○ |
 | Talk to anyone (pick an answer with 1–9) | E, then 1–9 / click | Use, then tap | B |
 | Map | M | Tap the minimap | Back / Select |
@@ -40,6 +42,14 @@ Keyboard keys below are the defaults; every one except Esc/Tab/arrows/1–6 can 
 | Pause (Save game) | Esc / P | II button | Start |
 | Remap keys · captions · colour-blind · text size · reduce flashing | Settings (title or pause menu) | Settings | Settings |
 | Debug panel | ` (backquote) | Triple-tap the FPS counter or the top-left corner | — |
+
+## Things to do in the Yard
+Look for the floating rings, or open the gang menu (G / 🏴) → 🎯 Things to do to mark one on your map.
+- 🏀 **Streetball**: first to 11. Hold punch and release in the gold to shoot, jump near the rim and punch to dunk, ✋ to steal, jump to block.
+- 🥊 **Fight Night**: five boxers and a championship belt.
+- 🏋️ **Iron Crew**: a rhythm workout that builds strength.
+- 🏃 **Yard Gauntlet**: a timed obstacle run with fence climbing.
+- 🏴 **Your own gang**: pick a name and colour, recruit up to 8 inmates, take turf in six areas, get paid daily.
 
 ## Docs
 - `docs/LOCKUP_game_design_doc.pdf` — the GDD (source of truth); `docs/LOCKUP_GDD.txt` — text copy.
