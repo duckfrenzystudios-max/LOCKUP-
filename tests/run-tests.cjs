@@ -2732,6 +2732,28 @@ async function scenario(page) {
     await close(o);
   });
 
+  await test('p11 polish: sandbox unlocks never leak into New Game, gang and crew survive save/continue, one shakedown a day, your crew ignores stray punches, every talk button fits a phone', async (n) => {
+    const o = await open({ device: require('playwright').devices['iPhone 13 landscape'] }); const p = o.page;
+    const lockedNow = () => ev(p, () => LOCKUP.p5.ctx().Doors.list.filter((d) => !d.cell && d.locked).map((d) => d.label));
+    await ev(p, () => { localStorage.clear(); LOCKUP.setManual(true); LOCKUP.world.finish(); }); await p.click('#scr-title [data-act="play"]'); const clean = await lockedNow();
+    await ev(p, () => LOCKUP.toTitle()); await p.click('#scr-title [data-act="sandbox"]');
+    const r = await ev(p, () => { const L = LOCKUP, P = L.p11; L.step(30); P.join('kings'); P.crewAdd(3); L.step(5); L.p5.save(); L.toTitle(); return {}; });
+    await p.click('#scr-title [data-act="continue"]');
+    Object.assign(r, await ev(p, () => { const L = LOCKUP, G = L.G, P = L.p11, o = { gang: P.gang(), crew: P.crew(), sb: G.sandbox };
+      const shake = () => { P.talk(5); P.pick(P.opts().findIndex((t) => /Trouble/.test(t))); P.pick(P.opts().findIndex((t) => /Hand over/.test(t))); if (G.screen === 'deal') P.pick(P.opts().length - 1); };
+      shake(); const c = G.caps; shake(); shake(); o.farm = G.caps - c;
+      P.talk(P.smuggs()); const b = [...document.querySelectorAll('#dealbtns button')].pop().getBoundingClientRect(); o.fit = [Math.round(b.bottom), innerHeight]; P.pick(P.opts().length - 1); return o; }));
+    await ev(p, () => LOCKUP.toTitle()); await p.click('#scr-title [data-act="play"]'); const after = await lockedNow(); r.gangNew = await ev(p, () => LOCKUP.p11.gang());
+    const leaked = clean.filter((d) => !after.includes(d));
+    n.push('after continue: gang ' + r.gang + ', crew ' + r.crew.join(',') + ', sandbox ' + r.sb + '; repeat shakedowns +' + r.farm + ' 🧢; last talk button ' + r.fit[0] + '/' + r.fit[1] + ' px; doors leaked into New Game: ' + (leaked.join(', ') || 'none'));
+    assert(r.gang === 'kings' && r.crew.includes(3) && r.sb, 'save ' + JSON.stringify(r));
+    assert(r.farm === 0, 'shakedown farm ' + r.farm);
+    assert(r.fit[0] <= r.fit[1], 'button off screen ' + r.fit);
+    assert(!leaked.length && !r.gangNew, 'leak ' + leaked + ' ' + r.gangNew);
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
   await test('file budget: one HTML file under 1.5 MB, no asset files', async (n) => {
     const size = fs.statSync(path.join(ROOT, 'index.html')).size;
     n.push('index.html ' + (size / 1024).toFixed(1) + ' KB');

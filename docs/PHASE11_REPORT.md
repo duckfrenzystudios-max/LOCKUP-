@@ -109,8 +109,25 @@ Walk up to anyone and press your use key. The talk screen shows the character's 
   - Make it and you **escape**: +15 🧢, the counter goes up, and you're back in your cell.
   - Just walking around the island outside the walls doesn't set anything off.
 
+## Bug fix and polish pass
+Found by probing Sandbox, saves and a phone-sized screen:
+
+| Bug | Fix |
+|---|---|
+| Playing Sandbox then **New Game** left the Old Mine and Warden's Gate already open | Sandbox unlocks are undone when a new or loaded game starts |
+| Your gang, crew and escape count were lost on **Continue** | They are saved with the game |
+| Shakedowns could be repeated endlessly for bottle caps | Once per person per day |
+| A stray punch could turn your own crew member on you, and a rival gang could recruit them against you | Crew ignore your stray hits and can't be recruited |
+| "Talk to" hid the **food fight** prompt at busy mess tables | Food fight wins unless you're right next to someone |
+| A truce with Lugs/Spud/Tank carried into the next game | Reset on a new game |
+| Phone: Smuggs's "Bye" button was off the bottom of the screen | Three button columns on short screens |
+| Phone: the enemy health bar drew over yours | Narrower enemy bar |
+| Talk prompts popped up mid-riot | Hidden during riots |
+
+Also: your crew now heads back to their cells at lock-in, instead of following you into the night.
+
 ## Test report
-`cd tests && npm test` runs **94 tests**: the 91 earlier ones plus 3 new.
+`cd tests && npm test` runs **95 tests**: the 91 earlier ones plus 4 new (all pass).
 
 | New test | Result |
 |---|---|

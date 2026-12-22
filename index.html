@@ -151,7 +151,7 @@ button.irow.off{opacity:.45}button.irow.craft.ok{background:#2a4a33;border-color
 .mbtn.off{opacity:.45}
 #dealbtns .mbtn{margin-bottom:8px}
 #dealbtns.p11{display:grid;grid-template-columns:1fr 1fr;gap:8px;clear:both;max-height:62vh;overflow:auto}#dealbtns.p11 .mbtn{width:auto;margin:0;padding:10px 12px;font-size:clamp(13px,2.2vmin,16px);letter-spacing:.03em;text-transform:none}#scr-deal .panel{max-height:96vh;overflow:auto}#p11por{image-rendering:pixelated}
-@media (max-height:480px){#p11por{width:64px;height:64px}#dealbtns.p11 .mbtn{padding:7px 10px}#dealtitle{font-size:22px;margin:0 0 4px}}
+@media (max-height:480px){#p11por{width:64px;height:64px}#dealbtns.p11 .mbtn{padding:7px 10px}#dealtitle{font-size:22px;margin:0 0 4px}#dealbtns.p11{grid-template-columns:1fr 1fr 1fr;gap:6px;max-height:none}#dealbtns.p11 .mbtn{font-size:13px}#scr-deal .panel:has(.p11){width:min(720px,94vw)}#target{width:min(180px,23vw)!important;font-size:10px!important;letter-spacing:.04em!important}}
 @media (max-height:480px){body.touchui #mapwrap{display:grid;grid-template-columns:auto 76px;grid-template-areas:'c m' 's m';justify-items:end;align-items:start;right:calc(var(--btn)*.81 + var(--sar) + 8px)}body.touchui #minimap{width:76px;height:76px;grid-area:m}body.touchui #clock{grid-area:c}body.touchui #sched{grid-area:s}body.touchui #sched{max-width:190px}}
 #obj{position:absolute;left:calc(12px + var(--sal,0px));top:calc(130px + var(--sat));max-width:min(340px,44vw);background:rgba(10,12,16,.76);border:2px solid #0b0d11;border-left:4px solid #ffd23a;border-radius:9px;padding:6px 10px;color:#fff;font:700 clamp(11px,1.9vmin,14px)/1.35 system-ui,sans-serif;text-shadow:0 1px 0 #000}#objhead{font:900 .76em/1.2 system-ui,sans-serif;color:#ffd23a;letter-spacing:.06em;margin-bottom:2px}.otime{color:#ff8a6a;font-weight:900;white-space:nowrap}#ohint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(112px + var(--sab));max-width:min(620px,80vw);background:rgba(10,12,16,.8);border:2px solid #ffd23a;border-radius:10px;padding:5px 14px;color:#fff;font:700 clamp(12px,2vmin,15px)/1.4 system-ui,sans-serif;text-align:center}#ohint b{color:#ffd23a}#cut{position:absolute;inset:0;z-index:5}#cut .bar{position:absolute;left:0;right:0;height:11vh;background:#000}#cut .bar.t{top:0}#cut .bar.b{bottom:0}#cutbox{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(11vh + 14px);width:min(760px,88vw);background:rgba(8,10,14,.88);border:2px solid #2b2f38;border-radius:12px;padding:10px 16px 16px;color:#fff;font:600 clamp(14px,2.4vmin,19px)/1.45 system-ui,sans-serif;pointer-events:auto;cursor:pointer}#cutbox.card{bottom:auto;top:50%;transform:translate(-50%,-50%);text-align:center;background:rgba(0,0,0,.62);border-color:#ffd23a;font-size:clamp(16px,3vmin,24px)}#cutbox b{color:#ffd23a}#cutwho{font:900 .8em/1.2 system-ui,sans-serif;color:#ffd23a;margin-bottom:3px;letter-spacing:.04em}#cutwho i{color:#aab3c2;font-weight:700;font-style:normal}#cutnext{position:absolute;right:12px;bottom:3px;font:700 11px system-ui,sans-serif;color:#8a93a3}#cutnext b{color:#ffd23a}#cutskip{position:absolute;right:calc(14px + var(--sar));top:calc(11vh + 10px);background:rgba(20,24,30,.88);color:#fff;border:2px solid #556;border-radius:10px;padding:8px 14px;font:800 14px system-ui,sans-serif;cursor:pointer;pointer-events:auto}#cutflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.mbtn.locked{opacity:.6}
 #tb-inv{width:calc(var(--btn)*.66);height:calc(var(--btn)*.66);right:calc(var(--btn)*.15 + var(--sar));bottom:calc(var(--btn)*4.05 + var(--sab));background:rgba(38,44,55,.85);font-size:calc(var(--btn)*.32)}
@@ -2071,7 +2071,7 @@ function nearestInteract(f, r) {
   if (f.isPlayer) { const q = p5Near(f, bd); if (q) { best = q; bd = q.dist; } }
   const c = f.isPlayer && Prison.myCell; if (c && inCell(c, f.x, f.z, f.gy) && Math.hypot(f.x - c.bunk[0], f.z - c.bunk[1]) < 1.6 && !(best && best.kind === 'p5' && best.dist < 0.9)) best = { kind: 'bunk' };
   if (f.isPlayer && world.zoneById.yard && !Tourney.on && !G.scene) { const ts = tourneySpot(); if (Math.hypot(f.x - ts[0], f.z - ts[1]) < 2.2 && f.gy < 1.2 && !(best && best.kind === 'p5' && best.t === 'p6' && best.a === 'start')) best = { kind: 'tourney' }; } // a story mission that starts at the ring wins over a normal sign-up
-  if (f.isPlayer && !best && canFoodFight() && nearMessTable(f)) best = { kind: 'food' };
+  if (f.isPlayer && (!best || best.t === 'p11' && best.dist > 1.55) && canFoodFight() && nearMessTable(f)) best = { kind: 'food' };
   return best;
 }
 function interact(f) {
@@ -4653,7 +4653,7 @@ function resetYard() {
 }
 function prisonReset() { Prison.period = null; Prison.lastSeenT = 99; Prison.offense = null; if (Crowd.list.length) { if (Prison.solRoom) Prison.solRoom.mesh.visible = false; crowdRegoal(true); for (const d of Doors.list) if (d.cell) d.locked = null; } }
 function startGame() {
-  G.sandbox = false; p11CrewClear(); P11T.outside = false; P11T.esc = null; P11T.riot = null; P11T.gang = null; P11T.init = null;
+  p11NewGame();
   resetYard();
   for (const k in G.stats) G.stats[k] = 0;
   G.mode = 'play'; G.playTime = 0; Menu.stack = [];
@@ -6189,6 +6189,7 @@ function npcFront(n, a) { const dx = a.x - n.x, dz = a.z - n.z, d = Math.hypot(d
 function npcAggro(n, att) {
   if (!att || n.downT > 0 && n.ko) return;
   if (n.kind === 'guard') { n.foe = att; n.fightT = 30; n.mode = 'fight'; n.knows = true; return; }
+  if (att.isPlayer && n.crew11) return; // a stray punch in a brawl
   if (att.isPlayer && G.rep[n.gang] >= 20) { if (!n.toldT || G.simTime - n.toldT > 6) { n.toldT = G.simTime; floatText(n.x, n.gy - refGround(n.x, n.z) + 2.5, n.z, '😠 Hey! Watch it!', GANGS[n.gang].css); } return; }
   n.foe = att; n.fightT = 14; n.ring = null;
 }
@@ -6357,7 +6358,7 @@ function brawlStep(dt) {
 function recruit(g, target, friendly) {
   const p = G.player; let best = null, bd = 34;
   for (const n of Crowd.inmates) {
-    if (n.gang !== g || n.off || n.inside || n.lod === 2 || n.downT > 0 || n.foe || n.ff || Math.abs(n.gy - p.gy) > 1.5) continue;
+    if (n.gang !== g || n.crew11 || n.off || n.inside || n.lod === 2 || n.downT > 0 || n.foe || n.ff || Math.abs(n.gy - p.gy) > 1.5) continue;
     if (n.cell && inCell(n.cell, n.x, n.z, n.gy) && n.cell.d && n.cell.d.locked) continue;
     const d = Math.hypot(n.x - p.x, n.z - p.z); if (d < bd) { bd = d; best = n; }
   }
@@ -7305,7 +7306,7 @@ function p5Near(f, bd) {
   }
   // people: gang bosses, Officer Pratt
   for (const n of Crowd.dealers || []) if (!n.off && n.lod === 0) { const d = near([n.x, n.z], 2.0); if (d < 9) cand(d, 'trade with ' + n.boss, { t: 'dealer', n }); }
-  const pr = Crowd.pratt; if (pr && !pr.off && pr.lod === 0 && !pr.inside && pr.downT <= 0) { const d = near([pr.x, pr.z], 2.0); if (d < 9 && pr.mode !== 'chase') cand(d, 'talk to Officer Pratt 😎', { t: 'pratt' }); }
+  const pr = Crowd.pratt; if (pr && !pr.off && pr.lod === 0 && !pr.inside && pr.downT <= 0) { const d = near([pr.x, pr.z], 2.0); if (d < 9 && pr.mode !== 'chase' && !P11T.riot) cand(d, 'talk to Officer Pratt 😎', { t: 'pratt' }); }
   p6Near(f, cand, near); p7Near(f, cand, near); p8Near(f, cand, near); p9Near(f, cand, near); p11Near(f, cand, near);
   return best;
 }
@@ -7871,7 +7872,7 @@ function p5SaveData() {
   for (const c of P5.conts) conts[c.id] = { s: c.stock.slice(), o: c.open ? 1 : 0 };
   return {
     day: G.day, hour: Env.hour, caps: G.caps, rep: Object.assign({}, G.rep), heat: Math.min(G.heat, 2), stats: Object.assign({}, G.stats), tdone: Tourney.doneDay || 0,
-    pos: [p.x, p.z, p.gy, p.yaw], hp: p.hp, story: storySaveData(),
+    pos: [p.x, p.z, p.gy, p.yaw], hp: p.hp, story: storySaveData(), p11: p11SaveData(),
     inv: { pockets: P5.pockets, sock: P5.sock, sockN: P5.sockN, stash: P5.stash, known: Object.keys(P5.known), wear: P5.wear, worn: P5.worn || null, band: P5.band, job: P5.job,
       work: P5.work, dig: P5.dig, dummy: P5.dummy, rope: P5.rope, picked: Doors.list.filter((d) => d.picked).map((d) => d.id), conts, ground: P5.ground.map((g) => [g.s, g.x, g.z, g.y]),
       want: P5.want, wantDay: P5.wantDay, morningDay: P5.morningDay, sap: !!(p.weapon && p.weapon === P5.sapW), stats: P5.stats }
@@ -7899,7 +7900,7 @@ function migrateSave(o) { // older save shapes → the current one
 function p5ReadSave() { try { const raw = localStorage.getItem(SAVE_KEY); return raw ? migrateSave(JSON.parse(raw)) : null; } catch (e) { return null; } }
 function p5Load() {
   const o = p5ReadSave(); if (!o) { toast('No saved game found'); return false; }
-  startGame(); p5Apply(o.data || {}); storyApplySave((o.data || {}).story);
+  startGame(); p5Apply(o.data || {}); storyApplySave((o.data || {}).story); p11Load((o.data || {}).p11);
   banner('WELCOME BACK', Story.cur ? 'Mission ' + Story.cur.n + ': ' + Story.cur.name : 'Day ' + G.day + ' · ' + hhmm(Env.hour)); Bus.emit('loaded', { day: G.day });
   return true;
 }
@@ -13276,6 +13277,8 @@ function p11Fight(n, asked) {
   Bus.emit('p11Fight', { id: n.id });
 }
 function p11Shake(n) {
+  if (n.shook11 === G.day) { floatText(n.x, n.gy - refGround(n.x, n.z) + 2.6, n.z, '🫙 Empty pockets', '#ffd23a'); toast(p11Who(n).short + ' has nothing left today'); return; }
+  n.shook11 = G.day;
   const p = G.player, s = (P9.prof && P9.prof.stats) ? (P9.prof.stats.str || 0) : 0;
   const scared = P11T.crew.length * 0.15 + (G.stats.kos || 0) * 0.01 + s * 0.05 + (n.duelLost11 ? 0.5 : 0) + 0.25 > hash2(n.id, (G.day || 1) + P11T.talks);
   if (scared) { const c = 2 + Math.floor(hash2(n.id, G.day || 1) * 5); G.caps += c; floatText(n.x, n.gy - refGround(n.x, n.z) + 2.6, n.z, '😨 +' + c + ' 🧢', '#ffd23a'); toast(p11Who(n).short + ' hands over ' + c + ' caps. Somebody saw that…'); if (n.gang) addRep(n.gang, -6, 'shakedown'); addHeat(0.6, 3, 'shakedown'); Bus.emit('p11Shake', { id: n.id, ok: true, c }); }
@@ -13374,7 +13377,7 @@ function p11TalkFighter(f) {
   const show = (line) => p11Box('🥊 ' + nm.toUpperCase(), '<p>' + line + '</p><small>' + (f.truce11 ? 'Truce: leaves you alone' : 'Yard fighter') + '</small>', [
     { label: 'Who are you?', go: () => show(X.about) },
     { label: '🥊 Fight me!', fn: () => { f.truce11 = false; f.ai.angry = 25; f.ai.cool = 0; Bus.emit('p11Spar', { who: key }); } },
-    f.truce11 ? { label: '😤 Truce is off', fn: () => { f.truce11 = false; f.ai.angry = 10; } } : { label: '🤝 Truce? Leave me alone for a bit', go: () => { f.truce11 = true; f.ai.angry = 0; f.ai.cool = 999; if (G.token === f) G.token = null; Bus.emit('p11Truce', { who: key }); return show('"Fine. Truce. But the ring\'s always open."'); } },
+    f.truce11 ? { label: '😤 Truce is off', fn: () => { f.truce11 = false; f.ai.angry = 10; } } : { label: '🤝 Truce? Leave me alone', go: () => { f.truce11 = true; f.ai.angry = 0; f.ai.cool = 999; if (G.token === f) G.token = null; Bus.emit('p11Truce', { who: key }); return show('"Fine. Truce. But the ring\'s always open."'); } },
     { label: 'Bye.' }
   ]);
   return show(X.hi[T.talks % X.hi.length]);
@@ -13398,7 +13401,7 @@ function p11Near(f, cand, near) {
     if (Math.abs(n.gy - f.gy) > 1.4) continue;
     const d = Math.hypot(n.x - f.x, n.z - f.z); if (d < bd) { bd = d; best = n; }
   }
-  if (best) cand(bd + 0.55, (best.smuggs ? '🕶️ talk to Smuggs (contraband)' : 'talk to ' + p11Who(best).short), { t: 'p11', n: best });
+  if (best && !P11T.riot) cand(bd + 0.55, (best.smuggs ? '🕶️ talk to Smuggs (contraband)' : 'talk to ' + p11Who(best).short), { t: 'p11', n: best });
   for (const q of G.inmates) {
     if (!q.standing || q.ai.angry > 0 || G.token === q || q.ai.mode === 'circle' && q.ai.cool <= 0 || Math.abs(q.gy - f.gy) > 1.4) continue;
     const d = Math.hypot(q.x - f.x, q.z - f.z); if (d < 1.9) cand(d + 0.5, 'talk to ' + ((String(q.name || '').match(/"([A-Z]+)"/) || [])[1] || 'them').toLowerCase().replace(/^./, (c) => c.toUpperCase()), { t: 'p11', fighter: q });
@@ -13516,13 +13519,37 @@ Bus.on('npcHit', (d) => {
 /* ---------- sandbox: nothing locked; Lugs, Spud and Tank only fight when provoked ---------- */
 function p11SandboxOn() {
   G.sandbox = true;
-  for (const d of Doors.list) { if (d.cell || /^C-\d|^C cell|Armory/.test(d.label)) continue; d.locked = null; d.hold = false; if (d.baseLocked !== undefined) d.sbOpen = true; }
+  for (const d of Doors.list) { if (d.cell || /^C-\d|^C cell|Armory/.test(d.label)) continue; if (d.sbOrig === undefined) { d.sbOrig = d.locked; if (d.baseLocked === undefined) d.baseLocked = d.locked; } d.locked = null; d.hold = false; if (d.baseLocked !== undefined) d.sbOpen = true; }
   for (const id in WARD) { const W = WARD[id]; if (W.lock && !W.sbWrap) { const L = W.lock; W.lock = () => (G.sandbox ? null : L()); W.sbWrap = true; } }
   if (G.token && G.token.ai && G.token.ai.angry <= 0) { G.token.ai.mode = 'circle'; G.token = null; }
   Bus.emit('p11Sandbox', {});
 }
+function p11SandboxOff() { // a new or loaded game starts from the real locks
+  G.sandbox = false;
+  for (const d of Doors.list) if (d.sbOrig !== undefined) { d.locked = d.sbOrig; delete d.sbOrig; delete d.sbOpen; }
+}
+function p11NewGame() {
+  p11SandboxOff(); p11CrewClear();
+  Object.assign(P11T, { outside: false, esc: null, escWhy: null, riot: null, gang: null, init: null, escapes: 0, talks: 0, bought: 0, lockNow: null });
+  for (const n of Crowd.list) { n.shook11 = 0; n.duel11 = n.duelLost11 = false; }
+  for (const f of G.inmates) f.truce11 = false;
+}
+/* ---------- saved with the game: your gang, crew and escape count ---------- */
+function p11SaveData() { return { sb: !!G.sandbox, gang: P11T.gang, init: P11T.init, crew: P11T.crew.map((n) => n.id), escapes: P11T.escapes || 0 }; }
+function p11Load(d) {
+  if (!d || typeof d !== 'object') return;
+  const T = P11T;
+  if (d.sb && !Story.on) p11SandboxOn();
+  T.gang = GANG_IDS.includes(d.gang) ? d.gang : null;
+  T.init = d.init && GANG_IDS.includes(d.init.g) ? { g: d.init.g, k: clamp(d.init.k | 0, 0, 2) } : null;
+  T.escapes = Math.max(0, d.escapes | 0); if (T.escapes) G.stats.escapes11 = T.escapes;
+  if (Array.isArray(d.crew) && !Story.cur) for (const id of d.crew.slice(0, 3)) { const n = Crowd.list.find((q) => q.id === id && q.kind !== 'guard'); if (n) p11CrewAdd(n, true); }
+}
 function p11Step(dt) {
   if (G.mode !== 'play') return;
+  const per = Prison.period ? Prison.period.id : null;
+  if (per && P11T.lockNow != null && lockPeriod(per) && !P11T.lockNow && P11T.crew.length) { p11CrewClear(); toast('🔔 Lock-in: your crew heads back to their cells'); }
+  if (per) P11T.lockNow = lockPeriod(per);
   p11RiotStep(dt); p11OutStep(dt);
   if (G.sandbox && P11T.lockT == null) P11T.lockT = 0;
   if (G.sandbox) { P11T.lockT -= dt; if (P11T.lockT <= 0) { P11T.lockT = 5; for (const d of Doors.list) if (d.sbOpen && d.locked) { d.locked = null; d.hold = false; } } }
