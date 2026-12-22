@@ -188,4 +188,24 @@ Decisions I made (easy to change):
 - Gang colours are on bandanas and armbands only. Inmate suits stay orange and guards stay blue.
 - Activities are free-roam only: not during missions or riots.
 
-96/96 headless tests pass. Not yet tried on a real phone or Chromebook.
+## Keep-playing update
+
+| Added | How it works |
+|---|---|
+| Top Dog meter | 10 ranks, stored in your profile, so New Game keeps them |
+| Daily challenges | 3 of 13, by date. +10 caps each, +25 for all three |
+| Bigger wins | Dunk replays, a roaring crowd at the court and ring, your crew celebrates |
+| Practice | First time only, per activity |
+| Rivals | +15% health per loss (max 5) for boxers, sharper shooting for ballers, tougher turf gangs. Rematches pay double |
+| GO AGAIN | One press after any activity, a lost turf war or a failed journal job |
+| Surprises | Every 2.5 to 4 minutes of free roam. Never in missions, lock-in, fights or alarms |
+
+Decisions I made (easy to change):
+- The older "Top Dog" crown for beating the three gang bosses is still there. The meter's last rank is called King of Greystone so the two don't clash.
+- Ignoring a turf raid costs nothing. Turning up and losing costs you that turf.
+
+Bugs fixed on the way:
+- Several thud sounds threw an error whenever sound was on, which could cut a game step short.
+- Dodging with low stamina pushed it below zero.
+
+Tests: 97 headless tests. `SHARD=1/3` (then `2/3`, `3/3`) runs them side by side. Not yet tried on a real phone or Chromebook.

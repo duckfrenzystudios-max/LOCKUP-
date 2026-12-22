@@ -51,6 +51,14 @@ Look for the floating rings, or open the gang menu (G / 🏴) → 🎯 Things to
 - 🏃 **Yard Gauntlet**: a timed obstacle run with fence climbing.
 - 🏴 **Your own gang**: pick a name and colour, recruit up to 8 inmates, take turf in six areas, get paid daily.
 
+## Reasons to keep playing
+- 👑 **Top Dog meter**: games, fights, turf, jobs and missions fill it. Ten ranks unlock moves (ground pound: grab in mid-air · double jump · sky dunk), gang perks and outfit pieces. See it in the gang menu (G / 🏴) → 👑 Rank & challenges. In Sandbox every move and perk is on from the start.
+- 📋 **Three challenges a day**, with a bonus for doing all three.
+- 🎓 **Practice** runs the first time you try each activity (Use skips it).
+- 🔁 **GO AGAIN**: press Use right after a game to replay it or face the next opponent.
+- 😤 **Rivals** train after you beat them and send for a rematch.
+- 🎁 **Surprises** every few minutes: contraband drops, a cap-stealing seagull, bets, food fights, turf raids.
+
 ## Docs
 - `docs/LOCKUP_game_design_doc.pdf` — the GDD (source of truth); `docs/LOCKUP_GDD.txt` — text copy.
 - `docs/reference/DRIFTSTAR_index.html` — DRIFTSTAR source, kept as the tech/feel reference.

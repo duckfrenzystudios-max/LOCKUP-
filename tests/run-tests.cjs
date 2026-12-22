@@ -19,6 +19,8 @@ const FAKE_THREE = fs.readFileSync(path.join(__dirname, 'fake-three.js'));
 const OUT = path.join(__dirname, 'out');
 fs.mkdirSync(OUT, { recursive: true });
 const FILTER = process.argv[2] || '';
+const SHARD = process.env.SHARD ? process.env.SHARD.split('/').map(Number) : null; // SHARD=1/3 … 3/3 run side by side
+let testNo = 0;
 const SOAK_MIN = Number(process.env.SOAK_MINUTES || 10);
 
 const results = [];
@@ -53,6 +55,7 @@ const counts = (page) => page.evaluate(() => Object.assign({}, LOCKUP.Bus.counts
 
 async function test(name, fn) {
   if (FILTER && !name.toLowerCase().includes(FILTER.toLowerCase())) return;
+  if (SHARD && testNo++ % SHARD[1] !== SHARD[0] - 1) return;
   const t0 = Date.now();
   const r = { name, ok: false, ms: 0, notes: [] };
   try { await fn(r.notes); r.ok = true; } catch (e) { r.error = String(e && e.stack || e); }
@@ -2023,11 +2026,11 @@ async function scenario(page) {
     r.brick = await failWait(p, 4);
     // M9: the escape timer runs out
     await ev(p, () => LOCKUP.story.skipTo(9)); r.m9 = await toStep(p, 'Get back to Tobias', 600);
-    await ev(p, () => { const S = LOCKUP.p7.spots(); LOCKUP.story.ctx().storyPut(S.holding[0], S.holding[1], 0); });
+    await ev(p, () => { const S = LOCKUP.p7.spots(); LOCKUP.story.ctx().storyPut(S.panel[0], S.panel[1], 0, S.panel[2]); });
     r.timer = await failWait(p, 95);
     // M9: knocked out by the riot squad
     await ev(p, () => LOCKUP.story.skipTo(9)); r.m9b = await toStep(p, 'Take down 2 riot', 300);
-    await ev(p, () => { const pl = LOCKUP.G.player; pl.hp = 0; pl.state = 'ko'; pl.t = 0; });
+    await ev(p, () => { const pl = LOCKUP.G.player; pl.hp = 0; pl.state = 'ko'; pl.t = 0; pl.koTime = 4; });
     r.ko = await failWait(p, 8);
     // M10: walk into a guard's lamplight
     await ev(p, () => LOCKUP.story.skipTo(10)); r.m10 = await toStep(p, 'Sneak to Shaft Seven', 400);
@@ -2788,7 +2791,7 @@ async function scenario(page) {
     assert(r.box && r.boxState === 'fight' && r.rank === 1 && r.boxDone, 'boxing');
     assert(r.gym && r.gymBest > 1000, 'gym');
     assert(r.run && r.runT === 'run', 'gauntlet');
-    assert(r.members === 4 && r.followers === 3 && r.menu === 'deal', 'gang');
+    assert(r.members === 4 && r.followers === 4 && r.menu === 'deal', 'gang');
     assert(r.turf && r.turfOwned.length === 1 && r.income > 0, 'turf');
     assert(!r.colour.length && r.draw < 150, 'colour/draw ' + r.colour + ' ' + r.draw);
     await ev(p, () => { LOCKUP.p5.save(); });
@@ -2802,6 +2805,54 @@ async function scenario(page) {
     await close(o);
   });
 
+  await test('p13 keep playing: practice first, Top Dog ranks and moves (pound, double jump, sky dunk), daily challenges, crowds, rivals who train, GO AGAIN, every surprise, saved', async (n) => {
+    const o = await open(); const p = o.page;
+    await ev(p, () => { localStorage.clear(); LOCKUP.setManual(true); LOCKUP.world.finish(); LOCKUP.start(); });
+    const r = await ev(p, () => {
+      const L = LOCKUP, P = L.p11.p12, Q = L.p11.p13, S = L.G.stats, out = {};
+      const down = (c) => window.dispatchEvent(new KeyboardEvent('keydown', { code: c })), up = (c) => window.dispatchEvent(new KeyboardEvent('keyup', { code: c })), tap = (c) => { down(c); up(c); };
+      const at = (id) => { const s = P.spot(id); P.put(s[0], s[1]); L.step(5); };
+      L.prison.noHeat(true); L.G.debug.passiveAI = true; L.G.caps = 100; L.step(30);
+      // moves are locked until earned
+      const air = () => { at('run'); tap('Space'); L.step(16); tap('Space'); L.step(6); let top = 0; for (let i = 0; i < 40; i++) { L.step(1); top = Math.max(top, P.player().y); } L.step(60); return top; };
+      const pound = () => { at('run'); const c = L.Bus.counts.pound || 0; tap('Space'); L.step(14); tap('KeyL'); L.step(40); return (L.Bus.counts.pound || 0) - c; };
+      out.lowTop = air(); out.lowPound = pound(); out.rank0 = Q.dog().l;
+      Q.dog(1000); L.step(700); out.rank = Q.dog().l; out.highTop = air(); out.highPound = pound();
+      // practice: streetball
+      at('ball'); Q.learn('ball'); L.step(30); out.prac = Q.prac(); down('KeyJ'); L.step(35); up('KeyJ'); L.step(300); out.prac2 = Q.prac();
+      const b = P.spot('ball'); P.put(b[0], b[1] - 6, Math.PI); L.step(4); tap('Space'); L.step(10); tap('KeyJ'); L.step(120); out.pracDone = Q.prac(); out.score0 = P.act() && P.act().me; out.seen = Object.keys(Q.seen());
+      P.quit(); L.step(5);
+      at('gym'); Q.learn('gym'); L.step(400); const held = P.act().t; L.step(200); out.gymWaits = P.act().t === held; P.quit(); L.step(5);
+      at('box'); Q.learn('box'); L.step(20); out.boxPrac = P.act().state; tap('KeyE'); L.step(5); out.boxSkip = P.act().state; L.step(170); P.hurtFoe(); L.step(170);
+      out.again = Q.again(); out.prompt = (LOCKUP.p5.near() || {}).label || JSON.stringify(LOCKUP.p5.near()); out.riv = Q.riv().b0; Q.use('again'); L.step(10); out.next = P.act() && P.act().i; P.quit(); L.step(10);
+      out.rival = Q.rival('box', 0); L.step(5); out.rivHp = P.foe().hp; P.quit(); L.step(10);
+      // challenges
+      Q.setChal(['dunk', 'kick', 'ko']); const caps = L.G.caps; Q.did('dunk'); Q.did('dunk'); Q.did('kick'); Q.did('kick'); Q.did('kick'); for (let i = 0; i < 9; i++) Q.did('ko'); out.chal = Q.chal().map((c) => c.n); out.chalCaps = L.G.caps - caps; L.step(900);
+      out.hype = Q.hype(); L.step(300);
+      // surprises
+      at('run'); out.drop = Q.surprise('drop'); L.step(170); let e = Q.ev(); P.put(e.x, e.z); L.step(3); out.dropGot = !Q.ev();
+      at('run'); out.gull = Q.surprise('gull'); L.step(60); for (let i = 0; i < 14 && Q.ev(); i++) { e = Q.ev(); P.put(e.x, e.z); L.step(75); } out.gullGot = !Q.ev();
+      at('run'); out.bet = Q.surprise('bet'); L.step(500); e = Q.ev(); out.betReady = e && e.ready; if (e && e.ready) { Q.use('chal'); out.betOpts = L.p11.opts().length; L.p11.pick(1); } L.step(10);
+      at('run'); out.msg = Q.surprise('messenger'); L.step(500); e = Q.ev(); if (e && e.ready) { Q.use('chal'); L.p11.pick(0); L.step(5); out.msgAct = P.act() && P.act().kind; } P.quit(); L.step(10);
+      P.found(null, 0); P.recruitables().slice(0, 3).forEach((id) => P.recruit(id)); at('run'); P.turf(); L.step(40); P.koRivals(); L.step(5); P.koRivals(); L.step(5); L.step(800);
+      out.raid = Q.surprise('raid'); L.step(5); const w = P.turfState(); out.raidWar = !!w; P.koRivals(); L.step(5); P.koRivals(); L.step(5); out.raidKept = P.gang().turf.length;
+      Q.menu(); out.menu = L.G.screen; L.p11.pick(1);
+      // left alone, surprises come by themselves
+      L.step(1000); Q.evEnd(); at('run'); const c0 = L.Bus.counts.p13Ev || 0; Q.force(true); L.step(900); out.self = (L.Bus.counts.p13Ev || 0) - c0; Q.force(false); Q.evEnd();
+      out.colour = L.p11.colourCheck(); L.step(60); return out;
+    });
+    n.push(JSON.stringify(r));
+    assert(r.rank0 === 1 && r.rank >= 7 && r.lowPound === 0 && r.highPound === 1 && r.highTop > r.lowTop + 0.5, 'ranks/moves');
+    assert(r.prac && r.prac.i === 0 && r.prac2 && r.prac2.i === 1 && !r.pracDone && r.score0 === 0 && r.seen.includes('ball'), 'ball practice');
+    assert(r.gymWaits && r.boxPrac === 'prac' && r.boxSkip === 'intro', 'gym/box practice');
+    assert(/NEXT/.test(r.again || '') && /NEXT/.test(r.prompt || '') && r.riv && r.riv.w === 1 && r.next === 1 && r.rival && r.rivHp > 70, 'again/rival');
+    assert(r.chal.join() === '2,3,8' && r.chalCaps >= 55, 'challenges'); assert(r.hype > 0, 'crowd');
+    assert(r.drop && r.dropGot && r.gull && r.gullGot && r.bet && r.betReady && r.betOpts === 2 && r.msg && r.msgAct, 'surprises');
+    assert(r.raid && r.raidWar && r.raidKept === 1 && r.menu === 'deal' && r.self > 0 && !r.colour.length, 'raid/menu/self');
+    await p.reload(); await p.waitForFunction(() => window.LOCKUP && LOCKUP.G.mode === 'title');
+    const c = await ev(p, () => ({ l: LOCKUP.p11.p13.dog().l, w: LOCKUP.p11.p13.riv().b0.w })); assert(c.l >= 7 && c.w === 1, 'persist ' + JSON.stringify(c));
+    assert(!o.errors.length, 'errors ' + o.errors.join(' | ')); await close(o);
+  });
   await test('file budget: one HTML file under 1.5 MB, no asset files', async (n) => {
     const size = fs.statSync(path.join(ROOT, 'index.html')).size;
     n.push('index.html ' + (size / 1024).toFixed(1) + ' KB');
