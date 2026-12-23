@@ -3,7 +3,9 @@
 Third-person prison brawler and escape game set on Greystone Island, for Chromebooks and iPads.
 One HTML file, three.js r128 from cdnjs, all art and audio generated in code.
 
-**Newest: movie missions.** The story is now 12 chapters of scenes, chases and fights (see below).
+**Newest: voices, boss phases, My character.** Everyone mumbles in their own voice. Lugs, King Dez and Warden Voss have a special move and a comeback. Title screen → My character picks skin, hair, eyes, face, build and headband (the suit stays orange).
+
+**Movie missions.** The story is now 12 chapters of scenes, chases and fights (see below).
 
 **Current build: v1.1 — Phase 11: characters, talking, fun.** Every crowd character has their own detailed face (blinking eyes, brows, hair, beards, hats, glasses, tattoos), **inmates always wear orange, guards always wear blue**, and **everyone talks**: a dialogue tree for every inmate, guard, gang boss and cast member, with rumours that mark your map. New: **Smuggs** the contraband dealer, **join a gang**, a **crew of up to 3** that fights for you, **riots anywhere**, **break out**: over the wall, steal a boat at the docks and hold out 15 s, beatdowns and shakedowns that pay. In Sandbox nothing is locked (except cells), and Lugs, Spud and Tank only fight if you start it.
 

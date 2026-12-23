@@ -134,7 +134,7 @@ async function scenario(page) {
     const vis = (id) => p.isVisible('#scr-' + id);
     assert(await vis('title'), 'title hidden');
     // keyboard: down to Settings, Enter
-    for (let k = 0; k < 4; k++) await p.keyboard.press('ArrowDown'); // New game → Chapters → Sandbox → Settings → Controls
+    for (let k = 0; k < 5; k++) await p.keyboard.press('ArrowDown'); // New game → Chapters → My character → Sandbox → Settings → Controls
     await p.keyboard.press('ArrowUp');
     await p.keyboard.press('Enter');
     assert(await vis('settings'), 'settings not opened by keyboard');
@@ -2008,6 +2008,28 @@ async function scenario(page) {
     n.push(got.map((g) => g[0] + ' ' + g[1]).join(' · ') + '; ' + pull + ' ' + mash);
     assert(got.every((g) => g[1][0] === true), 'taps ignored ' + JSON.stringify(got)); assert(/PULL/.test(pull) && mash === 2, 'mash ' + pull + mash);
     await p.touchscreen.tap(760, 365); await steps(p, 3); assert(!(await ev(p, () => LOCKUP.story.get().cut && LOCKUP.story.ctx().Cut.q)), 'skip'); assert(o.errors.length === 0, o.errors.join('; ')); await close(o);
+  });
+
+  await test('p16 my character: every choice builds, the suit stays orange, it saves, it survives a reload and shows in the game', async (n) => {
+    const o = await open({ three: 'fake' }); const p = o.page; await p.click('[data-act="look"]');
+    const seen = await ev(p, () => { const out = []; for (const b of [...document.querySelectorAll('[data-lk$="1"]')].filter((x) => !/-1$/.test(x.dataset.lk))) for (let i = 0; i < 9; i++) { document.querySelector('[data-lk="' + b.dataset.lk + '"]').click(); out.push(LOCKUP.G.player.look.suit); } return out; });
+    assert(seen.length === 63 && seen.every((c) => c === 0xff7a1a), 'suit ' + [...new Set(seen)]);
+    const a = await ev(p, () => { const l = LOCKUP.G.player.look; return JSON.stringify([l.skin, l.style, l.hair, l.face, l.build]); });
+    await p.click('#scr-look [data-act="back"]'); assert(await ev(p, () => LOCKUP.G.screen === 'title'), 'back');
+    await p.reload(); await p.waitForFunction(() => window.LOCKUP && LOCKUP.G.mode === 'title');
+    const b = await ev(p, () => { LOCKUP.setManual(true); LOCKUP.world.finish(); LOCKUP.story.skipTo(2); LOCKUP.step(5); const l = LOCKUP.G.player.look; return JSON.stringify([l.skin, l.style, l.hair, l.face, l.build]); });
+    n.push(a); assert(a === b && !/"swoop"/.test(a), a + ' vs ' + b); assert(o.errors.length === 0, o.errors.join('; ')); await close(o);
+  });
+  await test('p16 an enemy stuck out of reach steps back into the fight', async (n) => {
+    const o = await open({ three: 'fake' }); const p = o.page;
+    const r = await ev(p, () => { LOCKUP.setManual(true); LOCKUP.world.finish(); let un = 0; LOCKUP.Bus.on('foeUnstick', () => un++); LOCKUP.story.skipTo(1); LOCKUP.story.auto(true); let k = 0; for (; k < 9000 && !/Two on one/.test(LOCKUP.story.get().obj || ''); k++) LOCKUP.step(1);
+      const f = LOCKUP.G.inmates[2], P = LOCKUP.G.player; for (k = 0; k < 900 && !un; k++) { if (f.storyKO) break; f.x = f.px = P.x + 9; f.z = f.pz = P.z; LOCKUP.G.inmates[1].hp = Math.max(LOCKUP.G.inmates[1].hp, 0); f.stuckX = f.x; f.stuckZ = f.z; LOCKUP.step(1); } const d = Math.hypot(f.x - P.x, f.z - P.z); for (k = 0; k < 9000 && LOCKUP.story.get().done < 1; k++) LOCKUP.step(1); return { un, d, done: LOCKUP.story.get().done }; });
+    n.push(JSON.stringify(r)); assert(r.un > 0 && r.d < 4 && r.done >= 1, JSON.stringify(r)); assert(o.errors.length === 0, o.errors.join('; ')); await close(o);
+  });
+  for (const [m, id, max] of [[1, 'lugs', 9000], [7, 'dez', 30000], [12, 'voss', 60000]]) await test('p16 boss ' + id + ': special move, all three phases, beatable, chapter still finishes', async (n) => {
+    const o = await open({ three: 'fake' }); const p = o.page;
+    const r = await ev(p, ([m, id, max]) => { LOCKUP.setManual(true); LOCKUP.world.finish(); const ph = []; let mv = 0; LOCKUP.Bus.on('bossPhase', (d) => { if (d.id === id) ph.push(d.ph); }); LOCKUP.Bus.on('bossMove', (d) => { if (d.id === id) mv++; }); LOCKUP.story.skipTo(m); LOCKUP.story.auto(true); let k = 0; for (; k < max && LOCKUP.story.get().done < m; k++) LOCKUP.step(1); return { ph, mv, k, done: LOCKUP.story.get().done, left: LOCKUP.G.inmates.filter((f) => f.boss).length }; }, [m, id, max]);
+    n.push(JSON.stringify(r)); assert(r.done >= m && r.mv > 0 && r.ph[r.ph.length - 1] === 3, JSON.stringify(r)); assert(o.errors.length === 0, o.errors.join('; ')); await close(o);
   });
 
   await test('p6 story locks, the cast and saves: doors open as missions finish, dealers refuse before Mission 4, the cast has names/places, save v2 mid-mission + v1 → sandbox migration, Sandbox ignores story locks', async (n) => {
