@@ -8384,8 +8384,8 @@ function cutStep(dt) { // sim step (manual-stepped tests run cutscenes too)
   Cut.t += dt; G.scene.t += dt;
   const s = Cut.shot; if (!s) return;
   const I = G.sceneIn || {}, press = !!(I.use || I.punch || I.dodge);
-  if (s.qte) { const tap = press && !Cut.prev || Cut.tap; Cut.prev = press; Cut.tap = false; qteStep(s, tap, dt); return; }
-  Cut.tap = false;
+  if (s.qte) { const tap = Math.max(press && !Cut.prev ? 1 : 0, Cut.tap || 0); Cut.prev = press; Cut.tap = 0; qteStep(s, tap, dt); return; }
+  Cut.tap = 0;
   if (press && !Cut.prev && Cut.t > 0.35 && !s.noskip) { Cut.prev = press; cutNext(); return; }
   Cut.prev = press;
   if (Story.auto && Cut.t > 0.5 && !s.noskip) { cutNext(); return; }
@@ -8441,7 +8441,7 @@ function shotInfo() { // tests: can you actually see the person who is talking?
 }
 function cutTidy() { Cut.on = false; Cut.cam = null; Cut.shot = null; Cut.q = null; if (Cut.talker) { Cut.talker.talking = false; Cut.talker = null; } $('cuttitle').classList.add('hidden'); $('qte').classList.add('hidden'); }
 
-/* action moments inside a scene: a shot with qte: { label, time, mash } waits for the button. One miss is forgiven, the second fails the step */
+/* action moments inside a scene: a shot with qte: { label, time, mash } waits for the button. Two misses are forgiven, the third fails the step */
 function qteDraw() {
   const s = Cut.shot, q = Cut.q, e = $('qte'); if (!q) return; const T = s.qte;
   const key = q.res > 0 ? '✓' : q.res < 0 ? '✗' : ctlMode() === 'touch' ? 'TAP' : ctl('use').replace(/<[^>]*>/g, '');
@@ -8449,12 +8449,12 @@ function qteDraw() {
   if (q.html !== html) { q.html = html; e.innerHTML = html; } e.className = q.res > 0 ? 'ok' : q.res < 0 ? 'no' : '';
   const r = e.firstChild; if (r) r.style.setProperty('--k', q.res ? 1 : clamp(1 - q.t / qteTime(T), 0, 1).toFixed(3));
 }
-function qteTime(T) { return (T.time || 1.6) * ((DIFFS[G.settings.difficulty] || DIFFS.pro).npc < 0.8 ? 1.5 : 1); }
+function qteTime(T) { return (T.time || 1.6) * ((DIFFS[G.settings.difficulty] || DIFFS.pro).npc < 0.8 ? 1.5 : 1) * (ctlMode() === 'touch' ? 1.7 : 1.25); } // thumbs need longer than keys
 function qteStep(s, tap, dt) {
   const q = Cut.q, T = s.qte;
-  if (q.res) { q.hold -= dt; if (q.hold <= 0) { if (q.res > 0) cutNext(); else if (q.miss >= 2) { storyFail(T.fail || 'Too slow'); } else { q.res = 0; q.t = 0; q.n = 0; Cut.t = 0; } } if (Cut.q) qteDraw(); return; }
-  q.t += dt; if (Story.auto && Cut.t > 0.4) tap = true;
-  if (tap && q.t > 0.12) { q.n++; Audio.click(); G.cam.trauma = Math.min(1, G.cam.trauma + 0.15); if (q.n >= (T.mash || 1)) { q.res = 1; q.hold = 0.35; Audio.whoosh(true); G.cam.trauma = 0.7; Bus.emit('qte', { ok: true, label: T.label }); } }
+  if (q.res) { q.hold -= dt; if (q.hold <= 0) { if (q.res > 0) cutNext(); else if (q.miss >= 3) { storyFail(T.fail || 'Too slow'); } else { q.res = 0; q.t = 0; q.n = 0; Cut.t = 0; } } if (Cut.q) qteDraw(); return; }
+  q.t += dt; if (Story.auto && Cut.t > 0.4) tap = 1;
+  if (tap) { q.n += tap; Audio.click(); G.cam.trauma = Math.min(1, G.cam.trauma + 0.15); if (q.n >= (T.mash || 1)) { q.res = 1; q.hold = 0.35; Audio.whoosh(true); G.cam.trauma = 0.7; Bus.emit('qte', { ok: true, label: T.label }); } }
   if (!q.res && q.t >= qteTime(T)) { q.res = -1; q.miss++; q.hold = 0.6; Audio.clang(); Bus.emit('qte', { ok: false, label: T.label }); }
   qteDraw();
 }
@@ -9303,7 +9303,8 @@ function p6Init() {
   Bus.on('foodFightEnd', (d) => { Story.ffEnd = d; });
   Bus.on('gameStarted', () => storyReset());
   const sk = $('cutskip'); if (sk) sk.addEventListener('click', (e) => { e.preventDefault(); cutSkip(); });
-  { const cu = $('cut'); if (cu) cu.addEventListener('pointerdown', (e) => { if (!Cut.on || G.mode !== 'play' || e.target.id === 'cutskip') return; if (Cut.q) Cut.tap = true; else if (Cut.shot && Cut.shot.title && Cut.t > 0.35) cutNext(); }); }
+  // scenes: a tap anywhere counts (the scene layer lets touches through to the canvas, so listen on the whole page)
+  document.addEventListener('pointerdown', (e) => { if (!Cut.on || G.mode !== 'play' || (e.target.closest && e.target.closest('#cutskip,#pausebtn'))) return; if (Cut.q) Cut.tap = (Cut.tap || 0) + 1; else if (Cut.shot && Cut.shot.title && Cut.t > 0.35) cutNext(); }, true);
   const cb = $('cutbox'); if (cb) cb.addEventListener('pointerdown', (e) => { if (Cut.on && !Cut.q && Cut.t > 0.35 && G.mode === 'play' && !(Cut.shot && Cut.shot.noskip)) cutNext(); });
 }
 function p6Step(dt) { storyStep(dt); }

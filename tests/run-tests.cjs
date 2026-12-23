@@ -1997,6 +1997,19 @@ async function scenario(page) {
     n.push(rows.join(' · ')); assert(o.errors.length === 0, o.errors.join('; ')); await close(o);
   });
 
+  await test('p15 touch: button moments take a tap anywhere on the screen (ring, middle, edges), fast taps all count, Skip and Pause still work', async (n) => {
+    const o = await open({ three: 'fake', ctx: { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true } }); const p = o.page; await ev(p, () => { LOCKUP.setManual(true); LOCKUP.world.finish(); });
+    const got = [];
+    for (const xy of [[422, 185], [60, 200], [780, 280], [422, 370], [300, 15]]) {
+      await ev(p, () => { window.__q = window.__q || (LOCKUP.Bus.on('qte', (d) => __q.push(d.ok)), []); __q.length = 0; LOCKUP.story.skipTo(1); const C = LOCKUP.story.ctx(); LOCKUP.story.auto(true); for (let k = 0; k < 9000 && !C.Cut.q; k++) LOCKUP.step(1); LOCKUP.story.auto(false); LOCKUP.step(20); });
+      await p.touchscreen.tap(xy[0], xy[1]); await steps(p, 3); got.push([xy.join(), await ev(p, () => __q.slice())]);
+    }
+    await steps(p, 40); const pull = await ev(p, () => LOCKUP.story.ctx().Cut.shot.qte.label); for (let k = 0; k < 7; k++) await p.touchscreen.tap(422, 185); await steps(p, 3); const mash = await ev(p, () => __q.length); // seven taps inside one frame
+    n.push(got.map((g) => g[0] + ' ' + g[1]).join(' · ') + '; ' + pull + ' ' + mash);
+    assert(got.every((g) => g[1][0] === true), 'taps ignored ' + JSON.stringify(got)); assert(/PULL/.test(pull) && mash === 2, 'mash ' + pull + mash);
+    await p.touchscreen.tap(760, 365); await steps(p, 3); assert(!(await ev(p, () => LOCKUP.story.get().cut && LOCKUP.story.ctx().Cut.q)), 'skip'); assert(o.errors.length === 0, o.errors.join('; ')); await close(o);
+  });
+
   await test('p6 story locks, the cast and saves: doors open as missions finish, dealers refuse before Mission 4, the cast has names/places, save v2 mid-mission + v1 → sandbox migration, Sandbox ignores story locks', async (n) => {
     const o = await storyPage(); const p = o.page; const r = {};
     await ev(p, () => { LOCKUP.story.skipTo(2); LOCKUP.story.cutSkip(); });

@@ -47,7 +47,7 @@ Keyboard keys below are the defaults; every one except Esc/Tab/arrows/1–6 can 
 
 ## The story: 12 chapters
 Each chapter plays like an episode: a cold open, a title card, then fights, chases, stealth and a twist. Nothing asks you to fetch things.
-- 🎬 **Button moments**: when the ring appears, press Use (or tap anywhere). Some need fast taps. One miss is forgiven.
+- 🎬 **Button moments**: when the ring appears, press Use (or tap anywhere). Some need fast taps. Two misses are forgiven.
 - 🏃 **Chases**: follow the yellow marker. You can't get tired.
 - ⭐ **Stars**: 3 for no retries, 2 for one or two, 1 for more.
 - 📖 **Chapters** (title screen): replay any chapter you've reached. Your save isn't touched.
