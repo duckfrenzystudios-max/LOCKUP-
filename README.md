@@ -59,6 +59,15 @@ Look for the floating rings, or open the gang menu (G / 🏴) → 🎯 Things to
 - 😤 **Rivals** train after you beat them and send for a rematch.
 - 🎁 **Surprises** every few minutes: contraband drops, a cap-stealing seagull, bets, food fights, turf raids.
 
+## Chaos
+- 🛢️ **Soda kegs** (red, all over the island): punch one and it rockets off and blows. Kegs set off other kegs.
+- 🛏️ **Blue mattresses**: keep bouncing to go higher.
+- 💣 **Human cannons**: Yard → the Hog's Back → Gull Rock → back to the Yard.
+- 🐐 **Gary the goat** roams the Yard and butts people. Press Use next to him to ride. Punch him at your own risk.
+- 💥 **Chaos meter**: fights, kegs and goats fill it. At 100 you get 25 seconds of TOTAL CHAOS.
+- New surprises: goat stampede, keg rain, low gravity, free-for-all. Surprises now come every 1 to 2 minutes.
+- Sandbox journal → Chaos: start any of it on demand, plus Mega hits.
+
 ## Docs
 - `docs/LOCKUP_game_design_doc.pdf` — the GDD (source of truth); `docs/LOCKUP_GDD.txt` — text copy.
 - `docs/reference/DRIFTSTAR_index.html` — DRIFTSTAR source, kept as the tech/feel reference.

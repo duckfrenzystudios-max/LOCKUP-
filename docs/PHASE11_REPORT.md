@@ -209,3 +209,17 @@ Bugs fixed on the way:
 - Dodging with low stamina pushed it below zero.
 
 Tests: 97 headless tests. `SHARD=1/3` (then `2/3`, `3/3`) runs them side by side. Not yet tried on a real phone or Chromebook.
+
+## Chaos and coastline update
+
+- **Island:** the rectangle is gone. New drawn coastline with bays, a hooked spit, a western hill (the Hog's Back), capes, sea stacks and a sandbar out to Gull Rock. The prison, missions and boat chase route did not move.
+- **Toys:** 31 soda kegs, 14 mattresses, 3 cannons, Gary the goat.
+- **Chaos meter**, TOTAL CHAOS and four new surprises.
+
+Decisions I made (easy to change):
+- Kegs, goats and cannons are switched off during missions and activities.
+- The Yard cannon fires you over the wall, so guards treat it as a breakout.
+- Kegs and goats do no direct damage to you, but slamming into a wall or fence can cost a little health. Your gang takes no damage from them.
+- Being near a keg blast adds a little Heat (up to 2 stars). TOTAL CHAOS adds almost none.
+
+Tests: 98 headless tests. Most draw calls measured: 130 of 150. Not yet tried on a real phone or Chromebook.

@@ -582,7 +582,7 @@ async function scenario(page) {
     await ev(p, () => window.gc && window.gc());
     const heap1 = await ev(p, () => performance.memory ? performance.memory.usedJSHeapSize : 0);
     const s = await snap(p);
-    n.push('simulated ' + (s.simTime / 60).toFixed(1) + ' min; game clock ' + s.hour.toFixed(1) + ' h; weather ' + s.weather + '; tours finished ' + tours + '; zones reached ' + visits);
+    n.push('simulated ' + (s.simTime / 60).toFixed(1) + ' min; game clock ' + s.hour.toFixed(1) + ' h; weather ' + s.weather + '; tours finished ' + tours + '; zones reached ' + visits + '; failed ' + await ev(p, () => LOCKUP.world.tourState().failed.join(', ')));
     n.push('doors opened ' + (s.events.doorOpen || 0) + ', props broken ' + (s.events.propBroken || 0) + ', stuckRecovered ' + (s.events.stuckRecovered || 0) + ', heap ' + (heap0 / 1e6).toFixed(1) + ' → ' + (heap1 / 1e6).toFixed(1) + ' MB');
     assert(heap1 - heap0 < 12e6, 'heap grew by ' + ((heap1 - heap0) / 1e6).toFixed(1) + ' MB');
     assert(visits >= SOAK_MIN * 2, 'barely moved between zones: ' + visits);
@@ -2851,6 +2851,49 @@ async function scenario(page) {
     assert(r.raid && r.raidWar && r.raidKept === 1 && r.menu === 'deal' && r.self > 0 && !r.colour.length, 'raid/menu/self');
     await p.reload(); await p.waitForFunction(() => window.LOCKUP && LOCKUP.G.mode === 'title');
     const c = await ev(p, () => ({ l: LOCKUP.p11.p13.dog().l, w: LOCKUP.p11.p13.riv().b0.w })); assert(c.l >= 7 && c.w === 1, 'persist ' + JSON.stringify(c));
+    assert(!o.errors.length, 'errors ' + o.errors.join(' | ')); await close(o);
+  });
+  await test('p14 chaos: kegs (rocket, chain, everyone flies), mattresses, the cannon loop, Gary, the meter and TOTAL CHAOS, new surprises, the new coastline', async (n) => {
+    const o = await open(); const p = o.page;
+    await ev(p, () => { localStorage.clear(); LOCKUP.setManual(true); LOCKUP.world.finish(); LOCKUP.start(); });
+    const r = await ev(p, () => {
+      const L = LOCKUP, P = L.p11.p12, Q = L.p11.p13, X = L.p11.p14, out = {}, C = L.Bus.counts;
+      const down = (c) => window.dispatchEvent(new KeyboardEvent('keydown', { code: c })), up = (c) => window.dispatchEvent(new KeyboardEvent('keyup', { code: c })), tap = (c) => { down(c); up(c); };
+      L.prison.noHeat(true); L.G.debug.passiveAI = true; L.step(30);
+      const g = X.get(); out.on = g.on; out.counts = [g.kegs.length, g.beds.length, g.cans.length];
+      // every toy stands on dry, reachable ground, apart from the others
+      const Y = P.spot('run'); out.lost = []; for (const [k, l] of [['keg', g.kegs], ['bed', g.beds], ['can', g.cans]]) l.forEach((q, i) => { if (q[2] < -4.4 || !L.world.path(Y[0], Y[1], 0, q[0], q[1], q[2])) out.lost.push(k + i); });
+      out.overlap = []; const all = g.beds.map((q, i) => ['bed' + i, q]).concat(g.cans.map((q, i) => ['can' + i, q]), g.kegs.map((q, i) => ['keg' + i, q])); all.forEach((a, i) => all.slice(i + 1).forEach((b) => { if (Math.hypot(a[1][0] - b[1][0], a[1][1] - b[1][1]) < 1.6 && Math.abs(a[1][2] - b[1][2]) < 2) out.overlap.push(a[0] + '/' + b[0]); }));
+      // punch a keg: it rockets off and blows
+      const k = g.kegs[0]; X.put(k[0] - 1, k[1], k[2], Math.PI / 2); L.step(3); tap('KeyJ'); L.step(12); out.roll = X.get().kegs[0][3]; L.step(120); out.gone = X.get().kegs[0][3]; out.blast = C.blast14 || 0;
+      // a blast throws the crowd and you
+      L.world.setTime(13); const n0 = X.get().n; P.put(Y[0], Y[1]); L.step(200); X.blast(26); out.flying = X.get().fly; out.meAir = L.G.player.state; L.step(400); out.landed = X.get().fly; out.tossed = X.get().n - n0; out.v = X.get().v;
+      // mattress: bounces build up
+      X.put(g.beds[0][0], g.beds[0][1], g.beds[0][2]); let top = 0, b = 0; for (let i = 0; i < 420; i++) { L.step(1); top = Math.max(top, L.G.player.y); b = Math.max(b, X.get().bounce); } out.bounce = b; out.top = top; P.put(Y[0], Y[1]); L.step(120);
+      // the cannon loop: yard → hill → rock → yard
+      out.legs = []; for (let i = 0; i < 3; i++) { const c = g.cans[i]; X.put(c[0] + 2, c[1], c[2]); L.step(5); const ok = X.use('c' + i); let hi = 0; for (let j = 0; j < 700 && X.get().ride; j++) { L.step(1); hi = Math.max(hi, L.G.player.gy); } L.step(60); const t = g.cans[(i + 1) % 3], q = L.G.player; out.legs.push([ok, Math.round(hi), Math.round(Math.hypot(q.x - t[0], q.z - t[1])), X.get().ride]); }
+      // Gary
+      L.step(400); let q = X.get().goats[0]; X.put(q[0] + 1.4, q[1], q[2]); L.step(2); out.ride = X.use('g0'); L.step(30); out.riding = X.get().ride; const a = [L.G.player.x, L.G.player.z]; down('KeyW'); L.step(300); up('KeyW'); out.rode = Math.hypot(L.G.player.x - a[0], L.G.player.z - a[1]); L.step(1200); out.off = X.get().ride; out.scene = L.G.scene; out.pstate = L.G.player.state;
+      // the meter → TOTAL CHAOS → over
+      L.world.setTime(13); P.put(Y[0], Y[1]); L.step(200); Q.evEnd(); X.total(); out.total = X.get().total; L.step(600); out.mid = X.get(); out.brawl = L.crowd ? 1 : 0; L.step(1100); out.after = X.get().total; const caps = L.G.caps; L.step(300);
+      // surprises
+      out.ev = {}; for (const t of ['goats', 'kegs', 'moon', 'brawl']) { L.world.setTime(13); P.put(Y[0], Y[1]); L.step(1000); L.G.player.hp = 100; Q.evEnd(); const ok = Q.surprise(t); L.step(60); const e = Q.ev(); const moon = X.get().moon; L.step(1500); out.ev[t] = [ok, e && e.type, moon > 0, !Q.ev()]; }
+      // they stay out of the way of missions
+      out.colour = L.p11.colourCheck();
+      const p2 = L.G.player; out.fin = [p2.x, p2.z, p2.gy].every(Number.isFinite);
+      // the island: water all round, no straight edges, the sandbar is walkable
+      const Z = Object.fromEntries(L.world.zones().map((z) => [z.id, z])); out.rock = !!L.world.path(Y[0], Y[1], 0, Z.gullrock.tp[0], Z.gullrock.tp[1], Z.gullrock.tp[2]); out.hill = Z.hogsback.tp[2];
+      return out;
+    });
+    n.push(JSON.stringify(r));
+    assert(r.on && !r.lost.length && !r.overlap.length, 'toys placed: ' + r.lost + ' ' + r.overlap);
+    assert(r.roll === 'roll' && r.gone === 'gone' && r.blast > 0, 'keg rocket'); assert(r.flying > 0 && r.landed === 0 && r.meAir === 'air' && r.v > 0, 'blast');
+    assert(r.bounce >= 3 && r.top > 3, 'mattress'); assert(r.legs.every((l) => l[0] && l[1] > 15 && l[2] < 12 && !l[3]), 'cannon ' + JSON.stringify(r.legs));
+    assert(r.ride && r.riding === 'goat14' && r.rode > 5 && !r.off && !r.scene, 'goat'); assert(r.total > 20 && r.mid.total > 0 && r.mid.n > 0 && r.after === 0, 'total chaos');
+    for (const k in r.ev) assert(r.ev[k][0] && r.ev[k][1] === k && r.ev[k][3], 'surprise ' + k + ' ' + JSON.stringify(r.ev[k])); assert(r.ev.moon[2] && !r.colour.length && r.fin, 'moon/colour');
+    assert(r.rock && r.hill > 4, 'Gull Rock and the hill');
+    // a mission starts clean
+    const m = await ev(p, () => { const L = LOCKUP; L.p11.p14.total(); L.step(30); L.story.skipTo(2); L.step(60); return L.p11.p14.get().total; }); assert(m === 0, 'chaos during a mission');
     assert(!o.errors.length, 'errors ' + o.errors.join(' | ')); await close(o);
   });
   await test('file budget: one HTML file under 1.5 MB, no asset files', async (n) => {

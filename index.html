@@ -211,7 +211,8 @@ body.touchui #prompt{bottom:auto;top:calc(120px + var(--sat))}
 #p13pop{position:fixed;left:50%;bottom:calc(84px + var(--sab));transform:translate(-50%,16px);opacity:0;transition:opacity .25s,transform .25s;z-index:24;pointer-events:none;background:rgba(14,17,24,.85);border:2px solid #ffc42e;border-radius:12px;padding:5px 12px;color:#fff;font-size:14px;text-align:center}#p13pop.on{opacity:1;transform:translate(-50%,0)}
 .p13m{height:8px;min-width:130px;background:#2a3040;border-radius:5px;overflow:hidden;margin-top:4px}.p13m i{display:block;height:100%;background:linear-gradient(90deg,#ff9a1f,#ffe23a)}.p13m.big{height:14px;margin:0 0 8px}
 .p13l span,.p13u span{display:inline-block;margin:2px;padding:3px 8px;border-radius:8px;background:#232936}.p13u span{opacity:.65}.p13l .ok,.p13u .ok{background:#1f5a38;opacity:1}#p12hud .p13p{font-size:19px;margin:6px 0;color:#ffe23a}
-body.rp13 #p12hud,body.rp13 #p13pop,body.rp13 #banner{visibility:hidden}
+#p14{display:none;position:fixed;left:calc(136px + var(--sal));top:calc(92px + var(--sat));z-index:23;pointer-events:none;color:#fff;font-size:12px;text-shadow:0 2px 3px #000}#p14 i{display:inline-block;vertical-align:middle;margin-left:6px;width:90px;height:9px;border:2px solid #0b0d11;border-radius:6px;background:#2a303b;overflow:hidden}#p14 u{display:block;height:100%;background:linear-gradient(90deg,#ffc42e,#ff3b3b)}#p14.hot b{color:#ff5a3a}
+body.rp13 #p14,body.rp13 #p12hud,body.rp13 #p13pop,body.rp13 #banner{visibility:hidden}
 @media (max-height:540px){#journalbtn{right:calc(66px + var(--sar))!important;width:42px!important;height:42px!important}#gangbtn{right:calc(112px + var(--sar))!important;width:42px!important;height:42px!important}#score{right:calc(158px + var(--sar))!important}}
 body.p12on #banner{top:48%!important}
 #p12hud{display:none;position:fixed;left:50%;top:calc(70px + var(--sat));transform:translateX(-50%);z-index:24;text-align:center;color:#fff;font-weight:800;text-shadow:0 2px 4px #000;pointer-events:none;min-width:220px}
@@ -729,23 +730,42 @@ function padW(p, gx, gz) {
   else { const dx = Math.max(p.x0 - gx, 0, gx - p.x1), dz = Math.max(p.z0 - gz, 0, gz - p.z1); d = Math.hypot(dx, dz); }
   return d <= 0 ? 1 : 1 - sstep(0, p.m, d);
 }
-/* the island: a tall, rugged rectangle (x ~122..378, z ~26..482) with a jagged coast and cliffs */
-function coastDist(gx, gz) {
-  const w = (fbm(gz * 0.018, 3.1) - 0.5) * 30 + (vnoise(gz * 0.09, 7.7) - 0.5) * 14 + (vnoise(gz * 0.3, 1.3) - 0.5) * 6; // jagged west coast
-  const e = (fbm(gz * 0.018, 11.3) - 0.5) * 30 + (vnoise(gz * 0.09, 2.2) - 0.5) * 14 + (vnoise(gz * 0.3, 4.1) - 0.5) * 6;
-  const sN = (fbm(gx * 0.02, 5.5) - 0.5) * 22, sS = (fbm(gx * 0.02, 9.4) - 0.5) * 16;
-  return Math.min(gx - (122 + w), (378 + e) - gx, gz - (26 + sS), (482 + sN) - gz);
+/* the island: a hand-drawn coastline (GDD coords), rounded and roughened. Harbour in the south, a hooked
+   spit around the cove, the wreck's bay and the Hog's Back hill to the west, a cape for the lighthouse */
+const COAST = [
+  [214, 24], [204, 12], [186, 10], [170, 22], [160, 31], [146, 33], [131, 41], [127, 55], [120, 64], [110, 58], [104, 44], [94, 33], [80, 29], [69, 37], [68, 52], [77, 66], [86, 82], [90, 104],
+  [86, 124], [91, 146], [105, 164], [113, 182], [119, 200], [118, 216], [118, 232], [106, 243], [88, 246], [70, 258], [56, 278], [52, 302], [58, 326], [72, 344], [88, 358], [106, 366], [121, 378],
+  [126, 394], [118, 410], [120, 430], [134, 448], [152, 463], [174, 473], [192, 466], [206, 456], [222, 458], [231, 470], [240, 482], [254, 485], [266, 478], [273, 464], [284, 450], [302, 444],
+  [320, 450], [336, 462], [356, 464], [374, 456], [386, 442], [387, 426], [378, 410], [368, 394], [372, 374], [384, 356], [386, 338], [376, 320], [369, 302], [370, 286], [382, 270], [390, 248],
+  [388, 224], [382, 204], [386, 184], [381, 164], [371, 148], [368, 128], [374, 110], [376, 92], [368, 74], [352, 62], [342, 48], [326, 36], [308, 34], [292, 22], [286, 24]
+];
+const CSEG = (() => { // Catmull-Rom → short segments
+  const P = [], n = COAST.length; for (let i = 0; i < n; i++) { const a = COAST[(i + n - 1) % n], b = COAST[i], c = COAST[(i + 1) % n], d = COAST[(i + 2) % n];
+    for (let k = 0; k < 3; k++) { const t = k / 3, u = t * t, v = u * t; P.push([0, 1].map((q) => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * u + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * v))); } }
+  return P;
+})();
+/* rocks and islets off the shore: [gx, gz, radius, height] */
+const ISLETS = [[34, 206, 15, 1.6], [40, 150, 5, 3], [30, 118, 7, 4.5], [47, 368, 7, 6], [74, 392, 5, 8], [60, 408, 4, 5], [98, 462, 6, 7], [206, 486, 4, 5], [326, 486, 4, 6], [40, 60, 4, 3], [160, 2, 4, 2.5], [26, 262, 5, 4]];
+const SPIT = [[112, 214], [84, 217], [58, 211], [36, 206]]; // a sandbar you can wade along, out to Gull Rock
+function shoreSeg(gx, gz, a, b) { const dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((gx - a[0]) * dx + (gz - a[1]) * dz) / (dx * dx + dz * dz), 0, 1); return Math.hypot(gx - a[0] - dx * t, gz - a[1] - dz * t); }
+function coastDist(gx, gz) { // metres inland (+) or out to sea (-)
+  let m = 1e9, inside = false;
+  for (let i = 0, j = CSEG.length - 1; i < CSEG.length; j = i++) { const a = CSEG[i], b = CSEG[j]; m = Math.min(m, shoreSeg(gx, gz, a, b)); if ((a[1] > gz) !== (b[1] > gz) && gx < (b[0] - a[0]) * (gz - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside; }
+  return (inside ? m : -m) + (fbm(gx * 0.05, gz * 0.05 + 40) - 0.5) * 9 + (vnoise(gx * 0.17 + 9, gz * 0.17) - 0.5) * 5;
 }
 function rawHeight(gx, gz) {
   const n1 = fbm(gx * 0.011, gz * 0.011), n2 = fbm(gx * 0.04 + 50, gz * 0.04 - 20), n3 = fbm(gx * 0.09 - 7, gz * 0.09 + 3);
-  const d = coastDist(gx, gz) + (n1 - 0.5) * 10;
-  // rugged: cliffs nearly everywhere, gentler where the beaches are
-  const beach = Math.max(1 - sstep(10, 40, Math.hypot(gx - 150, gz - 50)), 1 - sstep(8, 34, Math.hypot(gx - 128, gz - 215)), 1 - sstep(10, 34, Math.hypot(gx - 368, gz - 432)));
-  const cliff = 1 - beach;
-  const t = sstep(2, 2 + lerp(26, 5, cliff), d);
-  let h = lerp(SEA - 3.4, -0.8 + (n2 - 0.5) * 3.2, t);
-  // highlands rise to the north, crags and knuckles everywhere
+  const d = coastDist(gx, gz), near = (x, z, a, b) => 1 - sstep(a, b, Math.hypot(gx - x, gz - z));
+  // sandy in the bays and along stretches of the shore, cliffs on the capes
+  const beach = Math.max(near(150, 50, 16, 46), near(120, 215, 14, 46), near(368, 432, 10, 34), near(86, 44, 14, 40), near(372, 300, 8, 30), near(368, 140, 8, 30), near(120, 392, 6, 26), near(204, 20, 4, 20), sstep(0.56, 0.68, vnoise(gx * 0.017 + 3, gz * 0.017 + 8)) * (1 - sstep(300, 360, gz)));
+  const cliff = 1 - beach, shelf = -3.4 - sstep(6, 40, -d) * 3;
+  const t = sstep(0, lerp(24, 5, cliff), d);
+  let h = lerp(SEA + shelf, -0.8 + (n2 - 0.5) * 3.2, t);
+  // highlands rise to the north, the Hog's Back to the west, crags and knuckles everywhere
   h += t * (sstep(330, 450, gz) * 9 * (0.8 + n1 * 0.45) + cliff * (2.2 + (n3 - 0.5) * 3.5) * sstep(4, 24, d));
+  h += sstep(2, 34, d) * near(88, 300, 4, 46) * (10 + n3 * 4) + sstep(2, 14, d) * near(82, 50, 2, 26) * 2.5;
+  for (const q of ISLETS) { const e = Math.hypot(gx - q[0], gz - q[1]) + (n3 - 0.5) * 5; if (e < q[2] + 9) h = Math.max(h, lerp(SEA + shelf, SEA + q[3], 1 - sstep(q[2] * 0.45, q[2] + 6, e))); }
+  { let e = 1e9; for (let i = 1; i < SPIT.length; i++) e = Math.min(e, shoreSeg(gx, gz, SPIT[i - 1], SPIT[i])); if (e < 15) h = Math.max(h, lerp(SEA + 0.35, SEA - 3, sstep(5.5, 15, e))); }
   for (const p of PADS) { const w = padW(p, gx, gz); if (w > 0) h = lerp(h, p.h, w); }
   return h;
 }
@@ -1042,7 +1062,8 @@ const WALKS = [
 const TRACKS = [
   [250, 58, 250, 110], [150, 100, 350, 100], [350, 100, 350, 334], [350, 334, 150, 334], [150, 334, 150, 100],
   [150, 200, 136, 214], [160, 100, 152, 62], [200, 334, 200, 368], [318, 334, 318, 368], [250, 334, 250, 452],
-  [200, 368, 176, 444], [350, 334, 362, 420], [350, 200, 356, 210]
+  [200, 368, 176, 444], [350, 334, 362, 420], [350, 200, 356, 210],
+  [150, 318, 122, 322], [122, 322, 96, 304], [152, 62, 132, 64], [132, 64, 96, 62], [96, 62, 84, 50]
 ];
 function segDist(px, pz, s) { const ax = s[0], az = s[1], bx = s[2], bz = s[3], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1; const t = clamp(((px - ax) * dx + (pz - az) * dz) / l2, 0, 1); return Math.hypot(px - ax - dx * t, pz - az - dz * t); }
 function trackDist(gx, gz) { let d = 1e9; for (const s of TRACKS) d = Math.min(d, segDist(gx, gz, s)); return d; }
@@ -1946,6 +1967,18 @@ function zoneDefs() {
       B.sign(-3, 1, 0, 'PORT HALDEN', 'Way down south, past the prison.\n1 hour by ferry. 15 years by sentence.');
       B.prop('crate', 6, 3);
     } });
+  add({ id: 'hogsback', name: 'The Hog\'s Back', gx: 88, gz: 300, w: 26, d: 26, ground: true, kind: 'outdoor', opens: 'Sandbox', map: '#7a7a5a', tp: [6, 4],
+    build(B) {
+      B.sign(7, 0, 0, 'THE HOG\'S BACK', 'Best view on the island.\nBest place to get fired out of a cannon, too.', { color: 0x6b4a32 });
+      B.box(0.14, 5, 0.14, 0xd9d9d4, { x: -6, y: 2.5, z: -3 }).box(1.5, 0.9, 0.06, 0xff7a1a, { x: -5.2, y: 4.4, z: -3 }); B.col(-6.2, -5.8, -3.2, -2.8, 5);
+      bench(B, -4, 5, false); B.prop('crate', 5, 8); B.prop('barrel', -8, 2);
+    } });
+  add({ id: 'gullrock', name: 'Gull Rock', gx: 36, gz: 206, w: 18, d: 18, ground: true, kind: 'outdoor', opens: 'Sandbox', map: '#8a8a7a', tp: [3, 0],
+    build(B) {
+      B.sign(4, -3, 0, 'GULL ROCK', 'Population: gulls.\nPlease do not start anything.', { color: 0x4a6a8a });
+      for (const a of [0.5, 2.2, 4.4]) B.solid(1.1, 1.0, 0.9, 0x6a665f, { x: Math.cos(a) * 6, y: 0.4, z: Math.sin(a) * 6 }, 'rock');
+      B.prop('crate', -3, 4); B.prop('barrel', 3, 5);
+    } });
   // the wall: taller, towers on every corner and along the long sides
   const wallDef = (id, x0, x1, z0, z1, gates) => add({ id, name: 'Prison wall', gx: (x0 + x1) / 2, gz: (z0 + z1) / 2, w: Math.max(2, x1 - x0), d: Math.max(2, z1 - z0), kind: 'wall', gates,
     build(B) { buildWallSide(B, x0, x1, z0, z1, gates); } });
@@ -2304,7 +2337,7 @@ function scatterPOIs() {
   Nav.scattered = added;
 }
 function poiCoverage(step) { // worst distance from any reachable cell to a point of interest
-  const pts = poiList(); let worst = 0, wx = 0, wz = 0, n = 0;
+  const pts = poiList().concat(P14_KEGS.map((k) => [k[0], -k[1]])); let worst = 0, wx = 0, wz = 0, n = 0;
   for (const L of Nav.layers) for (let k = 0; k < L.d; k += step || 3) for (let i = 0; i < L.w; i += step || 3) {
     const j = i + k * L.w; if (!L.walk[j] || !Nav.reach[L.off + j]) continue;
     const x = L.x0 + i + 0.5, z = L.z0 + k + 0.5; let d = 1e9;
@@ -4068,7 +4101,7 @@ function updateCamera(dt, alpha) {
   const tx = px, ty = gyy + py * 0.5 + (P7.crawl ? 0.55 : 1.45), tz = pz;
   C.tx = damp(C.tx, tx, 14, dt); C.ty = damp(C.ty, ty, 8, dt); C.tz = damp(C.tz, tz, 14, dt);
   const sprint = Math.hypot(p.vx, p.vz) > 7.6;
-  const tight = P7.ride && P7.ride.kind === 'boat' ? 11 : P7.ride && P7.ride.kind === 'zip' ? 6.5 : P7.crawl ? 2.2 : P7.ride && P7.ride.kind === 'ladder' ? 3.4 : P7.capY != null ? 4.6 : 0; // vents, ladders, tunnels: a closer camera
+  const tight = P7.ride && P7.ride.kind === 'boat' ? 11 : P7.ride && (P7.ride.kind === 'zip' || P7.ride.kind === 'goat14') ? 6.5 : P7.ride && P7.ride.kind === 'can14' ? 9 : P7.crawl ? 2.2 : P7.ride && P7.ride.kind === 'ladder' ? 3.4 : P7.capY != null ? 4.6 : 0; // vents, ladders, tunnels: a closer camera
   const inside = G.indoors && !tight;
   C.dist = damp(C.dist, tight || (inside ? 4.9 : sprint ? 7.2 : 6.4), tight ? 6 : 2, dt);
   const fx = Math.sin(C.yaw), fz = Math.cos(C.yaw), cp = Math.cos(C.pitch), sp = Math.sin(C.pitch);
@@ -5468,6 +5501,7 @@ function followPath(n, spd, dt) {
 function npcStep(n, dt, think, thinkDt) {
   n.px = n.x; n.pz = n.z; n.pgy = n.gy; n.pyaw = n.yaw; n.walkAmt = 0;
   n.emoteT -= dt;
+  if (n.fly14) p14Fly(n, dt);
   if (n.downT > 0) { // knocked over: lie there, then get up
     n.downT -= dt; n.lie = Math.min(1, n.lie + dt * 6);
     if (n.downT <= 0) { n.lie = 0; if (n.ko) { n.ko = false; n.hp = n.maxHp; } if (n.goal) requestPath(n); if (n.kind === 'guard' && !heatOff()) { n.knows = true; n.mode = G.heat >= 4 ? 'chase' : 'follow'; } }
@@ -9344,6 +9378,7 @@ function p7RideStep(dt) {
     if (R.t >= D) { fade(0); P7.ride = null; G.scene = null; Bus.emit('rideEnd', { kind: R.kind, id: L.id }); }
     return;
   }
+  if (R.kind === 'can14' || R.kind === 'goat14') return p14RideStep(R, dt, I);
   if (R.kind === 'ladder') {
     const spd = 2.6 * (want > 0.3 || R.t > 0.3 && Story.auto ? 1 : 0);
     R.y += (R.up ? 1 : -1) * spd * dt;
@@ -10730,7 +10765,7 @@ const P8API = {
    challenges, the fight ladder, collectibles, cosmetics, extras.
    ===================================================================== */
 const P9_KEY = 'lockup.p9';
-const P9 = { prof: null, act: null, auto: false, mark: null, saveT: 0, opened: [], ui: { tab: 'me', from: null }, chaos: { sleep: false, lowg: false, heads: false, pillows: false, money: false }, rec: [], replay: null, photo: null, nib: null, decor: null, gate: null, lastHit: null, hudKey: '', newsSeen: -1, shoutT: 30 };
+const P9 = { prof: null, act: null, auto: false, mark: null, saveT: 0, opened: [], ui: { tab: 'me', from: null }, chaos: { mega: false, sleep: false, lowg: false, heads: false, pillows: false, money: false }, rec: [], replay: null, photo: null, nib: null, decor: null, gate: null, lastHit: null, hudKey: '', newsSeen: -1, shoutT: 30 };
 function p9Blank() {
   return { v: 1, xp: { str: 0, spd: 0, sta: 0, smt: 0 }, done: {}, best: {}, ladder: 0, boss: {}, topdog: 0, cards: {}, tags: {}, daily: { d: '', done: 0 }, cnt: {},
     own: {}, eq: { suit: 'orange', patch: 'none', shoe: 'black', hat: 'none', tat: 'none', style: 'brawler', taunt: 'flex' }, cell: {}, cellOn: {}, nib: 0, radio: 0, ach: {}, replays: 1, news: null, newsDay: -1, chickenGot: 0, dog: 0, chal: { d: '', k: [], n: [0, 0, 0], all: 0 }, seen13: {}, riv: {} };
@@ -11647,7 +11682,7 @@ race9('k_quarry', 'Quarry Rally', 'Gravel, slopes and a long back straight', Z9(
    big heads, pillows for everyone, infinite money
    ===================================================================== */
 function p9ChaosOK() { return !Story.on || p8Free(); }
-const p9Grav = () => (P9.chaos.lowg ? 0.3 : 1);
+const p9Grav = () => (P9.chaos.lowg || P14.moon > 0 ? 0.3 : 1);
 function p9Chaos(k, on) {
   if (!p9ChaosOK()) { toast('🔒 Chaos toggles: Sandbox mode, or after the story'); return false; }
   const C = P9.chaos; on = on == null ? !C[k] : !!on;
@@ -11678,7 +11713,7 @@ function p9ChaosNow(k) {
 }
 function p9ChaosStep(dt) {
   const C = P9.chaos;
-  if (!p9ChaosOK()) { if (C.sleep || C.lowg || C.heads || C.pillows || C.money) for (const k of ['sleep', 'lowg', 'heads', 'pillows', 'money']) C[k] = false; return; }
+  if (!p9ChaosOK()) { if (C.sleep || C.lowg || C.heads || C.pillows || C.money || C.mega) for (const k of ['mega', 'sleep', 'lowg', 'heads', 'pillows', 'money']) C[k] = false; return; }
   if (C.money) G.caps = Math.max(G.caps, 9999);
   if (C.sleep) { P9.zzT = (P9.zzT || 0) - dt; if (P9.zzT <= 0) { P9.zzT = 1.2; const p = G.player; for (const g of Crowd.guards) if (!g.off && g.lod === 0 && Math.hypot(g.x - p.x, g.z - p.z) < 18) floatText(g.x, g.gy - refGround(g.x, g.z) + 2.5, g.z, 'z z Z', '#9fdcff'); } }
   if (C.pillows) { P9.pilT = (P9.pilT || 0) - dt; if (P9.pilT <= 0) { P9.pilT = 2; for (const f of G.fighters) if (!f.weapon && f.standing && P9.pillows) { const w = P9.pillows[G.fighters.indexOf(f)]; if (w && w.state === 'rest' && Math.hypot(w.x - f.x, w.z - f.z) < 25) { w.x = w.px = f.x; w.z = w.pz = f.z; w.y = w.py = f.gy; pickWeapon(f, w); } } } }
@@ -11689,6 +11724,8 @@ function p9ChaosView(box) {
   const tg = (k, icon, name, desc) => p9Row(box, icon + ' <b>' + name + '</b> ' + (C[k] ? '<span class="p9on">ON</span>' : '') + '<small>' + desc + '</small>', C[k] ? 'Turn off' : 'Turn on', ok ? () => { p9Chaos(k); p9Render(); } : null);
   p9Row(box, '🔥 <b>Riot anytime</b>' + (Story.flags.riot ? ' <span class="p9on">ON</span>' : '') + '<small>Kettle Boys vs Yard Kings, right now, in the yard</small>', Story.flags.riot ? 'Stop it' : 'Start a riot', ok ? () => p9Go(() => p9ChaosNow('riot')) : null);
   p9Row(box, '🍝 <b>Food fight now</b><small>Everyone to the Mess Hall. Last one clean wins</small>', 'Start', ok ? () => p9Go(() => p9ChaosNow('food')) : null);
+  for (const q of [['total', '💥', 'TOTAL CHAOS', 'Goats, kegs and everyone fighting, for 25 seconds'], ['goats', '🐐', 'Goat stampede', 'Five of Gary\'s cousins, coming through'], ['kegs', '🛢️', 'Keg rain', 'Soda kegs from the sky']]) p9Row(box, q[1] + ' <b>' + q[2] + '</b><small>' + q[3] + '</small>', 'Start', ok ? () => p9Go(() => { if (q[0] === 'total') { P14.cool = 0; p14Total(); } else { p13EvEnd(); if (!p13Surprise(q[0])) toast('Not right now'); } }) : null);
+  tg('mega', '🚀', 'Mega hits', 'Every punch sends people into orbit');
   tg('sleep', '😴', 'Guards asleep', 'They can\'t see a thing. Zzz');
   tg('lowg', '🌙', 'Low gravity', 'KOs fly for days');
   tg('heads', '🎈', 'Big heads', 'Everybody gets a huge noggin');
@@ -12376,7 +12413,7 @@ function musicPick() {
   const zid = Prison.zoneId || '', night = Env.hour >= 21.5 || Env.hour < 6;
   if (night && !G.indoors) return 'night';
   if (G.indoors || /cellhouse|broadway|library|infirmary|bblock|ablock|chase|staff|mess|laundry|intake|barracks|workshop|chapel|cblock|warden/.test(zid)) return night ? 'night' : 'cellhouse';
-  if (/docks|lighthouse|quarry|wreck|caves|cove|grove|lookout/.test(zid) || p.z > -60) return 'coast';
+  if (/docks|lighthouse|quarry|wreck|caves|cove|grove|lookout|hogsback|gullrock/.test(zid) || p.z > -60) return 'coast';
   return 'yard';
 }
 function musicTick(rdt) {
@@ -13446,7 +13483,7 @@ function p11Near(f, cand, near) {
     const d = Math.hypot(q.x - f.x, q.z - f.z); if (d < 1.9) cand(d + 0.5, 'talk to ' + ((String(q.name || '').match(/"([A-Z]+)"/) || [])[1] || 'them').toLowerCase().replace(/^./, (c) => c.toUpperCase()), { t: 'p11', fighter: q });
   }
 }
-function p11Use(it) { if (it.p13) return p13Use(it.p13), true; if (it.p12) return p12Start(it.p12), true; if (it.esc) return p11EscapeStart(), true; if (it.fighter) return p11TalkFighter(it.fighter), true; p11Talk(it.n); return true; }
+function p11Use(it) { if (it.p14) return p14Use(it.p14), true; if (it.p13) return p13Use(it.p13), true; if (it.p12) return p12Start(it.p12), true; if (it.esc) return p11EscapeStart(), true; if (it.fighter) return p11TalkFighter(it.fighter), true; p11Talk(it.n); return true; }
 function p11DealerOK(n) { const lv = repLevel(G.rep[n.dealer]); if (Story.on && Story.done < 4 && !(Story.cur && Story.cur.n >= 4)) return false; return lv !== 'Enemy' && lv !== 'Unfriendly'; }
 P11_CAST.smuggs = [0, 2, 2, 18, 5, 0, 1];
 
@@ -13718,6 +13755,7 @@ function p12Spot(id) { const Y = p12Yard(), s = P12_SPOTS.find((q) => q.id === i
 const p12OK = () => !P12.act && !P12.turf && !Story.cur && !G.scene && !Tourney.on && !(P9 && P9.act) && !P11T.riot && !FF.on;
 function p12Near(f, cand) {
   p13Near(f, cand); if (P13.again) return;
+  p14Near(f, cand);
   if (!p12OK()) return;
   for (const s of P12_SPOTS) { const p = p12Spot(s.id), d = Math.hypot(p[0] - f.x, p[1] - f.z); if (d < 2.4 && Math.abs(f.gy) < 1.5) cand(d * 0.25, s.icon + ' ' + s.label, { t: 'p11', p12: s.id }); }
 }
@@ -14123,9 +14161,10 @@ function p12GangMenu() {
 function p12FunMenu() {
   P11T.n = null;
   const opts = P12_SPOTS.map((s) => ({ label: s.icon + ' ' + s.label[0].toUpperCase() + s.label.slice(1), go: () => { p10Waypoint(p12Spot(s.id)); return false; } }));
+  opts.push({ label: '🐐 Ride Gary the goat', go: () => { const g = P14.goats[0]; if (g) p10Waypoint([g.x, g.z]); return false; } }, { label: '💣 Human cannon', go: () => { const c = P14.cans[0]; if (c) p10Waypoint([c.x, c.z]); return false; } });
   opts.push(p11Back(() => p12GangMenu()), { label: 'Close' });
   const b = P12.best;
-  return p11Box('🎯 THINGS TO DO', '<p>Pick one to mark it on your map. All in the Yard.<br><small>🏀 wins ' + (b.ball || 0) + ' · 🥊 ' + (P12.belt ? 'CHAMPION 🏆' : 'rank ' + (P12.rank + 1) + '/5') + ' · 🏋️ best ' + (b.gym || 0) + ' · 🏃 best ' + (b.run ? b.run.toFixed(1) + 's' : '—') + '</small></p>', opts);
+  return p11Box('🎯 THINGS TO DO', '<p>Pick one to mark it on your map. All in the Yard. Also: punch the red kegs, bounce on the blue mattresses.<br><small>🏀 wins ' + (b.ball || 0) + ' · 🥊 ' + (P12.belt ? 'CHAMPION 🏆' : 'rank ' + (P12.rank + 1) + '/5') + ' · 🏋️ best ' + (b.gym || 0) + ' · 🏃 best ' + (b.run ? b.run.toFixed(1) + 's' : '—') + '</small></p>', opts);
 }
 function p12Income() { const g = P12.gang; return g ? g.turf.length * (p13Lvl() >= 8 ? 16 : 8) + g.members.length : 0; }
 /* turf war: two waves of rivals, your people pile in */
@@ -14186,7 +14225,7 @@ function p12Step(dt) {
     if (P12.day && G.day > P12.day) { const pay = p12Income(); if (pay) { p12Caps(pay); toast('🏴 Your turf paid ' + pay + ' 🧢'); } }
     P12.day = G.day;
   }
-  p13Step(dt);
+  p13Step(dt); p14Step(dt);
   p12DrawBeacons();
 }
 function p12Reset() {
@@ -14223,8 +14262,8 @@ Object.assign(P11API, {
    crowds that go wild, quick practices, rivals who remember, instant
    rematches and a surprise every few minutes.
    ===================================================================== */
-const P13 = { ev: null, cool: 100, hypeT: 0, again: null, bet: null, popT: 0, q: [], crate: null, gull: null, force: false };
-const DOG = { dunk: 3, three: 3, block: 4, ko: 2, box: 30, ball: 25, gym: 15, run: 15, turf: 35, defend: 30, mission: 60, job: 15, surprise: 15, food: 20, escape: 40, chal: 15 };
+const P13 = { ev: null, cool: 60, hypeT: 0, again: null, bet: null, popT: 0, q: [], crate: null, gull: null, force: false };
+const DOG = { dunk: 3, three: 3, block: 4, ko: 2, box: 30, ball: 25, gym: 15, run: 15, turf: 35, defend: 30, mission: 60, job: 15, surprise: 15, chaos: 25, goat: 10, cannon: 5, keg: 1, bounce: 5, food: 20, escape: 40, chal: 15 };
 const DOG_RANKS = [
   ['New Fish', ''], ['Known Face', '👊 Fist patch (wardrobe)'], ['Scrapper', '💥 New move: GROUND POUND (grab in mid-air)'], ['Hustler', '🏴 Recruits join your gang for free'],
   ['High Flyer', '🦘 New move: DOUBLE JUMP'], ['Shot Caller', '👥 5 followers instead of 3'], ['Showstopper', '🏀 New move: SKY DUNK from way out'], ['Landlord', '💰 Turf pays double'],
@@ -14255,7 +14294,8 @@ function p13Pop(html) {
 const CHAL = [
   ['dunk', 2, '🏀 Dunk twice'], ['three', 2, '🎯 Sink 2 three-pointers'], ['block', 1, '🚫 Block a shot'], ['fence', 5, '🧗 Climb 5 fences'], ['kick', 3, '🦵 Land 3 flying kicks'],
   ['box', 1, '🥊 Win a Fight Night bout'], ['ball', 1, '🏆 Win a streetball game'], ['gym', 1, '🏋️ Finish a solid workout'], ['run', 1, '🏃 Finish the Yard Gauntlet'],
-  ['ko', 8, '💫 Knock out 8 people'], ['surprise', 2, '🎁 Win 2 surprises'], ['job', 1, '📓 Finish a journal job'], ['retry', 1, '🔁 Use GO AGAIN once']
+  ['ko', 8, '💫 Knock out 8 people'], ['surprise', 2, '🎁 Win 2 surprises'], ['job', 1, '📓 Finish a journal job'], ['retry', 1, '🔁 Use GO AGAIN once'],
+  ['chaos', 1, '💥 Reach TOTAL CHAOS'], ['goat', 1, '🐐 Bonk 3 people on one goat ride'], ['cannon', 2, '💣 Fire yourself from a cannon twice'], ['keg', 4, '🛢️ Launch 4 soda kegs'], ['bounce', 1, '🛏️ Bounce 5 times in a row']
 ];
 function p13Chal() {
   const pr = P9.prof, t = p9Today();
@@ -14392,6 +14432,7 @@ function p13Mesh(kind) {
 function p13Kinds() {
   const L = []; if (canFoodFight()) L.push('food', 'food');
   L.push('drop', 'bet'); if (!G.indoors) { L.push('drop'); if (G.caps >= 5) L.push('gull', 'gull'); }
+  L.push('brawl'); if (!G.indoors) L.push('goats', 'kegs', 'moon');
   if (p13Beaten().length) L.push('messenger', 'messenger'); if (P12.gang && P12.gang.turf.length) L.push('raid');
   return L;
 }
@@ -14415,11 +14456,11 @@ function p13Surprise(type) {
   } else if (type === 'raid') {
     if (!P12.gang || !P12.gang.turf.length) return false; const id = P12.gang.turf[Math.floor(rng() * P12.gang.turf.length)]; E.z0 = P12_TURF.find((q) => q[0] === id); const z = world.zoneById[id]; E.x = z.cx; E.z = z.cz; E.gy = z.y || 0;
     banner('🚨 THEY\'RE HITTING ' + E.z0[1].toUpperCase(), 'Get there and defend your turf'); if (!Route.way) { p10Waypoint([z.cx, z.cz]); E.way = true; }
-  } else return false;
+  } else if (!p14Surprise(E, type)) return false;
   P13.ev = E; P13.last = type; Bus.emit('p13Ev', { type }); return true;
 }
 function p13EvEnd() {
-  const E = P13.ev; if (!E) return; P13.ev = null; P13.cool = rnd(150, 240);
+  const E = P13.ev; if (!E) return; P13.ev = null; P13.cool = rnd(70, 130); P14.moon = 0;
   for (const n of Crowd.list) if (n.go13) { n.go13 = null; n.path = null; n.atGoal = false; if (n.lod < 2 && !n.foe) requestPath(n); }
   if (P13.crate) P13.crate.visible = false; if (P13.gull) P13.gull.visible = false;
   if (E.way && Route.way) p10Waypoint(null); p12Hud('');
@@ -14434,6 +14475,7 @@ function p13EvStep(dt) {
   const E = P13.ev, p = G.player; if (!E) return;
   E.t += dt;
   if (Story.cur || P12.act || P12.turf || G.scene || Tourney.on || P9.act || E.type !== 'food' && FF.on) return p13EvEnd();
+  if (E.p14) return p14EvStep(E, dt);
   const far = (x, z) => Math.round(Math.hypot(x - p.x, z - p.z)) + ' m';
   if (E.type === 'food') { if (E.t > 2) { const ok = canFoodFight(); p13EvEnd(); if (ok) startFoodFight('surprise'); } return; }
   if (E.type === 'drop') {
@@ -14496,7 +14538,7 @@ function p13Step(dt) {
   p13EvStep(dt);
   if (!P13.ev && (!G.manual || P13.force)) { P13.cool -= dt; if (P13.cool <= 0) { if (!p13Surprise()) P13.cool = 8; } }
 }
-function p13Reset() { p13EvEnd(); Object.assign(P13, { cool: 100, again: null, bet: null, q: [], hypeT: 0 }); for (const n of Crowd.list) { n.go13 = null; n.hype13 = 0; } }
+function p13Reset() { p13EvEnd(); p14Reset(); Object.assign(P13, { cool: 60, again: null, bet: null, q: [], hypeT: 0 }); for (const n of Crowd.list) { n.go13 = null; n.hype13 = 0; } }
 Bus.on('replay', (d) => document.body.classList.toggle('rp13', !!d.on));
 Bus.on('climb', (d) => { if (d.tag === 'fence' && d.rise > 1.35) p13Did('fence'); });
 Bus.on('npcHit', (d) => { if (d.ko && d.by === 'player') { p13Did('ko'); if (rng() < 0.35) p13Hype(false); } });
@@ -14509,6 +14551,295 @@ Object.assign(P11API, { p13: {
   learn: (id) => p12Start(id, { learn: true }), prac: () => (P12.act && P12.act.prac ? { i: P12.act.prac.i, n: P12.act.prac.S.length } : null), seen: () => P9.prof.seen13,
   rival: (id, i) => p12Start(id, { riv: i }), riv: () => JSON.parse(JSON.stringify(P9.prof.riv)), again: () => (P13.again ? P13.again.label : null), use: (k) => p13Use(k), surprise: (t) => p13Surprise(t), kinds: () => p13Kinds(),
   ev: () => { const E = P13.ev; return E ? { type: E.type, x: E.x, z: E.z, t: E.t, ready: !!E.ready, car: E.car ? E.car.id : null, n: E.n ? E.n.id : null, y: E.y } : null; }, evEnd: () => p13EvEnd(), menu: () => p13Menu(), hype: () => { p13Hype(true); return Crowd.active.filter((n) => n.hype13 > G.simTime).length; }, force: (v) => { P13.force = v; if (v) P13.cool = 0; }
+} });
+
+/* =====================================================================
+   PHASE 14 · CHAOS: shaken soda kegs, bounce mattresses, human cannons,
+   Gary the goat, and a meter that ends in TOTAL CHAOS.
+   ===================================================================== */
+const P14 = { on: false, kegs: [], beds: [], cans: [], goats: [], moon: 0, v: 0, hold: 0, total: 0, cool: 0, n: 0, bounce: 0, m: {}, mega: false };
+const P14_KEGS = [ // GDD coords; each one snaps to the nearest walkable spot
+  [237, 265], [235, 309], [176, 285], [215, 261], [201, 309], [244, 142], [258, 148], [186, 151], [322, 151], [170, 200], [170, 238], [330, 200], [330, 238], [262, 262], [232, 50], [266, 44], [242, 36],
+  [306, 384], [330, 400], [158, 58], [122, 222], [356, 200], [84, 292], [96, 306], [42, 200], [168, 446], [258, 450], [212, 362], [248, 200], [252, 232], [251, 318]
+];
+const P14_BEDS = [[233, 279], [180, 262], [225, 62], [314, 394], [300, 400], [146, 46], [130, 206], [86, 312], [33, 211], [358, 236], [181, 447], [166, 226], [284, 302], [84, 48]];
+const P14_CANS = [[205, 260, 1, 'the Hog\'s Back'], [90, 294, 2, 'Gull Rock'], [33, 201, 0, 'the Yard']];
+const p14OK = () => P14.on && G.mode === 'play' && !Story.cur && !P12.act && !Tourney.on && !P7.crawl && !P7.under && !(P9 && P9.act);
+const p14Spot = (gx, gz) => p7Walkable(gx, -gz, terrainH(gx, -gz));
+
+function p14Init() {
+  if (P14.on || !Nav.ready) return; P14.on = true;
+  for (const q of P14_KEGS) { const s = p14Spot(q[0], q[1]); P14.kegs.push({ hx: s[0], hz: s[1], hy: s[2], x: s[0], z: s[1], gy: s[2], y: 0, st: 'rest', t: 0, vx: 0, vz: 0 }); }
+  for (let i = 0; i < 8; i++) P14.kegs.push({ rain: true, st: 'gone', t: 0, x: 0, z: 0, gy: 0, y: 0, vx: 0, vz: 0 });
+  for (const q of P14_BEDS) { const s = p14Spot(q[0], q[1]); P14.beds.push({ x: s[0], z: s[1], gy: s[2], sq: 0 }); }
+  for (const q of P14_CANS) { const s = p14Spot(q[0], q[1]); P14.cans.push({ x: s[0], z: s[1], gy: s[2], to: q[2], name: q[3], yaw: 0, kick: 0 }); }
+  for (const c of P14.cans) { const t = P14.cans[c.to]; c.yaw = Math.atan2(t.x - c.x, t.z - c.z); }
+  // walkers and the yellow guide line go around them
+  const block = (q, r) => { const L0 = Nav.layers[0]; for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) { const c = navCell(q.x + dx, q.z + dz, q.gy); if (c >= 0 && c < L0.n) { const w = navPos(c); if (Math.hypot(w[0] - q.x, w[1] - q.z) < r) L0.walk[c - L0.off] = 0; } } };
+  P14.kegs.forEach((k) => { if (!k.rain) block(k, 1.05); }); P14.cans.forEach((c) => block(c, 1.6));
+  const Y = world.zoneById.yard; const s = p7Walkable(Y.cx + 26, Y.cz + 2, 0);
+  for (let i = 0; i < 6; i++) P14.goats.push({ i, x: s[0], z: s[1], gy: s[2], yaw: 0, st: i ? 'off' : 'idle', t: 2, y: 0, run: 0 });
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const inst = (k, mb, n) => { const m = new THREE.InstancedMesh(mb.build(), mat, n); m.frustumCulled = false; m.name = 'p14' + k; scene.add(m); P14.m[k] = m; };
+  inst('keg', new MB().cyl(0.36, 0.36, 0.9, 10, 0xd8262b, { y: 0.45 }).cyl(0.39, 0.39, 0.08, 10, 0xe8e8e4, { y: 0.2 }).cyl(0.39, 0.39, 0.08, 10, 0xe8e8e4, { y: 0.7 }).cyl(0.375, 0.375, 0.26, 10, 0xffd23a, { y: 0.45 }).cyl(0.1, 0.1, 0.1, 6, 0x2a2d33, { y: 0.95 }), P14.kegs.length);
+  const bed = new MB().box(2.4, 0.34, 2.4, 0x7fb7e8, { y: 0.2 }); for (const a of [-0.8, 0, 0.8]) bed.box(0.24, 0.36, 2.42, 0xf4f4f0, { x: a, y: 0.2 }); bed.box(1.0, 0.04, 0.24, 0xffd23a, { y: 0.4 }).box(0.24, 0.04, 1.0, 0xffd23a, { y: 0.4 });
+  inst('bed', bed, P14.beds.length);
+  const can = new MB().cyl(0.55, 0.62, 2.8, 12, 0x2f3a4c, { y: 1.55, z: 0.5, rx: 0.75 }).cyl(0.68, 0.68, 0.3, 12, 0xffd23a, { y: 2.5, z: 1.38, rx: 0.75 }).box(1.3, 0.5, 1.6, 0x7a4f2a, { y: 0.45, z: -0.1 }); for (const a of [-0.8, 0.8]) can.cyl(0.62, 0.62, 0.18, 12, 0x5f4220, { x: a, y: 0.62, rz: Math.PI / 2 }).cyl(0.18, 0.18, 0.24, 8, 0xd8262b, { x: a, y: 0.62, rz: Math.PI / 2 });
+  inst('can', can, P14.cans.length);
+  const gt = new MB().box(0.62, 0.6, 1.15, 0xf0ebe0, { y: 0.88 }).box(0.36, 0.42, 0.5, 0xf0ebe0, { y: 1.32, z: 0.72 }).box(0.26, 0.22, 0.2, 0xd9c9b4, { y: 1.22, z: 1.02 }).box(0.12, 0.3, 0.1, 0xf8f6f0, { y: 1.0, z: 0.98 }).box(0.16, 0.2, 0.1, 0xf0ebe0, { y: 1.15, z: -0.62 });
+  for (const a of [-1, 1]) gt.box(0.08, 0.34, 0.1, 0x6b5a48, { x: a * 0.11, y: 1.66, z: 0.6, rx: -0.5 }).box(0.2, 0.07, 0.12, 0xe0b8a8, { x: a * 0.27, y: 1.42, z: 0.62 }).box(0.05, 0.09, 0.09, 0xffd23a, { x: a * 0.18, y: 1.4, z: 0.82 }).box(0.06, 0.05, 0.04, 0x111111, { x: a * 0.185, y: 1.4, z: 0.82 }).box(0.15, 0.6, 0.16, 0xe2dccd, { x: a * 0.21, y: 0.3, z: 0.4 }).box(0.15, 0.6, 0.16, 0xe2dccd, { x: a * 0.21, y: 0.3, z: -0.4 }).box(0.16, 0.12, 0.17, 0x2a2d33, { x: a * 0.21, y: 0.06, z: 0.4 }).box(0.16, 0.12, 0.17, 0x2a2d33, { x: a * 0.21, y: 0.06, z: -0.4 });
+  gt.box(0.4, 0.12, 0.54, 0xd8262b, { y: 1.12, z: 0.72 });
+  inst('goat', gt, P14.goats.length);
+}
+Object.assign(Audio, {
+  boom() { if (!this.ok('boom', 0.07)) return; const t = this.ctx.currentTime; this.osc('sine', 150, 28, t, 0.5, 0.75); this.nz(t, 0.5, 0.55, 'lowpass', 1800, 90); this.nz(t + 0.05, 0.9, 0.14, 'highpass', 2600, 5200); },
+  boing() { if (!this.ok('boing', 0.05)) return; const t = this.ctx.currentTime; this.osc('triangle', 150, 520, t, 0.16, 0.3); this.osc('sine', 520, 260, t + 0.14, 0.2, 0.16); },
+  bleat() { if (!this.ok('bleat', 0.4)) return; const t = this.ctx.currentTime; for (let i = 0; i < 6; i++) this.osc('sawtooth', i % 2 ? 470 : 390, i % 2 ? 400 : 450, t + i * 0.07, 0.08, 0.09); }
+});
+
+/* ---------- sending people flying ---------- */
+function p14Toss(n, ux, uz, kb, up, dmg) { // a crowd NPC: knock down (or out) and into the air. No heat, no grudges
+  if (n.off || n.inside || n.p12 || n.lod > 0) return false;
+  if (n.crew11 || n.dealer) dmg = 0;
+  if (n.hp == null) npcHpInit(n); if (n.downT > 0) dmg = 0;
+  const r = dmg ? npcHit(n, null, { dmg, pow: true, knockdown: true, finisher: true }, dmg) : 0;
+  n.downT = Math.max(n.downT, 2.4); n.lie = Math.max(n.lie || 0, 0.01); n.path = null;
+  n.fly14 = { vx: ux * kb, vz: uz * kb, vy: up, y: 0.05 };
+  P14.n++; p14Add(r === 'ko' ? 9 : 5); if (r === 'ko') p13Did('ko');
+  return true;
+}
+function p14Fly(n, dt) {
+  const F = n.fly14; F.vy -= 20 * p9Grav() * dt; F.y += F.vy * dt;
+  const ox = n.x, oz = n.z; n.x += F.vx * dt; n.z += F.vz * dt;
+  if (collideCircle(n, 0.38, n.gy + 0.1)) { F.vx *= -0.3; F.vz *= -0.3; }
+  const base = F.g != null ? F.g : n.gy; limitMove(n, ox, oz, base + Math.max(0, F.y));
+  F.g = groundAt(n.x, n.z, base + 0.5); n.gy = F.g + Math.max(0, F.y); n.lie = Math.min(1, n.lie + dt * 4);
+  if (F.y <= 0 && F.vy < 0) { if (F.vy < -5) { F.vy *= -0.3; F.y = 0.01; F.vx *= 0.5; F.vz *= 0.5; } else { n.gy = F.g; n.fly14 = null; } }
+}
+function p14Blast(x, z, gy, r, o) { // cartoon boom: foam, stars, everyone airborne, nobody hurt for long
+  o = o || {}; const p = G.player; Audio.boom();
+  const up = gy - refGround(x, z) + 0.7;
+  Particles.emit('star', x, up, z, 26, { color: [1, 0.8, 0.25], speed: 11, size: 0.4, life: 0.7, grav: 8 });
+  Particles.emit('dust', x, up, z, 26, { color: [1, 0.96, 0.9], speed: 8, size: 0.6, life: 0.9, grav: 3 });
+  const pd = Math.hypot(p.x - x, p.z - z); if (pd < 30) G.cam.trauma = Math.max(G.cam.trauma, clamp(1 - pd / 30, 0.15, 0.85));
+  let hit = 0;
+  for (const n of Crowd.active) { const dx = n.x - x, dz = n.z - z, d = Math.hypot(dx, dz); if (d < r && Math.abs(n.gy - gy) < 2 && !n.fly14 && p14Toss(n, dx / (d || 1), dz / (d || 1), 7 - 4 * d / r, 10 - 5 * d / r, 24)) hit++; }
+  for (const f of G.fighters) {
+    if (f === o.skip || !f.standing || f.inv > 0 || f.state === 'climb' || Math.abs(f.gy + f.y - gy) > 2.2) continue;
+    const dx = f.x - x, dz = f.z - z, d = Math.hypot(dx, dz) || 1, R = f.isPlayer ? r * 0.75 : r; if (d > R) continue;
+    if (!f.isPlayer) { applyDamage(f, 24, p); P14.n++; hit++; p14Add(6); if (f.hp <= 0) { launchKO(f, dx / d, dz / d, 7, 9); continue; } } else if (P7.ride) continue;
+    launch(f, dx / d * 7, 9.5, dz / d * 7, 9);
+  }
+  for (const pr of propsNear(x, z, r * 0.8)) if (Math.abs(pr.y - gy) < 1.5) damageProp(pr, 3, p);
+  for (const k of P14.kegs) if ((k.st === 'rest' || k.st === 'roll') && Math.hypot(k.x - x, k.z - z) < r + 1.5 && Math.abs(k.gy - gy) < 2) { k.st = 'fuse'; k.t = 0.15 + Math.random() * 0.25; }
+  if (hit > 2) floatText(x, 2.8, z, ['STRIKE!', 'KA-FIZZ!', 'EVERYBODY DOWN!'][hit % 3], '#ffd23a');
+  p14Add(8); noise(x, z, 24, 'fight'); if (!P14.total && !o.free) addHeat(0.4, 2, 'keg');
+  Bus.emit('blast14', { x, z, hit });
+}
+
+/* ---------- kegs ---------- */
+function p14KegGo(k, yaw) { k.st = 'roll'; k.t = 0; k.vx = Math.sin(yaw) * 14; k.vz = Math.cos(yaw) * 14; k.y = 0.2; Audio.clang(); Audio.whoosh(true); p13Did('keg'); }
+function p14KegStep(dt) {
+  const p = G.player, hitting = p.state === 'attack' && p.t > 0.07 || p.state === 'jump' && p.kick;
+  for (const k of P14.kegs) {
+    k.t += k.st === 'fuse' ? -dt : dt;
+    if (k.st === 'gone') { if (!k.rain && k.t > 25 && Math.hypot(k.hx - p.x, k.hz - p.z) > 6) { k.st = 'rest'; k.x = k.hx; k.z = k.hz; k.gy = k.hy; k.y = 0; } continue; }
+    if (k.st === 'fall') { k.y -= 11 * dt; if (k.y <= 0) { k.y = 0; p14Boom(k, 3.6); } continue; }
+    if (k.st === 'fuse') { if (k.t <= 0) p14Boom(k); continue; }
+    const dx = k.x - p.x, dz = k.z - p.z, d = Math.hypot(dx, dz), near = d < 2 && Math.abs(k.gy - p.gy) < 1.3;
+    if (k.st === 'rest') {
+      if (near && hitting && (dx * Math.sin(p.yaw) + dz * Math.cos(p.yaw)) / (d || 1) > 0.35) { p14KegGo(k, p.yaw); continue; }
+      if (near && d < 0.8 && p.y < 0.9 && p.state !== 'climb') { p.x = k.x - dx / (d || 1) * 0.8; p.z = k.z - dz / (d || 1) * 0.8; }
+      continue;
+    }
+    const ox = k.x, oz = k.z; k.x += k.vx * dt; k.z += k.vz * dt; // fizzing across the yard
+    let hit = collideCircle(k, 0.4, k.gy + 0.1) || limitMove(k, ox, oz, k.gy); k.gy = groundAt(k.x, k.z, k.gy);
+    if (Math.random() < 0.6) Particles.emit('dust', k.x, k.gy - refGround(k.x, k.z) + 0.4, k.z, 2, { color: [1, 0.96, 0.88], speed: 2, size: 0.35, life: 0.5, grav: 2 });
+    if (!hit) for (const n of Crowd.active) if (n.lod === 0 && !n.inside && n.downT <= 0 && Math.hypot(n.x - k.x, n.z - k.z) < 0.95 && Math.abs(n.gy - k.gy) < 1.4) { hit = 1; break; }
+    if (!hit) for (const f of G.fighters) if (!f.isPlayer && f.standing && Math.hypot(f.x - k.x, f.z - k.z) < 0.95 && Math.abs(f.gy - k.gy) < 1.4) { hit = 1; break; }
+    if (hit || k.t > 1.5) p14Boom(k);
+  }
+}
+function p14Boom(k, r) { k.st = 'gone'; k.t = 0; k.y = 0; p14Blast(k.x, k.z, k.gy, r || 4.6, { free: k.rain }); }
+function p14Rain(big) { // a keg out of the clear blue sky
+  const k = P14.kegs.find((q) => q.rain && q.st === 'gone'); if (!k) return; const p = G.player, a = Math.random() * TAU, r = 3 + Math.random() * (big ? 11 : 7);
+  k.x = p.x + Math.sin(a) * r; k.z = p.z + Math.cos(a) * r; k.gy = groundAt(k.x, k.z, p.gy + 0.5); if (k.gy < SEA - 0.3) return;
+  k.y = G.indoors ? 3 : 15; k.st = 'fall'; k.t = 0;
+  Particles.emit('star', k.x, k.gy - refGround(k.x, k.z) + 0.1, k.z, 8, { color: [1, 0.2, 0.15], speed: 1.5, size: 0.35, life: 1.2, grav: 0, spread: 1.6 });
+}
+
+/* ---------- mattresses ---------- */
+function p14BedStep(dt) {
+  const p = G.player, feet = p.gy + p.y;
+  if (p.standing && p.state !== 'jump' && p.y < 0.05) P14.bounce = 0;
+  for (const b of P14.beds) {
+    b.sq = Math.max(0, b.sq - dt * 3);
+    if (Math.abs(p.x - b.x) > 1.25 || Math.abs(p.z - b.z) > 1.25 || feet > b.gy + 0.45 || feet < b.gy - 0.6) continue;
+    if (p.state === 'jump' ? p.vy > 0 : p.state !== 'move' || p.carry || P7.ride) continue;
+    const n = ++P14.bounce; p.gy = groundAt(p.x, p.z, p.gy); p.setState('jump'); p.kick = p.kickHit = p.dj = p.pound = false; p.y = 0.45; p.vy = Math.min(17, 11.5 + n * 1.5); p.fall = 0; b.sq = 1;
+    const sp = Math.hypot(p.vx, p.vz); if (sp > 9) { p.vx *= 9 / sp; p.vz *= 9 / sp; }
+    Audio.boing(); p14Add(2); Bus.emit('bounce14', { n });
+    if (n === 3) floatText(p.x, 3, p.z, '🛏️ x3!', '#7fd8ff'); if (n === 5) { floatText(p.x, 3, p.z, '🛏️ TO THE MOON! +5 🧢', '#ffd23a'); if (P14.bedDay !== G.day + ':' + P14.beds.indexOf(b)) { P14.bedDay = G.day + ':' + P14.beds.indexOf(b); p12Caps(5); } p13Did('bounce'); }
+  }
+}
+
+/* ---------- human cannon ---------- */
+function p14Cannon(i) {
+  const c = P14.cans[i], t = P14.cans[c.to], p = G.player; if (!p14OK() || P7.ride || G.scene || !p.standing) return false;
+  if (p.carry) dropCarry(p); if (p.weapon) dropWeapon(p); if (p.holdTarget) releaseHold(p);
+  const a = [c.x + Math.sin(c.yaw) * 1.4, c.z + Math.cos(c.yaw) * 1.4, c.gy + 2.4], e = p7Walkable(t.x + Math.sin(c.yaw) * -4, t.z + Math.cos(c.yaw) * -4, t.gy);
+  P7.ride = { kind: 'can14', t: 0, a, b: [e[0], e[1], e[2]], c, T: 1.9 + Math.hypot(e[0] - a[0], e[1] - a[1]) / 60 }; G.scene = { type: 'ride', t: 0 }; p.vx = p.vz = p.vy = p.y = 0; p.yaw = c.yaw; G.cam.yaw = c.yaw; G.cam.manualT = 0.5;
+  banner('3… 2… 1…', 'Next stop: ' + c.name); Audio.clunk(); Bus.emit('cannon14', { i }); return true;
+}
+function p14RideEnd() { const R = P7.ride, p = G.player; P7.ride = null; if (G.scene && G.scene.type === 'ride') G.scene = null; p.y = 0; p.vy = 0; p.fall = 0; p.inv = Math.max(p.inv, 0.8); p12Hud(''); Bus.emit('rideEnd', { kind: R && R.kind }); }
+function p14RideStep(R, dt, I) {
+  const p = G.player;
+  if (R.kind === 'can14') {
+    const t = R.t - 0.9; if (t < 0) { p.x = R.c.x; p.z = R.c.z; p.gy = R.c.gy + 1; return; }
+    if (!R.shot) { R.shot = true; R.c.kick = 1; Audio.boom(); G.cam.trauma = 0.8; Particles.emit('dust', R.a[0], 2.5, R.a[1], 30, { color: [0.95, 0.95, 0.95], speed: 7, size: 0.7, life: 1, grav: 1 }); banner('WAAAAAAH!', ''); }
+    const k = Math.min(1, t / R.T); p.x = lerp(R.a[0], R.b[0], k); p.z = lerp(R.a[1], R.b[1], k); p.gy = lerp(R.a[2], R.b[2], k) + Math.sin(k * Math.PI) * 26; p.yaw = R.c.yaw; G.cam.yaw = angLerp(G.cam.yaw, p.yaw, Math.min(1, dt * 3)); G.cam.manualT = 0.5;
+    if (Math.random() < 0.5) Particles.emit('star', p.x, p.gy, p.z, 1, { abs: true, color: [1, 0.8, 0.3], speed: 1, size: 0.3, life: 0.6, grav: 2 });
+    if (k >= 1) { p.gy = p.pgy = groundAt(p.x, p.z, R.b[2] + 1); p14RideEnd(); p14Blast(p.x, p.z, p.gy, 5, { skip: p, free: true }); banner('PERFECT LANDING', R.c.name[0].toUpperCase() + R.c.name.slice(1)); p13Did('cannon'); }
+    return;
+  }
+  const g = P14.goats[R.i]; // surfing a goat
+  if (I.mag > 0.1) R.yaw = angLerp(R.yaw, Math.atan2(I.mx, I.mz), Math.min(1, dt * 3.2));
+  R.v = damp(R.v, I.block ? 5 : I.sprint ? 14 : 11.5, 2, dt);
+  if (p14GoatMove(g, R.yaw, R.v, dt) && R.v > 7) { R.v = 3; R.yaw += 2.2; G.cam.trauma = 0.4; Audio.thud(1); }
+  p14GoatHit(g, true); p.x = g.x; p.z = g.z; p.gy = g.gy + 1.15 + g.y; p.yaw = g.yaw; p.vx = p.vz = 0; p.inv = 0.2;
+  G.cam.yaw = angLerp(G.cam.yaw, g.yaw, Math.min(1, dt * 2)); 
+  p12Hud('<div class="p12t">🐐 ' + Math.ceil(R.T - R.t) + ' s · <em>' + (g.n || 0) + '</em> bonked</div><small>steer into people · ' + p13K('use') + ' = jump off</small>');
+  if (R.t > R.T || I.use && R.t > 0.6) {
+    const n = g.n || 0, c = Math.min(30, n * 3); g.st = 'idle'; g.t = 6; p14RideEnd(); p.gy = p.pgy = g.gy; p.x -= Math.sin(g.yaw) * 1.2; p.z -= Math.cos(g.yaw) * 1.2; collideCircle(p, 0.45, p.gy + 0.05);
+    if (R.t > R.T) { launch(p, Math.sin(g.yaw) * 6, 8, Math.cos(g.yaw) * 6, 8); Audio.bleat(); }
+    if (c) p12Caps(c); banner(n > 5 ? '🐐 RODEO LEGEND' : '🐐 WHAT A RIDE', n + ' bonked' + (c ? ' · +' + c + ' 🧢' : '')); if (n >= 3) { p13Did('goat'); p13Hype(true); }
+  }
+}
+
+/* ---------- Gary the goat (and his cousins) ---------- */
+function p14GoatMove(g, yaw, v, dt) { // true = bumped into something
+  const ox = g.x, oz = g.z; g.yaw = yaw; g.x += Math.sin(yaw) * v * dt; g.z += Math.cos(yaw) * v * dt;
+  const a = collideCircle(g, 0.55, g.gy + 0.05), b = limitMove(g, ox, oz, g.gy); g.gy = groundAt(g.x, g.z, g.gy); g.run += dt * v; g.y = Math.abs(Math.sin(g.run * 1.4)) * 0.22;
+  return !!(a || b) && Math.hypot(g.x - ox, g.z - oz) < v * dt * 0.5;
+}
+function p14GoatHit(g, ridden) {
+  const ux = Math.sin(g.yaw), uz = Math.cos(g.yaw);
+  for (const n of Crowd.active) if (n.lod === 0 && !n.fly14 && n.downT <= 0 && Math.hypot(n.x - g.x - ux * 0.5, n.z - g.z - uz * 0.5) < 1.25 && Math.abs(n.gy - g.gy) < 1.4 && p14Toss(n, ux, uz, 8, 7.5, 16)) { g.n = (g.n || 0) + 1; Audio.thud(1); Audio.bleat(); floatText(n.x, n.gy - refGround(n.x, n.z) + 2.5, n.z, ['BONK!', 'BAAAH!', 'GOATED!'][g.n % 3], '#ffd23a'); if (ridden && n.kind === 'guard') addHeat(0.3, 2, 'goat'); }
+  for (const f of G.fighters) if (f.standing && !(f.isPlayer && (ridden || P7.ride)) && !(f.inv > 0) && Math.hypot(f.x - g.x - ux * 0.5, f.z - g.z - uz * 0.5) < 1.2 && Math.abs(f.gy + f.y - g.gy) < 1.3) { g.n = (g.n || 0) + 1; Audio.thud(1); Audio.bleat(); if (f.isPlayer) { launch(f, ux * 7, 8, uz * 7, 8); g.hitP = true; } else { applyDamage(f, 16, ridden ? G.player : null); p14Add(6); P14.n++; if (f.hp <= 0) launchKO(f, ux, uz, 8, 8); else launch(f, ux * 8, 7.5, uz * 8, 8); } }
+  for (const k of P14.kegs) if (k.st === 'rest' && Math.hypot(k.x - g.x, k.z - g.z) < 1.2 && Math.abs(k.gy - g.gy) < 1.3) p14KegGo(k, g.yaw);
+  for (const pr of propsNear(g.x + ux * 0.7, g.z + uz * 0.7, 0.6)) if (Math.abs(pr.y - g.gy) < 1.2) damageProp(pr, 3, G.player);
+}
+function p14GoatStep(dt) {
+  const p = G.player, g = P14.goats[0], R = P7.ride && P7.ride.kind === 'goat14' ? P7.ride : null;
+  for (const q of P14.goats) if (q.i && q.st === 'run') { // the stampede
+    q.t -= dt; if (q.wait > 0) { q.wait -= dt; continue; } if (R && R.i === q.i) continue;
+    if (p14GoatMove(q, q.yaw, 11, dt)) { q.stuck = (q.stuck || 0) + dt; q.yaw += (q.i % 2 ? 1 : -1) * dt * 6; } p14GoatHit(q, false); if (q.t <= 0) q.st = 'off';
+  }
+  if (R && R.i === 0) return;
+  const pd = Math.hypot(p.x - g.x, p.z - g.z); if (pd > 70) return;
+  g.t -= dt; const hot = !P12.turf && p14OK();
+  if (hot && g.st !== 'charge' && pd < 1.8 && p.state === 'attack' && p.t > 0.08) { g.st = 'huff'; g.t = 0.7; g.mark = p; Audio.bleat(); floatText(g.x, 2.4, g.z, '🐐💢', '#ff6a4a'); }
+  if (g.st === 'huff') { const m = g.mark; if (m) g.yaw = angLerp(g.yaw, Math.atan2(m.x - g.x, m.z - g.z), Math.min(1, dt * 9)); g.y = Math.abs(Math.sin(g.t * 22)) * 0.07; if (g.t <= 0) { g.st = 'charge'; g.t = 1.5; } return; }
+  if (g.st === 'charge') { const wall = p14GoatMove(g, g.yaw, 11, dt); if (hot) p14GoatHit(g, false); if (g.t <= 0 || wall) { g.st = 'idle'; g.t = 3; g.y = 0; g.next = rnd(14, 26); } return; }
+  if (g.next == null) g.next = 15; g.next -= dt;
+  if (g.next <= 0 && hot && pd < 30) { // Gary picks somebody
+    const L = Crowd.active.filter((n) => n.kind === 'inmate' && n.lod === 0 && !n.inside && !n.p12 && n.downT <= 0 && !n.crew11 && Math.hypot(n.x - g.x, n.z - g.z) < 13 && Math.abs(n.gy - g.gy) < 1);
+    g.next = 8; if (L.length) { g.st = 'huff'; g.t = 0.8; g.mark = L[Math.floor(rng() * L.length)]; Audio.bleat(); return; }
+  }
+  if (g.st === 'walk') { const d = Math.hypot(g.to[0] - g.x, g.to[1] - g.z); if (d < 0.6 || g.t <= 0 || p14GoatMove(g, angLerp(g.yaw, Math.atan2(g.to[0] - g.x, g.to[1] - g.z), Math.min(1, dt * 5)), 1.7, dt)) { g.st = 'idle'; g.t = rnd(2, 6); g.y = 0; } else g.y *= 0.3; return; }
+  if (g.t <= 0) { const Y = world.zoneById.yard; g.to = p7Walkable(Y.cx + rnd(-28, 28), Y.cz + rnd(-22, 24), 0); g.st = 'walk'; g.t = 9; }
+}
+function p14GoatRide(i) {
+  const g = P14.goats[i], p = G.player; if (!p14OK() || P12.turf || P7.ride || G.scene || !p.standing || g.st === 'off') return false;
+  if (p.carry) dropCarry(p); if (p.holdTarget) releaseHold(p);
+  g.n = 0; g.st = i ? 'run' : 'ride'; g.t = 30; P7.ride = { kind: 'goat14', i, t: 0, T: 22, v: 4, yaw: g.yaw }; G.scene = { type: 'ride', t: 0 }; p.y = p.vy = 0; Audio.bleat(); banner('🐐 HOLD ON!', 'Bonk as many as you can'); Bus.emit('goat14', {}); return true;
+}
+function p14Stampede() {
+  const p = G.player, a = rng() * TAU, ux = Math.sin(a), uz = Math.cos(a);
+  P14.goats.forEach((g, i) => { if (!i) return; const o = (i - 3) * 2.2, s = p7Walkable(p.x - ux * 20 + uz * o, p.z - uz * 20 - ux * o, p.gy); Object.assign(g, { x: s[0], z: s[1], gy: s[2], st: 'run', t: 7, wait: 0.6 + (i % 3) * 0.35, n: 0, hitP: false }); g.yaw = Math.atan2(p.x - g.x, p.z - g.z); });
+  Audio.bleat();
+}
+
+/* ---------- the chaos meter ---------- */
+function p14Add(v) { if (P14.total > 0 || P14.cool > 0 || !p14OK()) return; P14.v = Math.min(100, P14.v + v); P14.hold = 5; if (P14.v >= 100) p14Total(); }
+function p14Brawl(r) { // pair up everyone in reach
+  const p = G.player, L = Crowd.active.filter((n) => !n.off && !n.inside && !n.p12 && !n.crew11 && !n.dealer && !n.foe && n.downT <= 0 && n.lod < 2 && Math.hypot(n.x - p.x, n.z - p.z) < r && Math.abs(n.gy - p.gy) < 3);
+  for (let i = 0; i + 1 < L.length; i += 2) { const a = L[i], b = L[i + 1]; for (const [q, w] of [[a, b], [b, a]]) { if (q.hp == null) npcHpInit(q); q.foe = w; q.fightT = 12; q.ring = null; } }
+  return L.length;
+}
+function p14Total() {
+  if (P14.total > 0 || !p14OK()) return false; P14.total = 25; P14.v = 100; P14.n = 0; P14.rt = 1; P14.bt = 0; P14.heat0 = G.heat;
+  banner('💥 TOTAL CHAOS 💥', 'Everybody. All at once. 25 seconds'); Audio.siren && Audio.siren(); Audio.roar(true); p14Stampede(); p13Did('chaos'); Bus.emit('chaos14', {}); return true;
+}
+function p14TotalEnd(quiet) {
+  if (!(P14.total > 0) && quiet) return; P14.total = 0; P14.v = 0; P14.cool = 45;
+  for (const n of Crowd.active) if (n.foe && n.foe !== G.player && !n.duel11) n.foe = null;
+  if (quiet) return; const c = Math.min(40, 10 + P14.n); p12Caps(c); banner('THE DUST SETTLES', P14.n + ' sent flying · +' + c + ' 🧢'); Audio.cheer && Audio.cheer();
+}
+function p14Hud() {
+  let e = $('p14'); if (!e) { e = document.createElement('div'); e.id = 'p14'; $('game').parentNode.appendChild(e); }
+  const on = G.mode === 'play' && (P14.total > 0 || P14.v > 12), w = Math.round(P14.total > 0 ? P14.total * 4 : P14.v), h = on ? w + (P14.total > 0 ? 'T' : '') : '';
+  if (e._h === h) return; e._h = h; e.style.display = on ? 'block' : 'none'; e.className = P14.total > 0 ? 'hot' : ''; e.innerHTML = '💥 <b>' + (P14.total > 0 ? 'TOTAL CHAOS' : 'CHAOS') + '</b><i><u style="width:' + w + '%"></u></i>';
+}
+
+/* ---------- surprises: goats, keg rain, low gravity, free-for-all ---------- */
+const P14_EV = { goats: 9, kegs: 14, moon: 22, brawl: 18 };
+function p14Surprise(E, type) {
+  if (!P14_EV[type] || !p14OK()) return false; E.p14 = true; E.hp = G.player.hp; E.k = 0; E.flew = 0;
+  if (type === 'goats') { p14Stampede(); banner('🐐 STAMPEDE!', 'Jump, dodge, or grab a ride'); }
+  if (type === 'kegs') { banner('🛢️ IT\'S RAINING KEGS!', 'The soda truck hit a bump. Watch the red marks'); Audio.whistle(); }
+  if (type === 'moon') { P14.moon = P14_EV.moon; banner('🌙 GAS LEAK!', 'Everyone is lighter than air'); Audio.boing(); }
+  if (type === 'brawl') { if (p14Brawl(30) < 4) return false; banner('👊 FREE-FOR-ALL!', 'Somebody said something about somebody\'s mum'); Audio.roar(true); }
+  return true;
+}
+function p14EvStep(E, dt) {
+  const p = G.player, T = P14_EV[E.type], left = Math.ceil(T - E.t); if (p.state === 'air' && E.was !== 'air') E.flew++; E.was = p.state; E.k -= dt;
+  if (E.type === 'kegs' && E.k <= 0 && E.t < T - 2) { E.k = 0.5; p14Rain(false); }
+  if (E.type === 'brawl' && E.k <= 0) { E.k = 4; p14Brawl(24); }
+  p12Hud('<div class="p12t">' + { goats: '🐐 Stampede', kegs: '🛢️ Keg rain', moon: '🌙 Low gravity', brawl: '👊 Free-for-all' }[E.type] + ' · ' + Math.max(0, left) + ' s</div>');
+  if (E.t < T) return; const type = E.type, ok = type === 'moon' || !E.flew && p.state !== 'ko'; p13EvEnd(); P14.moon = 0;
+  if (type === 'moon') toast('🌙 Gravity is back'); else if (ok) { p12Caps(12); p13Won('😎 UNTOUCHED', '+12 🧢'); } else toast('😵 Well. You survived');
+}
+
+/* ---------- glue ---------- */
+function p14Near(f, cand) {
+  if (!p14OK() || P12.turf || P13.again || f.y > 0.4) return;
+  P14.goats.forEach((g) => { if (g.st === 'off' || g.st === 'ride') return; const d = Math.hypot(g.x - f.x, g.z - f.z); if (d < 2.3 && Math.abs(g.gy - f.gy) < 1.4) cand(d * 0.2, g.i ? '🐐 grab a ride!' : '🐐 ride Gary', { t: 'p11', p14: 'g' + g.i }); });
+  P14.cans.forEach((c, i) => { const d = Math.hypot(c.x - f.x, c.z - f.z); if (d < 2.6 && Math.abs(c.gy - f.gy) < 1.4) cand(d * 0.2, '💣 human cannon to ' + c.name, { t: 'p11', p14: 'c' + i }); });
+}
+const p14Use = (k) => (k[0] === 'g' ? p14GoatRide(+k[1]) : p14Cannon(+k[1]));
+function p14Step(dt) {
+  if (!P14.on) p14Init(); if (!P14.on || G.mode !== 'play') return;
+  const p = G.player;
+  if (p14OK()) {
+    p14KegStep(dt); p14BedStep(dt);
+    for (const c of P14.cans) { c.kick = Math.max(0, c.kick - dt * 2); const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz); if (d < 1.3 && Math.abs(p.gy - c.gy) < 1.3 && p.y < 1 && !P7.ride) { p.x = c.x + dx / (d || 1) * 1.3; p.z = c.z + dz / (d || 1) * 1.3; } }
+  }
+  p14GoatStep(dt); P14.cool = Math.max(0, P14.cool - dt); if (P14.moon > 0) P14.moon = Math.max(0, P14.moon - dt);
+  if (P14.total > 0) {
+    if (!p14OK()) p14TotalEnd(true);
+    else { P14.total -= dt; P14.rt -= dt; P14.bt -= dt; G.heat = Math.min(G.heat, P14.heat0 + 0.5); if (P14.rt <= 0) { P14.rt = 0.9; p14Rain(true); } if (P14.bt <= 0) { P14.bt = 3; p14Brawl(30); if (P14.goats.every((g) => !g.i || g.st === 'off')) p14Stampede(); } if (P14.total <= 0) p14TotalEnd(); }
+  } else if ((P14.hold -= dt) <= 0 && P14.v > 0) P14.v = Math.max(0, P14.v - dt * 7);
+  p14Hud(); p14Draw();
+}
+function p14Draw() {
+  const M = P14.m, set = (m, i, x, y, z, rx, ry, rz, sx, sy) => { p12E.set(rx, ry, rz, 'YXZ'); p12Q.setFromEuler(p12E); p12V.set(x, y, z); p12S.set(sx, sy, sx); p12M.compose(p12V, p12Q, p12S); m.setMatrixAt(i, p12M); };
+  P14.kegs.forEach((k, i) => { const on = k.st !== 'gone', f = k.st === 'fuse' ? 1 + Math.sin(k.t * 60) * 0.08 : 1, roll = k.st === 'roll'; set(M.keg, i, k.x, k.gy + k.y + (roll ? 0.35 : 0), k.z, roll ? Math.PI / 2 : k.st === 'fall' ? k.y * 0.6 : 0, roll ? Math.atan2(k.vx, k.vz) : 0, roll ? k.t * 14 : 0, on ? f : 0.0001, on ? f : 0.0001); });
+  P14.beds.forEach((b, i) => set(M.bed, i, b.x, b.gy, b.z, 0, i, 0, 1 + b.sq * 0.12, 1 - b.sq * 0.6));
+  P14.cans.forEach((c, i) => set(M.can, i, c.x - Math.sin(c.yaw) * c.kick * 0.7, c.gy, c.z - Math.cos(c.yaw) * c.kick * 0.7, 0, c.yaw, 0, 1, 1));
+  P14.goats.forEach((g, i) => { const s = g.st === 'off' ? 0.0001 : 1; set(M.goat, i, g.x, g.gy + g.y, g.z, g.st === 'huff' ? 0.22 : g.y > 0.05 ? Math.sin(g.run * 1.4) * 0.16 : 0, g.yaw, 0, s, s); });
+  for (const k in M) M[k].instanceMatrix.needsUpdate = true;
+}
+function p14Reset() {
+  p14TotalEnd(true); Object.assign(P14, { moon: 0, v: 0, cool: 0, bounce: 0, bedDay: null }); if (P7.ride && /14$/.test(P7.ride.kind)) p14RideEnd();
+  for (const n of Crowd.list) n.fly14 = null; for (const g of P14.goats) { g.st = g.i ? 'off' : 'idle'; g.y = 0; } for (const k of P14.kegs) { if (k.rain) k.st = 'gone'; else { k.st = 'rest'; k.x = k.hx; k.z = k.hz; k.gy = k.hy; k.y = 0; } }
+}
+Bus.on('npcHit', (d) => { if (d.by !== 'player') return; p14Add(d.ko ? 8 : 3); if (d.pow && d.ko || P9.chaos.mega) { const n = Crowd.list.find((q) => q.id === d.n), p = G.player; if (n && !n.p12) { const dx = n.x - p.x, dz = n.z - p.z, l = Math.hypot(dx, dz) || 1, m = P9.chaos.mega ? 2.6 : 1; n.downT = Math.max(n.downT, 2.4); n.lie = Math.max(n.lie || 0, 0.01); n.fly14 = { vx: dx / l * 5 * m, vz: dz / l * 5 * m, vy: 5.5 * Math.sqrt(m), y: 0.05 }; } } });
+Bus.on('knockout', (d) => { if (!d.v.isPlayer) p14Add(8); }); Bus.on('pound', () => { const p = G.player; for (const k of P14.kegs) if (k.st === 'rest' && Math.hypot(k.x - p.x, k.z - p.z) < 3 && Math.abs(k.gy - p.gy) < 1.3) { k.st = 'fuse'; k.t = 0.35; } });
+Bus.on('missionStart', () => p14Reset());
+Object.assign(P11API, { p14: {
+  get: () => ({ on: P14.on, v: P14.v, total: P14.total, n: P14.n, moon: P14.moon, bounce: P14.bounce, kegs: P14.kegs.filter((k) => !k.rain).map((k) => [k.x, k.z, k.gy, k.st]), beds: P14.beds.map((b) => [b.x, b.z, b.gy]), cans: P14.cans.map((c) => [c.x, c.z, c.gy]), goats: P14.goats.map((g) => [g.x, g.z, g.gy, g.st, g.n || 0]), ride: P7.ride ? P7.ride.kind : null, fly: Crowd.list.filter((n) => n.fly14).length }),
+  put: (x, z, gy, yaw) => storyPut(x, z, yaw, gy), use: (k) => p14Use(k), total: () => { P14.cool = 0; return p14Total(); }, blast: (r) => { const p = G.player; p14Blast(p.x + 2, p.z, p.gy, r || 5); }, add: (v) => p14Add(v), rain: () => p14Rain(true)
 } });
 
 /* =====================================================================
