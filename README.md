@@ -3,6 +3,8 @@
 Third-person prison brawler and escape game set on Greystone Island, for Chromebooks and iPads.
 One HTML file, three.js r128 from cdnjs, all art and audio generated in code.
 
+**Newest: movie missions.** The story is now 12 chapters of scenes, chases and fights (see below).
+
 **Current build: v1.1 — Phase 11: characters, talking, fun.** Every crowd character has their own detailed face (blinking eyes, brows, hair, beards, hats, glasses, tattoos), **inmates always wear orange, guards always wear blue**, and **everyone talks**: a dialogue tree for every inmate, guard, gang boss and cast member, with rumours that mark your map. New: **Smuggs** the contraband dealer, **join a gang**, a **crew of up to 3** that fights for you, **riots anywhere**, **break out**: over the wall, steal a boat at the docks and hold out 15 s, beatdowns and shakedowns that pay. In Sandbox nothing is locked (except cells), and Lugs, Spud and Tank only fight if you start it.
 
 Phase 10 (v1.0) added (new: **music**, 8 tracks generated in code: the aggressive LOCKUP theme, fight, chase, yard, cellhouse, night, mine and a sea shanty, crossfading with what you're doing. Also a **full sound pass** (footsteps, doors, coins, jingles, alarms, ambience) and **accessibility**: ⌨️ **remap any key** (Settings → Remap keys; hints follow your keys), **a yellow route line** to your objective and **📍 waypoints** you drop on the full map, **sound captions**, **colour-blind markers** (red–green / blue–yellow palettes plus shapes on the map), **text size** and **reduce flashing & motion**. There are separate music and sound-effects volumes, a performance fix for riots on low-end Chromebooks, and a bug bash.) Phase 9 added the 📓 **Journal** (O) with 51 side activities, 8 escape challenges, cart racing, Top Dog, collectibles, cosmetics and photo mode. Phase 8 finished the story: **New game** plays Missions 1–12, ending in Greystone Falls and 3 endings. **Sandbox** (free play) is open from the start.
@@ -42,6 +44,13 @@ Keyboard keys below are the defaults; every one except Esc/Tab/arrows/1–6 can 
 | Pause (Save game) | Esc / P | II button | Start |
 | Remap keys · captions · colour-blind · text size · reduce flashing | Settings (title or pause menu) | Settings | Settings |
 | Debug panel | ` (backquote) | Triple-tap the FPS counter or the top-left corner | — |
+
+## The story: 12 chapters
+Each chapter plays like an episode: a cold open, a title card, then fights, chases, stealth and a twist. Nothing asks you to fetch things.
+- 🎬 **Button moments**: when the ring appears, press Use (or tap anywhere). Some need fast taps. One miss is forgiven.
+- 🏃 **Chases**: follow the yellow marker. You can't get tired.
+- ⭐ **Stars**: 3 for no retries, 2 for one or two, 1 for more.
+- 📖 **Chapters** (title screen): replay any chapter you've reached. Your save isn't touched.
 
 ## Things to do in the Yard
 Look for the floating rings, or open the gang menu (G / 🏴) → 🎯 Things to do to mark one on your map.

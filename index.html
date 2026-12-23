@@ -153,7 +153,45 @@ button.irow.off{opacity:.45}button.irow.craft.ok{background:#2a4a33;border-color
 #dealbtns.p11{display:grid;grid-template-columns:1fr 1fr;gap:8px;clear:both;max-height:62vh;overflow:auto}#dealbtns.p11 .mbtn{width:auto;margin:0;padding:10px 12px;font-size:clamp(13px,2.2vmin,16px);letter-spacing:.03em;text-transform:none}#scr-deal .panel{max-height:96vh;overflow:auto}#p11por{image-rendering:pixelated}
 @media (max-height:480px){#p11por{width:64px;height:64px}#dealbtns.p11 .mbtn{padding:7px 10px}#dealtitle{font-size:22px;margin:0 0 4px}#dealbtns.p11{grid-template-columns:1fr 1fr 1fr;gap:6px;max-height:none}#dealbtns.p11 .mbtn{font-size:13px}#scr-deal .panel:has(.p11){width:min(720px,94vw)}#target{width:min(180px,23vw)!important;font-size:10px!important;letter-spacing:.04em!important}}
 @media (max-height:480px){body.touchui #mapwrap{display:grid;grid-template-columns:auto 76px;grid-template-areas:'c m' 's m';justify-items:end;align-items:start;right:calc(var(--btn)*.81 + var(--sar) + 8px)}body.touchui #minimap{width:76px;height:76px;grid-area:m}body.touchui #clock{grid-area:c}body.touchui #sched{grid-area:s}body.touchui #sched{max-width:190px}}
-#obj{position:absolute;left:calc(12px + var(--sal,0px));top:calc(130px + var(--sat));max-width:min(340px,44vw);background:rgba(10,12,16,.76);border:2px solid #0b0d11;border-left:4px solid #ffd23a;border-radius:9px;padding:6px 10px;color:#fff;font:700 clamp(11px,1.9vmin,14px)/1.35 system-ui,sans-serif;text-shadow:0 1px 0 #000}#objhead{font:900 .76em/1.2 system-ui,sans-serif;color:#ffd23a;letter-spacing:.06em;margin-bottom:2px}.otime{color:#ff8a6a;font-weight:900;white-space:nowrap}#ohint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(112px + var(--sab));max-width:min(620px,80vw);background:rgba(10,12,16,.8);border:2px solid #ffd23a;border-radius:10px;padding:5px 14px;color:#fff;font:700 clamp(12px,2vmin,15px)/1.4 system-ui,sans-serif;text-align:center}#ohint b{color:#ffd23a}#cut{position:absolute;inset:0;z-index:5}#cut .bar{position:absolute;left:0;right:0;height:11vh;background:#000}#cut .bar.t{top:0}#cut .bar.b{bottom:0}#cutbox{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(11vh + 14px);width:min(760px,88vw);background:rgba(8,10,14,.88);border:2px solid #2b2f38;border-radius:12px;padding:10px 16px 16px;color:#fff;font:600 clamp(14px,2.4vmin,19px)/1.45 system-ui,sans-serif;pointer-events:auto;cursor:pointer}#cutbox.card{bottom:auto;top:50%;transform:translate(-50%,-50%);text-align:center;background:rgba(0,0,0,.62);border-color:#ffd23a;font-size:clamp(16px,3vmin,24px)}#cutbox b{color:#ffd23a}#cutwho{font:900 .8em/1.2 system-ui,sans-serif;color:#ffd23a;margin-bottom:3px;letter-spacing:.04em}#cutwho i{color:#aab3c2;font-weight:700;font-style:normal}#cutnext{position:absolute;right:12px;bottom:3px;font:700 11px system-ui,sans-serif;color:#8a93a3}#cutnext b{color:#ffd23a}#cutskip{position:absolute;right:calc(14px + var(--sar));top:calc(11vh + 10px);background:rgba(20,24,30,.88);color:#fff;border:2px solid #556;border-radius:10px;padding:8px 14px;font:800 14px system-ui,sans-serif;cursor:pointer;pointer-events:auto}#cutflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.mbtn.locked{opacity:.6}
+#obj{position:absolute;left:calc(12px + var(--sal,0px));top:calc(130px + var(--sat));max-width:min(340px,44vw);background:rgba(10,12,16,.76);border:2px solid #0b0d11;border-left:4px solid #ffd23a;border-radius:9px;padding:6px 10px;color:#fff;font:700 clamp(11px,1.9vmin,14px)/1.35 system-ui,sans-serif;text-shadow:0 1px 0 #000}#objhead{font:900 .76em/1.2 system-ui,sans-serif;color:#ffd23a;letter-spacing:.06em;margin-bottom:2px}.otime{color:#ff8a6a;font-weight:900;white-space:nowrap}#ohint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(112px + var(--sab));max-width:min(620px,80vw);background:rgba(10,12,16,.8);border:2px solid #ffd23a;border-radius:10px;padding:5px 14px;color:#fff;font:700 clamp(12px,2vmin,15px)/1.4 system-ui,sans-serif;text-align:center}#ohint b{color:#ffd23a}#cut{position:absolute;inset:0;z-index:5}#cut .bar{position:absolute;left:0;right:0;height:12.5vh;background:#000}#cut .bar.t{top:0}#cut .bar.b{bottom:0}#cutbox{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(1.6vh + var(--sab));width:min(860px,76vw);min-height:10vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:4px 12px;color:#fff;font:600 clamp(14px,2.7vmin,22px)/1.35 system-ui,sans-serif;text-shadow:0 2px 4px #000,0 0 10px #000;pointer-events:auto;cursor:pointer}
+#cutbox.card{bottom:auto;top:50%;transform:translate(-50%,-50%);font-size:clamp(17px,3.6vmin,30px);animation:cutin .7s ease-out both}
+#cutbox b{color:#ffd23a}
+#cutwho{font:900 .74em/1.2 system-ui,sans-serif;color:#ffd23a;margin-bottom:2px;letter-spacing:.14em;text-transform:uppercase}
+#cutwho i{color:#aab3c2;font-weight:700;font-style:normal;letter-spacing:.04em;text-transform:none}
+@keyframes cutin{0%{opacity:0;letter-spacing:.12em}100%{opacity:1;letter-spacing:0}}
+#cuttitle{position:absolute;inset:0;z-index:2;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:auto;padding:0 6vw;color:#fff}
+#cuttitle .n{font:800 clamp(12px,2.3vmin,18px) system-ui,sans-serif;letter-spacing:.5em;color:#aab3c2;text-indent:.5em;text-transform:uppercase}
+#cuttitle .t{font-family:Impact,"Arial Black",sans-serif;font-size:clamp(38px,12vmin,118px);line-height:1;color:var(--orange);text-transform:uppercase;letter-spacing:.05em;margin:.14em 0;animation:ttl 3.4s cubic-bezier(.1,.7,.2,1) both}
+#cuttitle .s{font:600 clamp(13px,2.6vmin,21px)/1.4 system-ui,sans-serif;color:#dfe5ee;animation:cutin 1.2s .5s ease-out both}
+@keyframes ttl{0%{opacity:0;transform:scale(1.5)}9%{opacity:1;transform:scale(1.04)}100%{transform:scale(1);letter-spacing:.085em}}
+#qte{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:3;text-align:center;pointer-events:none;color:#fff}
+#qte .r{--k:1;width:clamp(96px,22vmin,170px);aspect-ratio:1;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(#ffd23a calc(var(--k)*360deg),rgba(0,0,0,.55) 0);animation:qpulse .5s ease-in-out infinite alternate}
+#qte .r i{width:80%;height:80%;border-radius:50%;background:#15181f;display:flex;align-items:center;justify-content:center;font:900 clamp(24px,6vmin,48px) system-ui,sans-serif;font-style:normal}
+#qte .l{font-family:Impact,"Arial Black",sans-serif;font-size:clamp(22px,5vmin,44px);letter-spacing:.05em;text-shadow:0 3px 0 #000,0 0 14px #000}
+#qte.ok .r{background:#57d96b}#qte.no .r{background:#e2452e}
+@keyframes qpulse{to{transform:scale(1.07)}}
+#vig{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 22vmin 4vmin rgba(200,20,10,.75)}
+#sepia{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,190,90,.05) 45%,rgba(60,32,8,.62) 100%)}
+#endcard{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;color:#fff;pointer-events:none;width:min(620px,92vw);padding:16px 20px 18px;background:linear-gradient(90deg,transparent,rgba(5,6,9,.86) 18% 82%,transparent);animation:endc 5.6s ease both}
+#endcard .k{font:800 clamp(11px,2vmin,15px) system-ui,sans-serif;letter-spacing:.4em;color:#aab3c2}
+#endcard .t{font-family:Impact,"Arial Black",sans-serif;font-size:clamp(28px,7.6vmin,68px);line-height:1.05;color:var(--orange);letter-spacing:.05em;text-transform:uppercase}
+#endcard .st{font-size:clamp(22px,5vmin,40px);letter-spacing:.2em;color:#ffd23a}#endcard .st i{color:#4a505c;font-style:normal}
+#endcard .d{font:700 clamp(12px,2.2vmin,16px)/1.5 system-ui,sans-serif;color:#dfe5ee}
+@keyframes endc{0%{opacity:0;transform:translateX(-50%) translateY(14px)}8%{opacity:1;transform:translateX(-50%)}90%{opacity:1}100%{opacity:0}}
+body.cutting #bars,body.cutting #score,body.cutting #target,body.cutting #banner,body.cutting #toast,body.cutting #prompt,body.cutting #hint,body.cutting #alerts,body.cutting #heat,body.cutting #modebar,body.cutting #p5bar,body.cutting #ohbs,body.cutting #readbox,body.cutting #vig,body.cutting #p13pop,body.cutting #p14,body.cutting #p12hud,body.cutting #ftxts{visibility:hidden}
+body.cutting #journalbtn,body.cutting #gangbtn,body.cutting #fps{display:none!important}body.cutting #pausebtn{opacity:.45}
+body.mission #sched,body.mission #clock,body.chase #banner,body.chase #journalbtn,body.chase #gangbtn,body.ending #touch,body.ending #journalbtn,body.ending #gangbtn,body.mission #score,body.chase #prompt,body.chase #pockbar,body.chase #ftxts{display:none!important}
+@media (max-height:460px){#chgrid .mbtn,#chgrid button{padding-top:5px;padding-bottom:5px}#scr-chapters .panel{padding-top:8px;padding-bottom:8px}#scr-chapters .mbtn{margin-top:4px;margin-bottom:0}#scr-chapters h2{margin:0 0 4px}}
+body.ending #bars,body.ending #score,body.ending #target,body.ending #toast,body.ending #prompt,body.ending #hint,body.ending #obj,body.ending #ohint,body.ending #mapwrap,body.ending #pockbar,body.ending #p13pop,body.ending #p14,body.ending #p12hud,body.ending #banner,body.ending #alerts,body.ending #heat{visibility:hidden}
+body.cutting #cutskip{top:auto;bottom:calc(2.4vh + var(--sab));background:none;border-color:transparent;color:#aab3c2}
+.chgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px;max-height:62vh;overflow:auto}
+.chgrid button{font:800 clamp(12px,2vmin,15px)/1.25 system-ui,sans-serif;color:#fff;background:#2a303b;border:3px solid #0b0d11;border-radius:11px;padding:9px 8px;cursor:pointer;text-align:left}
+.chgrid button:focus,.chgrid button:hover{border-color:#ffd23a;outline:none}.chgrid button[disabled]{opacity:.4;cursor:default}
+.chgrid small{display:block;color:#ffd23a;font-size:.86em}
+#scr-pause .panel{max-height:96vh;overflow:auto}
+@media (min-width:760px) and (max-height:900px){#scr-pause .menu-col{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}#scr-pause .mbtn{width:min(300px,40vw)}#scr-pause .panel{width:auto}}
+@media (max-height:480px){#scr-title .menu-col{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}#scr-title .mbtn{width:min(270px,38vw)}}
+#cutnext{font:700 11px system-ui,sans-serif;color:#8a93a3;margin-top:2px}#cutnext b{color:#ffd23a}#cutskip{position:absolute;right:calc(14px + var(--sar));top:calc(11vh + 10px);background:rgba(20,24,30,.88);color:#fff;border:2px solid #556;border-radius:10px;padding:8px 14px;font:800 14px system-ui,sans-serif;cursor:pointer;pointer-events:auto}#cutflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.mbtn.locked{opacity:.6}
 #tb-inv{width:calc(var(--btn)*.66);height:calc(var(--btn)*.66);right:calc(var(--btn)*.15 + var(--sar));bottom:calc(var(--btn)*4.05 + var(--sab));background:rgba(38,44,55,.85);font-size:calc(var(--btn)*.32)}
 #tb-taunt.ready{background:#ffb020;box-shadow:0 0 16px rgba(255,200,40,.95);animation:coglow .6s ease-in-out infinite alternate}
 #bars .lbl{font-size:11px;font-weight:900;letter-spacing:.12em;color:#fff;text-shadow:0 2px 0 #000;margin:0 0 3px}
@@ -310,11 +348,14 @@ body.touchui #bars{width:min(230px,27vw)}
   <div id="readbox" class="hidden"></div>
   <div id="alerts"></div>
   <div id="heat" style="opacity:0"></div>
+  <div id="sepia" class="hidden"></div>
+  <div id="vig"></div>
   <div id="fade"></div>
   <div id="scene" class="hidden"></div>
   <div id="obj" class="hidden"><div id="objhead"></div><div id="objtxt"></div></div>
   <div id="ohint" class="hidden"></div>
-  <div id="cut" class="hidden"><div class="bar t"></div><div class="bar b"></div><div id="cutflash"></div><div id="cutbox"><div id="cutwho"></div><div id="cuttxt"></div><div id="cutnext"></div></div><button id="cutskip">⏭ Skip</button></div>
+  <div id="cut" class="hidden"><div class="bar t"></div><div class="bar b"></div><div id="cutflash"></div><div id="cutbox"><div id="cutwho"></div><div id="cuttxt"></div><div id="cutnext"></div></div><div id="cuttitle" class="hidden"></div><div id="qte" class="hidden"></div><button id="cutskip">⏭ Skip</button></div>
+  <div id="endcard" class="hidden"></div>
   <div id="tpanel" class="hidden"><div class="tbox">
     <h2>🏆 YARD TOURNAMENT</h2>
     <div id="tbracket"></div>
@@ -353,6 +394,7 @@ body.touchui #bars{width:min(230px,27vw)}
     <div class="menu-col">
       <button class="mbtn hidden" data-act="continue">Continue</button>
       <button class="mbtn" data-act="play">New game</button>
+      <button class="mbtn alt" data-act="chapters">Chapters</button>
       <button class="mbtn alt" data-act="sandbox">Sandbox</button>
       <button class="mbtn alt" data-act="settings">Settings</button>
       <button class="mbtn alt" data-act="controls">Controls</button>
@@ -376,6 +418,13 @@ body.touchui #bars{width:min(230px,27vw)}
         <button class="mbtn alt" data-act="controls">Controls</button>
         <button class="mbtn alt" data-act="quit">Quit to title</button>
       </div>
+    </div>
+  </div>
+  <div class="screen dim hidden" id="scr-chapters">
+    <div class="panel">
+      <h2>CHAPTERS</h2>
+      <div id="chgrid" class="chgrid"></div>
+      <button class="mbtn" data-act="back">Back</button>
     </div>
   </div>
   <div class="screen dim hidden" id="scr-inv">
@@ -498,7 +547,7 @@ body.touchui #bars{width:min(230px,27vw)}
     <button data-dbg="mission:2">Story: M2 Lights Out</button>
     <button data-dbg="mission:3">Story: M3 Roll Call</button>
     <button data-dbg="mission:4">Story: M4 Wrong Table</button>
-    <button data-dbg="mission:5">Story: M5 Spoon to Sap</button>
+    <button data-dbg="mission:5">Story: M5 The Kettle Job</button>
     <button data-dbg="mission:6">Story: M6 The Old Man</button>
     <button data-dbg="mission:7">Story: M7 King of the Yard</button>
     <button data-dbg="mission:8">Story: M8 Blueprints</button>
@@ -2440,7 +2489,7 @@ function envApply(rdt) {
   world.mainland.material.color.setRGB(lerp(fogc[0], 0.12, 0.35), lerp(fogc[1], 0.14, 0.35), lerp(fogc[2], 0.17, 0.35));
   world.mainlandLights.material.opacity = Env.night * (Env.weather === 'fog' ? 0.2 : 0.9);
   Landmarks.update(fogc, day);
-  p7EnvDark(); p8EnvDark();
+  p7EnvDark(); p8EnvDark(); filmLight();
 }
 
 /* ---------- rain (instanced streaks around the camera) ---------- */
@@ -2456,7 +2505,7 @@ function initRain() {
 }
 function rainRender(dt) {
   const C = Env.cur || WEATHER.clear, indoors = G.indoors;
-  const want = indoors ? 0 : Math.round(C.rain * Rain.max * (G.quality === 'low' ? 0.45 : G.quality === 'medium' ? 0.75 : 1));
+  const want = indoors || P7.under ? 0 : Math.round(C.rain * Rain.max * (G.quality === 'low' ? 0.45 : G.quality === 'medium' ? 0.75 : 1));
   Rain.mesh.count = want; if (!want) return;
   const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z, vy = 17 + C.rain * 6, wx = C.wind * 4;
   const e = Rain.m4.elements;
@@ -3649,7 +3698,7 @@ function syncRig(f, alpha) {
   R.stars.visible = ko;
   if (ko) R.stars.rotation.y = G.simTime * 4;
   if (R.blob.visible) { R.blob.position.y = 0.015 - y / 0.92; const s = Math.max(0.4, 1 - y * 0.25); R.blob.scale.set(s, 1, s); }
-  if (R.ring) R.ring.position.y = 0.025 - y / 0.92;
+  if (R.ring) { R.ring.position.y = 0.025 - y / 0.92; R.ring.visible = !Cut.on; if (Cut.on) R.root.visible = true; } // the play camera hides you when it's very close: never in a scene
 }
 
 /* =====================================================================
@@ -4074,6 +4123,7 @@ function updateCamera(dt, alpha) {
   const C = G.cam, p = G.player;
   if (G.debug.freeCam) { freeCam(dt); return; }
   if (Cut.on && cutCamera(dt)) return;
+  if (camera.fov !== 62) { camera.fov = 62; camera.updateProjectionMatrix(); }
   const px = lerp(p.px, p.x, alpha), py = lerp(p.py, p.y, alpha), pz = lerp(p.pz, p.z, alpha);
   // manual input
   const sens = 0.0035 * G.settings.sens;
@@ -4477,7 +4527,7 @@ function wireEvents() {
   Bus.on('tooCold', (d) => { if (d.f.isPlayer) toast('Brrr! Too cold to swim — back to dry land'); });
   Bus.on('lightning', () => { /* the sky flash shows it */ });
   Bus.on('thunder', () => Audio.thunder(true));
-  Bus.on('weatherChanged', (d) => { if (G.mode === 'play' && d.w !== 'clear') toast({ overcast: 'Clouds rolling in…', fog: 'Fog rolls in off the sea', rain: 'It\'s starting to rain', storm: 'A storm is coming in!' }[d.w] || ''); });
+  Bus.on('weatherChanged', (d) => { if (G.mode === 'play' && !Story.cur && d.w !== 'clear') toast({ overcast: 'Clouds rolling in…', fog: 'Fog rolls in off the sea', rain: 'It\'s starting to rain', storm: 'A storm is coming in!' }[d.w] || ''); });
   Bus.on('newDay', () => { if (G.mode === 'play') toast('A new day on the Stone'); });
 }
 function yardCleared() {
@@ -4520,15 +4570,19 @@ function floatText(x, y, z, txt, color) {
   d.classList.remove('hidden'); d.style.animation = 'none'; void d.offsetWidth; d.style.animation = '';
 }
 let bannerTimer = 0;
+function award(t, s) { // good news never talks over a chapter: it waits for the end card to clear
+  if (!Story.cur) { banner(t, s); Audio.twinkle(); return; } P13.q.push({ at: G.simTime, t, s, aw: true }); if (P13.q.length > 6) P13.q.shift();
+}
 function banner(txt, small) { const b = $('banner'); b.classList.remove('msn'); b.classList.toggle('long', txt.length > 16); b.innerHTML = txt + (small ? '<small>' + small + '</small>' : ''); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); clearTimeout(bannerTimer); bannerTimer = setTimeout(() => b.classList.remove('show'), 1700); }
 let toastTimer = 0;
 function toast(t) { const e = $('toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toastTimer); toastTimer = setTimeout(() => { e.style.opacity = 0; }, 2200); }
-function hintText() {
+function keysHint() {
   if (touchUIWanted()) return 'Left side: move · 👊 tap = combo, hold = haymaker · 🛡️ block · ✋ grab · 💨 dodge · tap the map';
   if (G.lastInput === 'pad') return 'X punch (hold = haymaker) · RB block · Y grab · A dodge · LB sprint · Back = map';
   return 'WASD move · J punch (hold = haymaker) · K block · L grab · Space jump/climb · Q dodge · G gang · Shift sprint · E use · M map';
 }
 function updateHUD(dt) {
+  { const c = document.body.classList, m = !!(Story.on && Story.cur), r = m && !!(Story.st && Story.st.rush); if (c.contains('mission') !== m) c.toggle('mission', m); if (c.contains('chase') !== r) c.toggle('chase', r); }
   const p = G.player;
   $('hpfill').style.transform = 'scaleX(' + (p.hp / p.maxHp).toFixed(3) + ')';
   $('hpfill').style.background = p.hp < 30 ? 'linear-gradient(#ff8a6b,#e2452e)' : '';
@@ -4571,7 +4625,7 @@ function updateHUD(dt) {
   // hint for the first 45 s
   HUD.hintT += dt;
   const showHint = G.playTime < 45;
-  $('hint').classList.toggle('hidden', !showHint); if (showHint) setText('hint', hintText());
+  $('hint').classList.toggle('hidden', !showHint); if (showHint) setText('hint', keysHint());
 }
 
 /* =====================================================================
@@ -4618,7 +4672,7 @@ function applySetting(k) {
 }
 function showScreen(name) {
   if (name) releaseAllTouch();
-  for (const s of ['title', 'pause', 'settings', 'controls', 'map', 'inv', 'deal', 'p9', 'keys']) $('scr-' + s).classList.toggle('hidden', s !== name);
+  for (const s of ['title', 'pause', 'settings', 'controls', 'map', 'inv', 'deal', 'p9', 'keys', 'chapters']) $('scr-' + s).classList.toggle('hidden', s !== name);
   G.screen = name;
   if (name === 'title') { p5TitleRefresh(); p6TitleRefresh(); }
   if (name === 'pause') p6PauseRefresh();
@@ -4639,6 +4693,7 @@ function menuAction(act) {
     case 'skipcut': p6MenuAction('skipcut'); break;
     case 'settings': openSub('settings'); break;
     case 'controls': openSub('controls'); break;
+    case 'chapters': chaptersRender(); openSub('chapters'); break;
     case 'back': menuBack(); break;
     case 'resume': resumeGame(); break;
     case 'restart': if (p6MenuAction('restart')) break; resetYard(); resumeGame(); banner('THE YARD', 'Fresh yard, fresh fights'); Audio.bell(); break;
@@ -4732,7 +4787,7 @@ function startGame() {
 }
 function pauseGame() { if (G.mode !== 'play') return; G.mode = 'paused'; Input.keys.clear(); Input.mouseL = Input.mouseR = false; releaseAllTouch(); Menu.stack = []; showScreen('pause'); if (document.pointerLockElement) document.exitPointerLock(); Bus.emit('paused', {}); }
 function resumeGame() { if (G.mode !== 'paused') return; G.mode = 'play'; Menu.stack = []; Input.edges.clear(); showScreen(null); Bus.emit('resumed', {}); if (G.settings.mouseLook && !G.touchActive) requestLock(); }
-function toTitle() { G.mode = 'title'; Menu.stack = []; resetYard(); showScreen('title'); if (document.pointerLockElement) document.exitPointerLock(); }
+function toTitle() { Story.replay = false; $('endcard').classList.add('hidden'); G.mode = 'title'; Menu.stack = []; resetYard(); showScreen('title'); if (document.pointerLockElement) document.exitPointerLock(); }
 
 /* =====================================================================
    DEBUG PANEL (` key, or triple-tap the FPS counter / top-left corner)
@@ -5382,7 +5437,7 @@ function prisonStep(dt) {
   if (Prison.period !== per) {
     const first = !Prison.period; Prison.period = per; Prison.stats.periods++;
     crowdRegoal(false);
-    if (!first && G.mode === 'play' && !G.scene) { Audio.bell(); banner(per.name.toUpperCase(), hhmm(Env.hour) + ' · ' + per.say); }
+    if (!first && G.mode === 'play' && !G.scene && !Story.cur) { Audio.bell(); banner(per.name.toUpperCase(), hhmm(Env.hour) + ' · ' + per.say); }
     Prison.mealRep = {};
     Bus.emit('period', { id: per.id, h: Env.hour });
   }
@@ -5450,11 +5505,12 @@ function cellLocks(per) {
   }
 }
 function crowdLOD() {
-  const p = G.player, A = Crowd.active; A.length = 0;
+  const p = G.player, A = Crowd.active, cc = Cut.on && Cut.cam ? Cut.cam.a : null; A.length = 0;
   let full = 0, simple = 0, hidden = 0;
   for (const n of Crowd.list) {
     if (n.off) continue;
-    const d = Math.hypot(n.x - p.x, n.z - p.z) + (Math.abs(n.gy - p.gy) > 6 ? 30 : 0);
+    let d = Math.hypot(n.x - p.x, n.z - p.z) + (Math.abs(n.gy - p.gy) > 6 ? 30 : 0);
+    if (cc) d = Math.min(d, Math.hypot(n.x - cc[0], n.z - cc[2]) + (Math.abs(n.gy + 1 - cc[1]) > 14 ? 30 : 0)); // the scene can be somewhere you aren't
     let l = d < 30 ? 0 : d < 80 ? 1 : 2;
     if (l === 0 && full >= 40) l = 1;
     if (n.lod === 2 && l < 2 && !n.atGoal && n.goal) requestPath(n); // waking up mid-journey: walk the rest
@@ -7949,6 +8005,7 @@ function p5SaveData() {
 }
 function p5Save(auto) {
   if (G.mode !== 'play' && G.mode !== 'paused') return false;
+  if (Story.replay) { if (!auto) toast('This is a chapter replay: your save is safe'); return false; }
   try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: SAVE_V, t: Date.now(), data: p5SaveData() })); }
   catch (e) { if (!auto) toast('Couldn\'t save: storage is blocked'); return false; }
   if (!auto) toast('💾 Game saved (day ' + G.day + ', ' + hhmm(Env.hour) + ')'); else toast('💾 Autosaved');
@@ -8201,7 +8258,7 @@ const P5API = {
    ===================================================================== */
 const STORY_PROGRESS = 'lockup.progress';
 const Story = {
-  on: false, done: 0, cur: null, si: 0, st: null, flags: {}, cp: null, failing: null, timer: null, mark: null, obj: '', hint: '', avail: 0,
+  on: false, replay: false, replayT: 0, titled: false, done: 0, cur: null, si: 0, st: null, flags: {}, cp: null, failing: null, timer: null, mark: null, obj: '', hint: '', avail: 0,
   auto: false, noHeat: false, met: {}, wokeT: 0, ffEnd: null, foes: null, chainT: -1, startT: 0, log: [], fails: 0, lastHint: '', talkTo: null
 };
 /* ---------- the cast (crowd NPCs: cheap instanced bodies + a few accessory parts) ---------- */
@@ -8218,6 +8275,8 @@ const CAST = {
   ledger: { name: 'The Accountant', role: 'The Ledger', line: '"Everything has a price. Most things have two."' }
 };
 function castNpc(id) {
+  if (id[0] === 'x' && id.length === 2) return Crowd.inmates[10 + +id[1]] || null; // extras: background inmates borrowed for a scene
+  if (id[0] === 'r' && id.length === 2) return Crowd.riot[+id[1]] || null; // the riot squad
   if (id === 'reyes') return Crowd.reyes; if (id === 'brick') return Crowd.brick; if (id === 'pratt') return Crowd.pratt;
   if (id === 'hale') return Crowd.guards.find((g) => g.route && g.route.name === 'Dog patrol') || null;
   if (id === 'kettle' || id === 'kings' || id === 'ledger') return (Crowd.dealers || []).find((n) => n.dealer === id) || null;
@@ -8272,8 +8331,8 @@ function castWalk(id, x, z, yaw, act) { // send a cast member walking somewhere
   setGoal(n, goal); n.atGoal = false; n.path = null; requestPath(n);
   return n;
 }
-function castFree(id) { const n = castNpc(id); if (!n) return; n.actorGoal = null; if (n.kind === 'guard') n.hold = false; const g = n.kind === 'inmate' ? inmateGoal(n, periodAt(Env.hour).id) : guardGoal(n, periodAt(Env.hour).id); if (g) setGoal(n, g); }
-function castFreeAll() { for (const id of ['milo', 'pops', 'voss', 'reyes', 'brick', 'pratt', 'kettle', 'kings', 'ledger', 'tobias', 'quill', 'sparrow', 'okafor', 'mercer', 'chaplain']) { const n = castNpc(id); if (n && (n.actorGoal || n.hold)) castFree(id); } }
+function castFree(id) { const n = castNpc(id); if (!n) return; n.actorGoal = null; if (n.riot) { n.hold = false; n.off = true; n.inside = true; return; } if (n.kind === 'guard') n.hold = false; const g = n.kind === 'inmate' ? inmateGoal(n, periodAt(Env.hour).id) : guardGoal(n, periodAt(Env.hour).id); if (g) setGoal(n, g); }
+function castFreeAll() { for (const id of ['milo', 'pops', 'voss', 'reyes', 'brick', 'pratt', 'kettle', 'kings', 'ledger', 'tobias', 'quill', 'sparrow', 'okafor', 'mercer', 'chaplain', 'x0', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7', 'r0', 'r1', 'r2', 'r3']) { const n = castNpc(id); if (n && (n.actorGoal || n.hold)) castFree(id); } }
 
 /* ---------- cutscenes: camera shots + text lines; E / Space / tap = next line, ⏭ or pause menu = skip ---------- */
 const Cut = { on: false, list: null, i: 0, t: 0, end: null, cam: null, shot: null, last: 0, pressT: 0, played: 0 };
@@ -8283,26 +8342,29 @@ function cutStart(shots, end) {
   if (p.weapon) dropWeapon(p); if (p.carry) dropCarry(p); if (p.holdTarget) releaseHold(p);
   Cut.on = true; Cut.list = shots; Cut.i = -1; Cut.end = end || null; Cut.played++;
   G.scene = { type: 'cut', t: 0 }; P5.mg = null; P5.act = null;
-  $('cut').classList.remove('hidden'); document.body.classList.add('cutting'); releaseAllTouch(); cutNext();
+  $('cut').classList.remove('hidden'); document.body.classList.add('cutting'); clearTimeout(toastTimer); $('toast').style.opacity = 0; releaseAllTouch(); cutNext();
   Bus.emit('cutStart', { n: shots.length });
 }
-function cutShotSpan(s) { return s.dur != null ? s.dur : s.say ? clamp(1.6 + s.say.length * 0.045, 2.4, 7) : 2.2; }
+function cutShotSpan(s) { return s.title ? 3.4 : s.dur != null ? s.dur : s.say ? clamp(1.6 + s.say.length * 0.045, 2.4, 7) : 2.2; }
 function cutNext() {
   Cut.i++; Cut.t = 0;
   if (Cut.i >= Cut.list.length) { cutEnd(); return; }
   const s = Cut.list[Cut.i]; Cut.shot = s;
   if (s.fn) s.fn();
-  const cam = v3(s.cam), at = v3(s.at);
-  Cut.cam = { a: cam, b: v3(s.cam2) || cam, la: at, lb: v3(s.at2) || at, dur: cutShotSpan(s) };
+  if (Cut.talker) { Cut.talker.talking = false; Cut.talker = null; }
+  if (s.who && CAST[s.who]) { const n = castNpc(s.who); if (n && !n.talking) { n.talking = true; Cut.talker = n; } }
+  cutFrame(s);
+  { const e = $('cuttitle'); e.classList.toggle('hidden', !s.title); if (s.title) { const M = Story.cur; e.innerHTML = '<div class="n">Chapter ' + M.n + '</div><div class="t">' + M.name + '</div><div class="s">' + (M.blurb || '') + '</div>'; Story.titled = true; } }
+  Cut.q = s.qte ? { t: 0, n: 0, miss: 0, res: 0, hold: 0 } : null; $('qte').classList.toggle('hidden', !s.qte); if (s.qte) qteDraw();
   if (s.flash) { Cut.flash = 1; Audio.click(); }
   let who = s.who ? (CAST[s.who] ? CAST[s.who].name : s.who) : '';
   if (CAST[s.who] && !Story.met[s.who]) { Story.met[s.who] = 1; who += ' <i>· ' + CAST[s.who].role + '</i>'; }
   $('cutwho').innerHTML = who; $('cutwho').classList.toggle('hidden', !who);
-  $('cuttxt').innerHTML = s.say || ''; $('cutbox').classList.toggle('hidden', !s.say && !s.card);
+  $('cuttxt').innerHTML = hintText(s.say || ''); $('cutbox').classList.toggle('hidden', !s.say && !s.card);
   $('cutbox').classList.toggle('card', !!s.card);
-  if (s.card) { $('cutwho').classList.add('hidden'); $('cuttxt').innerHTML = s.card; }
+  if (s.card) { $('cutwho').classList.add('hidden'); $('cuttxt').innerHTML = hintText(s.card); }
   if (s.sfx && Audio[s.sfx]) Audio[s.sfx]();
-  $('cutnext').innerHTML = s.noskip ? '' : ctlMode() === 'touch' ? '▶ tap' : '▶ ' + ctl('use') + ' / tap';
+  $('cutnext').innerHTML = s.noskip || s.qte ? '' : ctlMode() === 'touch' ? '▶ tap' : '▶ ' + ctl('use') + ' / tap';
 }
 function cutSkip() {
   if (!Cut.on) return;
@@ -8310,7 +8372,7 @@ function cutSkip() {
   Cut.i = Cut.list.length; cutEnd(true);
 }
 function cutEnd(skipped) {
-  Cut.on = false; Cut.cam = null; Cut.shot = null; G.scene = null; fade(0); $('cut').classList.add('hidden'); document.body.classList.remove('cutting');
+  cutTidy(); G.scene = null; fade(0); $('cut').classList.add('hidden'); document.body.classList.remove('cutting');
   const p = G.player; G.cam.tx = p.x; G.cam.tz = p.z; G.cam.ty = p.gy + 1.45; G.cam.yaw = p.yaw; G.cam.pitch = 0.34; G.cam.manualT = 0;
   zoneVisibility();
   Bus.emit('cutEnd', { skipped: !!skipped });
@@ -8322,6 +8384,8 @@ function cutStep(dt) { // sim step (manual-stepped tests run cutscenes too)
   Cut.t += dt; G.scene.t += dt;
   const s = Cut.shot; if (!s) return;
   const I = G.sceneIn || {}, press = !!(I.use || I.punch || I.dodge);
+  if (s.qte) { const tap = press && !Cut.prev || Cut.tap; Cut.prev = press; Cut.tap = false; qteStep(s, tap, dt); return; }
+  Cut.tap = false;
   if (press && !Cut.prev && Cut.t > 0.35 && !s.noskip) { Cut.prev = press; cutNext(); return; }
   Cut.prev = press;
   if (Story.auto && Cut.t > 0.5 && !s.noskip) { cutNext(); return; }
@@ -8329,13 +8393,129 @@ function cutStep(dt) { // sim step (manual-stepped tests run cutscenes too)
 }
 function cutCamera(dt) { // render-time camera for the current shot
   const C = Cut.cam; if (!C) return false;
-  const k = sstep(0, 1, clamp(Cut.t / C.dur, 0, 1));
+  const k = C.push ? clamp(Cut.t / C.dur, 0, 1) : sstep(0, 1, clamp(Cut.t / C.dur, 0, 1));
+  if (camera.fov !== C.fov) { camera.fov = C.fov; camera.updateProjectionMatrix(); }
   const x = lerp(C.a[0], C.b[0], k), y = lerp(C.a[1], C.b[1], k), z = lerp(C.a[2], C.b[2], k);
   const lx = lerp(C.la[0], C.lb[0], k), ly = lerp(C.la[1], C.lb[1], k), lz = lerp(C.la[2], C.lb[2], k);
-  camera.position.set(x, y, z); camera.lookAt(lx, ly, lz);
+  G.cam.trauma = Math.max(0, (G.cam.trauma || 0) - dt * 1.4);
+  { const w = G.settings.calm || G.settings.shake === false ? 0 : 1, t = performance.now() / 1000, h = 0.012 * w, q = G.cam.trauma * G.cam.trauma * 0.22 * w, D = Math.hypot(x - lx, y - ly, z - lz); // a hand-held camera breathes; big moments shake it
+    camera.position.set(x + Math.sin(t * 37) * q, y + Math.sin(t * 43 + 1) * q, z + Math.sin(t * 31 + 2) * q); camera.lookAt(lx + Math.sin(t * 0.9) * h * D, ly + Math.sin(t * 1.3 + 2) * h * 0.7 * D, lz + Math.cos(t * 0.7) * h * D); if (C.roll) camera.rotateZ(C.roll); }
   G.cam.x = x; G.cam.y = y; G.cam.z = z;
   if (Cut.flash > 0) { Cut.flash = Math.max(0, Cut.flash - dt * 2.5); $('cutflash').style.opacity = Cut.flash; }
   return true;
+}
+/* framing: nobody films from inside a wall. If the wanted spot is blocked (wall, shelf, somebody's back), swing round the subject, then move in */
+function camSees(a, c) {
+  const L = hashQuery(CG, Math.min(a[0], c[0]) - 0.3, Math.max(a[0], c[0]) + 0.3, Math.min(a[2], c[2]) - 0.3, Math.max(a[2], c[2]) + 0.3, []);
+  const d = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], D = Math.hypot(d[0], d[1], d[2]) || 1, over = 1 + 0.3 / D;
+  for (const q of L) {
+    if (q.off || q.tag === 'rope' || q.tag === 'bars' || q.tag === 'fence' || q.tag === 'lamp' || q.tag === 'rail') continue;
+    let t0 = 0.45 / D, t1 = over; const y0 = q.y0 == null ? -99 : q.y0;
+    const sl = (o, v, lo, hi) => { if (Math.abs(v) < 1e-9) return o >= lo && o <= hi; let u = (lo - o) / v, w = (hi - o) / v; if (u > w) { const m = u; u = w; w = m; } t0 = Math.max(t0, u); t1 = Math.min(t1, w); return t0 <= t1; };
+    if (sl(a[0], d[0], q.x0 - 0.12, q.x1 + 0.12) && sl(a[2], d[2], q.z0 - 0.12, q.z1 + 0.12) && sl(a[1], d[1], y0, q.h)) return false;
+  }
+  const near = (x, y, z, w) => { if (Math.abs(y + 1 - a[1]) > 1.6) return false; const t = clamp(((x - a[0]) * d[0] + (z - a[2]) * d[2]) / (d[0] * d[0] + d[2] * d[2] + 1e-6), 0, 1); const px = a[0] + d[0] * t, pz = a[2] + d[2] * t; return Math.hypot(x - px, z - pz) < 0.44 * (w || 1) && Math.hypot(x - a[0], z - a[2]) > 0.6; };
+  for (const n of Crowd.active || []) if (!n.off && !n.inside && near(n.x, n.gy, n.z, n.build)) return false;
+  const p = G.player; return !near(p.x, p.gy, p.z);
+}
+function camFree(cam, at) {
+  const dx = cam[0] - at[0], dz = cam[2] - at[2], h = cam[1] - at[1], D = Math.hypot(dx, dz); if (D > 6.5 || D < 0.5 || camSees(at, cam)) return cam;
+  const a0 = Math.atan2(dx, dz);
+  for (const [k, L] of [[1, [0.35, -0.35, 0.7, -0.7]], [0.72, [0, 0.35, -0.35, 0.7, -0.7]], [1, [1.1, -1.1, 1.5, -1.5]], [0.72, [1.1, -1.1, 1.6, -1.6, 2.2, -2.2]], [0.5, [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4, 3.1]]]) for (const w of L) { const r = Math.max(1.15, D * k), c = [at[0] + Math.sin(a0 + w) * r, at[1] + h * Math.max(k, 0.6), at[2] + Math.cos(a0 + w) * r]; if (camSees(at, c)) return c; }
+  return cam;
+}
+function cutFrame(s) {
+  const p = G.player, C0 = Cut.cam;
+  if (!s.cam) { Cut.cam = Object.assign({}, C0 || { a: [p.x + 3, p.gy + 2.2, p.z + 3], b: [p.x + 3, p.gy + 2.2, p.z + 3], la: [p.x, p.gy + 1.4, p.z], lb: [p.x, p.gy + 1.4, p.z], fov: 55 }, { dur: cutShotSpan(s) }); return; }
+  let cam = v3(s.cam); const at = v3(s.at), lb = v3(s.at2) || at; if (!s.raw) cam = camFree(cam, at);
+  let b = v3(s.cam2), push = false; const D = Math.hypot(cam[0] - at[0], cam[1] - at[1], cam[2] - at[2]);
+  if (!b) { const k = s.pull ? -0.1 : D < 7 ? 0.09 : 0.05; b = [lerp(cam[0], at[0], k), lerp(cam[1], at[1], k), lerp(cam[2], at[2], k)]; push = true; } // no shot is ever dead still
+  Cut.cam = { a: cam, b, la: at, lb, dur: cutShotSpan(s), fov: s.fov || (D < 4.6 ? 46 : 55), roll: s.roll || 0, push };
+  crowdLOD();
+}
+function shotInfo() { // tests: can you actually see the person who is talking?
+  const s = Cut.shot; if (!Cut.on || !s || s.title || s.card || !(s.who === 'you' || CAST[s.who])) return null;
+  camera.updateMatrixWorld(true); camera.updateProjectionMatrix(); const q = posOf(s.who)(), n = s.who === 'you' ? null : castNpc(s.who), v = new THREE.Vector3(q[0], q[1] + 1.55 + headUp(s.who), q[2]).project(camera);
+  const see = camSees([q[0], q[1] + 1.55, q[2]], [camera.position.x, camera.position.y, camera.position.z]), ok = v.z < 1 && Math.abs(v.x) < 0.95 && v.y < 0.98 && v.y > -0.6 && !(n && (n.off || n.inside || n.lod > 1));
+  return { bad: !ok, who: s.who, x: +v.x.toFixed(2), y: +v.y.toFixed(2), z: +v.z.toFixed(3), q: q.map((a) => +a.toFixed(1)), c: camera.position.toArray().map((a) => +a.toFixed(1)), lod: n && n.lod, off: n && (n.off || n.inside), see, say: s.say.slice(0, 40) };
+}
+function cutTidy() { Cut.on = false; Cut.cam = null; Cut.shot = null; Cut.q = null; if (Cut.talker) { Cut.talker.talking = false; Cut.talker = null; } $('cuttitle').classList.add('hidden'); $('qte').classList.add('hidden'); }
+
+/* action moments inside a scene: a shot with qte: { label, time, mash } waits for the button. One miss is forgiven, the second fails the step */
+function qteDraw() {
+  const s = Cut.shot, q = Cut.q, e = $('qte'); if (!q) return; const T = s.qte;
+  const key = q.res > 0 ? '✓' : q.res < 0 ? '✗' : ctlMode() === 'touch' ? 'TAP' : ctl('use').replace(/<[^>]*>/g, '');
+  const html = '<div class="r"><i>' + key + '</i></div><div class="l">' + T.label + (T.mash ? ' ' + '●'.repeat(q.n) + '○'.repeat(Math.max(0, T.mash - q.n)) : '') + '</div>';
+  if (q.html !== html) { q.html = html; e.innerHTML = html; } e.className = q.res > 0 ? 'ok' : q.res < 0 ? 'no' : '';
+  const r = e.firstChild; if (r) r.style.setProperty('--k', q.res ? 1 : clamp(1 - q.t / qteTime(T), 0, 1).toFixed(3));
+}
+function qteTime(T) { return (T.time || 1.6) * ((DIFFS[G.settings.difficulty] || DIFFS.pro).npc < 0.8 ? 1.5 : 1); }
+function qteStep(s, tap, dt) {
+  const q = Cut.q, T = s.qte;
+  if (q.res) { q.hold -= dt; if (q.hold <= 0) { if (q.res > 0) cutNext(); else if (q.miss >= 2) { storyFail(T.fail || 'Too slow'); } else { q.res = 0; q.t = 0; q.n = 0; Cut.t = 0; } } if (Cut.q) qteDraw(); return; }
+  q.t += dt; if (Story.auto && Cut.t > 0.4) tap = true;
+  if (tap && q.t > 0.12) { q.n++; Audio.click(); G.cam.trauma = Math.min(1, G.cam.trauma + 0.15); if (q.n >= (T.mash || 1)) { q.res = 1; q.hold = 0.35; Audio.whoosh(true); G.cam.trauma = 0.7; Bus.emit('qte', { ok: true, label: T.label }); } }
+  if (!q.res && q.t >= qteTime(T)) { q.res = -1; q.miss++; q.hold = 0.6; Audio.clang(); Bus.emit('qte', { ok: false, label: T.label }); }
+  qteDraw();
+}
+
+/* chases: hunters run down your trail (so they never get lost), faster when far, slower when they can touch you. Adrenaline = endless sprint */
+const Chase = { on: false, H: [], trail: [], near: 99, t: 0, msg: null, hit: 0,
+  start(list, o) {
+    const p = G.player; this.stop(); this.on = true; this.t = 0; this.msg = null; this.hit = 0; this.near = 99; this.o = Object.assign({ v: 7.7, lines: ['"STOP!"', '"Get back here!"', '"You\'re only making it worse!"'] }, o || {}); this.trail = [[p.x, p.z, p.gy]];
+    this.H = list.map((q, k) => { if (q.rock) return { rock: true, x: q.at[0], z: q.at[1], gy: p.gy, i: 0, k }; const y = q.at[2] != null ? q.at[2] : p.gy; const n = p7Place(q.id, q.at[0], q.at[1], y, Math.atan2(p.x - q.at[0], p.z - q.at[1]), 'stand'); return n && { n, id: q.id, i: 0, k }; }).filter(Boolean);
+  },
+  stop() { if (!this.on) return; this.on = false; this.near = 99; for (const h of this.H) if (h.id) castFree(h.id); this.H = []; },
+  tick(dt) {
+    if (!this.on) return; const p = G.player, T = this.trail, L = T[T.length - 1]; this.t += dt; p.stamina = 100; p.winded = false;
+    if (Math.hypot(p.x - L[0], p.z - L[1]) > 0.6) T.push([p.x, p.z, p.gy]);
+    let near = 99;
+    for (const h of this.H) {
+      const o = h.rock ? h : h.n; if (!h.rock && o.downT > 0) continue;
+      const d = Math.hypot(p.x - o.x, p.z - o.z) + Math.abs(p.gy - o.gy) * 2; if (d < near) near = d;
+      let v = (this.t < 1 ? 5.5 : d < 3.6 ? 6.1 : d < 6 ? 7.2 : d > 13 ? 9.6 : this.o.v) * (1 - h.k * 0.05);
+      let w = d < 2 ? [p.x, p.z, p.gy] : T[Math.min(h.i, T.length - 1)], left = v * dt;
+      for (let g = 0; g < 4 && left > 0; g++) { const dx = w[0] - o.x, dz = w[1] - o.z, D = Math.hypot(dx, dz); if (D < 0.5 && h.i < T.length - 1) { h.i++; w = T[h.i]; continue; } if (D < 1e-3) break; const m = Math.min(D, left); o.x += dx / D * m; o.z += dz / D * m; o.gy = groundAt(o.x, o.z, (w[2] != null ? w[2] : o.gy) + 0.7); left -= m; if (!h.rock) o.yaw = angLerp(o.yaw, Math.atan2(dx, dz), Math.min(1, dt * 10)); if (D > 0.5) break; }
+      if (h.rock) { G.cam.trauma = Math.max(G.cam.trauma, clamp(0.62 - d * 0.03, 0.12, 0.6)); if (Math.random() < dt * 26) Particles.emit('dust', o.x + rnd(-2, 2), o.gy + rng() * 3.4, o.z + rnd(-2, 2), 3, { color: [0.62, 0.52, 0.4], speed: 3, size: 0.9, life: 1.1, grav: 5 }); if ((h.bt = (h.bt || 0) - dt) <= 0) { h.bt = rnd(0.5, 1.1); Audio.boom(); } }
+      else { const g = o.actorGoal; if (g) { g.p[0] = o.x; g.p[1] = o.z; g.p[2] = o.gy; } o.atGoal = false; o.walkAmt = 1; o.lod = 0; o.inside = false; o.off = false; if ((h.sh = (h.sh == null ? 0.6 + h.k * 1.8 : h.sh) - dt) <= 0) { h.sh = rnd(3.2, 5.5); const A = this.o.lines; floatText(o.x, o.gy - refGround(o.x, o.z) + 2.7, o.z, A[Math.floor(rng() * A.length)], '#ff8a6a'); if (rng() < 0.4) Audio.whistle(); } }
+    }
+    this.near = near;
+    if (near < 1.25 && this.t > 1.2) this.hit += dt; else this.hit = Math.max(0, this.hit - dt);
+    if (this.hit > 0.18) this.msg = this.o.fail || 'They grabbed you';
+  }
+};
+const RunM = { path: null, t: 0, to: null };
+function runMark(to) { // the marker runs ahead of you along the way out
+  const p = G.player; RunM.t -= STEP;
+  if (!RunM.path || RunM.t <= 0 || RunM.to !== to) { RunM.t = 0.7; RunM.to = to; RunM.path = navPath(p.x, p.z, p.gy, to[0], to[1], to[2] || 0); }
+  const P = RunM.path; if (!P || P.length < 2) return to; let L = 0, a = [p.x, p.z];
+  for (let i = 1; i < P.length; i++) { const w = P[i]; L += Math.hypot(w[0] - a[0], w[1] - a[1]); a = w; if (L > 11) return [w[0], w[1], w[2]]; } return to;
+}
+const legNow = () => { const s = Story.st, k = s && s.m ? s.m.leg || 0 : 0; return s.legs[Math.min(k, s.legs.length - 1)]; };
+function runStep(o) { // a chase as a mission step: legs = the way out, who = the hunters
+  const last = o.legs.length - 1;
+  return Object.assign({ type: 'go', music: 'chase', cp: true, lit: true, rush: true, noHeat: true, r: 2.6, hint: 'RUN! Follow the yellow marker · you can\'t get tired', at: legNow, mark: () => { const a = legNow(); return a[3] ? a : runMark(a); },
+    exit: () => Chase.stop(), done: (s) => (s.m.leg || 0) > last,
+    fail: () => Chase.msg,
+    auto: (p, I, dt, s) => { const a = legNow(); if (a[3]) { const d = Math.hypot(a[0] - p.x, a[1] - p.z) || 1; I.mx = (a[0] - p.x) / d; I.mz = (a[1] - p.z) / d; I.mag = 1; } else autoGo(p, I, a[0], a[1], a[2], 1); I.sprint = true; return true; } }, o, {
+    enter: (s) => { if (o.enter) o.enter(s); Chase.start(typeof o.who === 'function' ? o.who() : o.who, o.chase); },
+    tick: (s, dt) => { Chase.tick(dt); const a = legNow(), p = G.player; if (Math.hypot(p.x - a[0], p.z - a[1]) < (a[3] ? 1.2 : (s.m.leg || 0) === last ? s.r : 3) && Math.abs(p.gy - (a[2] || 0)) < 1.7) s.m.leg = (s.m.leg || 0) + 1; if (o.tick) o.tick(s, dt); } });
+}
+/* pursuits: somebody runs, you catch them */
+function huntStep(o) { // id, from, pts, name
+  return Object.assign({ type: 'go', music: 'chase', cp: true, lit: true, rush: true, noHeat: true, hint: 'Sprint and tackle them · you can\'t get tired', at: () => { const n = castNpc(o.id); return n ? [n.x, n.z] : null; },
+    exit: () => { castFree(o.id); }, done: (s) => { const n = castNpc(o.id), p = G.player; if (s.t > 1.5 && n && Math.hypot(n.x - p.x, n.z - p.z) < 1.9) { s.m.won = true; Story.flags.hunt = [n.x, n.z]; Audio.whoosh(true); Audio.thud(1); G.cam.trauma = 0.8; G.slowMo = 0.5; return true; } return false; },
+    fail: (s) => (s.m.lost ? o.lost || 'They got away' : null),
+    auto: (p, I) => { const n = castNpc(o.id); autoGo(p, I, n.x, n.z, n.gy, 0.9); I.sprint = true; return true; } }, o, {
+    enter: (s) => { if (o.enter) o.enter(s); castPlace(o.id, o.from[0], o.from[1], 0, 'stand'); s.m.P = []; let a = o.from; for (const b of o.pts) { const P = navPath(a[0], a[1], 0, b[0], b[1], 0) || [a, b]; for (const w of P) s.m.P.push(w); a = b; } s.m.i = 0; },
+    tick: (s, dt) => {
+      const n = castNpc(o.id), p = G.player, P = s.m.P; p.stamina = 100; p.winded = false; const d = Math.hypot(n.x - p.x, n.z - p.z);
+      const v = d > 13 ? 6 : s.t < 7 ? (d < 5 ? 9.1 : 8.3) : s.t < 13 ? 7.7 : 6.8;
+      let w = P[Math.min(s.m.i, P.length - 1)]; while (s.m.i < P.length - 1 && Math.hypot(w[0] - n.x, w[1] - n.z) < 0.6) w = P[++s.m.i];
+      const left = moveToward(n, w[0], w[1], v, dt, false); if (n.actorGoal) { n.actorGoal.p[0] = n.x; n.actorGoal.p[1] = n.z; } n.atGoal = false; n.lod = 0; n.walkAmt = 1; n.inside = false;
+      if (s.m.i >= P.length - 1 && left < 0.4) s.m.lost = true;
+      if ((s.m.sh = (s.m.sh == null ? 1 : s.m.sh) - dt) <= 0) { s.m.sh = rnd(2.5, 4); const A = o.lines || ['"Leave me alone!"', '"WARDEN!"', '"You can\'t catch me!"']; floatText(n.x, 2.7, n.z, A[Math.floor(rng() * A.length)], '#ffd23a'); }
+    } });
 }
 // shot helpers: a camera looking at a cast member / the player from a side
 function shotOn(getPos, dist, h, side, say, who, o) {
@@ -8394,10 +8574,11 @@ function storyHUD() {
   box.classList.toggle('hidden', !show);
   if (show) {
     const M = Story.cur;
-    const head = M ? 'MISSION ' + M.n + ' · ' + M.name.toUpperCase() : Story.done >= MISSIONS.length ? 'STORY · MORE SOON' : 'NEXT · MISSION ' + (Story.done + 1);
+    const head = M ? 'CHAPTER ' + M.n + ' · ' + M.name.toUpperCase() : Story.done >= MISSIONS.length ? 'STORY · MORE SOON' : 'NEXT · CHAPTER ' + (Story.done + 1);
     const tm = Story.timer ? ' <span class="otime">⏱ ' + Math.max(0, Math.ceil(Story.timer.left)) + 's</span>' : '';
     setText('objhead', head); $('objtxt').innerHTML = (M ? Story.obj : Story.availObj) + tm;
   }
+  { const v = Chase.on && !Cut.on ? clamp((8 - Chase.near) / 7, 0, 1) : 0; if (v !== Story.vig) { Story.vig = v; $('vig').style.opacity = v.toFixed(2); } }
   const h = $('ohint'); const ht = show && Story.hint ? hintText(Story.hint) : '';
   if (h) { h.classList.toggle('hidden', !ht); if (ht !== Story.lastHint) { Story.lastHint = ht; h.innerHTML = ht; } }
   const m = Story.on && !Cut.on && G.mode !== 'title' ? Story.mark : null;
@@ -8407,8 +8588,9 @@ function storyHUD() {
 /* ---------- the mission engine: a mission is a list of steps; one engine runs them all ----------
    step: { type: 'cut'|'go'|'talk'|'fight'|'cond'|'wait', text, hint, at (point or fn), r, cp (checkpoint),
            limit (s, timer), fail() → message, enter(), exit(), done(), auto(p, I, dt), noHeat, hold (clock) } */
+function storyStars() { try { return JSON.parse(localStorage.getItem(STORY_PROGRESS) || '{}').stars || {}; } catch (e) { return {}; } }
 function storyLoadProgress() { try { const o = JSON.parse(localStorage.getItem(STORY_PROGRESS) || '{}'); return { done: clamp(+o.done || 0, 0, MISSIONS.length), sandbox: !!o.sandbox }; } catch (e) { return { done: 0, sandbox: false }; } }
-function storySaveProgress() { const o = storyLoadProgress(); try { localStorage.setItem(STORY_PROGRESS, JSON.stringify({ done: Math.max(o.done, Story.done), sandbox: o.sandbox || Story.done >= 4 })); } catch (e) { /* storage blocked */ } }
+function storySaveProgress() { const o = storyLoadProgress(); try { localStorage.setItem(STORY_PROGRESS, JSON.stringify({ done: Math.max(o.done, Story.done), sandbox: o.sandbox || Story.done >= 4, stars: storyStars() })); } catch (e) { /* storage blocked */ } }
 function sandboxUnlocked() { return true; } // open from the first boot (owner's call); the story still unlocks escapes etc. in Story mode
 function storyNewGame() { // title → New game: the story from the ferry
   startGame(); Story.on = true; Story.done = 0; Story.flags = {}; Story.cur = null; Story.log = []; Story.met = {};
@@ -8416,7 +8598,8 @@ function storyNewGame() { // title → New game: the story from the ferry
   missionStart(1);
 }
 function storyReset() { // any startGame(): back to the sandbox until the story says otherwise
-  if (Cut.on) { Cut.on = false; Cut.end = null; Cut.cam = null; const e = $('cut'); if (e) e.classList.add('hidden'); }
+  if (Cut.on) { cutTidy(); Cut.end = null; const e = $('cut'); if (e) e.classList.add('hidden'); document.body.classList.remove('cutting'); }
+  Chase.stop(); $('sepia').classList.add('hidden');
   storyFoesRelease(true);
   Story.on = false; Story.cur = null; Story.st = null; Story.done = 0; Story.flags = {}; Story.failing = null; Story.timer = null; Story.mark = null; Story.obj = ''; Story.availObj = ''; Story.hint = '';
   Story.noHeat = false; G.clockHold = false; Story.chainT = -1;
@@ -8426,12 +8609,12 @@ function storyReset() { // any startGame(): back to the sandbox until the story 
 function missionStart(n, quiet) {
   const M = MISSIONS[n - 1]; if (!M) return false;
   if (Cut.on) cutSkip();
-  storyFoesRelease(true); castFreeAll();
-  Story.on = true; Story.cur = M; Story.si = -1; Story.st = null; Story.failing = null; Story.timer = null; Story.fails = 0; Story.startT = G.playTime;
+  Chase.stop(); $('sepia').classList.add('hidden'); storyFoesRelease(true); castFreeAll();
+  Story.titled = !!quiet; Story.on = true; Story.cur = M; Story.si = -1; Story.st = null; Story.failing = null; Story.timer = null; Story.fails = 0; Story.startT = G.playTime;
   Story.flags.m = {}; G.heat = 0; Story.chainT = -1;
   storyApplyLocks();
   if (M.setup) M.setup();
-  if (!quiet) { banner('MISSION ' + n + ' · ' + M.name.toUpperCase(), M.blurb || ''); $('banner').classList.add('msn'); $('zonecard').style.opacity = 0; Audio.bell(); }
+  $('zonecard').style.opacity = 0; $('endcard').classList.add('hidden'); if (!quiet) Audio.bell();
   Bus.emit('missionStart', { n });
   stepNext();
   return true;
@@ -8451,7 +8634,7 @@ function stepEnter() {
   G.clockHold = s.hold != null ? s.hold : !!M.hold;
   if (s.cp) storyCheckpoint();
   if (s.enter) s.enter(s);
-  if (s.type === 'cut') { const shots = typeof s.shots === 'function' ? s.shots() : s.shots; cutStart(shots, () => { s.ok = true; }); }
+  if (s.type === 'cut') { let shots = typeof s.shots === 'function' ? s.shots() : s.shots; if (Story.si === 0 && !Story.titled && !shots.some((q) => q.title)) shots = [{ title: true }].concat(shots); cutStart(shots, () => { s.ok = true; }); }
   if (s.type === 'fight' && s.foes) storyFoesSpawn(s.foes, s);
   Bus.emit('missionStep', { n: M.n, i: Story.si, type: s.type, text: Story.obj });
 }
@@ -8497,15 +8680,32 @@ function missionComplete() {
   Story.log.push({ n: M.n, t: Math.round(G.playTime - Story.startT), fails: Story.fails });
   storySaveProgress(); storyApplyLocks();
   const un = M.unlocks ? '🔓 ' + M.unlocks : '';
-  banner('MISSION COMPLETE', M.name + (un ? ' · ' + un : '')); Audio.cheer();
+  endCard(M, un); Audio.cheer();
   if (M.n === 4) setTimeout(() => toast('🏖️ Sandbox mode unlocked on the title screen'), 2600);
   Bus.emit('missionDone', { n: M.n, fails: Story.fails, t: Math.round(G.playTime - Story.startT) });
   if (M.after) M.after();
+  if (Story.replay) { Story.chainT = -1; Story.replayT = 5.2; return; }
   if (Story.done < MISSIONS.length) p5Save(true);
   const nx = MISSIONS[M.n];
-  if (nx && nx.chain) Story.chainT = 2.5; // the next mission follows straight on
+  if (nx && nx.chain) Story.chainT = 4; // the next mission follows straight on
 }
+function endStars(fails) { return fails === 0 ? 3 : fails <= 2 ? 2 : 1; }
+function endCard(M, un) { // the end of a chapter: how it went, what opened, what's next
+  const st = endStars(Story.fails), t = Math.max(0, Math.round(G.playTime - Story.startT)), nx = MISSIONS[M.n], e = $('endcard');
+  try { const o = JSON.parse(localStorage.getItem(STORY_PROGRESS) || '{}'); o.stars = o.stars || {}; o.stars[M.n] = Math.max(o.stars[M.n] || 0, st); localStorage.setItem(STORY_PROGRESS, JSON.stringify(o)); } catch (x) { /* storage blocked */ }
+  e.innerHTML = '<div class="k">CHAPTER ' + M.n + ' COMPLETE</div><div class="t">' + M.name + '</div><div class="st">' + '★'.repeat(st) + '<i>' + '★'.repeat(3 - st) + '</i></div><div class="d">' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0') + (Story.fails ? ' · ' + Story.fails + (Story.fails > 1 ? ' retries' : ' retry') : ' · no retries') + (un ? '<br>' + un : '') + (nx && !Story.replay ? '<br><b style="color:#ffd23a">NEXT: ' + nx.name + '</b>' : '') + '</div>';
+  { const A = P13.q.filter((q) => q.aw); P13.q = P13.q.filter((q) => !q.aw); if (A.length) e.innerHTML += '<div class="d aw">' + A.slice(-3).map((q) => q.t).join(' &nbsp; ') + '</div>'; }
+  document.body.classList.add('ending'); setTimeout(() => document.body.classList.remove('ending'), 4400);
+  e.classList.remove('hidden'); e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; clearTimeout(Story.endT); Story.endT = setTimeout(() => e.classList.add('hidden'), 4600);
+}
+function chaptersRender() { // title → Chapters: replay anything you've finished
+  const g = $('chgrid'); let stars = {}; try { stars = JSON.parse(localStorage.getItem(STORY_PROGRESS) || '{}').stars || {}; } catch (e) { /* */ }
+  const done = storyLoadProgress().done; g.innerHTML = '';
+  MISSIONS.forEach((M) => { const b = document.createElement('button'), ok = M.n <= done + 1; b.disabled = !ok; b.innerHTML = M.n + '. ' + (ok ? M.name : '???') + '<small>' + (stars[M.n] ? '★'.repeat(stars[M.n]) + '☆'.repeat(3 - stars[M.n]) : ok ? M.n <= done ? 'done' : 'new' : '🔒') + '</small>'; b.addEventListener('click', () => { Audio.click(); chapterPlay(M.n); }); g.appendChild(b); });
+}
+function chapterPlay(n) { startGame(); Story.replay = true; p6DebugMission(n); }
 function storyIdle(dt) { // between missions: the next one waits at its start marker
+  if (Story.replay) { Story.mark = null; Story.availObj = ''; if ((Story.replayT -= dt) <= 0) toTitle(); return; }
   if (Story.chainT > 0) { Story.chainT -= dt; if (Story.chainT <= 0 && !Cut.on && !G.scene) missionStart(Story.done + 1); return; }
   const nx = MISSIONS[Story.done];
   if (!nx) { Story.mark = null; Story.availObj = Story.done >= MISSIONS.length ? 'The Stone has fallen. Free roam: the whole island is open' : 'That\'s the story so far. More soon'; Story.hint = ''; return; }
@@ -8523,7 +8723,7 @@ function storyCheckpoint() {
 function storyFail(msg) {
   if (Story.failing || !Story.cur) return;
   Story.failing = { t: 0, msg }; Story.fails++;
-  if (Cut.on) { Cut.on = false; Cut.end = null; Cut.cam = null; $('cut').classList.add('hidden'); }
+  if (Cut.on) { cutTidy(); Cut.end = null; $('cut').classList.add('hidden'); document.body.classList.remove('cutting'); }
   if (G.scene && G.scene.type !== 'caught') G.scene = null;
   banner('MISSION FAILED', msg + ' · back to the last checkpoint'); Audio.whistle();
   Bus.emit('missionFail', { n: Story.cur.n, msg, i: Story.si });
@@ -8531,7 +8731,7 @@ function storyFail(msg) {
 function storyRestore() {
   const C = Story.cp, p = G.player, M = Story.cur;
   Story.failing = null; G.scene = null; G.heat = 0; if (Prison.alarm) endAlarm();
-  P7.ride = null; P7.seenT = 0; riotEnd(); nightOff();
+  P7.ride = null; P7.seenT = 0; riotEnd(); nightOff(); Chase.stop(); $('sepia').classList.add('hidden');
   storyFoesRelease(true); if (FF.on) ffCleanup(); Story.ffEnd = null;
   if (P5.mg) P5.mg = null; P5.act = null; if (p.weapon) dropWeapon(p); if (p.carry) dropCarry(p); if (p.holdTarget) releaseHold(p);
   if (C) {
@@ -8682,8 +8882,8 @@ function storyAutoIntent(p, I, dt) {
 }
 
 /* ---------- story items ---------- */
-defItem('note', 'Folded note', '✉️', 0, 'c', '"Ask for Pops. Library. Burn this." (You can\'t burn it. Hide it.)');
-defItem('supply_key', 'Supply key', '🔑', 6, 'c', 'Lifted off Officer Pratt\'s desk at roll call. Mama Kettle wants it.');
+defItem('note', 'Folded note', '✉️', 0, 'c', '"Mercer paid them. Stay awake. Ask for Pops."');
+defItem('supply_key', 'Supply key', '🔑', 6, 'c', 'Lifted off Officer Pratt\'s desk at roll call.');
 defItem('comic', 'Comic book', '📕', 4, '', '"Captain Gravel #12". Mint condition. Mostly.');
 defItem('fake_pass', 'Fake pass', '🎟️', 12, 'c', 'The Accountant\'s finest forgery. For Pops.');
 
@@ -8763,25 +8963,20 @@ function fillWorkshop(B) {
 
 /* ---------- shot helpers ---------- */
 const P3 = (x, y, z) => [x, y, z];
-const atC = (id, dy) => () => { const q = posOf(id)(); return [q[0], q[1] + (dy != null ? dy : 1.5), q[2]]; };
-const camC = (id, dist, h, side) => () => { const q = posOf(id)(); const a = q[3] + (side || 0); return [q[0] + Math.sin(a) * dist, q[1] + h, q[2] + Math.cos(a) * dist]; };
+const headUp = (id) => { const n = id === 'you' ? null : castNpc(id); return n && n.build ? (n.build * 0.92 - 0.95) * 1.75 : 0; }; // tall people need a taller frame
+const atC = (id, dy) => () => { const q = posOf(id)(); return [q[0], q[1] + (dy != null ? dy : 1.55) + headUp(id), q[2]]; };
+const camC = (id, dist, h, side) => () => { const q = posOf(id)(); const a = q[3] + (side || 0); return [q[0] + Math.sin(a) * dist, q[1] + h + headUp(id), q[2] + Math.cos(a) * dist]; };
 const say = (who, txt, cam, at, o) => Object.assign({ who, say: txt, cam, at: at || atC(who === 'you' ? 'you' : who) }, o || {});
 const twoShot = (a, b, d) => () => { const p = posOf(a)(), q = posOf(b)(); const mx = (p[0] + q[0]) / 2, mz = (p[2] + q[2]) / 2, dx = q[0] - p[0], dz = q[2] - p[2], L = Math.hypot(dx, dz) || 1; return [mx - dz / L * (d || 3.6), p[1] + 1.9, mz + dx / L * (d || 3.6)]; };
 const midAt = (a, b) => () => { const p = posOf(a)(), q = posOf(b)(); return [(p[0] + q[0]) / 2, p[1] + 1.3, (p[2] + q[2]) / 2]; };
 function faceEach(a, b) { const n = a === 'you' ? G.player : castNpc(a), m = b === 'you' ? G.player : castNpc(b); if (!n || !m) return; const y = Math.atan2(m.x - n.x, m.z - n.z); n.yaw = n.pyaw = y; if (n.actorGoal) n.actorGoal.p[3] = y; }
 function setHour(h) { Env.hour = h; Prison.period = periodAt(h); crowdRegoal(true); }
 const has = (id) => p5Has(id) > 0, hasAny = (id) => p5Has(id) + P5.stash.filter((s) => s && s.id === id).length > 0;
-function stockSet(id, items) { const c = P5.conts.find((q) => q.id === id); if (c) { c.stock = items.slice(); c.open = false; } }
-function autoTake(p, I, cid, want) { // autopilot: walk to a container and lift what the step wants
-  const c = P5.conts.find((q) => q.id === cid); if (!c) return false;
-  if (autoGo(p, I, c.x, c.z, c.y, 1.2)) { for (const id of want) { const i = c.stock.indexOf(id); if (i >= 0 && !has(id)) { c.stock.splice(i, 1); p5Give(id); Bus.emit('searched', { id: c.id, n: c.stock.length, auto: 1 }); } } }
-  return true;
-}
 
 /* ---------- MISSIONS 1–6 ---------- */
 const CELL = () => Prison.myCell;
 const MISSIONS = [
-  { n: 1, name: 'The Ferry', blurb: 'Greystone Island · one hour from the mainland', hold: true, weather: true, unlocks: 'Intake · A Block', chain: false,
+  { n: 1, name: 'The Ferry', blurb: 'Twelve years. One hour by boat.', hold: true, weather: true, unlocks: 'Intake · A Block', chain: false,
     start: { at: [232, -6], text: 'Board the ferry' },
     setup() {
       Story.flags.greys = true; p5Dress(); setWeather('storm', true); setHour(19.25);
@@ -8789,208 +8984,275 @@ const MISSIONS = [
       FERRY.anim = null;
     },
     steps: [
-      { type: 'cut', shots: () => [
-        { card: '<b>PORT HALDEN</b> · three weeks ago<br>You were the best getaway driver on the coast.', cam: [262, 9, 70], cam2: [258, 8, 40], at: () => [FERRY.mesh.position.x, 1, FERRY.mesh.position.z], dur: 4.2, fn: () => { FERRY.anim = { a: [232, 160], b: [232, 30], t: 0, dur: 13 }; Audio.thunder && Audio.thunder(true); } },
-        { card: 'Then <b>Cole Mercer</b> planted the money in your car and called the cops on you.', cam: () => [FERRY.mesh.position.x + 14, 5, FERRY.mesh.position.z + 12], at: () => [FERRY.mesh.position.x, 1.5, FERRY.mesh.position.z], dur: 4.2 },
-        { card: 'Twelve years. <b>Greystone Island.</b><br>One hour by ferry. It feels like a year.', cam: () => [FERRY.mesh.position.x - 10, 3, FERRY.mesh.position.z - 16], at: () => [FERRY.mesh.position.x, 2, FERRY.mesh.position.z + 4], dur: 4.2 },
-        { say: 'They call it <b>the Stone</b>. Nobody has ever escaped it.', who: '', cam: () => [FERRY.mesh.position.x + 3, 6, FERRY.mesh.position.z + 14], at: [250, 18, -150], dur: 4, sfx: 'bell' },
-        { say: '"Inmates on deck! Single file! No funny business!"', who: 'Guard (on the radio)', cam: [244, 7, 4], at: [232, 0.8, -12], dur: 3.2, fn: () => { FERRY.anim = null; } }
+      { type: 'cut', music: 'mine', shots: () => [
+        { card: '<b>PORT HALDEN</b> · three weeks ago<br>You were the best getaway driver on the coast.', cam: [252, 7, 118], cam2: [249, 4, 112], at: [232, 2, 150], at2: [232, 2, 128], fov: 50, dur: 4, fn: () => { FERRY.anim = { a: [232, 160], b: [232, 30], t: 0, dur: 13 }; Audio.thunder && Audio.thunder(true); } },
+        { card: 'You quit. You were <b>out</b>. Then <b>Cole Mercer</b> hid the money in your car and called the cops himself.', cam: () => [FERRY.mesh.position.x + 14, 3, FERRY.mesh.position.z + 12], cam2: () => [FERRY.mesh.position.x + 9, 2.4, FERRY.mesh.position.z - 6], at: () => [FERRY.mesh.position.x, 2.5, FERRY.mesh.position.z], dur: 4.4 },
+        { say: '"Thirty-one people tried to leave that rock. Want to know how many made it?"', who: 'Guard', cam: () => [FERRY.mesh.position.x - 9, 2, FERRY.mesh.position.z - 15], at: () => [FERRY.mesh.position.x, 2.4, FERRY.mesh.position.z + 4], dur: 3.6 },
+        { say: '"…Me neither. They stopped counting."', who: 'Guard', cam: [246, 4, 40], cam2: [248, 9, 10], at: [250, 20, -150], fov: 40, dur: 3.4, sfx: 'thunder' },
+        { title: true, sfx: 'boom', fn: () => { FERRY.anim = null; } }
       ] },
-      { type: 'go', text: 'Find your sea legs: walk up to the bow', hint: 'Move with {move} · look around with {look}', at: [232, -22.2], r: 2.2, cp: true, enter: () => { G.cam.yaw = Math.PI + 0.9; } }, // look across the deck from over the rail (straight behind you is the cabin)
-      { type: 'cut', enter: () => { storyFoesSpawn([{ i: 0, x: 231.1, z: -19.2, yaw: -Math.PI / 2, hp: 40, wait: true }, { i: 1, x: 229.4, z: -10.5, yaw: Math.PI, hp: 40, wait: true }, { i: 2, x: 234.6, z: -10.8, yaw: Math.PI, hp: 40, wait: true }]); castPlace('milo', 229.4, -19.4, Math.PI / 2, 'stand'); },
+      { type: 'go', text: 'Somebody\'s shouting up at the bow. Go and look', hint: 'Move with {move} · look around with {look}', at: [232, -22.2], r: 2.2, cp: true, music: 'mine', enter: () => { G.cam.yaw = Math.PI + 0.9; }, tick: () => ferrySwell(0.03) },
+      { type: 'cut', music: 'mine', enter: () => { storyFoesSpawn([{ i: 0, x: 231.1, z: -19.2, yaw: -Math.PI / 2, hp: 40, wait: true }, { i: 1, x: 229.4, z: -10.5, yaw: Math.PI, hp: 40, wait: true }, { i: 2, x: 234.6, z: -10.8, yaw: Math.PI, hp: 40, wait: true }]); castPlace('milo', 229.4, -19.4, Math.PI / 2, 'stand'); },
         shots: () => [
-          say('', '"Hey, glasses. Nice spot by the rail. It\'s mine now."', [233.5, 2.4, -16.5], [230.2, 1.5, -19.3], { who: 'Lugs' }),
-          say('milo', '"S-sure! It\'s yours! The whole rail! I\'ll go stand… in the sea…"', camC('milo', 2.8, 1.6, 0.6)),
-          say('', '"What are you looking at, new fish? You want some too?"', twoShot('you', 'milo', 4), [230.8, 1.5, -19.2], { who: 'Lugs', fn: () => { faceEach('you', 'milo'); } })
+          say('', '"Glasses. Coat. Shoes. Everything you\'ve got, it\'s mine now."', [233.5, 1.5, -16.5], [230.2, 1.7, -19.3], { who: 'Lugs' }),
+          say('milo', '"T-take it! Just don\'t throw me in! I can\'t swim! I can barely <i>bath</i>!"', camC('milo', 2.2, 1.5, 0.5)),
+          say('', '"Hear that, boys? He can\'t swim." <i>(He looks at the sea. He smiles.)</i>', [229.6, 1.2, -17.6], [231.1, 1.9, -19.2], { who: 'Lugs', roll: 0.06 }),
+          say('you', '"Put him down."', camC('you', 2.2, 1.3, 0.4), null, { sfx: 'thunder', dur: 2.2 })
         ] },
-      { type: 'fight', text: 'Stand up for the kid: knock Lugs down', hint: 'Punch with {punch} · tap it again for a combo · hold for a heavy swing', cp: true,
+      { type: 'fight', text: 'Knock Lugs down', hint: 'Punch with {punch} · tap it again for a combo · hold for a heavy swing', cp: true, music: 'fight', tick: () => ferrySwell(0.05),
         enter: () => { const p = G.player; p.hp = p.maxHp; storyFoesSpawn([{ i: 0, x: 231.1, z: -19.2, yaw: 0, hp: 40, cool: 1.5 }, { i: 1, x: 229.4, z: -10.5, yaw: Math.PI, hp: 40, wait: true }, { i: 2, x: 234.6, z: -10.8, yaw: Math.PI, hp: 40, wait: true }]); castPlace('milo', 228.6, -22, 0, 'stand'); if (Math.hypot(p.x - 231, p.z + 19.2) > 6) storyPut(232, -16.5, Math.PI); } },
-      { type: 'cut', shots: () => [
-        say('', '"Hey! That\'s our cousin!"', [231, 2.6, -16], [231.8, 1.4, -10.6], { who: 'Spud & Tank' }),
-        { say: 'They\'re slow but they swing hard. Don\'t trade punches: <b>dodge</b> them.', who: '', cam: [236, 3.5, -20], at: [232, 1, -12] }
+      { type: 'cut', music: 'fight', shots: () => [
+        say('', '"HEY! That\'s our cousin!"', [231.6, 1.4, -14.6], [232, 1.7, -10.6], { who: 'Spud & Tank', sfx: 'thunder', dur: 2.4 }),
+        { say: 'Big, slow, and swinging hard. <b>Dodge</b> first. Then hit back.', who: '', cam: [236, 3.5, -20], at: [232, 1, -12], dur: 2.8 }
       ] },
-      { type: 'fight', text: 'Take on Spud and Tank', hint: 'Dodge with {dodge} (lean a direction while you press it) · then punch back', cp: true,
+      { type: 'fight', text: 'Two on one: take down Spud and Tank', hint: 'Dodge with {dodge} (lean a direction while you press it) · then punch back', cp: true, music: 'fight', tick: () => ferrySwell(0.07),
         enter: () => { const p = G.player; p.hp = p.maxHp; storyFoesSpawn([{ i: 0, x: 231.1, z: -19.6, yaw: 0, hp: 40, ko: true }, { i: 1, x: 229.6, z: -11.5, yaw: Math.PI, hp: 40, cool: 1.2 }, { i: 2, x: 234.4, z: -11.5, yaw: Math.PI, hp: 40, cool: 2.4 }]); if (Math.abs(p.x - 232) > 5 || p.z > -4 || p.z < -24) storyPut(232, -16, 0); } },
-      { type: 'cut', enter: () => { castPlace('reyes', 237.6, -15, -Math.PI / 2, 'stand'); castPlace('milo', 230.4, -19.5, Math.PI / 2, 'stand'); },
+      { type: 'cut', cp: true, music: 'chase', shots: () => [
+        say('milo', '"You did it! You actually did it! That was the bravest th—"', camC('milo', 2.4, 1.4, 0.4), null, { fn: () => { storyPut(230.4, -19.2, -Math.PI / 2); castPlace('milo', 228.4, -19.2, Math.PI / 2, 'stand'); }, dur: 2.6 }),
+        { card: '<b>ROGUE WAVE!</b>', cam: [240, 6, -34], cam2: [237, 3, -28], at: [230, 1, -18], roll: 0.25, dur: 1.7, sfx: 'boom', fn: () => { G.cam.trauma = 1; Audio.splash && Audio.splash(true); for (let i = 0; i < 6; i++) Particles.emit('dust', 227.5, 0.5 + i * 0.6, -21 + i, 6, { color: [0.8, 0.9, 0.95], speed: 7, size: 0.7, life: 1.2, grav: 9 }); storyPut(228.75, -19, -Math.PI / 2); const n = castPlace('milo', 227.1, -19, Math.PI / 2, 'cheer'); if (n) n.gy = n.pgy = n.goal.p[2] = -1.15; } },
+        { say: '"HEEELP! HE—<i>glub</i>—HELP ME!"', who: 'milo', cam: [224.6, 2.3, -16.7], at: [227.7, 0.8, -19], raw: true, roll: -0.12, qte: { label: 'GRAB HIS HAND!', time: 1.9, fail: 'Milo slipped away' }, sfx: 'splash' },
+        { say: '"Don\'t let go! Please please please don\'t let go!"', who: 'milo', cam: [226, 3.2, -21.2], at: [227.9, 0.6, -19], raw: true, roll: 0.1, qte: { label: 'PULL!', time: 3.6, mash: 7, fail: 'You lost your grip' } },
+        { say: '<i>(You both land on the deck like two wet fish.)</i>', who: '', cam: [231.6, 1.5, -16.6], at: [229.4, 1, -19], dur: 2.6, sfx: 'thud', fn: () => { G.cam.trauma = 0.5; castPlace('milo', 229.7, -20, 0.8, 'sit'); faceEach('you', 'milo'); } },
+        say('milo', '"You don\'t even know me. Nobody… nobody ever does that. I\'m Milo."', camC('milo', 2.2, 1.2, 0.4))
+      ] },
+      { type: 'cut', music: 'mine', enter: () => { castPlace('reyes', 234, -17, -Math.PI / 2, 'stand'); storyPut(230.6, -18.6, 0.9); },
         shots: () => [
-          say('reyes', '"ENOUGH! Hands where I can see them. All of you."', camC('reyes', 3.4, 1.5, 0.7)),
-          say('reyes', '"Three on one, and the new fish is the one standing. Huh."', twoShot('reyes', 'you', 5), midAt('reyes', 'you')),
-          say('reyes', '"You. Off my boat. Down the gangway, through the Sally Port, into <b>Intake</b>. Move."', camC('reyes', 3, 1.4, -0.5)),
-          say('milo', '"…Thanks. Nobody ever does that. I\'m Milo. I\'ll, uh… see you around?"', camC('milo', 2.6, 1.6, 0.5), null, { fn: () => { storyFoesRelease(true); } })
-        ] },
-      { type: 'go', text: 'Walk down the gangway onto the pier', hint: 'The gangway is on the right-hand side of the deck', at: [241.5, -15], r: 2.6, cp: true, enter: () => { castWalk('reyes', 241, -22, 0); castWalk('milo', 242, -26, Math.PI); } },
-      { type: 'go', text: 'Head up the road to the Sally Port gate', hint: 'Sprint with {sprint} · the yellow marker shows the way (the minimap too)', at: [250, -108], r: 3.5 },
-      { type: 'go', text: 'Through the Sally Port: report to Intake (on your left)', hint: 'Doors open as you walk up to them', at: [227, -147.4], r: 2.2, enter: () => { castFree('reyes'); castFree('milo'); } },
-      { type: 'cut', enter: () => { storyPut(227, -138.5, 0); castPlace('reyes', 227, -134.6, Math.PI, 'stand'); castPlace('pratt', 210.5, -138.6, Math.PI / 2, 'stand'); castPlace('voss', 220, -121.5, Math.PI, 'stand'); },
-        shots: () => [
-          say('reyes', '"Name? …Doesn\'t matter. In here you\'re a number: <b>D-7</b>."', [228.6, 2, -140.6], atC('reyes')),
-          say('reyes', '"I\'m Captain Reyes. I run the guards. Follow the rules and we\'ll get along fine. Break them, and we won\'t."', camC('reyes', 2.8, 1.5, 0.5)),
-          say('pratt', '"Photo time! Say cheese. …Nobody ever says cheese."', [211, 1.9, -126.6], [211, 1.6, -145], { fn: () => { storyPut(211, -144.3, 0); faceEach('pratt', 'you'); }, cam: camC('pratt', 2.6, 1.3, 0.4) }),
-          { say: '📸 <i>FLASH.</i>', who: '', cam: [211.3, 1.7, -140.4], at: atC('you', 1.6), flash: true, dur: 1.8 },
-          say('reyes', '"Orange. It\'s your colour now."', [218, 2.4, -128], atC('you'), { fn: () => { Story.flags.greys = false; p5Dress(); storyPut(214, -127.4, Math.PI); castPlace('reyes', 216, -129, -Math.PI / 2 - 0.5, 'stand'); } }),
-          say('voss', '"Welcome to Greystone. I\'m Warden Harlan Voss."', camC('voss', 3.2, 1.5, 0.3), null, { fn: () => { castPlace('voss', 214.6, -124.8, Math.PI, 'stand'); faceEach('you', 'voss'); } }),
-          say('voss', '"Behave, and you\'ll never know I\'m here. Misbehave… and you\'ll learn how deep the Stone goes."', twoShot('voss', 'you', 3.4), midAt('voss', 'you')),
-          { card: 'Lights out on the Stone is at <b>22:00</b>.<br>Your cell: A Block, D-7.', cam: [271.5, 2.2, -192.5], at: [271, 1.2, -187], dur: 3.4, fn: () => { castFreeAll(); setHour(21.4); setWeather('rain', true); storyPut(271.2, -188, Math.PI); castPlace('milo', 272.3, -186.7, -Math.PI / 2, 'idle'); } }
+          say('reyes', '"Three of my prisoners are asleep on the deck, and the new one\'s fishing kids out of the sea. Quite a first hour."', camC('reyes', 2.6, 1.3, 0.4)),
+          say('reyes', '"Save it. Being a hero on the Stone gets you hurt." <i>(But she holds the look a second too long.)</i>', twoShot('reyes', 'you', 3.4), midAt('reyes', 'you')),
+          { say: 'And then the fog opens.', who: '', cam: [244, 3, -30], cam2: [244, 16, -70], at: [250, 14, -160], at2: [235, 26, -300], dur: 5, sfx: 'bell', fov: 50, fn: () => { storyFoesRelease(true); castFree('milo'); } },
+          { say: '<b>Greystone.</b> They call it the Stone.', who: '', cam: [250, 2.2, -92], cam2: [250, 1.4, -104], at: [250, 9, -150], dur: 3.6, sfx: 'clang' },
+          say('reyes', '"Name? Doesn\'t matter. In here you\'re a number: <b>D-7</b>."', [228.6, 2, -140.6], atC('reyes'), { fn: () => { storyPut(227, -138.5, 0); castPlace('reyes', 227, -134.6, Math.PI, 'stand'); castPlace('pratt', 210.5, -138.6, Math.PI / 2, 'stand'); castPlace('voss', 220, -121.5, Math.PI, 'stand'); } }),
+          say('pratt', '"Photo time! Say cheese. …Nobody ever says cheese."', null, null, { fn: () => { storyPut(211, -144.3, 0); faceEach('pratt', 'you'); }, cam: camC('pratt', 2.4, 1.3, 0.4) }),
+          { say: '📸 <i>FLASH.</i>', who: '', cam: [211.3, 1.7, -140.4], at: atC('you', 1.6), flash: true, dur: 1.4 },
+          { say: '"D-7. Orange suit. Say goodbye to your name."', who: '', cam: [214.6, 1.2, -131], at: atC('you', 1.3), flash: true, dur: 2.4, fn: () => { Story.flags.greys = false; p5Dress(); storyPut(214, -127.4, Math.PI); } },
+          say('voss', '"Welcome to Greystone. I\'m Warden Harlan Voss."', camC('voss', 2.8, 1.2, 0.3), null, { fn: () => { castPlace('voss', 214.6, -124.8, Math.PI, 'stand'); faceEach('you', 'voss'); } }),
+          say('voss', '"Behave, and you\'ll never know I\'m here. Misbehave… and you\'ll learn how <b>deep</b> the Stone goes."', camC('voss', 1.9, 1.5, -0.25), null, { sfx: 'thunder' }),
+          { card: 'Your cell: A Block, D-7.', cam: [271.5, 2.2, -192.5], at: [271, 1.2, -187], raw: true, dur: 2.8, sfx: 'clang', fn: () => { castFreeAll(); setHour(21.4); setWeather('rain', true); storyPut(271.2, -188, Math.PI); castPlace('milo', 272.3, -186.7, -Math.PI / 2, 'idle'); } }
         ] }
     ] },
-  { n: 2, name: 'Lights Out', blurb: 'Your first night on the Stone', hold: true, weather: true, unlocks: 'the Mess Hall', chain: true,
+  { n: 2, name: 'Lights Out', blurb: 'Somebody paid for your first night to be your last.', hold: true, weather: true, unlocks: 'the Mess Hall', chain: true,
     start: { at: () => CELL().in, text: 'Go back to your cell' },
-    setup() { Story.flags.greys = false; p5Dress(); if (!(Env.hour > 21 && Env.hour < 22)) setHour(21.4); if (!inOwnCell(G.player)) storyPut(271.2, -188, Math.PI); castPlace('milo', 272.3, -186.7, -Math.PI / 2, 'idle'); },
+    setup() { Story.flags.greys = false; p5Dress(); if (!(Env.hour > 21 && Env.hour < 22)) setHour(21.4); setWeather('storm', true); storyPut(271.2, -188, Math.PI); castPlace('milo', 272.3, -186.7, -Math.PI / 2, 'idle'); },
     steps: [
-      { type: 'cut', shots: () => [
-        say('milo', '"Oh! You\'re my new cellmate? From the ferry! I\'m Milo. Nineteen. Wrong place, wrong time. It involved a goat. Long story."', [270.2, 2.1, -186.1], atC('milo')),
-        say('milo', '"Here. Somebody slid this under the door for you. I didn\'t read it! …I read it a little."', twoShot('milo', 'you', 2.2), midAt('milo', 'you'), { fn: () => { if (!hasAny('note')) p5Give('note', null, true); } }),
-        { card: '✉️ <i>"Ask for Pops. Library. Burn this."</i>', cam: [271.2, 1.9, -186.6], at: [271.2, 1.2, -189], dur: 3 },
-        say('milo', '"The night guard sweeps the cells with a flashlight at lights out. If he finds that note on you… you\'ll be explaining it to the Warden."', camC('milo', 2.2, 1.4, 0.5))
+      { type: 'cut', music: 'night', shots: () => [
+        say('milo', '"We\'re cellmates! What are the chances! …I asked. I begged, actually."', camC('milo', 2, 1.4, 0.4)),
+        { say: '<i>Shff.</i> Something slides under the door.', who: '', cam: [271.9, 0.5, -187.4], at: [271.2, 0.1, -189.6], raw: true, dur: 2.6, sfx: 'page' },
+        { card: '✉️ <i>"Mercer paid them. Tonight.<br>Stay awake. — P."</i>', cam: [271.2, 1.9, -186.6], at: [271.2, 0.8, -189], raw: true, dur: 3.4, fn: () => { if (!hasAny('note')) p5Give('note', null, true); } },
+        say('milo', '"Mercer? Who\'s Mercer? Paid <i>who</i>? Tonight WHAT?"', camC('milo', 1.8, 1.5, -0.3), null, { sfx: 'thunder' }),
+        { title: true, sfx: 'boom' }
       ] },
-      { type: 'cond', text: 'Hide the note before the flashlight check: put it in your stash', hint: 'Open your pockets with {inv} · tap ✉️ the note · <b>→ stash</b> (your cell\'s hiding spot). Your 🧦 sock works too', limit: 60, cp: true,
-        timeUp: 'The guard found the note in your pockets', mark: () => CELL().in,
-        done: () => P5.stash.some((s) => s && s.id === 'note') || P5.sock.some((s) => s && s.id === 'note'),
-        enter: () => { if (!hasAny('note')) p5Give('note', null, true); },
-        auto: (p, I) => { const i = P5.pockets.findIndex((s) => s && s.id === 'note'); if (i >= 0) { const j = p5Free(P5.stash); if (j >= 0) { P5.stash[j] = P5.pockets[i]; P5.pockets[i] = null; p5Changed(); } } return true; } },
-      { type: 'cut', enter: () => { castPlace('pratt', 271.1, -191.2, 0, 'stand'); },
+      { type: 'cut', cp: true, music: 'night', enter: () => { setHour(22.6); castPlace('pratt', 271.1, -191.6, 0, 'stand'); castPlace('milo', 272.3, -186.7, -Math.PI / 2, 'idle'); storyPut(271, -188.2, Math.PI); if (!hasAny('note')) p5Give('note', null, true); },
         shots: () => [
-          { say: '🔦 <i>A flashlight beam sweeps the cell…</i>', who: '', cam: [272.6, 2.3, -186.2], at: atC('pratt', 1.7), sfx: 'creak' },
-          say('pratt', '"Lights out, gentlemen. Anything in here I should know about?"', camC('pratt', 2.2, 1.3, 0.4)),
-          say('milo', '"Just us and our dreams, Officer Pratt!"', camC('milo', 2.2, 1.4, 0.4)),
-          say('pratt', '"…Weird kid. Sleep tight, D-7. Roll call is at six. Sharp."', camC('pratt', 2.4, 1.5, -0.4), null, { fn: () => { castFree('pratt'); } })
+          { say: '🔦 <i>Boots. A torch. He\'s checking every cell.</i>', who: '', cam: [272.6, 2.2, -186.2], at: atC('pratt', 1.6), sfx: 'creak', dur: 2.4 },
+          { say: '"D-7! What\'s that in your hand?"', who: 'pratt', cam: camC('pratt', 2, 1.4, 0.3), qte: { label: 'HIDE THE NOTE!', time: 1.5, fail: 'Pratt found the note' }, at: atC('pratt') },
+          say('milo', '"It\'s a birthday card! For me! I\'m nineteen! Happy birthday me!"', camC('milo', 2, 1.4, 0.4)),
+          say('pratt', '"…Weird kid. Sleep tight, ladies." <i>(He walks off. He leaves the door unlocked. He never looks back.)</i>', camC('pratt', 2.4, 1.5, -0.4), null, { fn: () => { castWalk('pratt', 256, -200, 0); } })
         ] },
-      { type: 'cond', text: 'Get some sleep: lie down on your bunk', hint: 'Walk to your bunk and press {use}. At night you\'re locked in: the schedule says when to be where', at: () => [CELL().bunk[0], CELL().bunk[1]],
-        enter: (s) => { s.m.since = Story.wokeT || 0; if (Env.hour < 21.9) setHour(21.95); },
-        done: (s) => (Story.wokeT || 0) > s.m.since,
-        auto: (p, I) => { const b = CELL().bunk; if (autoGo(p, I, b[0], b[1], null, 1.1)) autoUse(I); return true; } }
+      { type: 'cut', music: 'night', enter: () => { castPlace('pratt', 250, -164, 0, 'stand'); storyFoesSpawn(M2FOES(true)); },
+        shots: () => [
+          { card: '<b>2:14 a.m.</b>', cam: [282, 5.6, -190.6], at: [268, 0.6, -201], dur: 2.4, fn: () => setHour(2.2) },
+          { say: '<i>Click.</i> The door swings open by itself.', who: '', cam: [271.6, 1.1, -186.4], at: [271.2, 1.4, -190.5], raw: true, dur: 2.6, sfx: 'creak' },
+          { say: '"Evening, fish. Mister Mercer says hello."', who: 'Three shadows', cam: [271.2, 0.9, -193.6], at: [271, 1.5, -199.4], dur: 3, sfx: 'thunder', fn: () => { storyPut(271.2, -192.6, Math.PI); } }
+        ] },
+      { type: 'fight', text: 'Survive the night: three against one', lit: true, hint: 'Keep moving · {dodge} dodges · {grab} grabs one and throws him at the others', cp: true, music: 'fight',
+        enter: () => { const p = G.player; p.hp = p.maxHp; castPlace('pratt', 250, -164, 0, 'stand'); storyFoesSpawn(M2FOES(false)); if (Math.hypot(p.x - 271, p.z + 194) > 8) storyPut(271.2, -193, Math.PI); } },
+      { type: 'cut', music: 'mine', enter: () => { storyFoesRelease(true); storyPut(271.2, -189, Math.PI); castPlace('milo', 270.3, -188.3, Math.PI, 'stand'); nightMarch(); },
+        shots: () => [
+          say('you', '"Who let you in? WHO LET YOU—"', camC('you', 2, 1.4, 0.3), null, { dur: 2 }),
+          say('milo', '"Shh! Get down! <b>Look.</b>"', camC('milo', 1.8, 1.5, 0.3), null, { dur: 2 }),
+          { say: '<i>Chains. Boots. A line of prisoners, walking in the dark. Nobody says a word.</i>', who: '', cam: [270.6, 1.4, -190.9], at: [268, 1.2, -201], at2: [276, 1.2, -201], raw: true, dur: 5.6, sfx: 'clang' },
+          say('milo', '"That\'s Dell. That\'s Osei. They got <b>released</b>. Last month. I saw them wave goodbye."', camC('milo', 1.8, 1.5, -0.35)),
+          { say: '"Then where are they taking them?"', who: 'YOU', cam: [283, 2.2, -204], at: [292, 1.2, -201.5], dur: 3.6, sfx: 'thunder' },
+          { card: 'Nobody on the Stone talks about the <b>Night Shift</b>.', cam: [271.2, 1.9, -186.6], at: [271.2, 1.2, -190], raw: true, dur: 3.4, fn: () => { nightOff(); castFreeAll(); setHour(5.9); setWeather('overcast', true); storyPut(CELL().roll[0], CELL().roll[1], 0); } }
+        ] }
     ] },
-  { n: 3, name: 'Roll Call', blurb: 'Six sharp. Every morning.', hold: true, unlocks: 'the Yard and the grounds', chain: true, timeUp: 'Roll call is over',
+  { n: 3, name: 'Roll Call', blurb: 'One key. Forty-two witnesses.', hold: true, unlocks: 'the Yard and the grounds', chain: true, timeUp: 'Roll call is over',
     start: { at: () => CELL().roll, text: 'Roll call' },
-    setup() { if (Math.abs(Env.hour - 6.05) > 0.2) setHour(6.05); setWeather('overcast', true); castPlace('milo', CELL().roll[0] + 1.3, CELL().roll[1], 0, 'stand'); storyPut(CELL().roll[0], CELL().roll[1], 0); },
+    setup() { p5Take('supply_key', 9, true); if (Math.abs(Env.hour - 6.05) > 0.2) setHour(6.05); setWeather('overcast', true); castPlace('milo', CELL().roll[0] + 1.3, CELL().roll[1], 0, 'stand'); storyPut(CELL().roll[0], CELL().roll[1], 0); },
     steps: [
-      { type: 'cut', enter: () => { castPlace('pratt', 262, -207.6, Math.PI / 2, 'stand'); }, shots: () => [
-        say('milo', '"Psst. See the desk by the door? Pratt leaves his supply key on it every roll call. Mama Kettle pays good for that key."', twoShot('you', 'milo', 2.6), midAt('you', 'milo')),
-        { say: 'Pratt counts the far row first, <b>with his back to you</b>. Then he turns round and counts yours.', who: '', cam: [262, 4.5, -188], at: [266, 1, -205] },
-        { say: 'His <b>vision cone</b> shows what he sees. Grab the 🔑 key and be back on your spot before he reaches it.', who: '', cam: [258.8, 3.2, -192], at: [262.5, 1, -195.5] }
+      { type: 'cut', music: 'cellhouse', enter: () => { castPlace('pratt', 262, -207.6, Math.PI / 2, 'stand'); }, shots: () => [
+        { card: '<b>6:00 a.m.</b>', cam: [299, 6, -200], cam2: [290, 4, -200], at: [264, 0.6, -200], dur: 2.2, sfx: 'bell' },
+        say('milo', '"I asked around. The only one who isn\'t scared of Mercer\'s money is <b>Mama Kettle</b>. And she wants a gift."', twoShot('you', 'milo', 2.4), midAt('you', 'milo')),
+        { say: '"That. Pratt\'s <b>supply key</b>. It opens half the prison. He puts it down once a day… right now."', who: 'milo', cam: [261.2, 1.5, -193.6], cam2: [261.8, 1.2, -194.6], at: [262.5, 0.95, -195.5], raw: true, dur: 4 },
+        { say: 'He counts the far row with <b>his back to you</b>. Then he turns around.', who: '', cam: [262, 4.5, -188], at: [266, 1, -205], dur: 3.4 }
       ] },
-      { type: 'cond', text: 'Lift the 🔑 key from the desk by the door, then get back on your spot', hint: 'Wait until Pratt walks past · stay behind him (outside his cone) · press {use} at the desk', cp: true, noHeat: true, key: 'roll',
+      { type: 'cond', text: 'Steal the 🔑 key off the desk and get back in line before he counts you', hint: 'Go when Pratt walks past · stay out of his vision cone · {use} at the desk', cp: true, noHeat: true, key: 'roll', music: 'mine',
         at: () => (has('supply_key') ? CELL().roll : DESK3), r: 1.0,
         enter: (s) => { s.m.px = 262; s.m.row = 0; s.m.pause = 0; s.m.count = 0; s.m.done = false; Story.flags.rollKey = false; const n = castPlace('pratt', 262, -207.6, Math.PI / 2, 'stand'); if (n) { n.mode = 'patrol'; } storyPut(CELL().roll[0], CELL().roll[1], 0); },
         tick: (s, dt) => rollCallTick(s, dt),
         fail: (s) => rollCallFail(s),
         done: (s) => s.m.done,
         auto: (p, I, dt, s) => rollCallAuto(p, I, dt, s) },
-      { type: 'cut', shots: () => [
-        say('pratt', '"…forty-one, forty-two. All present. Breakfast, ladies!"', camC('pratt', 3, 1.6, 0.5), null, { fn: () => { castFree('pratt'); } }),
-        say('milo', '"Did you just…? You\'re crazy. I like crazy. Keep that key away from the guards."', twoShot('you', 'milo', 2.6), midAt('you', 'milo'))
-      ] }
-    ] },
-  { n: 4, name: 'Wrong Table', blurb: 'Lunch in the Mess Hall', hold: true, unlocks: 'gang reputation · gang trading · Sandbox mode',
-    start: { at: [253, -212.8], text: 'Lunch: go to the Mess Hall', hint: 'The mess hall is across A Block\'s corridor. Press {use} at the marker' },
-    setup() { setHour(12.08); storyPut(253, -217.2, Math.PI); castPlace('milo', 247.6, -238.98, 0, 'eat'); },
-    steps: [
-      { type: 'cut', shots: () => [
-        { say: 'Lunch. Three gangs, three tables. Every seat taken… except one.', who: '', cam: [252, 5.5, -219], at: [256, 1, -240] },
-        say('milo', '"Sit with me and the Ledger! Whatever you do, don\'t sit at the <b>Yard Kings\'</b> table!"', camC('milo', 2.4, 1.3, 0.3))
+      { type: 'cut', music: 'mine', shots: () => [
+        say('pratt', '"…forty-one, forty-two. All present. Now where did I put my…"', camC('pratt', 2.6, 1.5, 0.4), null, { fn: () => { castPlace('pratt', 263.6, -195.2, -Math.PI / 2, 'stand'); } }),
+        { say: '"…"', who: 'pratt', cam: camC('pratt', 1.5, 1.6, 0), at: atC('pratt', 1.6), dur: 1.6 },
+        say('pratt', '"<b>WHO. HAS. MY. KEY.</b>"', camC('pratt', 1.7, 1.1, 0.2), atC('pratt', 1.7), { sfx: 'whistle', dur: 2.2, fn: () => { G.cam.trauma = 0.7; castPlace('reyes', 259.5, -200, Math.PI / 2, 'stand'); castPlace('pratt', 279, -192.6, -Math.PI / 2, 'stand'); } }),
+        say('reyes', '"Nobody leaves! Turn out every pocket. Start with D-7."', camC('reyes', 2.4, 1.4, 0.3)),
+        say('milo', '"OH NO! MY LEGS! THEY\'VE STOPPED WORKING! BOTH OF THEM!" <i>(whispering)</i> "…<b>run</b>."', camC('milo', 2.4, 1.2, 0.3), null, { sfx: 'thud', fn: () => { castPlace('milo', 274.6, -192.4, 0, 'sit'); } })
       ] },
-      { type: 'go', text: 'Find a seat… the Kings\' table is the only one with space', hint: 'The yellow marker shows the free seat', at: [258, -242.2], r: 1.4, cp: true },
-      { type: 'cut', enter: () => { castPlace('kings', 261.2, -241.5, -Math.PI / 2, 'stand'); storyFoesSpawn(M4FOES(true)); },
+      runStep({ text: 'RUN! Up the stairs, over the bridge, down to the kitchen', chase: { v: 7.6, fail: 'Pratt got his key back' },
+        legs: [[264.2, -192.6, 0], [271, -190.4, 3.2], [282, -190.2, 3.2], [282, -193.4, 3.2, 1], [282, -209.8, 3.2, 1], [271, -209.6, 3.2], [264, -207.4, 0], [253, -211.5, 0], [233.6, -219.6, 0]],
+        who: () => [{ id: 'pratt', at: [277.5, -192.6] }, { id: 'reyes', at: [281, -193.4] }],
+        enter: () => { storyPut(CELL().roll[0] - 0.6, CELL().roll[1] - 0.9, -Math.PI / 2); castPlace('milo', 274.6, -194.4, 0, 'sit'); if (!has('supply_key')) p5Give('supply_key', null, true); } }),
+      { type: 'cut', music: 'mine', enter: () => { storyPut(231.4, -217.4, 0.6); castPlace('kettle', 234.4, -219.3, -2.4, 'stand'); castPlace('pratt', 238, -222.6, 2.6, 'stand'); },
         shots: () => [
-          say('kings', '"That\'s King Dez\'s table, fish. I\'m King Dez. Do you see the problem?"', twoShot('kings', 'you', 3.2), atC('kings')),
-          say('kings', '"Boys. Teach the new fish some table manners."', camC('kings', 2.6, 1.4, 0.6), null, { fn: () => { castWalk('kings', 268.5, -241.5, -Math.PI / 2); } })
-        ] },
-      { type: 'fight', text: 'Beat the three Yard Kings', hint: 'Block with {block} · grab with {grab}, then {grab} again to throw · {use} picks up a tray or chair to swing', cp: true,
-        enter: () => { const p = G.player; p.hp = p.maxHp; storyFoesSpawn(M4FOES(false)); if (Math.hypot(p.x - 258, p.z + 241.5) > 6) storyPut(258, -241.6, 0); },
-        tick: (s) => { const H = ['Block with {block} · their big swings bounce off', 'Grab with {grab}, then press {grab} again to throw them', 'Press {use} near a tray or chair to pick it up · {punch} swings it']; const h = H[Math.floor(s.t / 7) % 3]; if (Story.hint !== h) Story.hint = h; } },
-      { type: 'cut', enter: () => { castPlace('kings', 266, -241.5, -Math.PI / 2, 'stand'); }, shots: () => [
-        say('kings', '"Huh. The fish can swing."', camC('kings', 3, 1.5, 0.4)),
-        { say: '🥔 <i>SPLAT.</i> Somebody throws a spoonful of mashed potatoes…', who: '', cam: [250, 4, -228], at: [256, 1.2, -240], sfx: 'crunch' },
-        { say: '"<b>FOOD FIGHT!</b>"', who: 'The whole Mess Hall', cam: [246, 6, -224], at: [252, 1, -236], sfx: 'cheer', fn: () => { storyFoesRelease(true); castFree('kings'); castFree('milo'); } }
-      ] },
-      { type: 'cond', cp: true, text: 'Food fight! Stay clean until the guards break it up', hint: '{punch} throws food · {grab} lobs a jello bomb · {block} ducks behind your tray · {dodge} dodges', noHeat: true,
-        enter: (s) => { s.m.end = false; Story.ffEnd = null; G.player.hp = G.player.maxHp; if (!FF.on) startFoodFight('api'); },
-        fail: () => (G.player.ff && G.player.ff.out ? 'You got covered in food' : null),
-        done: () => !!Story.ffEnd || !!(FF.on && G.player.ff && !G.player.ff.out && FF.list.filter((P) => !P.out).length <= 4), // still clean with 4 left: the guards break it up
-        auto: (p, I, dt, s) => { if (!FF.on || !p.ff) return true; s.m.ffT = (s.m.ffT || 0) - dt; let best = null, bd = 1e9; for (const P of FF.list) if (P.e !== p && !P.out) { const d = Math.hypot(P.e.x - p.x, P.e.z - p.z); if (d < bd) { bd = d; best = P; } } if (best && s.m.ffT <= 0 && p.state === 'move') { I.faceX = best.e.x - p.x; I.faceZ = best.e.z - p.z; I.punch = true; s.m.ffT = 0.55; } else if (rng() < 0.6) I.block = true; return true; } },
-      { type: 'cut', enter: () => { if (FF.on) { ffCleanup(); toast('🚨 Guards! The food fight is over'); } castPlace('kings', 260.2, -241.5, -Math.PI / 2, 'stand'); }, shots: () => [
-        say('kings', '"Hah! You\'ve got guts, fish. The Yard Kings remember guts."', twoShot('kings', 'you', 3), midAt('kings', 'you'), { fn: () => { addRep('kings', 10, 'story'); } }),
-        { card: '🤝 <b>Gang reputation</b> unlocked. The Kettle Boys, the Yard Kings and the Ledger will trade with you now: help a gang and they\'ll like you more.', cam: [252, 6, -226], at: [256, 1, -240], dur: 4.6 }
-      ] }
-    ],
-    after() { castFree('kings'); } },
-  { n: 5, name: 'Spoon to Sap', blurb: 'The Kettle Boys want proof', hold: true, noHeat: false, unlocks: 'the Laundry · the Workshop · the Library', timeUp: 'Pratt\'s cell check came early',
-    start: { at: () => { const n = castNpc('kettle'); return n ? [n.x, n.z] : [234.4, -219.3]; }, text: 'Mama Kettle wants a word (kitchen pantry)', hint: 'Talk to her with {use}' },
-    setup() { setHour(16.1); stockSet('counter', ['spoon', 'bread']); stockSet('janitor', ['tape', 'sock', 'mop_head']); stockSet('linen', ['soap', 'sheet', 'pillow']); },
-    steps: [
-      { type: 'cut', shots: () => [
-        say('kettle', '"So you\'re the fish who lifted Pratt\'s key. Hand it over, sugar."', camC('kettle', 2.6, 1.4, 0.4), null, { fn: () => { if (hasAny('supply_key')) { p5Take('supply_key', 1, true); addRep('kettle', 5, 'story'); } } }),
-        say('kettle', '"The Kettle Boys don\'t take just anybody. Bring me <b>proof</b>: a 🥄 spoon off the serving counter, 🎞️ tape from the janitor\'s crate, 🧼 soap from the linen shelf."', twoShot('kettle', 'you', 3), midAt('kettle', 'you')),
-        say('kettle', '"Then make me a ⛏️ digging spoon and a 🧦 sock sap. In your cell. Before Pratt\'s cell check. Clock\'s ticking."', camC('kettle', 2.4, 1.4, -0.4))
-      ] },
-      { type: 'cond', text: () => 'Steal the parts: ' + ['spoon', 'tape', 'soap', 'sock'].map((id) => (hasAny(id) || (id === 'spoon' || id === 'tape') && hasAny('dig_tool') || (id === 'soap' || id === 'sock') && hasAny('sap') ? '✅' : '⬜') + IT(id).icon).join(' '), hint: 'Search a container with {use} · guards don\'t like you rummaging: check their cones first',
-        limit: 300, cp: true, keepTimer: false,
-        at: () => { const need = m5Need(); return need ? need.at : CELL().in; },
-        tick: () => { Story.obj = MISSIONS[4].steps[1].text(); },
-        done: () => !m5Need(),
-        auto: (p, I) => { const need = m5Need(); if (need) return autoTake(p, I, need.c, [need.id]); return false; } },
-      { type: 'cond', text: 'Back to your cell: craft ⛏️ a digging spoon and 🧦 a sock sap', hint: 'In your cell, open your pockets ({inv}): ready recipes light up under 🔨 Crafting', keepTimer: true, cp: true,
-        at: () => CELL().in, r: 1.2,
-        done: () => hasAny('dig_tool') && hasAny('sap'),
-        auto: (p, I) => { const c = CELL(); if (autoGo(p, I, c.in[0], c.in[1], null, 0.7)) { p5Changed(); for (const id of ['dig_tool', 'sap']) if (!hasAny(id)) p5Craft(id); } return true; } },
-      { type: 'cond', text: 'CELL CHECK! Hide your contraband: stash it, or put one thing in your 🧦 sock', hint: 'Open your pockets ({inv}) · move ⛏️ and 🧦 to the stash · the sock hides one small thing', limit: 25, timeOk: true, cp: true,
-        at: () => CELL().in, mark: false,
-        enter: () => { castPlace('pratt', 262.5, -191.5, Math.PI / 2, 'stand'); castWalk('pratt', 271.2, -191.3, 0); },
-        done: () => false,
-        auto: (p, I) => { const c = CELL(); if (autoGo(p, I, c.in[0], c.in[1], null, 0.6)) for (const id of ['dig_tool', 'sap']) { const i = P5.pockets.findIndex((s) => s && s.id === id); if (i >= 0) { const j = p5Free(P5.stash); if (j >= 0) { P5.stash[j] = P5.pockets[i]; P5.pockets[i] = null; p5Changed(); } } } return true; } },
-      { type: 'cut', enter: () => { const c = CELL(); if (!inOwnCell(G.player)) storyPut(c.in[0], c.in[1], Math.PI); castPlace('pratt', 271.2, -190.3, 0, 'stand'); Story.flags.m5found = p5Frisk(true); },
-        shots: () => [
-          say('pratt', '"Cell check, D-7. Arms out. Let\'s see those pockets…"', camC('pratt', 2.2, 1.4, 0.5)),
-          say('pratt', Story.flags.m5found ? '"Well, well. Contraband. That\'s going in the evidence cage."' : '"Clean. Huh. Didn\'t expect that. Carry on, D-7."', camC('pratt', 2.4, 1.5, -0.4), null, { fn: () => { castFree('pratt'); } })
-        ] },
-      { type: 'talk', who: 'kettle', text: 'Bring ⛏️ the digging spoon and 🧦 the sap to Mama Kettle', hint: 'Take them out of your stash first ({inv} in your cell)', cp: true,
-        fail: () => (!hasAny('dig_tool') || !hasAny('sap') ? 'Pratt confiscated your stuff. Hide contraband in the stash or your sock' : null),
-        need: () => has('dig_tool') && has('sap'), needMsg: 'Mama Kettle: "Where\'s my proof, sugar? Bring the digging spoon AND the sap." (still in your stash?)',
-        give: () => { p5Take('sap', 1); addRep('kettle', 15, 'story'); G.caps += 10; },
-        lines: () => [
-          say('kettle', '"Mm. Clean work, sugar. Mama keeps the sap. You keep the spoon: you\'ll need it."', camC('kettle', 2.6, 1.4, 0.4)),
-          say('kettle', '"Welcome to the family. The <b>laundry</b> and the <b>workshop</b> are open to you now. Stay out of trouble. Or at least, don\'t get caught in it."', twoShot('kettle', 'you', 3), midAt('kettle', 'you'))
-        ],
-        auto: (p, I) => { for (const id of ['dig_tool', 'sap']) if (!has(id)) { const c = CELL(); if (autoGo(p, I, c.in[0], c.in[1], null, 0.7)) { const j = P5.stash.findIndex((s) => s && s.id === id), k = p5Free(P5.pockets); if (j >= 0 && k >= 0) { P5.pockets[k] = P5.stash[j]; P5.stash[j] = null; p5Changed(); } } return true; } return false; } }
-    ] },
-  { n: 6, name: 'The Old Man', blurb: 'Pops wants a favour', hold: true, noHeat: false, unlocks: 'the Infirmary · Pops\' side jobs (coming soon)',
-    start: { at: () => { const n = castNpc('pops'); return n ? [n.x, n.z] : [220, -174.75]; }, text: 'Find Pops in the Library', hint: 'The note said "Ask for Pops". Talk to him with {use}' },
-    setup() { setHour(13.1); if (G.caps < 6) G.caps = 6; },
-    steps: [
-      { type: 'cut', shots: () => [
-        say('pops', '"So you\'re the one who got my note. Sit down, kid. Forty years on the Stone. Name\'s Pops."', camC('pops', 2.6, 1.4, 0.5)),
-        say('pops', '"I need a favour. A <b>pass</b>, the forged kind. The Accountant makes the best, but he won\'t take caps from a fish."', twoShot('pops', 'you', 3), midAt('pops', 'you')),
-        say('pops', '"He collects comics. King Dez has a good one. And Dez has a sweet tooth. You follow me?"', camC('pops', 2.4, 1.5, -0.5))
-      ] },
-      { type: 'cond', text: 'Buy a 🍫 chocolate bar at the commissary (Broadway)', hint: 'Shop with {use} at the hatch · it costs 2 🧢 bottle caps', at: () => STATIONS.commissary, r: 1.6, cp: true,
-        done: () => has('chocolate') || has('comic') || has('fake_pass'),
-        auto: (p, I) => { const a = STATIONS.commissary; if (autoGo(p, I, a[0], a[1], null, 1.2)) { const i = COMMISSARY.findIndex((r) => r[0] === 'chocolate'); p5Buy('commissary', i); } return true; } },
-      { type: 'talk', who: 'kings', text: 'Trade the 🍫 chocolate to King Dez (Yard weights)', hint: 'The Yard is out through the Mess Hall courtyard door', cp: true,
-        need: () => has('chocolate'), needMsg: 'King Dez: "No chocolate, no comic, fish."',
-        give: () => { p5Take('chocolate'); p5Give('comic'); },
-        lines: () => [say('kings', '"Chocolate? For me? …Fine. Take it. <i>Captain Gravel #12</i>. Mint condition. Mostly."', camC('kings', 2.6, 1.4, 0.5))] },
-      { type: 'talk', who: 'ledger', text: 'Trade the 📕 comic to the Accountant (Library)', cp: true,
-        need: () => has('comic'), needMsg: 'The Accountant: "No comic, no deal."',
-        give: () => { p5Take('comic'); p5Give('fake_pass'); },
-        lines: () => [say('ledger', '"<i>Captain Gravel #12.</i> Hm. Acceptable. One pass, artisanal. If anyone asks, you drew it yourself."', camC('ledger', 2.4, 1.4, 0.5))] },
-      { type: 'talk', who: 'pops', text: 'Bring the 🎟️ fake pass to Pops', cp: true,
-        need: () => has('fake_pass'), needMsg: 'Pops: "No pass yet? Patience, kid. Patience and legwork."',
-        give: () => { p5Take('fake_pass'); },
-        lines: () => [
-          say('pops', '"Ha! The old ink-slinger still has it. Good work, kid. Now I\'ll tell you something, and you didn\'t hear it from me."', camC('pops', 2.6, 1.4, 0.5)),
-          say('pops', '"Before the prison, this island was a <b>mine</b>. They told everybody they sealed it in \'61."', twoShot('pops', 'you', 3), midAt('pops', 'you')),
-          { say: '"They didn\'t. The tunnels run under everything… and one of them reaches the sea."', who: 'pops', cam: [300, 22, -385], at: [318, -2, -416], dur: 5 },
-          say('pops', '"I\'m too old to crawl. You\'re not. Come back when you\'re ready… I\'ll have work for you."', camC('pops', 2.4, 1.5, -0.5))
+          { say: '<i>A hand like a shovel grabs your collar and pulls you behind the flour.</i>', who: '', cam: [236.8, 2, -221.4], at: [233, 1.2, -218], dur: 2.8, sfx: 'thud' },
+          say('pratt', '"Where\'d he go?! D-7! Did he come through here?"', camC('pratt', 2.2, 1.4, 0.4)),
+          say('kettle', '"Only thing that came through here is pancakes, sugar. You want pancakes, or you want to explain to the Warden how you lost a key?"', camC('kettle', 2.2, 1.4, 0.4)),
+          say('pratt', '"…I never lost anything. We never spoke. …Two pancakes."', camC('pratt', 2, 1.5, -0.3), null, { sfx: 'click' }),
+          say('kettle', '"So. You\'re the fish Mercer wants gone, and you walk in here with a gift. I like your manners. Keep the key. You\'ll need it for what I\'ve got planned."', twoShot('kettle', 'you', 3), midAt('kettle', 'you'), { fn: () => { castOff('pratt'); faceEach('kettle', 'you'); } })
         ] }
     ],
-    after() { castFree('pops'); } }
+    after() { castFreeAll(); } },
+  { n: 4, name: 'Wrong Table', blurb: 'Three gangs. One empty seat.', hold: true, unlocks: 'gang reputation · gang trading · Sandbox mode',
+    start: { at: [253, -212.8], text: 'Lunch: go to the Mess Hall', hint: 'The mess hall is across A Block\'s corridor. Press {use} at the marker' },
+    setup() { setHour(12.08); storyPut(256.4, -240.6, Math.PI); castPlace('milo', 247.6, -238.98, 0, 'eat'); },
+    steps: [
+      { type: 'cut', cp: true, music: 'mine', enter: () => { castPlace('kings', 261.2, -241.5, -Math.PI / 2, 'stand'); storyFoesSpawn(M4FOES(true)); storyPut(258, -241.6, Math.PI / 2); },
+        shots: () => [
+          { say: 'Rule one on the Stone: never, ever sit at the wrong table.', who: '', cam: [238, 4.6, -219], cam2: [246, 2.2, -228], at: [256, 1, -240], dur: 4 },
+          { say: '<i>Forks stop. Spoons stop. Somebody drops a pea, and you hear it land.</i>', who: '', cam: [262.8, 1.4, -238.6], at: atC('you', 1.3), dur: 3.2, sfx: 'click' },
+          say('milo', '"No no no no no no no."', camC('milo', 1.9, 1.3, 0.3), null, { dur: 1.8 }),
+          say('kings', '"I\'m King Dez. That\'s King Dez\'s chair. Under you. Being <i>sat on</i>."', camC('kings', 2.4, 1.2, 0.3)),
+          say('you', '"It\'s a nice chair."', camC('you', 2, 1.4, 0.3), null, { dur: 2 }),
+          { title: true, sfx: 'boom' },
+          { say: '"TEACH THE FISH SOME TABLE MANNERS!"', who: 'kings', cam: [255.2, 1.7, -240.4], at: atC('kings', 1.5), qte: { label: 'DUCK! FLYING TRAY!', time: 1.3, fail: 'A tray to the face. Lights out' }, sfx: 'whoosh', fn: () => { G.cam.trauma = 0.5; } },
+          { say: '<i>CLANG!</i> The tray takes out a lamp, a jug and most of the Ledger\'s soup.', who: '', cam: [250, 3.4, -228], at: [256, 1.4, -240], dur: 2.4, sfx: 'clang', fn: () => { G.cam.trauma = 0.8; castWalk('kings', 268.5, -241.5, -Math.PI / 2); } }
+        ] },
+      { type: 'fight', text: 'Beat the three Yard Kings', hint: 'Block with {block} · grab with {grab}, then {grab} again to throw · {use} picks up a tray or chair to swing', cp: true, music: 'fight',
+        enter: () => { const p = G.player; p.hp = p.maxHp; storyFoesSpawn(M4FOES(false)); if (Math.hypot(p.x - 258, p.z + 241.5) > 6) storyPut(258, -241.6, 0); },
+        tick: (s) => { const H = ['Block with {block} · their big swings bounce off', 'Grab with {grab}, then press {grab} again to throw them', 'Press {use} near a tray or chair to pick it up · {punch} swings it']; const h = H[Math.floor(s.t / 7) % 3]; if (Story.hint !== h) Story.hint = h; } },
+      { type: 'cut', music: 'fight', enter: () => { castPlace('kings', 266, -241.5, -Math.PI / 2, 'stand'); }, shots: () => [
+        say('kings', '"Three of my best. In front of <i>everybody</i>."', camC('kings', 2.2, 1.2, 0.3), null, { dur: 2.6 }),
+        { say: '🥔 <i>In the silence, one spoonful of mashed potato flies across the room.</i>', who: '', cam: [246, 2.2, -226], cam2: [262, 2, -238], at: [266, 1.7, -241.5], dur: 3, sfx: 'whoosh' },
+        { say: '<i>SPLAT.</i>', who: '', cam: camC('kings', 1.5, 1.6, 0.1), at: atC('kings', 1.6), dur: 1.4, sfx: 'crunch', fn: () => { G.cam.trauma = 0.4; } },
+        { say: '"<b>FOOOOOD FIIIIIGHT!</b>"', who: 'The whole Mess Hall', cam: [246, 6, -224], cam2: [250, 4, -229], at: [252, 1, -236], sfx: 'cheer', dur: 2.6, fn: () => { G.cam.trauma = 0.7; storyFoesRelease(true); castFree('kings'); castFree('milo'); } }
+      ] },
+      { type: 'cond', cp: true, text: 'FOOD FIGHT! Stay clean until the guards break it up', hint: '{punch} throws food · {grab} lobs a jello bomb · {block} ducks behind your tray · {dodge} dodges', noHeat: true, music: 'fight',
+        enter: (s) => { s.m.end = false; Story.ffEnd = null; G.player.hp = G.player.maxHp; if (FF.on) ffCleanup(); G.player.ff = null; startFoodFight('api'); }, // always a fresh fight: a retry must never inherit the one you lost
+        fail: () => (G.player.ff && G.player.ff.out && Story.fails < 2 ? 'You got covered in food' : null),
+        done: (s) => !!Story.ffEnd || (G.player.ff && G.player.ff.out && Story.fails >= 2) || (!FF.on && s.t > 3) || !!(FF.on && G.player.ff && !G.player.ff.out && FF.list.filter((P) => !P.out).length <= 4), // still clean with 4 left: the guards break it up
+        auto: (p, I, dt, s) => { if (!FF.on || !p.ff) return true; s.m.ffT = (s.m.ffT || 0) - dt; let best = null, bd = 1e9; for (const P of FF.list) if (P.e !== p && !P.out) { const d = Math.hypot(P.e.x - p.x, P.e.z - p.z); if (d < bd) { bd = d; best = P; } } if (best && s.m.ffT <= 0 && p.state === 'move') { I.faceX = best.e.x - p.x; I.faceZ = best.e.z - p.z; I.punch = true; s.m.ffT = 0.55; } else if (rng() < 0.6) I.block = true; return true; } },
+      { type: 'cut', cp: true, music: 'mine', enter: () => { if (FF.on) ffCleanup(); storyPut(258, -238.6, 0); castPlace('kings', 260.6, -241.2, -0.6, 'stand'); castPlace('x0', 257.2, -240.6, 0, 'stand'); }, shots: () => [
+        { say: '<i>Whistles. Smoke. Gravy. Everybody hits the floor. Almost everybody.</i>', who: '', cam: [250, 4, -229], cam2: [253, 3, -232], at: [258, 1, -239], dur: 3.4, sfx: 'whistle' },
+        { say: '<i>Somebody steps up behind you. He isn\'t holding a potato.</i>', who: '', cam: [259.4, 1.6, -235.4], at: [257.8, 1.4, -239.4], raw: true, qte: { label: 'BEHIND YOU!', time: 1.5, fail: 'You never saw him coming' }, sfx: 'thunder' },
+        { say: '<i>THUD.</i> He drops. You didn\'t touch him.', who: '', cam: [254.6, 1.3, -237.6], at: [258.6, 1, -240.8], dur: 2.4, sfx: 'thud', fn: () => { const n = castNpc('x0'); if (n) { n.downT = 9; n.lie = 0; } G.cam.trauma = 0.7; } },
+        say('kings', '"I hit <i>people</i>. I don\'t let people get hit from behind. Not in my house."', camC('kings', 2.2, 1.4, 0.3), null, { fn: () => { faceEach('kings', 'you'); faceEach('you', 'kings'); } }),
+        say('kings', '"He had a hundred caps in his sock. New ones. Somebody rich wants you gone, fish." <i>(He holds out a hand.)</i> "Sit where you like."', twoShot('kings', 'you', 2.8), midAt('kings', 'you'), { fn: () => { addRep('kings', 10, 'story'); } }),
+        { card: '🤝 The <b>gangs</b> will deal with you now.<br>Help one, and it remembers.', cam: [252, 6, -226], at: [256, 1, -240], dur: 3.6 }
+      ] }
+    ],
+    after() { castFree('kings'); castFree('x0'); } },
+  { n: 5, name: 'The Kettle Job', blurb: 'In. Out. Don\'t let it whistle.', hold: true, noHeat: true, unlocks: 'the Laundry · the Workshop · the Library',
+    start: { at: () => { const n = castNpc('kettle'); return n && !n.off ? [n.x, n.z] : [234.4, -219.3]; }, text: 'Mama Kettle has a job for you (kitchen pantry)', hint: 'Talk to her with {use}' },
+    setup() { setHour(14.4); castPlace('kettle', 234.4, -219.3, -Math.PI / 2, 'stand'); storyPut(232.2, -219.3, Math.PI / 2); },
+    steps: [
+      { type: 'cut', music: 'yard', enter: () => { Story.flags.kettleGot = false; castPlace('brick', KJ.brick[0], KJ.brick[1], Math.PI, 'sit'); },
+        shots: () => [
+          say('kettle', '"My grandmother\'s kettle. Copper. Older than this prison. Officer Brick took it off me for \'safety reasons\'."', camC('kettle', 2.4, 1.3, 0.4)),
+          { say: '"Now he makes his <b>noodles</b> in it."', who: 'kettle', cam: [323.8, 1.5, -207.2], cam2: [323.3, 1.2, -208], at: [KJ.kettle[0], 0.95, KJ.kettle[1]], raw: true, dur: 3.2, sfx: 'boom' },
+          { title: true, sfx: 'boom' },
+          say('kettle', '"So here\'s the plan, sugar."', camC('kettle', 1.9, 1.4, -0.3), null, { dur: 1.8, sfx: 'click' }),
+          { say: '"<b>One.</b> That key of yours opens the hatch behind the staff room."', who: 'kettle', cam: [314.2, 1.6, -188.6], at: [316, 1.1, -185.2], raw: true, dur: 3, sfx: 'click' },
+          { say: '"<b>Two.</b> Brick naps on the couch. He sleeps like a baby: he wakes up every five minutes. When he wakes… <b>don\'t move a muscle</b>."', who: 'kettle', cam: [313.4, 1.5, -208.6], at: atC('brick', 1), raw: true, dur: 5, sfx: 'click' },
+          { say: '"<b>Three.</b> Walk out the front like you own the place. My boys are waiting in the laundry."', who: 'kettle', cam: [188, 2.4, -152], at: [188, 1.6, -146], dur: 3.6, sfx: 'click' },
+          say('you', '"What if it goes wrong?"', camC('you', 2, 1.4, 0.3), null, { dur: 1.8 }),
+          say('kettle', '"Then <b>four</b>: run."', camC('kettle', 1.8, 1.4, 0.2), null, { dur: 2 })
+        ] },
+      { type: 'cond', text: 'Sneak to the copper kettle. When Brick wakes, FREEZE', hint: 'Creep while he snores 💤 · stop dead at ❗ · {use} at the kettle', cp: true, sneak: true, music: 'mine',
+        at: () => KJ.kettle, r: 1.4,
+        enter: (s) => { storyPut(316, -186.6, Math.PI); G.cam.yaw = Math.PI; castPlace('brick', KJ.brick[0], KJ.brick[1], Math.PI, 'sit'); s.m.nap = 0; s.m.seen = 0; Story.flags.kettleGot = false; },
+        use7: { at: () => KJ.kettle, r: 1.7, label: '🫖 lift Grandma\'s kettle', fn: () => { Story.flags.kettleGot = true; Audio.pickup(); } },
+        tick: (s, dt) => napTick(s, dt),
+        done: () => !!Story.flags.kettleGot,
+        fail: (s) => (s.m.seen > 0.4 ? 'Brick opened one eye. Then the other one' : null),
+        auto: (p, I, dt, s) => { if (napAt(s.m.nap) !== 0) return true; if (autoGo(p, I, KJ.kettle[0] - 1.1, KJ.kettle[1], 0, 0.6)) autoUse(I); return true; } },
+      { type: 'cut', cp: true, music: 'mine', enter: () => { Story.flags.kettleGot = true; storyPut(320.9, -209, Math.PI / 2); castPlace('brick', KJ.brick[0], KJ.brick[1], Math.PI, 'sit'); },
+        shots: () => [
+          { say: '<i>Got it. Easy. Now, very slowly…</i>', who: '', cam: [319.6, 1.7, -206.6], at: atC('you', 1.2), dur: 2.4 },
+          { say: '<i>Wait. Why is it warm?</i>', who: '', cam: [321.6, 1.5, -207.8], at: [321.5, 1.2, -209], raw: true, dur: 2 },
+          { say: '<i>fsssssss…</i>', who: 'The kettle', cam: [321.6, 1.4, -208], at: [321.5, 1.2, -209], raw: true, qte: { label: 'COVER THE SPOUT!', time: 2.6, mash: 5, fail: 'WHEEEEEEEE' } },
+          { say: '<b>WHEEEEEEEEEEEEEEEEE!</b>', who: 'The kettle', cam: [317.4, 1.9, -206.8], at: [319, 1.2, -211], dur: 1.8, sfx: 'whistle', fn: () => { G.cam.trauma = 1; } },
+          say('brick', '"zz… noodles? …MY NOODLES!"', camC('brick', 2, 1.4, 0.3), null, { sfx: 'whistle', fn: () => { castPlace('brick', 316.2, -209.6, Math.PI / 2, 'stand'); } })
+        ] },
+      runStep({ text: 'FOUR: RUN! Get the kettle to the laundry', chase: { v: 7.7, fail: 'Brick got his noodle pot back', lines: ['"MY NOODLES!"', '"Stop! That\'s… warm!"', '"I haven\'t run since school!"', '"THIEF!"'] },
+        legs: [[309, -210, 0], [303, -210, 0], [288, -200.5, 0], [252, -200, 0], [250, -160, 0], [188.2, -151, 0], [184, -139, 0]],
+        who: () => [{ id: 'brick', at: [317, -209.6] }, { id: 'pratt', at: [320.6, -208.2] }],
+        enter: () => { doorOpen('Service door', true); doorOpen('Laundry', true); storyPut(311.4, -210, -Math.PI / 2); } }),
+      { type: 'cut', music: 'yard', enter: () => { storyPut(184, -134.4, 0); castPlace('kettle', 181.6, -132.6, 0.9, 'stand'); castPlace('x1', 186.4, -132.8, -1, 'stand'); castPlace('brick', 188.2, -150.4, 0, 'stand'); castPlace('pratt', 190.2, -150.8, 0, 'stand'); },
+        shots: () => [
+          { say: '<i>You dive head first into a cart of dirty sheets.</i>', who: '', cam: [189.6, 1.4, -134.6], at: [184, 1, -134.4], dur: 2.2, sfx: 'thud' },
+          say('brick', '"He went… <i>huff</i>… left… <i>huff</i>… or right… I need to sit down."', [187, 1.7, -148.2], atC('brick', 1.4)),
+          say('kettle', '"Not a scratch on her." <i>(She holds the kettle like a baby. She sniffs it.)</i> "…Chicken flavour."', camC('kettle', 2.2, 1.3, 0.3), null, { fn: () => { faceEach('kettle', 'you'); faceEach('you', 'kettle'); } }),
+          say('kettle', '"You\'re family now, sugar. The laundry and the workshop are ours, so they\'re yours. And take this <b>spoon</b>. It isn\'t for soup."', twoShot('kettle', 'you', 2.8), midAt('kettle', 'you'), { fn: () => { addRep('kettle', 20, 'story'); G.caps += 10; if (!hasAny('dig_tool')) p5Give('dig_tool', null, true); } }),
+          say('kettle', '"One more thing. An old man in the <b>library</b> wrote you a note. Signs it with a P. He\'s been waiting forty years for somebody like you."', camC('kettle', 1.8, 1.5, -0.3), null, { sfx: 'boom' })
+        ] }
+    ],
+    after() { doorOpen('Service door', false); const d = doorByLabel('Service door'); if (d) d.hold = false; castFreeAll(); } },
+  { n: 6, name: 'The Old Man', blurb: 'Forty years ago, one man almost made it.', hold: true, noHeat: true, unlocks: 'the Infirmary · Pops\' side jobs',
+    start: { at: () => { const n = castNpc('pops'); return n && !n.inside ? [n.x, n.z] : [220, -174.75]; }, text: 'Find the man who signs his notes "P" (Library)', hint: 'Talk to him with {use}' },
+    setup() { setHour(17.2); setWeather('rain', true); castPlace('pops', 220, -174.4, 0, 'stand'); storyPut(218.4, -172.6, 2.4); },
+    steps: [
+      { type: 'cut', music: 'night', enter: () => { castPlace('x0', 226.2, -168.6, -2, 'stand'); },
+        shots: () => [
+          say('pops', '"Mercer\'s boys, first night. You\'re still standing. Good. Sit down, kid. Name\'s <b>Pops</b>."', camC('pops', 2.5, 1.45, -0.42)),
+          say('you', '"You warned me. Why?"', camC('you', 2, 1.4, 0.3), null, { dur: 2 }),
+          say('pops', '"Because you drive. And because I used to be the fastest thing on this island."', camC('pops', 2.5, 1.45, -0.42)),
+          say('pops', '"They tell you nobody ever got off the Stone. They\'re right. But one night, in the old mine… I got <b>close</b>."', camC('pops', 2.5, 1.45, -0.42), null, { sfx: 'thunder' }),
+          { title: true, sfx: 'boom' }
+        ] },
+      { type: 'cut', cp: true, music: 'mine', enter: () => { $('sepia').classList.remove('hidden'); storyPut(206, -329, Math.PI / 2, MINE_Y); G.cam.yaw = Math.PI / 2; },
+        shots: () => [
+          { card: '<b>THE OLD MINE</b> · forty years ago<br><i>He tells it like you were there.</i>', cam: [212, MINE_Y + 1.2, -329.6], at: () => [G.player.x, G.player.gy + 1.4, G.player.z], dur: 3.6 },
+          { say: '"I\'d found the old tunnel. No guards. No lights. And at the end of it, air. <b>Sea air.</b>"', who: 'pops', cam: [203.4, MINE_Y + 2.2, -328.2], at: [216, MINE_Y + 1.3, -329], dur: 4 },
+          { say: '"Then the mountain noticed me."', who: 'pops', cam: [209, MINE_Y + 1, -328.4], at: [203, MINE_Y + 2, -329], dur: 2.6, sfx: 'boom', fn: () => { G.cam.trauma = 1; } }
+        ] },
+      runStep({ text: 'OUTRUN THE CAVE-IN! Get to the sea tunnel', music: 'chase', r: 4, chase: { v: 7.4, fail: 'The roof came down on you' },
+        legs: [[316, -304, -24], [320, -391, -24]],
+        who: () => [{ rock: true, at: [197, -329] }],
+        enter: () => { $('sepia').classList.remove('hidden'); if (!P7.under) storyPut(206, -329, Math.PI / 2, MINE_Y); } }),
+      { type: 'cut', music: 'mine', enter: () => { nightPlace(0, 322.4, -396.4, Math.PI, MINE_Y); nightPlace(1, 318.4, -396.6, Math.PI, MINE_Y); storyPut(320, -391.4, Math.PI, MINE_Y); },
+        shots: () => [
+          { say: '"Ten metres. I could see the moon on the water."', who: 'pops', cam: [320.6, MINE_Y + 1.5, -388.4], at: [320, MINE_Y + 1.8, -396], raw: true, dur: 3 },
+          { say: '"END OF THE LINE."', who: 'Guards', cam: [321, MINE_Y + 1.1, -391.4], at: [320.5, MINE_Y + 1.7, -387.4], raw: true, fov: 58, fn: () => { nightPlace(0, 321.9, -387.8, Math.PI, MINE_Y); nightPlace(1, 319.6, -387.5, Math.PI, MINE_Y); }, dur: 2.2, sfx: 'clang', flash: true },
+          say('pops', '"They told everybody they sealed it. They didn\'t. That tunnel still runs under everything, kid… and it still smells of the sea."', camC('pops', 2.5, 1.45, -0.42), null, { fn: () => { $('sepia').classList.add('hidden'); nightOff(); storyPut(218.4, -172.6, 2.4, 0); castPlace('pops', 220, -174.4, 0, 'stand'); castPlace('x0', 226.2, -168.6, -2.4, 'stand'); } }),
+          say('pops', '"I\'m too old to run. You\'re not. You and me, we\'re going to—"', camC('pops', 2.5, 1.45, -0.42), null, { dur: 2.4 }),
+          { say: '<i>Creak.</i> There\'s somebody behind the shelves.', who: '', cam: [222.6, 1.7, -171.2], at: atC('x0', 1.4), dur: 2.2, sfx: 'creak' },
+          { say: '"The old mine! The Warden pays TRIPLE for that!"', who: 'Weasel', cam: camC('x0', 1.9, 1.5, 0.3), at: atC('x0', 1.5), dur: 2.4, sfx: 'whistle' },
+          say('pops', '"STOP HIM! If Voss hears one word of that, we\'re both finished!"', camC('pops', 2.5, 1.45, -0.42), null, { dur: 2.4 })
+        ] },
+      huntStep({ id: 'x0', text: 'CATCH THE SNITCH before he reaches the Warden!', from: [233, -170.5], pts: [[250, -178], [253, -213], [262, -247], [205, -285]], lost: 'He told the Warden everything',
+        lines: ['"WARDEN! WARDEN!"', '"Triple! TRIPLE!"', '"You\'ll never catch the Weasel!"', '"I know a secret!"'],
+        enter: () => { storyPut(225.4, -171, Math.PI / 2); castPlace('pops', 220, -174.4, 0, 'stand'); } }),
+      { type: 'fight', text: 'The Weasel bites. Knock him out', hint: '{punch} · {dodge} when he lunges', cp: true, music: 'fight',
+        enter: () => { const p = G.player, h = Story.flags.hunt || [p.x, p.z]; castFree('x0'); p.hp = p.maxHp; let q = null; for (let k = 0; k < 12 && !q; k++) { const a = p.yaw + (k % 2 ? 1 : -1) * k * 0.5, r = safeSpot(h[0] + Math.sin(a) * 1.6, h[1] + Math.cos(a) * 1.6, 0); if (Math.hypot(r[0] - p.x, r[1] - p.z) > 1) q = r; } q = q || [p.x + 1.5, p.z]; storyFoesSpawn([{ i: 0, x: q[0], z: q[1], yaw: 0, hp: 60, cool: 0.9, look: { name: 'THE WEASEL', build: 0.86 } }]); } },
+      { type: 'cut', music: 'night', enter: () => { storyFoesRelease(true); const p = G.player; castPlace('voss', p.x + 3.4, p.z + 2.4, -2.2, 'stand'); faceEach('you', 'voss'); },
+        shots: () => [
+          say('voss', '"D-7. You\'re out of breath. And this gentleman is asleep. Did he… <b>say</b> something?"', camC('voss', 2.4, 1.2, 0.3), null, { sfx: 'thunder' }),
+          say('you', '"He said he was tired."', camC('you', 2, 1.4, 0.3), null, { dur: 2.2 }),
+          say('voss', '"Hm." <i>(He looks at the rock dust on your shoes. There shouldn\'t be any. There isn\'t. You check anyway.)</i>', camC('voss', 1.6, 1.5, -0.2)),
+          say('pops', '"He knows. He doesn\'t know <i>what</i> he knows. So we move fast. You need muscle, small hands and good ink. Start with the biggest man on the island."', camC('pops', 2.5, 1.45, -0.42), null, { fn: () => { castFree('voss'); storyPut(218.4, -172.6, 2.4); castPlace('pops', 220, -174.4, 0, 'stand'); } }),
+          { card: 'Forty years ago, one man almost made it.<br><b>This time, you\'re taking a crew.</b>', cam: [250, 30, -120], cam2: [250, 44, -90], at: [235, 12, -300], dur: 4, sfx: 'boom' }
+        ] }
+    ],
+    after() { castFreeAll(); } }
 ];
 const DESK3 = [262.5, -195.5];
+const KJ = { brick: [316.5, -211.3], kettle: [322.7, -209] }; // The Kettle Job: the couch and the table next to it
+const M2FOES = (wait) => [{ i: 0, x: 271, z: -199.4, yaw: 0, hp: 45, wait, cool: 1 }, { i: 1, x: 267.4, z: -200.6, yaw: 0.3, hp: 45, wait, cool: 2.4 }, { i: 2, x: 274.4, z: -200.8, yaw: -0.3, hp: 60, wait, cool: 4 }];
 const M4FOES = (wait) => [{ i: 0, x: 254.4, z: -241.5, yaw: Math.PI / 2, hp: 55, wait, look: { band: 0xffc42e }, cool: 1 }, { i: 1, x: 262.4, z: -241.4, yaw: -Math.PI / 2, hp: 55, wait, look: { band: 0xffc42e }, cool: 2.2 }, { i: 2, x: 264.6, z: -241.6, yaw: -Math.PI / 2, hp: 60, wait, look: { band: 0xffc42e }, cool: 3.4 }];
-function m5Need() {
-  const L = [['spoon', 'counter', 'dig_tool'], ['tape', 'janitor', 'dig_tool'], ['sock', 'janitor', 'sap'], ['soap', 'linen', 'sap']];
-  for (const [id, c, made] of L) if (!hasAny(id) && !hasAny(made)) { const k = P5.conts.find((q) => q.id === c); return { id, c, at: k ? [k.x, k.z] : null }; }
-  return null;
+function ferrySwell(a) { P8.rollT = Math.sin(G.simTime * 1.1) * a * (p10Calm() ? 0 : 1); if (rng() < 0.02) Particles.emit('dust', 232 + (rng() < 0.5 ? -4.6 : 4.6), 0.6, -24 + rng() * 16, 6, { color: [0.8, 0.9, 0.95], speed: 4, size: 0.35, life: 0.9, grav: 9 }); }
+function nightMarch() { // the Night Shift: guards at both ends, borrowed inmates in between
+  nightPlace(0, 258.4, -201.6, Math.PI / 2, 0); nightBeat(0, [[298, 201.6]], 1.5, 0, true);
+  for (let k = 0; k < 5; k++) { castPlace('x' + (k + 1), 262 + k * 2.1, -201.6, Math.PI / 2, 'stand'); const n = castWalk('x' + (k + 1), 290 + k * 1.6, -201.6, Math.PI / 2); if (n) n.lod = 0; }
+}
+/* The Kettle Job: Brick dozes 3 s, stirs, then looks around for 1.7 s. Moving while he looks = caught */
+function napAt(t) { const k = t % 5.2; return k < 2.9 ? 0 : k < 3.4 ? 1 : 2; }
+function napTick(s, dt) {
+  const n = castNpc('brick'), p = G.player, M = s.m; if (!n) return; const was = napAt(M.nap); M.nap += dt; const now = napAt(M.nap);
+  if (now !== was) { floatText(n.x, 2.3, n.z, now === 0 ? '💤' : now === 1 ? '❗' : '👀 hm?', now === 0 ? '#8ab8ff' : '#ff8a6a'); if (now === 1) Audio.click(); if (now === 2) { Audio.creak(); } }
+  n.yaw = angLerp(n.yaw, now === 2 ? Math.atan2(p.x - n.x, p.z - n.z) : Math.PI, Math.min(1, dt * 6)); if (n.actorGoal) n.actorGoal.p[3] = n.yaw;
+  M.seen = now === 2 && Math.hypot(p.vx, p.vz) > 0.9 ? (M.seen || 0) + dt : Math.max(0, (M.seen || 0) - dt);
 }
 /* Mission 3: Pratt walks the far row (back to you), turns, then walks yours */
 function rollCallTick(s, dt) {
@@ -9007,7 +9269,7 @@ function rollCallTick(s, dt) {
   n.x = M.px; n.z = rowZ; n.gy = groundAt(n.x, n.z, 1); n.yaw = M.row === 0 ? Math.PI / 2 : -Math.PI / 2; n.atGoal = false; n.walkAmt = M.pause > 0 ? 0 : 0.6; n.hold = true; n.lod = 0; n.inside = false;
   if (n.actorGoal) { n.actorGoal.p[0] = n.x; n.actorGoal.p[1] = n.z; }
   const p = G.player, onSpot = Math.hypot(p.x - c.roll[0], p.z - c.roll[1]) < 1.0;
-  if (has('supply_key') && !Story.flags.rollKey) { Story.flags.rollKey = true; Bus.emit('rollKey', {}); toast('🔑 Got it. Now back on your spot!'); }
+  if (has('supply_key') && !Story.flags.rollKey) { Story.flags.rollKey = true; Bus.emit('rollKey', {}); toast('🔑 Got it. Act natural…'); }
   if (M.row === 1 && M.px < c.roll[0] - 1.2 && onSpot && has('supply_key')) M.done = true;
   if (M.row === 1 && M.px < 259) { if (onSpot && has('supply_key')) M.done = true; else M.noKey = true; }
 }
@@ -9035,16 +9297,20 @@ function p6Init() {
   storyMarkerBuild(); ferryBuild();
   const km = new MB(); km.box(0.9, 0.06, 0.5, 0x5a4a3a, { y: 0 }).box(0.12, 0.03, 0.05, 0xffd34d, { x: 0.1, y: 0.05 }).cyl(0.05, 0.05, 0.03, 8, 0xffd34d, { x: -0.02, y: 0.05 });
   Story.keyM = new THREE.Mesh(km.build(), MAT.solid); Story.keyM.position.set(DESK3[0], 0.98, DESK3[1]); Story.keyM.visible = false; scene.add(Story.keyM);
+  { const cm = new MB(), cu = 0xc8743a; cm.cyl(0.2, 0.26, 0.26, 10, cu, { y: 0.13 }).cyl(0.06, 0.19, 0.08, 10, cu, { y: 0.3 }).cyl(0.03, 0.03, 0.06, 6, 0x2b2d33, { y: 0.37 }).cyl(0.03, 0.05, 0.22, 6, cu, { x: 0.3, y: 0.2, rz: -0.9 }).box(0.04, 0.2, 0.04, 0x2b2d33, { x: -0.2, y: 0.4 }).box(0.04, 0.2, 0.04, 0x2b2d33, { x: 0.2, y: 0.4 }).box(0.44, 0.04, 0.05, 0x2b2d33, { y: 0.5 });
+    Story.kettleM = new THREE.Mesh(cm.build(), MAT.solid); Story.kettleM.position.set(KJ.kettle[0], 0.76, KJ.kettle[1]); Story.kettleM.visible = false; scene.add(Story.kettleM); }
   Bus.on('wokeUp', () => { Story.wokeT = G.simTime + 0.001; });
   Bus.on('foodFightEnd', (d) => { Story.ffEnd = d; });
   Bus.on('gameStarted', () => storyReset());
   const sk = $('cutskip'); if (sk) sk.addEventListener('click', (e) => { e.preventDefault(); cutSkip(); });
-  const cb = $('cutbox'); if (cb) cb.addEventListener('pointerdown', (e) => { if ( Cut.on && Cut.t > 0.35 && G.mode === 'play' && !(Cut.shot && Cut.shot.noskip)) cutNext(); });
+  { const cu = $('cut'); if (cu) cu.addEventListener('pointerdown', (e) => { if (!Cut.on || G.mode !== 'play' || e.target.id === 'cutskip') return; if (Cut.q) Cut.tap = true; else if (Cut.shot && Cut.shot.title && Cut.t > 0.35) cutNext(); }); }
+  const cb = $('cutbox'); if (cb) cb.addEventListener('pointerdown', (e) => { if (Cut.on && !Cut.q && Cut.t > 0.35 && G.mode === 'play' && !(Cut.shot && Cut.shot.noskip)) cutNext(); });
 }
 function p6Step(dt) { storyStep(dt); }
 function p6Render(rdt) {
   ferryAnim(G.mode === 'play' ? rdt : 0);
   if (FERRY.mesh) FERRY.mesh.visible = Cut.on || Math.hypot(camera.position.x - FERRY.mesh.position.x, camera.position.z - FERRY.mesh.position.z) < 190; // 1 draw (+ shadow) saved when it's out of sight
+  if (Story.kettleM) Story.kettleM.visible = !!(Story.cur && Story.cur.n === 5 && !Story.flags.kettleGot);
   if (Story.keyM) Story.keyM.visible = !!(Story.cur && Story.cur.n === 3 && !has('supply_key'));
   storyHUD();
 }
@@ -9600,6 +9866,8 @@ function p7Use(it) {
 /* ---------- per step: crawling, rides, the mine guards; the player's controls while riding ---------- */
 function p7Intent(p) {
   const I = p.intent;
+  if ((Chase.on || Story.st && Story.st.type === 'go' && Story.st.id && Story.cur) && I.mag > 0.4) I.sprint = true;
+  if (Story.cur && Story.st && Story.st.sneak && !G.scene) { I.mag = Math.min(I.mag, 0.42); I.sprint = false; }
   if (P7.crawl) { I.mag = Math.min(I.mag, 0.5); I.sprint = false; I.punch = I.grab = I.dodge = I.jump = false; I.punchHeld = false; }
 }
 function p7Step(dt) {
@@ -9662,7 +9930,7 @@ function m10Sneak(p, I, dt, s) { // autopilot: wait in the dark, follow the guar
   autoGo(p, I, S.seven[0], S.seven[1], S.seven[2], 0.8); I.sprint = false; return true;
 }
 MISSIONS.push(
-  { n: 7, name: 'King of the Yard', blurb: 'A night fight tournament: the guards are paid to look at the moon', hold: true, unlocks: 'the Chapel · Big Tobias, Sparrow and Quill join',
+  { n: 7, name: 'King of the Yard', blurb: 'The guards are paid to look at the moon.', hold: true, unlocks: 'the Chapel · Big Tobias, Sparrow and Quill join',
     start: { at: () => tourneySpot(), text: 'Meet King Dez at the Yard ring', hint: 'The ring is in the Yard, by the weights · press {use} at the marker' },
     setup() { setHour(21.2); },
     steps: [
@@ -9670,8 +9938,9 @@ MISSIONS.push(
         shots: () => [
           say('kings', '"Lights out, fish. In here that means <b>fight night</b>. The guards are paid to look at the moon."', camC('kings', 2.8, 1.5, 0.5)),
           { who: 'pratt', say: '"Ooh, look. A lovely moon. I am definitely looking at it."', cam: camC('pratt', 3, 1.6, 0.4)(), at: atC('pratt')() },
-          say('kings', '"Win three rounds and you get me. Beat me, and <b>Big Tobias</b> walks with you. Lose, and you wash my socks for a year."', twoShot('kings', 'you', 3.2), midAt('kings', 'you')),
-          say('tobias', '"Hello. I\'m Tobias. Please win. His socks are very bad."', camC('tobias', 2.8, 1.7, 0.4))
+          say('kings', '"Win three rounds and you get me. Beat me, and <b>Big Tobias</b> walks with you. Lose, and you wash my socks for a year."', camC('kings', 2.1, 1.2, -0.3)),
+          say('tobias', '"Hello. I\'m Tobias. Please win. His socks are very bad."', camC('tobias', 2.4, 1.3, 0.4)),
+          { title: true, sfx: 'boom' }
         ] },
       { type: 'cond', text: 'Win the night tournament: 3 rounds, then King Dez', hint: 'Sign up at the ring ({use}) · combos fill the meter: {heavy} when it glows for a finisher', cp: true,
         at: () => tourneySpot(), r: 1.6,
@@ -9685,43 +9954,44 @@ MISSIONS.push(
         shots: () => [
           say('kings', '"…Nine in a row, and a <i>fish</i> ends it. Fine. A deal\'s a deal. Tobias: you work for D-7 now."', camC('kings', 2.8, 1.5, 0.4)),
           say('tobias', '"Okay! I can lift doors. Gently. Who are we lifting doors for?"', camC('tobias', 2.6, 1.8, -0.4)),
-          say('you', '"For getting out. Pops says the old mine runs under everything."', twoShot('you', 'tobias', 3.4), midAt('you', 'tobias')),
-          say('tobias', '"Then you need small hands and good ink. Nurse Okafor is hiding a kid called <b>Sparrow</b> in the infirmary. And <b>Quill</b> forges anything."', camC('tobias', 2.6, 1.7, 0.5)),
-          { card: '<b>The next morning</b>', cam: [187, 14, -280], at: [187, 0, -300], dur: 2.4, fn: () => { G.day++; setHour(9.0); castFreeAll(); } }
+          say('you', '"For getting out. Pops says the old mine runs under everything."', camC('you', 1.7, 1.5, -0.7)),
+          { say: '<i>Every light in the Yard slams on at once.</i>', who: '', cam: () => { const c = ringCenter(); return [c[0] + 14, 12, c[1] + 20]; }, at: () => { const c = ringCenter(); return [c[0], 1, c[1] + 6]; }, dur: 2.6, sfx: 'siren', flash: true, fn: () => { G.cam.trauma = 0.7; } },
+          { say: '"THIS IS A RAID! EVERYBODY ON THE GROUND!"', who: 'reyes', cam: camC('reyes', 2.4, 1.1, 0.3), at: atC('reyes'), dur: 2.6, fn: () => { const c = ringCenter(); castPlace('reyes', c[0] + 9, c[1] + 12, -2.4, 'stand'); }, sfx: 'whistle' },
+          say('kings', '"Somebody forgot to pay for the moon! SCATTER!"', camC('kings', 2.2, 1.3, 0.3), null, { dur: 2.2 }),
+          say('tobias', '"The nurse. She hides people. <b>Go!</b> I will stand here and be large."', camC('tobias', 2.4, 1.4, 0.4), null, { dur: 3 })
         ] },
-      { type: 'talk', who: 'okafor', text: 'Find Nurse Okafor in the Infirmary (Broadway, east side)', hint: 'The Infirmary is open now', cp: true,
-        enter: () => { const n = castNpc('okafor'); if (n) castPlace('sparrow', n.x + 1.2, n.z + 0.8, -Math.PI / 2, 'idle'); },
-        lines: () => [
-          say('okafor', '"You\'re D-7. Tobias said you\'d come. Sit. No, not there, that\'s where the thermometers live."', camC('okafor', 2.6, 1.5, 0.5)),
-          say('sparrow', '"Hi. I\'m not here. I\'ve got the flu. Very contagious. Cough."', camC('sparrow', 2.2, 1.2, -0.5)),
-          say('okafor', '"Sparrow got into the warden\'s vents and heard something. Voss has people looking. I keep them here."', twoShot('okafor', 'sparrow', 3), midAt('okafor', 'sparrow')),
-          say('sparrow', '"Every lock on this rock has a weak pin. Vents are just hallways for small people. I\'m in."', camC('sparrow', 2.2, 1.2, 0.5))
-        ] },
-      { type: 'talk', who: 'quill', text: 'Recruit Quill in the Library', hint: 'Quill sits with the Ledger crowd · talk with {use}', cp: true,
-        lines: () => [
-          say('quill', '"Ink-stained fingers. Don\'t shake. Name\'s Quill. Passes, permits, birthday cards. Mostly forms."', camC('quill', 2.4, 1.4, 0.5)),
-          say('quill', '"A way out under the island? Then you need the <b>old mine maps</b>. The originals are in the chapel basement. Bring me a copy and I\'ll draw you the rest."', twoShot('quill', 'you', 3), midAt('quill', 'you'))
+      runStep({ text: 'RAID! Get to the Infirmary before the riot squad gets you', chase: { v: 7.8, fail: 'The riot squad got you', lines: ['"HALT!"', '"On the ground!"', '"He went that way!"'] },
+        legs: [[258, -252, 0], [253, -219, 0], [250, -178, 0], [262, -171, 0]],
+        who: () => { const c = ringCenter(); return [{ id: 'r0', at: [c[0] - 5, c[1] + 2] }, { id: 'r1', at: [c[0] - 6.5, c[1] + 4] }]; },
+        enter: () => { const c = ringCenter(); storyPut(c[0] + 3, c[1] + 6.6, Math.PI / 2); castPlace('tobias', c[0] - 1.4, c[1] + 5.6, Math.PI, 'stand'); } }),
+      { type: 'cut', cp: true, music: 'night', enter: () => { storyPut(266, -170.4, Math.PI / 2); castPlace('okafor', 269.2, -170.6, -Math.PI / 2, 'stand'); castPlace('sparrow', 271.2, -168.4, -Math.PI / 2, 'idle'); castPlace('quill', 270.6, -173, -Math.PI / 2, 'stand'); },
+        shots: () => [
+          { say: '<i>A door opens. A hand pulls you in. The door shuts. Boots thunder past.</i>', who: '', cam: [263.6, 1.7, -167.6], at: [266, 1.2, -170.4], dur: 3, sfx: 'clunk' },
+          say('okafor', '"If anyone asks, you\'ve been here all night with a terrible rash. Lie down. No, not there, that\'s where the thermometers live."', camC('okafor', 2.2, 1.3, 0.4)),
+          { say: '"He\'s the one who beat Dez! I watched it from the vent!"', who: '???', cam: [268.4, 1, -166.4], at: atC('sparrow', 1.1), dur: 2.6 },
+          say('okafor', '"That\'s <b>Sparrow</b>. Sparrow heard something in the Warden\'s vents, and now Sparrow has \'the flu\'. Very contagious. For weeks."', twoShot('okafor', 'sparrow', 3), midAt('okafor', 'sparrow')),
+          say('sparrow', '"Every lock on this rock has a weak pin. I\'m in. Whatever it is, I\'m in."', camC('sparrow', 1.9, 1.1, 0.4)),
+          say('quill', '"And I forged the rash. Sick note. Signed, stamped, slightly crumpled." <i>(Ink on every finger.)</i> "<b>Quill</b>. I believe you need a map."', camC('quill', 2.1, 1.3, 0.4)),
+          { card: 'Muscle. Small hands. Good ink. And a driver.<br><b>You\'ve got a crew.</b>', cam: () => { const p = G.player; return [p.x - 2.6, 2.4, p.z - 3.4]; }, at: [269.4, 1.2, -170.8], dur: 3.8, sfx: 'boom', fn: () => {} },
+          { card: '<b>The next morning</b>', cam: [187, 14, -280], at: [187, 0, -300], dur: 2.2, fn: () => { G.day++; setHour(9.0); castFreeAll(); } }
         ] }
     ],
     after() { castFree('sparrow'); castFree('tobias'); Story.flags.m7open = false; } },
 
-  { n: 8, name: 'Blueprints', blurb: 'Copy the mine maps before the sermon ends', hold: true, unlocks: 'B Block and C Block',
+  { n: 8, name: 'Blueprints', blurb: 'The sermon lasts four minutes.', hold: true, unlocks: 'B Block and C Block',
     start: { at: () => { const n = castNpc('quill'); return n ? [n.x, n.z] : [228, -170.5]; }, text: 'Talk to Quill in the Library about the maps', hint: 'Quill wants a copy of the old mine maps' },
     setup() { setHour(9.4); },
     steps: [
-      { type: 'cut', shots: () => [
-        say('quill', '"Sunday service, half nine. Everybody goes, even Officer Brick. <i>Especially</i> Brick: he naps in the back pew."', camC('quill', 2.4, 1.4, 0.5)),
-        say('quill', '"The vestry has a floor vent down to the basement. The records cabinet is down there. The sermon lasts <b>four minutes</b>. Be back in your pew when it ends."', twoShot('quill', 'you', 3), midAt('quill', 'you')),
-        say('quill', '"Sparrow lent you this. Don\'t snap it. Sparrow will cry. Loudly."', camC('quill', 2.4, 1.5, -0.4), null, { fn: () => { if (!has('lockpick')) p5Give('lockpick'); } })
-      ] },
-      { type: 'go', text: 'Go to the chapel service and take a pew', hint: 'The Chapel is north of the Yard, next to C Block · stand at the marker', cp: true, r: 1.0,
-        at: SP7('pew'),
-        enter: () => { const S = P7.spots; castPlace('chaplain', S.pulpit[0], S.pulpit[1], Math.PI, 'stand'); castPlace('brick', S.brick[0], S.brick[1], Math.PI, 'post'); castPlace('pops', S.pew[0] + 7.8, S.pew[1] - 1.2, Math.PI, 'stand'); castPlace('milo', S.pew[0] + 7.8, S.pew[1] + 1.0, Math.PI, 'stand'); Story.flags.brickT = null; } },
-      { type: 'cut', enter: () => { Story.flags.brickT = G.simTime + 5; },
+      { type: 'cut', cp: true, music: 'cellhouse', enter: () => { const S = P7.spots; storyPut(S.pew[0], S.pew[1], Math.PI, 0); castPlace('chaplain', S.pulpit[0], S.pulpit[1], Math.PI * 0, 'stand'); castPlace('brick', S.brick[0], S.brick[1], Math.PI, 'post'); castPlace('pops', S.pew[0] + 7.8, S.pew[1] - 1.2, Math.PI, 'stand'); castPlace('milo', S.pew[0] + 7.8, S.pew[1] + 1.0, Math.PI, 'stand'); castPlace('quill', S.pew[0] + 1.3, S.pew[1] + 0.2, Math.PI, 'stand'); Story.flags.brickT = null; },
         shots: () => [
-          say('chaplain', '"Welcome, all. Today: the parable of the patient key. It\'s… a long one."', camC('chaplain', 3.4, 1.6, 0.4)),
-          say('brick', '"…zzz… mm? I\'m awake. I\'m praying. With my eyes."', camC('brick', 2.6, 1.6, 0.6)),
-          { card: 'Brick nods off every few seconds. <b>Move while he sleeps</b> 💤', cam: () => { const s = P7.spots.brick; return [s[0] + 2, 4.5, s[1] + 3]; }, at: () => { const s = P7.spots.pew; return [s[0], 1, s[1]]; }, dur: 3 }
+          { card: '<b>Sunday. 9:30 a.m.</b>', cam: [264, 7, -262], cam2: [264, 4.4, -268], at: [264, 5, -290], dur: 2.6, sfx: 'bell' },
+          say('chaplain', '"Welcome, all. Today: the parable of the patient key. It\'s… a long one."', camC('chaplain', 3, 1.4, 0.4)),
+          { say: '"Under this floor there\'s a basement. In the basement there\'s a cabinet. In the cabinet: <b>the original mine maps</b>."', who: 'quill', cam: camC('quill', 1.8, 1.4, 0.4), at: atC('quill') },
+          { title: true, sfx: 'boom' },
+          { say: '"Pick the vestry lock. Down the vent. Copy the map. Back in this pew before the \'amen\'. Four minutes."', who: 'quill', cam: () => { const s = P7.spots.vestryDoorOut; return [s[0] + 2.4, 1.8, s[1] + 3]; }, at: () => { const s = P7.spots.vestryDoorOut; return [s[0], 1.1, s[1]]; }, dur: 5, fn: () => { if (!has('lockpick')) p5Give('lockpick', null, true); } },
+          say('you', '"And him?"', camC('you', 2, 1.4, 0.3), null, { dur: 1.6 }),
+          say('brick', '"…zzz… mm? I\'m awake. I\'m praying. With my eyes."', camC('brick', 2.2, 1.5, 0.5), null, { fn: () => { Story.flags.brickT = G.simTime + 5; } }),
+          { card: 'Brick nods off every few seconds. <b>Move while he sleeps</b> 💤', cam: camC('brick', 3.2, 1.9, -0.6), at: atC('brick', 1.2), dur: 2.8 }
         ] },
       { type: 'cond', text: 'Pick the 🔒 vestry lock while Brick sleeps 💤', hint: 'The vestry is the small room by the altar (north-west) · {use} at the door to pick it · get back to your pew if Brick wakes', limit: 240, cp: true,
         at: SP7('vestryDoorOut'), r: 1.2,
@@ -9741,6 +10011,11 @@ MISSIONS.push(
         tick: (s, dt) => brickTick(dt),
         done: () => !!Story.flags.maps,
         auto: (p, I) => autoUseAt(p, I, P7.spots.cabinet, 0.7) },
+      { type: 'cut', music: 'mine', shots: () => [
+        { say: '<i>Footsteps, right above your head. Two pairs. Dust falls on the map.</i>', who: '', cam: () => { const c = P7.spots.cabinet; return [c[0] - 1.6, c[2] + 1.1, c[1] + 1.4]; }, at: () => [G.player.x, G.player.gy + 1.9, G.player.z], raw: true, dur: 3, sfx: 'creak' },
+        { say: '"…and the Night Shift found more silver. Shaft Seven is <b>not</b> to be mentioned. Not even in church."', who: 'voss', cam: () => { const c = P7.spots.cabinet; return [c[0] - 1.2, c[2] + 1.3, c[1] + 0.9]; }, at: () => { const c = P7.spots.cabinet; return [c[0], c[2] + 1.5, c[1]]; }, raw: true, dur: 4.2 },
+        say('you', '"…Shaft Seven?"', camC('you', 1.5, 1.4, 0.4), null, { dur: 1.8, sfx: 'boom' })
+      ] },
       { type: 'cond', text: 'Back to your pew before the sermon ends!', hint: 'Up the vent ({use} under the grate), out of the vestry while Brick sleeps', keepTimer: true,
         at: SP7('pew'), r: 1.1,
         tick: (s, dt) => brickTick(dt),
@@ -9752,19 +10027,16 @@ MISSIONS.push(
         shots: () => [
           say('chaplain', '"…and the patient key opened every door. Amen. Go in peace. Quietly, Officer Brick."', camC('chaplain', 3.4, 1.6, 0.4)),
           say('brick', '"Amen! I was listening. The whole time. With my eyes."', camC('brick', 2.6, 1.6, 0.6)),
-          say('pops', '"Ink on your sleeve and dust on your knees. Good service, kid?" <i>(Take the maps to Quill.)</i>', camC('pops', 2.6, 1.5, 0.5))
-        ] },
-      { type: 'talk', who: 'quill', text: 'Bring the 🗺️ maps to Quill (Library)', cp: true,
-        enter: () => { castFreeAll(); setHour(10.2); },
-        need: () => has('mine_maps'), give: () => { p5Take('mine_maps'); Story.flags.mapsQuill = true; },
-        lines: () => [
-          say('quill', '"Hm. Your handwriting is a crime. But it\'s all here. The hub under C Block… the camp… and <b>Shaft Seven</b>, right under the Warden Tower."', camC('quill', 2.4, 1.4, 0.5)),
-          say('quill', '"\'Sealed 1961\', it says. And then somebody wrote <b>ACTIVE</b> in fresh pencil. Why would a sealed shaft be active?"', twoShot('quill', 'you', 3), midAt('quill', 'you'))
+          { say: '<i>A hand lands on your shoulder.</i>', who: '', cam: () => { const s = P7.spots.pew; return [s[0] + 1.2, 1.7, s[1] - 2]; }, at: () => { const s = P7.spots.pew; return [s[0], 1.4, s[1]]; }, dur: 2.2, sfx: 'boom', fn: () => { const s = P7.spots.pew; castPlace('voss', s[0] + 0.1, s[1] + 1.3, Math.PI, 'stand'); castPlace('quill', s[0] + 1.4, s[1] + 0.2, Math.PI, 'stand'); } },
+          say('voss', '"I do like to see a man on his knees, D-7. <b>Yours are dusty.</b>"', () => { const s = P7.spots.pew; return [s[0] + 1, 1.8, s[1] - 1.3]; }, atC('voss', 1.6)),
+          say('you', '"Just praying, Warden. With my eyes."', camC('you', 1.9, 1.4, 0.3)),
+          say('quill', '"He\'s gone. Breathe. Now show me… Hm. Your handwriting is a crime. But look. <b>Shaft Seven.</b> \'Sealed 1961\'. And next to it, in fresh pencil…"', camC('quill', 1.9, 1.3, 0.4), null, { fn: () => { castOff('voss'); p5Take('mine_maps'); Story.flags.mapsQuill = true; } }),
+          { card: '<b>ACTIVE.</b>', cam: [203, MINE_Y + 2.2, -384], cam2: [201, MINE_Y + 1.7, -387], at: [196, MINE_Y + 1.6, -396], raw: true, dur: 2.8, sfx: 'boom', fn: () => { castFree('voss'); castFreeAll(); setHour(10.2); } }
         ] }
     ],
     after() { castFree('brick'); castFree('chaplain'); Story.flags.brickT = null; } },
 
-  { n: 9, name: 'Riot', blurb: 'Start a riot, steal a keycard', hold: true, unlocks: 'the Guard Barracks',
+  { n: 9, name: 'Riot', blurb: 'Two hundred prisoners. One gentle nudge.', hold: true, unlocks: 'the Guard Barracks',
     start: { at: () => { const n = castNpc('tobias'); return n ? [n.x, n.z] : yardSpot(); }, text: 'Meet Big Tobias in the Yard', hint: 'Tobias hangs around the weights · talk with {use}' },
     setup() { setHour(14.0); },
     steps: [
@@ -9772,10 +10044,12 @@ MISSIONS.push(
         shots: () => [
           say('sparrow', '"The hatch down to the mine is in C Block. The door beeps. Beeping doors need a <b>barracks keycard</b>."', camC('sparrow', 2.2, 1.2, 0.5)),
           say('quill', '"The armory is only empty during a lockdown. Kettle Boys and Yard Kings already hate each other. We just… nudge."', camC('quill', 2.4, 1.4, -0.4)),
-          say('tobias', '"I will nudge a table. Gently. Then very not gently."', camC('tobias', 2.6, 1.8, 0.4))
+          { title: true, sfx: 'boom' },
+          say('tobias', '"I will nudge a table. Gently."', camC('tobias', 2.4, 1.4, 0.4), null, { dur: 2.2 }),
+          { say: '<b>CRASH.</b>', who: '', cam: () => { const n = castNpc('tobias'); return [n.x + 5, 1, n.z + 5]; }, at: atC('tobias', 1.2), dur: 1.4, roll: 0.1, sfx: 'crunch', fn: () => { G.cam.trauma = 1; Audio.boom(); } },
+          say('tobias', '"…Very not gently."', camC('tobias', 1.9, 1.5, 0.2), null, { dur: 1.8 }),
+          { say: '"KETTLE BOYS DID THAT!" "YARD KINGS DID THAT!"', who: 'Everybody', cam: YC(-24, 26, 5), cam2: YC(-14, 16, 5), at: YC(0, -4, 1.2), dur: 3, sfx: 'cheer' }
         ] },
-      { type: 'talk', who: 'tobias', text: 'Give Tobias the nod: start the riot', hint: 'Talk to Tobias ({use})', cp: true,
-        lines: () => [say('tobias', '"OOPS. My elbow slipped. Into a table. Onto a Kettle Boy."', camC('tobias', 2.6, 1.8, 0.4), null, { sfx: 'crunch' })] },
       { type: 'cond', text: 'Take down 2 riot guards: their shields block from the front, so grab them from behind!', hint: '{grab} from behind, then punch · or wear them down with combos', cp: true,
         enter: () => { if (!Prison.alarm) riotStart(); Story.flags.riotKO = 0; castFree('quill'); castFree('sparrow'); },
         tick: (s, dt) => riotTick(dt, true),
@@ -9789,7 +10063,12 @@ MISSIONS.push(
           const bx = g.x - Math.sin(g.yaw) * 1.1, bz = g.z - Math.cos(g.yaw) * 1.1;
           if (Math.hypot(p.x - g.x, p.z - g.z) > 1.6) { autoGo(p, I, bx, bz, null, 0.4); return true; }
           I.faceX = g.x - p.x; I.faceZ = g.z - p.z; if (rng() < 0.2) I.punch = true; return true; } },
-      { type: 'go', text: 'The barracks are empty: grab the 🪪 keycard from the armory', hint: 'Guard Barracks, south-east of the Yard (through the Broadway gate) · {use} at the hook by the cage', cp: true,
+      { type: 'cut', music: 'chase', shots: () => [
+        { say: '<b>"SEND EVERYBODY! EVERY GUARD WE\'VE GOT!"</b>', who: 'reyes', cam: YC(-20, 24, 7), cam2: YC(-12, 16, 5), at: YC(4, -4, 1), dur: 2.8, sfx: 'siren', fn: () => { G.cam.trauma = 0.8; } },
+        say('you', '"Every guard. Which means the barracks…"', camC('you', 1.9, 1.3, 0.4), null, { dur: 2.2 }),
+        say('tobias', '"…are empty. Go. I will hold the Yard. <b>All of it.</b>"', camC('tobias', 2.3, 1.1, -0.3), null, { dur: 2.8, sfx: 'boom' })
+      ] },
+      { type: 'go', music: 'chase', text: 'The barracks are empty: grab the 🪪 keycard from the armory', hint: 'Guard Barracks, south-east of the Yard (through the Broadway gate) · {use} at the hook by the cage', cp: true,
         at: SP7('keycard'), r: 1.2,
         enter: () => { doorOpen('Guard Barracks', true); },
         use7: { at: SP7('keycard'), label: 'take the 🪪 keycard', fn: () => { if (!has('keycard')) { p5Give('keycard'); Audio.pickup(); toast('🪪 Keycard! Now free the gang bosses'); Bus.emit('storyItem', { id: 'keycard' }); } } },
@@ -9808,7 +10087,7 @@ MISSIONS.push(
         tick: (s, dt) => riotTick(dt, false),
         timeUp: 'The riot squad cornered you',
         auto: (p, I) => { const n = castNpc('tobias'); if (n) autoGo(p, I, n.x, n.z, n.gy, 2); return true; } },
-      { type: 'cut', enter: () => { const n = castNpc('tobias'); if (n) castPlace('reyes', n.x + 2.4, n.z + 2.2, -2.4, 'stand'); castPlace('voss', (n ? n.x : 200) - 1.8, (n ? n.z : -280) + 3.2, Math.PI * 0.8, 'stand'); },
+      { type: 'cut', enter: () => { const n = castNpc('tobias'); if (n) castPlace('reyes', n.x + 3.6, n.z + 3, -2.4, 'stand'); castPlace('voss', (n ? n.x : 200) - 1.8, (n ? n.z : -280) + 3.2, Math.PI * 0.8, 'stand'); },
         shots: () => [
           { card: 'The riot squad sweeps the yard. Forty inmates face-down in the dust.', cam: [207, 26, -255], at: [207, 0, -285], dur: 3.2, fn: () => { riotEnd(); } },
           say('reyes', '"D-7. Riot starts at your table, gang bosses walk out of <i>my</i> barracks… somebody planned this."', camC('reyes', 2.8, 1.6, 0.4)),
@@ -9819,7 +10098,7 @@ MISSIONS.push(
     ],
     after() { riotEnd(); castFreeAll(); } },
 
-  { n: 10, name: 'The Night Shift', blurb: '3 a.m. The guards march you into the mine', chain: true, hold: true, unlocks: 'The mine',
+  { n: 10, name: 'The Night Shift', blurb: 'They were never released.', chain: true, hold: true, unlocks: 'The mine',
     start: { at: SP7('cell'), text: 'Back to your cell in C Block', hint: 'C Block, east of the Chapel' },
     setup() { setHour(3.0); p7PutS('cell', -Math.PI / 2); },
     steps: [
@@ -9827,22 +10106,23 @@ MISSIONS.push(
         shots: () => [
           { card: '<b>3:00 a.m.</b>', cam: ZC('cblock', 0, 8, 9), at: ZC('cblock', 6, -6, 1), dur: 2.2 },
           { who: 'night', say: '"Up, D-7. You\'re on the <b>Night Shift</b> now. Bring your hands. Leave your questions."', cam: () => { const s = P7.spots.cellOut; return [s[0] - 2, 2.6, s[1] + 2]; }, at: () => { const s = P7.spots.cell; return [s[0], 1.2, s[1]]; } },
-          { card: 'They take you down the Pit hatch. The cage lift drops for a long, long time.', cam: () => { const s = P7.spots.pit; return [s[0] + 3, 4, s[1] + 3]; }, at: () => { const s = P7.spots.pit; return [s[0], 0, s[1]]; }, dur: 3.2, sfx: 'clunk' }
+          { card: 'The cage lift drops for a long, long time.', cam: () => { const s = P7.spots.pit; return [s[0] + 3, 4, s[1] + 3]; }, at: () => { const s = P7.spots.pit; return [s[0], 0, s[1]]; }, dur: 2.8, sfx: 'clunk' },
+          { title: true, sfx: 'boom' },
+          { say: '<i>Lamps. Rails. And in the dark, picks. Dozens of them.</i>', who: '', cam: [240, MINE_Y + 2.6, -329], cam2: [235, MINE_Y + 2, -330], at: [227, MINE_Y + 1.2, -333], raw: true, dur: 3.6, sfx: 'clang', fn: () => { Story.flags.pitOpen = true; storyPut(228, -333.2, Math.PI, MINE_Y); nightPlace(1, 230.5, -331.4, -Math.PI / 2); nightPlace(0, 225, -323.6, Math.PI); for (let k = 0; k < 3; k++) p7Place('x' + (k + 1), 221.6 + k * 1.7, -334.6 + (k % 2) * 0.8, MINE_Y, Math.PI, 'work'); } },
+          { say: '"You\'re… <b>Dell</b>. Milo said you went home."', who: 'YOU', cam: () => { const n = castNpc('x3'); return [n.x + 1.8, MINE_Y + 1.5, n.z + 1.4]; }, at: atC('x3', 1.3), dur: 3 },
+          { say: '"This is home. Don\'t stop digging. They hate it when you stop."', who: 'Dell', cam: () => { const n = castNpc('x3'); return [n.x + 1.4, MINE_Y + 1.6, n.z - 1.2]; }, at: atC('x3', 1.5), dur: 3.6 }
         ] },
-      { type: 'go', text: 'Follow the guard to the work camp', hint: 'The tunnels are dark: stay close to the lamps for now', cp: true, r: 2.6,
-        at: SP7('camp'),
-        enter: () => { Story.flags.pitOpen = true; p7PutS('hubOut', Math.PI); nightPlace(1, 316, -300.5, Math.PI); nightBeat(1, [[316, 304], [312, 329], [270, 329], [244, 329], [232, 330]], 2.3, 0, true); nightPlace(0, 225, -323.6, Math.PI); },
-        auto: (p, I) => { const g = nightGuard(1), S = P7.spots; if (g && Math.hypot(g.x - p.x, g.z - p.z) < 3 && !g.beat.done) { I.faceX = g.x - p.x; I.faceZ = g.z - p.z; return true; } autoGo(p, I, S.camp[0], S.camp[1], S.camp[2], 1.2); I.sprint = false; return true; } },
-      { type: 'cond', text: 'Work the drill: keep the bit in the green', hint: '{use} at the drill · hit the green zone', cp: true,
+      { type: 'cond', text: 'Work the drill. Don\'t give them a reason to look at you', hint: '{use} at the drill · hit the green zone', music: 'mine', cp: true,
         at: SP7('drill'), r: 1.2,
-        enter: () => { nightPlace(1, 230.5, -331.4, -Math.PI / 2); },
+        enter: () => { Story.flags.pitOpen = true; if (!P7.under) storyPut(228, -333.2, Math.PI, MINE_Y); nightPlace(1, 230.5, -331.4, -Math.PI / 2); },
         use7: { at: SP7('drill'), label: 'work the drill', fn: () => p7Mg('drill', () => { Story.flags.drilled = true; toast('⚙️ The seam sparkles: silver'); }) },
         done: () => !!Story.flags.drilled,
         auto: (p, I) => autoUseAt(p, I, P7.spots.drill, 0.7) },
       { type: 'cut', shots: () => [
         { who: 'night', say: '"Hm. Silver. The Warden will be pleased. Shift ends in an hour. <b>Don\'t wander.</b> Shaft Seven is sealed."', cam: () => { const g = nightGuard(1); return [g.x + 2.2, MINE_Y + 2.2, g.z + 1.6]; }, at: () => { const g = nightGuard(1); return [g.x, MINE_Y + 1.6, g.z]; } },
         say('you', '"Sealed. Right. Like the mine was sealed in 1961."', camC('you', 2.4, 1.4, 0.5)),
-        { card: 'The lamps flicker. The guard wanders off to the camp table. <b>Shaft Seven</b> is past the south tunnel…', cam: [229, MINE_Y + 3.6, -342], at: [229, MINE_Y + 1, -362], dur: 3.4, fn: () => { nightPlace(1, 222, -322.6, Math.PI); } }
+        { say: '"He just told you where it is. South tunnel. Stay out of the light… and <b>tell somebody we\'re here</b>."', who: 'Dell', cam: () => { const n = castNpc('x3'); return [n.x + 1.2, MINE_Y + 1.6, n.z - 1]; }, at: atC('x3', 1.5), dur: 4 },
+        { card: 'The lamps flicker. The guard wanders off.', cam: [229, MINE_Y + 3.6, -342], at: [229, MINE_Y + 1, -362], dur: 3.4, fn: () => { nightPlace(1, 222, -322.6, Math.PI); } }
       ] },
       { type: 'cond', text: 'Sneak to Shaft Seven: stay out of the lamplight', hint: 'Guards only see you in the lamplight (or right up close) · the dark side niche halfway down is a good hiding spot', cp: true, noHeat: true,
         at: SP7('seven'), r: 2.2,
@@ -9857,23 +10137,21 @@ MISSIONS.push(
           { say: '"M. DELL. R. OSEI. T. BRANCO…" Every one of them was <b>released</b>, on paper. Under the names, fresh chalk: <b>NIGHT SHIFT. WE ARE STILL HERE.</b>', cam: [191, MINE_Y + 1.9, -389], at: [188, MINE_Y + 1.6, -391], dur: 4.4, fn: () => { Story.flags.readNames = true; } },
           { who: 'night', say: '"Oi! Who\'s down Seven?!" <i>(Footsteps. Torches. Coming fast.)</i>', cam: [204, MINE_Y + 3, -380], at: [210, MINE_Y + 1.5, -375], dur: 2.6, sfx: 'whistle' }
         ] },
-      { type: 'cond', text: 'Jump in the ore cart and ride it out!', hint: '{use} at the cart · hold forward to go faster, {block} to brake', cp: true,
+      { type: 'cond', text: 'THEY\'RE COMING! Into the ore cart!', music: 'chase', hint: '{use} at the cart · hold forward to go faster, {block} to brake', cp: true,
         at: SP7('cartStart'), r: 1.6,
         enter: () => { Story.flags.cartOk = true; Story.flags.cartDone = false; },
         done: () => !!Story.flags.cartDone,
         auto: (p, I) => { if (P7.ride) return true; const L = p7Link('cart'); return autoUseAt(p, I, L.a, 1.2); } },
-      { type: 'cond', text: 'Ride the cage lift back up to C Block before the count', hint: 'The cage at the north end of the hub · {use}', cp: true,
-        at: () => p7Link('hubUp').a, r: 1.4,
-        done: () => !P7.under && G.player.gy > -2 && !P7.ride,
-        auto: (p, I) => { if (P7.ride) return true; return autoUseAt(p, I, p7Link('hubUp').a, 0.8); } },
       { type: 'cut', enter: () => { p7PutS('cell', -Math.PI / 2); },
         shots: () => [
-          { card: 'Back in your cell before anyone counts. Your hands are grey with rock dust.<br>Nobody noticed. <i>Probably.</i>', cam: ZC('cblock', 2, -2, 6), at: () => { const s = P7.spots.cell; return [s[0], 1, s[1]]; }, dur: 3.6 }
+          { say: '<i>Up the cage. Past the count. Back on the bunk with ten seconds to spare.</i>', who: '', cam: camC('you', 2.2, 1.4, 0.4), at: atC('you'), dur: 3, sfx: 'clang' },
+          say('you', '"They\'re alive. All of them. He\'s got forty men down there, and a silver mine nobody knows about."', camC('you', 1.6, 1.5, -0.3)),
+          { card: 'You came to the Stone to do your time.<br><b>Now you\'re going to break it.</b>', sfx: 'boom', cam: ZC('cblock', 2, -2, 6), at: () => { const s = P7.spots.cell; return [s[0], 1, s[1]]; }, dur: 3.6 }
         ] }
     ],
-    after() { nightOff(); } },
+    after() { nightOff(); castFreeAll(); } },
 
-  { n: 11, name: 'The Fixer', blurb: 'Mercer is visiting the Warden. Get it on tape', chain: true, hold: true, unlocks: 'the Warden Tower · Captain Reyes is on your side',
+  { n: 11, name: 'The Fixer', blurb: 'The man who framed you is upstairs.', chain: true, hold: true, unlocks: 'the Warden Tower · Captain Reyes is on your side',
     start: { at: SP7('cell'), text: 'Back to your cell in C Block', hint: 'C Block, east of the Chapel' },
     setup() { setHour(22.6); p7PutS('cell', -Math.PI / 2); },
     steps: [
@@ -9881,24 +10159,19 @@ MISSIONS.push(
         shots: () => [
           say('sparrow', '"Psst. It\'s me. Came through the vents, obviously. <b>Cole Mercer</b> is in the Warden Tower tonight. With Voss."', camC('sparrow', 2.0, 1.1, 0.5)),
           say('you', '"Mercer. The man who framed me."', camC('you', 2.2, 1.4, 0.5)),
-          say('sparrow', '"Want proof? Get it on tape. Quill left you a uniform. Shaft Seven climbs right into the tower lobby." <i>*click* *click* *clunk*</i>', camC('sparrow', 2.0, 1.1, -0.5), null, { sfx: 'clunk', fn: () => { doorOpen('C-2 door', true); if (!hasAny('disguise')) p5Give('disguise'); Story.flags.pitOpen = true; Story.flags.sevenOk = true; } })
+          { title: true, sfx: 'boom' },
+          say('sparrow', '"So let\'s get him on tape. Quill \'borrowed\' you a uniform. Try to walk like your feet hurt." <i>*click* *click* *clunk*</i>', camC('sparrow', 1.9, 1.1, -0.4), null, { sfx: 'clunk', fn: () => { doorOpen('C-2 door', true); if (!hasAny('disguise')) p5Give('disguise', null, true); Story.flags.pitOpen = true; Story.flags.sevenOk = true; } }),
+          { say: '<b>Officer D. Seven.</b> First night on the job.', who: '', cam: camC('you', 2.8, 0.7, 0.3), at: atC('you', 1.3), dur: 3, flash: true, fn: () => { P5.wear = 'disguise'; p5Dress(); } },
+          { say: '<i>Down the Pit. Through the dark. Up a shaft that isn\'t on any map.</i>', who: '', cam: [208, MINE_Y + 2.4, -383], cam2: [203, MINE_Y + 1.6, -387], at: [196, MINE_Y + 2, -396], raw: true, dur: 3.4, sfx: 'clang', fn: () => { castFree('sparrow'); p7PutS('seven', Math.PI); } }
         ] },
-      { type: 'cond', text: 'Put on the 👮 guard disguise', hint: 'Open your pockets ({inv}) and wear it', cp: true,
-        enter: () => { castFree('sparrow'); doorOpen('C-2 door', true); },
-        done: () => P5.wear === 'disguise',
-        auto: () => { P5.wear = 'disguise'; p5Dress(); return true; } },
-      { type: 'cond', text: 'Out of your cell and down the Pit lift', hint: 'The cage at the north end of C Block · {use}',
-        at: SP7('pit'), r: 1.4,
-        done: () => P7.under && !P7.ride,
-        auto: (p, I) => { if (P7.ride) return true; return autoUseAt(p, I, P7.spots.pit, 0.8); } },
-      { type: 'go', text: 'Cross the dark mine to Shaft Seven (the Night Shift is off tonight)', hint: 'Hub → camp → south tunnel → Shaft Seven', cp: true, r: 1.6,
-        at: () => p7Link('sevenUp').a,
-        auto: (p, I) => { const a = p7Link('sevenUp').a; autoGo(p, I, a[0], a[1], a[2], 0.8); return true; } },
-      { type: 'cond', text: 'Climb the old shaft up into the Warden Tower', hint: '{use} at the ladder',
-        at: () => p7Link('sevenUp').a, r: 1.4,
-        done: () => inLobby() && !P7.ride,
-        auto: (p, I) => { if (P7.ride) return true; return autoUseAt(p, I, p7Link('sevenUp').a, 0.8); } },
-      { type: 'cond', text: 'Stroll past Officer Pratt to the vent shaft and climb', hint: 'You\'re in uniform: walk, don\'t run · {use} at the vent ladder, then hold forward to climb', cp: true,
+      { type: 'cut', cp: true, music: 'mine', enter: () => { const S = P7.spots; P5.wear = 'disguise'; p5Dress(); storyPut(S.pratt[0] - 0.3, S.pratt[1] - 2.3, 0, S.pratt[2]); castPlace('pratt', S.pratt[0], S.pratt[1], Math.PI, 'post'); },
+        shots: () => [
+          { card: '<b>THE WARDEN TOWER</b>', cam: ZC('warden', 34, 10, 34), cam2: ZC('warden', 26, 6, 28), at: ZC('warden', 0, 24, 0), dur: 2.6, sfx: 'thunder' },
+          say('pratt', '"Evening. Haven\'t seen you before. …You\'re not going to <b>salute</b>?"', camC('pratt', 2.1, 1.4, 0.35)),
+          { say: '<i>He leans in. He lowers the sunglasses.</i>', who: '', cam: camC('pratt', 1.4, 1.6, 0.1), at: atC('pratt', 1.6), qte: { label: 'SALUTE!', time: 1.4, fail: 'Pratt: "That\'s not how we salute. That\'s how D-7 waves!"' } },
+          say('pratt', '"Beautiful. Crisp. The Warden\'s got a guest upstairs. Fancy coat. We are <i>not</i> to go up. So I\'m going to look at this wall."', camC('pratt', 2.1, 1.4, -0.3))
+        ] },
+      { type: 'cond', text: 'Stroll past Officer Pratt to the vent shaft and climb', music: 'mine', hint: 'You\'re in uniform: walk, don\'t run · {use} at the vent ladder, then hold forward to climb', cp: true,
         at: SP7('lobbyVent'), r: 1.2,
         enter: () => { const S = P7.spots; castPlace('pratt', S.pratt[0], S.pratt[1], Math.PI, 'post'); p7Place('voss', S.voss[0], S.voss[1], S.voss[2], Math.PI * 0.75, 'stand'); p7Place('mercer', S.mercer[0], S.mercer[1], S.mercer[2], -Math.PI * 0.6, 'stand'); },
         done: () => G.player.gy > world.zoneById.warden.y + 30 && !P7.ride,
@@ -9913,20 +10186,28 @@ MISSIONS.push(
           { say: 'Through the grate: the Warden\'s office. Voss. And a man in a leather coat with a gold watch.', cam: eye, at: () => { const n = castNpc('mercer'); return [n.x, n.gy + 1.4, n.z]; }, dur: 3.4 },
           say('mercer', '"Shaft Seven\'s paying for my boat, Harlan. Keep the Night Shift quiet and the \'releases\' coming."', eye, atC('mercer')),
           say('voss', '"And D-7? He\'s been in the chapel basement. Down the mine. He\'s… curious."', eye, atC('voss')),
-          say('mercer', '"I framed him once. I can bury his file twice. Get the recorder running, you\'re thinking…" <i>(He means you. He doesn\'t know it.)</i>', eye, atC('mercer'), { fn: () => { void o; } })
+          say('mercer', '"He was my best driver, Harlan. He <b>quit</b>. Nobody quits me. So put him on the Night Shift, and lose the paperwork."', eye, atC('mercer'), { fov: 30, sfx: 'thunder', fn: () => { void o; } })
         ]; } },
       { type: 'cond', text: 'Record the deal: hold the mic steady (misses make noise)', hint: '{use} at the grate · hit the green zone', cp: true,
         at: SP7('grate'), r: 1.0,
         use7: { at: SP7('grate'), label: '🎙️ record the conversation', fn: () => p7Mg('record', (ok) => { if (ok) { Story.flags.taped = true; p5Give('tape'); toast('📼 Got it. Every word'); } else storyFail('Voss heard you in the vent'); }) },
         done: () => !!Story.flags.taped,
         auto: (p, I) => autoUseAt(p, I, P7.spots.grate, 0.6) },
-      { type: 'cond', text: 'Get out: back down the vent shaft', hint: '{use} at the top of the shaft, then hold back to climb down', cp: true,
+      { type: 'cut', music: 'chase', shots: () => {
+        const eye = () => { const g = P7.spots.grate; return [g[0], g[2] - 0.6, g[1]]; };
+        return [
+          { say: '<i>Click.</i> The tape stops. Loudly.', who: '', cam: camC('you', 1.6, 0.7, 0.3), at: atC('you', 0.6), dur: 2, sfx: 'click' },
+          say('mercer', '"…Harlan. Does your ceiling usually click?"', eye, atC('mercer'), { fov: 34 }),
+          say('voss', '"<b>SEAL THE TOWER.</b>"', eye, atC('voss'), { fov: 26, sfx: 'siren', dur: 2.2, fn: () => { G.cam.trauma = 1; } })
+        ]; } },
+      { type: 'cond', text: 'THEY HEARD YOU! Back down the vent shaft before they seal it', hint: '{use} at the top of the shaft, then hold back to climb down', cp: true, limit: 80, timeUp: 'They sealed the tower with you in it', music: 'chase', tick: (s) => { G.cam.trauma = Math.max(G.cam.trauma, 0.12); if (s.t % 2 < STEP) Audio.siren(); },
         at: SP7('ductStart'), r: 1.2,
         done: () => inLobby() && !P7.ride,
         auto: (p, I) => { if (P7.ride) return true; return autoUseAt(p, I, P7.spots.ductStart, 0.6); } },
       { type: 'cut', enter: () => { const p = G.player; castPlace('reyes', p.x + 2.2, p.z + 2.0, -2.3, 'stand'); faceEach('you', 'reyes'); castPlace('pratt', P7.spots.pratt[0], P7.spots.pratt[1], Math.PI, 'post'); },
         shots: () => [
-          say('reyes', '"Nice uniform, D-7. Wrong shoes." <i>(Captain Reyes. Arms folded. Not smiling.)</i>', camC('reyes', 2.6, 1.6, 0.4)),
+          { say: '<i>You hit the floor running. And stop.</i>', who: '', cam: camC('you', 2.4, 1, 0.4), at: atC('you'), dur: 2, sfx: 'thud' },
+          say('reyes', '"Nice uniform, D-7. Wrong shoes."', camC('reyes', 2.2, 1.2, 0.3), null, { sfx: 'thunder' }),
           say('you', '"Before you cuff me: listen to this."', camC('you', 2.4, 1.4, 0.5), null, { sfx: 'click' }),
           { say: '<i>"…Shaft Seven\'s paying for my boat, Harlan. Keep the Night Shift quiet and the \'releases\' coming…"</i>', cam: twoShot('you', 'reyes', 3.4), at: midAt('you', 'reyes'), dur: 3.8 },
           say('reyes', '"…Voss told me those men went home. I signed the release forms myself."', camC('reyes', 2.2, 1.6, -0.5)),
@@ -10163,6 +10444,10 @@ function p8Blackout(on) {
   P8.blackout = on ? 1 : 0;
   for (const d of Doors.list) if (d.cell) { if (on) { d.locked = null; d.hold = true; } else d.hold = false; }
   if (P8.genLamp) P8.genLamp.visible = !on;
+}
+function filmLight() { // scenes are lit like scenes: faces stay readable at night, story fights too
+  const s = Story.st; if (!Cut.on && !(Story.cur && s && (s.lit || s.type === 'fight'))) return;
+  const lo = Cut.on ? 0.92 : 0.7; if (hemi.intensity < lo) { hemi.intensity = lo; const c = hemi.color, m = Math.max(c.r, c.g, c.b, 0.01), k = Math.max(1, 0.8 / m); c.setRGB(Math.min(1, c.r * k), Math.min(1, c.g * k), Math.min(1, c.b * k)); const g = hemi.groundColor, q = Math.max(g.r, g.g, g.b, 0.01), w = Math.max(1, 0.34 / q); g.setRGB(g.r * w, g.g * w, g.b * w); }
 }
 function p8EnvDark() {
   if (P8.blackout > 0 && !P7.under) {
@@ -10427,7 +10712,9 @@ function ctlPlain(k) { const c = CTL[k]; return c ? c[ctlMode()] : k; }
 /* ---------- MISSION 12: GREYSTONE FALLS (the finale: seven set pieces, a checkpoint before each) ---------- */
 function p8RideFail(msg) { P7.ride = null; if (G.scene && G.scene.type === 'ride') G.scene = null; storyFail(msg); }
 function p8PopsCell() { const me = Prison.myCell; const L = Prison.cells.filter((c) => !c.mine && Math.abs(c.y || 0) < 1).sort((a, b) => Math.hypot(a.in[0] - me.in[0], a.in[1] - me.in[1]) - Math.hypot(b.in[0] - me.in[0], b.in[1] - me.in[1])); return L[2] || L[0]; }
+const WC = (lx, lz, ly) => () => { const z = world.zoneById.warden; return [z.cx + lx, (z.y || 0) + (ly || 0), z.cz + lz]; }; // a camera spot in the Warden Tower (x, height, z)
 const W8 = (lx, lz, ly) => () => { const z = world.zoneById.warden; return [z.cx + lx, z.cz + lz, (z.y || 0) + (ly || 0)]; };
+const YC = (dx, dz, h) => () => { const z = world.zoneById.yard; return [z.cx + dx, h, z.cz + dz]; }; // a camera spot in the Yard (x, height, z)
 const Y8 = (dx, dz) => () => { const z = world.zoneById.yard; return [z.cx + dx, z.cz + dz, 0]; };
 const CHARGES = [[194, -381.5], [207, -399], [192, -399]];
 const SPARROW_CART = [231.2, -344];
@@ -10450,7 +10737,7 @@ function uprisingAuto(p, I, dt, s) {
 }
 
 MISSIONS.push(
-  { n: 12, name: 'Greystone Falls', blurb: 'The finale. Lights out, the uprising, the mine, the tower, the sea', hold: true, noHeat: true, unlocks: 'the ending · Sandbox fully open',
+  { n: 12, name: 'Greystone Falls', blurb: 'Tonight, everybody goes home.', hold: true, noHeat: true, unlocks: 'the ending · Sandbox fully open',
     start: { at: () => { const c = Prison.myCell; return [c.in[0], c.in[1], c.in[2] || 0]; }, text: 'Tomorrow night the Stone falls: get some sleep in your cell', hint: 'Your cell is D-7 in A Block · {use} at the marker' },
     setup() {
       G.day++; setHour(22.8); setWeather('storm', true);
@@ -10479,13 +10766,13 @@ MISSIONS.push(
           if (R[3]) { const q = R[3]; q.off = false; q.inside = false; q.downT = 0; q.x = q.px = Y.cx + 7.2; q.z = q.pz = Y.cz - 14; q.gy = q.pgy = 0; q.yaw = q.pyaw = -Math.PI / 2; npcHpInit(q); }
           castPlace('tobias', Y.cx + 5.6, Y.cz - 14, Math.PI / 2, 'stand'); castPlace('quill', Y.cx - 10, Y.cz + 12, 0, 'stand'); },
         shots: () => [
-          { card: 'They pour out of every block: <b>the whole Stone</b> is in the Yard.', cam: Y8(-18, 30), at: Y8(0, 10), dur: 3.2, sfx: 'cheer' },
+          { card: 'They pour out of every block: <b>the whole Stone</b> is in the Yard.', cam: YC(-18, 30, 5), at: YC(0, 10, 1.2), dur: 3.2, sfx: 'cheer' },
           { who: 'quill', say: '"Smoke bombs. Kitchen recipe. Mama Kettle owes me a pan." <i>(3 smoke bombs)</i>', cam: camC('quill', 2.4, 1.5, 0.5), at: atC('quill'), dur: 3 },
-          { card: 'The <b>riot squad</b> holds the east side. Their shields stop everything, unless they\'re coughing.', cam: Y8(10, 6), at: Y8(24, 0), dur: 3.2 },
+          { card: 'The <b>riot squad</b> holds the east side. Their shields stop everything, unless they\'re coughing.', cam: YC(10, 6, 5), at: YC(24, 0, 1.2), dur: 3.2 },
           { who: 'tobias', say: '"Little help? They are sitting on me. Politely, but still."', cam: camC('tobias', 2.6, 1.6, 0.6), at: atC('tobias'), dur: 2.8 }
         ] },
       { type: 'cond', text: 'The uprising: break the riot line (knock down 3 riot guards)', hint: 'Smoke bombs ({use} near a guard) drop their shields · then punch · ★ Optional: free Tobias by the weights', cp: true,
-        enter: () => { if (!Story.flags.riot) riotStart(); P8.bombs = Math.max(P8.bombs, 3); },
+        enter: () => { if (!Story.flags.riot || !Crowd.riot.some((g) => !g.off)) { Story.flags.riot = false; riotStart(); } P8.bombs = Math.max(P8.bombs, 3); },
         tick: (s, dt) => { riotTick(dt, true); const p = G.player, Y = world.zoneById.yard; let rx = 0, rz = 0, rn = 0; for (const g of Crowd.riot) if (!g.off) { rx += g.x; rz += g.z; rn++; } const fx = rn ? rx / rn - p.x : 0, fz = rn ? rz / rn - p.z : -1, fd = Math.hypot(fx, fz) || 1; mobStep(dt, p.x + fx / fd * 2.5, p.z + fz / fd * 2.5, [Y.cx - 33, Y.cx + 30, Y.cz - 27, Y.cz + 27], fx / fd, fz / fd); },
         mark: () => { const g = (!P8.loyal.tobias && Crowd.riot[3] && !Crowd.riot[3].off && Crowd.riot[3].downT <= 0) ? Crowd.riot[3] : riotTarget(); return g ? [g.x, g.z] : null; },
         bombs: true,
@@ -10494,8 +10781,8 @@ MISSIONS.push(
         auto: uprisingAuto },
       { type: 'cut', enter: () => { riotEnd(); startAlarm(); for (const g of Crowd.riot) { g.off = true; g.inside = true; } const S = P7.spots; castPlace('sparrow', S.cbGate[0] - 2, S.cbGate[1], -Math.PI / 2, 'idle'); if (P8.loyal.tobias) castPlace('tobias', S.cbGate[0] - 3, S.cbGate[1] + 1.6, -Math.PI / 2, 'stand'); },
         shots: () => [
-          { card: 'The riot line breaks. A hundred orange jumpsuits roar through the gap.', cam: Y8(4, 16), at: Y8(22, -2), dur: 3, sfx: 'cheer' },
-          P8.loyal.tobias ? say('tobias', '"Thank you. I owe you one door. Any door."', camC('tobias', 2.6, 1.6, 0.6)) : { card: 'Somewhere behind you, Tobias is still stuck under two riot shields…', cam: Y8(4, -8), at: Y8(7, -14), dur: 2.6 },
+          { card: 'The riot line breaks. A hundred orange jumpsuits roar through the gap.', cam: YC(4, 16, 5), at: YC(22, -2, 1.2), dur: 3, sfx: 'cheer' },
+          P8.loyal.tobias ? say('tobias', '"Thank you. I owe you one door. Any door."', camC('tobias', 2.6, 1.6, 0.6)) : { card: 'Somewhere behind you, Tobias is still stuck under two riot shields…', cam: YC(4, -8, 5), at: YC(7, -14, 1.2), dur: 2.6 },
           say('sparrow', '"C Block\'s wide open. The Pit lift goes all the way down to Shaft Seven. Bring your matches."', camC('sparrow', 2.0, 1.1, 0.5))
         ] },
       { type: 'cond', text: 'Ride the Pit lift down into the mine with Sparrow', hint: 'C Block, east of the Chapel · {use} at the cage', cp: true,
@@ -10555,18 +10842,18 @@ MISSIONS.push(
         tick: (s, dt) => { officeSlide(dt); P8.rollT = -0.09; P8.shake = 0.2; },
         done: () => !!Story.flags.ledger,
         auto: (p, I) => { if (!P8.loyal.quill && p8AutoLoyal('quill')) return autoUseAt(p, I, W8(1, -1.0, 27)(), 0.7); return autoUseAt(p, I, W8(6.0, -5.6, 27)(), 0.7); } },
-      { type: 'cut',
+      { type: 'cut', enter: () => { const o = W8(-4, 3.5, 27)(); p7Place('voss', o[0], o[1], o[2], Math.PI / 2, 'stand'); },
         shots: () => [
-          { who: 'voss', say: '"Order is a kindness, D-7. Put the ledger down, and I\'ll be <i>very</i> kind."', cam: W8(-2, 6.5, 28.8), at: W8(-4, 3.5, 28.4), dur: 3.4 },
+          { who: 'voss', say: '"Order is a kindness, D-7. Put the ledger down, and I\'ll be <i>very</i> kind."', cam: WC(-2, 6.5, 28.8), at: WC(-4, 3.5, 28.4), dur: 3.4 },
           say('you', '"Your tower\'s sinking, Warden. That\'s not very orderly."', camC('you', 2.4, 1.4, 0.5))
         ] },
       { type: 'fight', text: 'Take down Warden Voss on the sliding floor', hint: 'The floor tips west: don\'t get pinned against the low wall · dodge ({dodge}), then punch', cp: true,
-        enter: () => { const p = G.player; p.hp = p.maxHp; const o = W8(-4, 3.5, 27)(); storyFoesSpawn([{ i: 0, x: o[0], z: o[1], y: o[2], yaw: Math.PI / 2, hp: 95, cool: 1.0, look: { name: 'WARDEN VOSS', suit: 0x6b6f78, skin: 0xf0c8a0, hair: 0x9a9a9a, style: 'buzz', build: 1.06, num: 'VOSS', band: 0x9a9a9a } }]); P8.slide = 1.2; },
+        enter: () => { castOff('voss'); const p = G.player; p.hp = p.maxHp; const o = W8(-4, 3.5, 27)(); storyFoesSpawn([{ i: 0, x: o[0], z: o[1], y: o[2], yaw: Math.PI / 2, hp: 95, cool: 1.0, look: { name: 'WARDEN VOSS', suit: 0x6b6f78, skin: 0xf0c8a0, hair: 0x9a9a9a, style: 'buzz', build: 1.06, num: 'VOSS', band: 0x9a9a9a } }]); P8.slide = 1.2; },
         tick: (s, dt) => { officeSlide(dt); P8.rollT = -0.13; P8.shake = 0.25; } },
       { type: 'cut', enter: () => { P8.slide = 0; storyFoesRelease(true); const o = W8(-6.6, 2, 27)(); p7Place('voss', o[0], o[1], o[2], Math.PI / 2, 'stand'); },
         shots: () => [
-          { who: 'voss', say: '"You… you\'ll never get off this rock. Nobody gets off the Stone!"', cam: W8(-3, 4.5, 28.6), at: W8(-6.6, 2, 28.2), dur: 3, fn: () => { G.cam.trauma = 1; Audio.thud(); } },
-          { who: 'reyes', say: '<i>(the radio crackles)</i> "D-7! The line from the lighthouse is still up: <b>north window!</b> I\'m bringing the boat around!"', cam: W8(2, -2, 29.4), at: W8(0, -8, 29), dur: 3.6 },
+          { who: 'voss', say: '"You… you\'ll never get off this rock. Nobody gets off the Stone!"', cam: WC(-3, 4.5, 28.6), at: WC(-6.6, 2, 28.2), dur: 3, fn: () => { G.cam.trauma = 1; Audio.thud(); } },
+          { who: 'reyes', say: '<i>(the radio crackles)</i> "D-7! The line from the lighthouse is still up: <b>north window!</b> I\'m bringing the boat around!"', cam: WC(2, -2, 29.4), at: WC(0, -8, 29), dur: 3.6 },
           { card: 'The tower groans and leans further over the sea…', cam: ZC('warden', 30, 40, 24), at: ZC('warden', 0, 0, 20), dur: 2.6, fn: () => { p8TowerPose(0.12, 2.2); } }
         ] },
       { type: 'cond', text: 'Smash the north window and grab the zipline', hint: '{use} at the window', cp: true,
@@ -10799,7 +11086,7 @@ function p9Lvl(k) { return P9.prof ? p9LvlOf(P9.prof.xp[k] || 0).l : 1; }
 function p9Xp(k, n) {
   if (!P9.prof || !n) return;
   const before = p9Lvl(k); P9.prof.xp[k] = (P9.prof.xp[k] || 0) + n; const after = p9Lvl(k);
-  if (after > before) { banner(STATS[k].icon + ' ' + STATS[k].name.toUpperCase() + ' ' + after, STATS[k].desc); Audio.twinkle(); Bus.emit('p9Level', { k, l: after }); p9Ach(); }
+  if (after > before) { award(STATS[k].icon + ' ' + STATS[k].name.toUpperCase() + ' ' + after, STATS[k].desc); Audio.twinkle(); Bus.emit('p9Level', { k, l: after }); p9Ach(); }
   p9Save();
 }
 const p9StrK = () => 1 + 0.05 * (p9Lvl('str') - 1);
@@ -10826,7 +11113,7 @@ function p9Ach() {
   if (!P9.prof) return;
   for (const a of ACH) if (!P9.prof.ach[a.id] && a.ok()) {
     P9.prof.ach[a.id] = 1; P9.prof.own['tat_' + a.tat] = 1; p9Save();
-    setTimeout(() => { banner('🏅 ' + a.name.toUpperCase(), 'Achievement · new tattoo: ' + a.icon + ' (wardrobe)'); Audio.twinkle(); }, 900);
+    setTimeout(() => { award('🏅 ' + a.name.toUpperCase(), 'Achievement · new tattoo: ' + a.icon + ' (wardrobe)'); }, 900);
     Bus.emit('p9Ach', { id: a.id });
   }
 }
@@ -12081,8 +12368,8 @@ function p9FindStep(dt) {
   for (const c of P9.finds) {
     if (c.got || Math.abs(c.x - p.x) > 1.4 || Math.abs(c.z - p.z) > 1.4 || Math.abs(c.y - p.gy) > 2) continue;
     c.got = true; const pr = P9.prof;
-    if (c.tag) { pr.tags[c.id] = 1; const n = Object.keys(pr.tags).length; banner('⛏️ MINER\'S TAG ' + n + '/12', c.name); if (n >= 12 && !pr.chickenGot) p9GoldChicken(); }
-    else { pr.cards[c.id] = 1; const n = Object.keys(pr.cards).length; banner('📮 POSTCARD ' + n + '/50', '"Greetings from Greystone: ' + c.name + '"'); if (n === 50) { pr.own.suit_postal = 1; setTimeout(() => banner('📮 ALL 50!', 'Postal orange jumpsuit unlocked'), 1800); } if (n % 10 === 0) p9Xp('smt', 10); }
+    if (c.tag) { pr.tags[c.id] = 1; const n = Object.keys(pr.tags).length; award('⛏️ MINER\'S TAG ' + n + '/12', c.name); if (n >= 12 && !pr.chickenGot) p9GoldChicken(); }
+    else { pr.cards[c.id] = 1; const n = Object.keys(pr.cards).length; award('📮 POSTCARD ' + n + '/50', '"Greetings from Greystone: ' + c.name + '"'); if (n === 50) { pr.own.suit_postal = 1; setTimeout(() => banner('📮 ALL 50!', 'Postal orange jumpsuit unlocked'), 1800); } if (n % 10 === 0) p9Xp('smt', 10); }
     Audio.twinkle(); p9Save(); p9FindsMesh(); p9Ach(); Bus.emit('found', { id: c.id, tag: !!c.tag });
   }
 }
@@ -12405,6 +12692,7 @@ function musicPick() {
   if (P8.credits) return 'theme';
   if (!G.player) return 'theme';
   const p = G.player;
+  if (Story.on && Story.cur) { const m = Cut.on ? Cut.shot && Cut.shot.music || Story.st && Story.st.music : Story.st && Story.st.music; if (m) return m; }
   if (Story.on && Story.cur && Story.cur.n === 12 && !Cut.on) return 'fight'; // the finale runs hot from the blackout to dawn
   if (Tourney.duel || Tourney.on && Tourney.state === 'fight' || Story.flags.riot || FF.on || Music.combatT > 0) return 'fight';
   if (G.heat >= 3) return 'chase';
@@ -14528,7 +14816,7 @@ function p13EvStep(dt) {
 function p13Step(dt) {
   const p = G.player;
   if (P13.popT > 0) { P13.popT -= dt; if (P13.popT <= 0) { const e = $('p13pop'); if (e) e.classList.remove('on'); } }
-  if (P13.q.length && G.simTime >= P13.q[0].at && !Cut.on) { const q = P13.q.shift(); banner(q.t, q.s); Audio.twinkle(); if (q.hype) p13Hype(true); }
+  if (P13.q.length && G.simTime >= P13.q[0].at && !Cut.on && !Story.cur && !document.body.classList.contains('ending')) { const q = P13.q.shift(); banner(q.t, q.s); Audio.twinkle(); if (q.hype) p13Hype(true); }
   if (P13.again) { const A = P13.again; A.t -= dt; if (A.t <= 0 || P12.act || P12.turf || P9.act || Story.cur || p.combat || Math.hypot(p.x - A.x, p.z - A.z) > 9) P13.again = null; }
   if (P13.bet) {
     const B = P13.bet; B.t -= dt;
@@ -14946,6 +15234,7 @@ window.LOCKUP = {
   renderInfo: () => ({ calls: Number(renderer.info.render.calls) || 0, triangles: Number(renderer.info.render.triangles) || 0, geometries: Number(renderer.info.memory.geometries) || 0, textures: Number(renderer.info.memory.textures) || 0 }),
   particles: () => Particles.liveCount(),
   maxParticles: () => Particles.max,
+  shotInfo: () => shotInfo(),
   measureDraw() { // counts the shadow pass too (three r128 normally resets its counter after shadows)
     renderer.info.autoReset = false; renderer.info.reset(); renderer.render(scene, camera);
     const r = renderer.info.render, out = { calls: Number(r.calls) || 0, triangles: Number(r.triangles) || 0 };

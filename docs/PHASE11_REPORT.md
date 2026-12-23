@@ -223,3 +223,38 @@ Decisions I made (easy to change):
 - Being near a keg blast adds a little Heat (up to 2 stars). TOTAL CHAOS adds almost none.
 
 Tests: 98 headless tests. Most draw calls measured: 130 of 150. Not yet tried on a real phone or Chromebook.
+
+## Movie missions update
+
+Missions 1 to 11 were rewritten as scenes and set pieces. Plot, cast and unlock order are the same.
+
+| Chapter | What happens now |
+|---|---|
+| 1 The Ferry | Fight Lugs, then his cousins. A rogue wave throws Milo overboard and you pull him out |
+| 2 Lights Out | Hide the warning note, survive three attackers at 2:14 a.m., see the Night Shift march past |
+| 3 Roll Call | Steal Pratt's key, get found out, run across the gallery bridge |
+| 4 Wrong Table | Fight in the Mess Hall, food fight, someone paid to jump you |
+| 5 The Kettle Job | Heist: sneak past a sleeping guard, the kettle whistles, run |
+| 6 The Old Man | Playable flashback: outrun a cave-in. Then chase down a snitch |
+| 7 King of the Yard | Tournament, raid, escape to the Infirmary, meet the crew |
+| 8 Blueprints | Church basement break-in, Voss overhead |
+| 9 Riot | Start it, empty the barracks, get out |
+| 10 The Night Shift | Meet the "released" men, find Shaft Seven, cart escape |
+| 11 The Fixer | Bluff past Pratt in uniform, record Mercer, get heard, escape |
+| 12 Greystone Falls | Same finale, better filmed |
+
+Also new: title cards, camera work that avoids walls and heads, lit night scenes, end cards with stars, a Chapters screen, a simpler HUD during missions. Achievements earned in a chapter wait for its end card.
+
+Decisions I made (easy to change):
+- Mission 5 used to be the crafting tutorial. It is a heist now, and you get the digging spoon as the reward.
+- The daily schedule, score and clock are hidden during missions.
+
+Bugs fixed on the way:
+- Finale cameras in the Yard and the Warden's office filmed empty space, and Voss was missing from his own speech.
+- Characters disappeared in scenes set far from the player (the dock ending).
+- Finale tips showed raw `{block}` text. The free-roam key hint was blank. It rained inside the mine.
+- Finale: getting knocked out in the uprising left you with no guards to beat on retry, so the story could not be finished.
+
+- Your character could stay invisible in a scene after the play camera got too close.
+
+Tests: 102 headless tests, including one that fails every story step twice and checks the chapter can still be finished. Not yet tried on a real phone or Chromebook.

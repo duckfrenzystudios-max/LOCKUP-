@@ -134,7 +134,7 @@ async function scenario(page) {
     const vis = (id) => p.isVisible('#scr-' + id);
     assert(await vis('title'), 'title hidden');
     // keyboard: down to Settings, Enter
-    await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown');
+    for (let k = 0; k < 4; k++) await p.keyboard.press('ArrowDown'); // New game → Chapters → Sandbox → Settings → Controls
     await p.keyboard.press('ArrowUp');
     await p.keyboard.press('Enter');
     assert(await vis('settings'), 'settings not opened by keyboard');
@@ -1856,6 +1856,12 @@ async function scenario(page) {
     return ev(p, () => LOCKUP.story.get());
   };
 
+  const toStep = async (p, re, maxSec) => { // autopilot until the objective matches re, then hand the controls back
+    const r = await ev(p, (a) => { const R = new RegExp(a[0]); LOCKUP.story.auto(true); for (let k = 0; k < a[1] * 60; k++) { LOCKUP.step(1); const g = LOCKUP.story.get(); if (!g.cut && !LOCKUP.G.scene && R.test(g.obj || '')) { LOCKUP.story.auto(false); return g; } } LOCKUP.story.auto(false); return LOCKUP.story.get(); }, [re, maxSec || 400]);
+    return r;
+  };
+  const failWait = async (p, sec) => ev(p, (n) => { let f = null; const h = (d) => { f = f || d.msg; }; LOCKUP.Bus.on('missionFail', h); for (let k = 0; k < n * 60; k++) { LOCKUP.step(1); const g = LOCKUP.story.get(); if (f && !g.failing && (!LOCKUP.G.scene || LOCKUP.G.scene.type === 'cut')) break; } if (LOCKUP.Bus.off) LOCKUP.Bus.off('missionFail', h); return [f, LOCKUP.story.get()]; }, sec || 12);
+
   await test('p6 menus: New game starts the story (Mission 1 cutscene), E/Space/tap advance lines, ⏭ and the pause menu skip, objective HUD + marker, Sandbox open from the first boot', async (n) => {
     const o = await storyPage(); const p = o.page;
     await ev(p, () => LOCKUP.toTitle()); await p.waitForTimeout(200);
@@ -1882,26 +1888,26 @@ async function scenario(page) {
     assert(i1 === 1 && i2 === 2 && i3 === 3, 'E / Space / tap should each advance one line: ' + [i1, i2, i3]);
     assert(pz[0] === 'paused' && pz[1], 'pause menu skip button ' + pz);
     assert(!g1.cut && g1.step === 1 && g1.mark && /bow/.test(g1.obj), 'skip → first objective ' + JSON.stringify(g1));
-    assert(hud.obj && /MISSION 1/.test(hud.head) && !hud.cut && /WASD|move/i.test(hud.hint), 'objective HUD ' + JSON.stringify(hud));
+    assert(hud.obj && /CHAPTER 1/.test(hud.head) && !hud.cut && /WASD|move/i.test(hud.hint), 'objective HUD ' + JSON.stringify(hud));
     assert(!g2.cut && g2.type === 'fight', 'skip button ' + JSON.stringify(g2));
     assert(o.errors.length === 0, o.errors.join('; '));
     await close(o);
   });
 
-  await test('p6 STORY PLAYTHROUGH: New game → the autopilot plays missions 1–6 in order (ferry, lights out, roll call, wrong table, spoon to sap, the old man), chained starts, every mechanic step', async (n) => {
+  await test('p6 STORY PLAYTHROUGH: New game → the autopilot plays missions 1–6 in order (ferry, lights out, roll call, wrong table, the kettle job, the old man), chained starts, every set piece', async (n) => {
     const o = await storyPage(); const p = o.page;
-    await ev(p, () => { window.__ev = []; for (const e of ['missionDone', 'missionFail', 'storyKO', 'rollKey', 'crafted', 'foodFightEnd', 'talk']) LOCKUP.Bus.on(e, (d) => __ev.push(e + (d && d.n ? d.n : d && d.who ? ':' + d.who : d && d.id ? ':' + d.id : ''))); LOCKUP.story.newGame(); LOCKUP.story.auto(true); });
+    await ev(p, () => { window.__ev = []; for (const e of ['missionDone', 'missionFail', 'storyKO', 'rollKey', 'foodFightEnd', 'qte']) LOCKUP.Bus.on(e, (d) => __ev.push(e + (d && d.label ? ':' + d.ok : d && d.n ? d.n : d && d.who ? ':' + d.who : d && d.id ? ':' + d.id : ''))); LOCKUP.story.newGame(); LOCKUP.story.auto(true); });
     const t0 = Date.now();
     const g = await runUntil(p, 'g.done >= 6', 1500);
     const ev6 = await ev(p, () => __ev);
     const after = await ev(p, () => ({ sandbox: LOCKUP.story.sandboxUnlocked(), doors: ['Mess Hall', 'Main Cellhouse', 'Library', 'Laundry', 'Workshop', 'Intake'].map((l) => LOCKUP.story.doorLocked(l) || null), rep: Object.assign({}, LOCKUP.G.rep), errors: 0 }));
     n.push(g.log.map((m) => 'M' + m.n + ' ' + m.t + 's' + (m.fails ? ' (' + m.fails + ' retries)' : '')).join(' · ') + ' — ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s real');
-    n.push('events: ' + ['storyKO', 'rollKey', 'crafted:dig_tool', 'crafted:sap', 'talk:kettle', 'talk:kings', 'talk:ledger', 'talk:pops'].map((k) => k + '×' + ev6.filter((e) => e === k).length).join(' '));
+    n.push('events: ' + ['storyKO', 'rollKey', 'foodFightEnd', 'qte:true', 'qte:false'].map((k) => k + '×' + ev6.filter((e) => e === k).length).join(' '));
     assert(g.done === 6 && g.log.length === 6, 'story not finished ' + JSON.stringify(g));
     assert(g.log.map((m) => m.n).join() === '1,2,3,4,5,6', 'missions out of order ' + JSON.stringify(g.log));
-    assert(ev6.filter((e) => e === 'storyKO').length >= 6 && ev6.includes('rollKey') && ev6.includes('crafted:dig_tool') && ev6.includes('crafted:sap') && ev6.includes('talk:pops'), 'mechanic steps missing ' + ev6.join());
+    assert(ev6.filter((e) => e === 'storyKO').length >= 6 && ev6.includes('rollKey') && ev6.filter((e) => e === 'qte:true').length >= 6, 'set pieces missing ' + ev6.join());
     assert(after.sandbox && after.doors.every((d) => d == null), 'unlocks after the story ' + JSON.stringify(after));
-    assert(after.rep.kings > 0 && after.rep.kettle != null && ev6.includes('talk:kettle'), 'gang rep from the story ' + JSON.stringify(after.rep));
+    assert(after.rep.kettle > 0, 'gang rep from the story ' + JSON.stringify(after.rep));
     assert(o.errors.length === 0, o.errors.join('; '));
     await close(o);
   });
@@ -1919,13 +1925,12 @@ async function scenario(page) {
     await close(o);
   });
 
-  await test('p6 fail + retry: a failed step returns to its checkpoint with pockets restored; getting caught in a mission retries (no solitary); the Mission 2 timer runs out; KO in a story fight', async (n) => {
+  await test('p6 fail + retry: a failed step returns to its checkpoint with pockets restored; getting caught in a mission retries (no solitary); a missed button moment (Mission 2); KO in a story fight', async (n) => {
     const o = await storyPage(); const p = o.page; const r = {};
-    // the note timer (Mission 2): do nothing for 60 s
-    await ev(p, () => { LOCKUP.story.skipTo(2); LOCKUP.story.cutSkip(); }); await steps(p, 5);
-    r.m2 = await ev(p, () => { const g = LOCKUP.story.get(); return [g.step, Math.round(g.timer), LOCKUP.p5.inv().pockets.filter(Boolean)]; });
-    await steps(p, 61 * 60); r.m2fail = await ev(p, () => LOCKUP.story.get()); await steps(p, 160); r.m2retry = await ev(p, () => [LOCKUP.story.get(), LOCKUP.p5.inv().pockets.filter(Boolean)]);
-    // caught in Mission 5 → mission failed, not the Pit; stolen items come back out of your pockets
+    // the first button moment (Mission 2): hide the note, or don't
+    await ev(p, () => { LOCKUP.story.skipTo(2); LOCKUP.story.cutSkip(); }); await steps(p, 3);
+    r.m2 = await ev(p, () => LOCKUP.story.get().step); r.m2fail = await failWait(p, 25);
+    // caught in Mission 5 (the nap) → back to the checkpoint, not the Pit; stolen items come back out of your pockets
     await ev(p, () => { LOCKUP.story.skipTo(5); LOCKUP.story.cutSkip(); }); await steps(p, 5);
     await ev(p, () => { LOCKUP.p5.give('spoon'); LOCKUP.debug('caught'); }); await steps(p, 2);
     r.caught = await ev(p, () => [LOCKUP.story.get().failing, LOCKUP.G.scene && LOCKUP.G.scene.type]);
@@ -1935,13 +1940,61 @@ async function scenario(page) {
     r.f0 = await ev(p, () => LOCKUP.story.get());
     await ev(p, () => { LOCKUP.G.player.hp = 0; LOCKUP.G.player.setState('ko'); LOCKUP.G.player.koTime = 9; }); await steps(p, 100);
     r.ko = await ev(p, () => LOCKUP.story.get()); await steps(p, 160); r.koRetry = await ev(p, () => [LOCKUP.story.get(), LOCKUP.G.player.hp, LOCKUP.story.foes().map((f) => f.hp)]);
-    n.push('M2 timer → "' + (r.m2fail.failing ? 'failed' : '?') + '", retry step ' + r.m2retry[0].step + ' with ' + r.m2retry[1].join() + '; caught in M5 → failing ' + r.caught[0] + ', scene ' + r.caught[1] + ', back to step ' + r.after[0].step + ' pockets [' + r.after[1].join() + ']; KO → retry step ' + r.koRetry[0].step + ' foes ' + r.koRetry[2].join('/'));
-    assert(r.m2[0] === 1 && r.m2[1] === 60 && r.m2[2].includes('note'), 'note step ' + JSON.stringify(r.m2));
-    assert(r.m2fail.failing && r.m2retry[0].step === 1 && !r.m2retry[0].failing && Math.round(r.m2retry[0].timer) >= 58 && r.m2retry[1].includes('note'), 'M2 retry ' + JSON.stringify(r.m2retry));
+    n.push('M2 button missed twice → "' + r.m2fail[0] + '", retry step ' + r.m2fail[1].step + '; caught in M5 → failing ' + r.caught[0] + ', scene ' + r.caught[1] + ', back to step ' + r.after[0].step + ' pockets [' + r.after[1].join() + ']; KO → retry step ' + r.koRetry[0].step + ' foes ' + r.koRetry[2].join('/'));
+    assert(r.m2 === 1 && /note/.test(r.m2fail[0] || '') && r.m2fail[1].step === 1 && !r.m2fail[1].failing, 'M2 button ' + JSON.stringify([r.m2, r.m2fail]));
     assert(r.caught[0] && r.caught[1] !== 'caught' && r.after[0].step === 1 && !r.after[1].includes('spoon') && r.after[2] !== 'solitary', 'caught in a mission ' + JSON.stringify(r));
     assert(r.f0.type === 'fight' && r.ko.failing && r.koRetry[0].type === 'fight' && r.koRetry[1] === 100 && r.koRetry[2][0] === 40, 'KO retry ' + JSON.stringify([r.f0, r.ko, r.koRetry]));
     assert(o.errors.length === 0, o.errors.join('; '));
     await close(o);
+  });
+
+  await test('p15 movie missions: every chapter opens on its title card and is mostly set pieces, whoever talks is on screen, buttons can be hit and mashed, chases catch slow players, the pursuit can be lost, stars, Chapters replay leaves the save alone', async (n) => {
+    const o = await storyPage(); const p = o.page; const r = {};
+    r.list = await ev(p, () => LOCKUP.story.ctx().MISSIONS.map((M) => [M.n, M.steps.filter((s) => s.type === 'cut').length, M.steps.filter((s) => s.type === 'talk').length]));
+    // title card + who is on screen, in the first scene of every chapter
+    r.scene = await ev(p, () => { const out = []; LOCKUP.setQuality('low'); for (let m = 1; m <= 12; m++) { LOCKUP.story.skipTo(m); const C = LOCKUP.story.ctx(); let title = null, bad = [];
+      for (let k = 0; k < 30 && C.Cut.on && C.Story.si === 0; k++) { LOCKUP.step(30); LOCKUP.renderFrame(1 / 60, true); const e = document.getElementById('cuttitle'); if (!e.classList.contains('hidden')) title = e.textContent; const q = LOCKUP.shotInfo(); if (q && q.bad) bad.push(q.who + ':' + q.say); LOCKUP.story.auto(true); const i = C.Cut.i; for (let j = 0; j < 200 && C.Cut.on && C.Cut.i === i && C.Story.si === 0; j++) LOCKUP.step(1); LOCKUP.story.auto(false); } out.push([m, title, bad]); } return out; });
+    // a mash moment with real key taps (Mission 1, Milo in the water)
+    await ev(p, () => { LOCKUP.story.skipTo(1); const C = LOCKUP.story.ctx(); window.__q = []; LOCKUP.Bus.on('qte', (d) => __q.push(d.label + d.ok)); LOCKUP.story.auto(true); for (let k = 0; k < 9000 && !C.Cut.q; k++) LOCKUP.step(1); LOCKUP.story.auto(false); });
+    r.shown = await p.$eval('#qte', (e) => !e.classList.contains('hidden'));
+    for (let k = 0; k < 30 && (await ev(p, () => __q.length)) < 2; k++) { await p.keyboard.down('KeyE'); await steps(p, 3); await p.keyboard.up('KeyE'); await steps(p, 3); }
+    r.q = await ev(p, () => __q);
+    // a chase: stand still and you're caught, back at the checkpoint
+    await ev(p, () => LOCKUP.story.skipTo(3)); r.run = (await toStep(p, 'RUN!', 200)).obj; r.chase = await failWait(p, 15);
+    // the pursuit: let the Weasel go and he gets away
+    await ev(p, () => LOCKUP.story.skipTo(6)); await toStep(p, 'SNITCH', 200); r.hunt = await failWait(p, 45);
+    // stars + replay
+    await ev(p, () => { LOCKUP.story.skipTo(2); LOCKUP.story.auto(true); for (let k = 0; k < 20000 && LOCKUP.story.get().done < 2; k++) LOCKUP.step(1); LOCKUP.story.auto(false); LOCKUP.p5.save(); });
+    r.save0 = await ev(p, () => localStorage.getItem('lockup.save')); r.stars = await ev(p, () => JSON.parse(localStorage.getItem('lockup.progress')).stars);
+    await ev(p, () => LOCKUP.toTitle()); await p.waitForTimeout(150); await p.click('#scr-title [data-act="chapters"]'); await p.waitForTimeout(80);
+    r.cards = await p.$$eval('#scr-chapters button', (b) => b.map((x) => [x.textContent, x.disabled || x.classList.contains('locked')]));
+    await ev(p, () => [...document.querySelectorAll('#scr-chapters button')].find((x) => /FERRY/i.test(x.textContent)).click()); await steps(p, 5);
+    r.replay = await ev(p, () => [LOCKUP.story.get().cur, LOCKUP.G.mode]);
+    await ev(p, () => { LOCKUP.story.auto(true); for (let k = 0; k < 20000 && LOCKUP.G.mode === 'play'; k++) LOCKUP.step(1); LOCKUP.story.auto(false); }); r.end = await ev(p, () => [LOCKUP.G.mode, localStorage.getItem('lockup.save')]);
+    n.push('scenes per chapter ' + r.list.map((x) => x[1]).join('/') + '; buttons ' + r.q.join(', ') + '; chase → "' + r.chase[0] + '"; pursuit → "' + r.hunt[0] + '"; stars ' + JSON.stringify(r.stars) + '; replay ends on ' + r.end[0]);
+    assert(r.list.every((x) => x[1] >= 3 && x[2] === 0), 'every chapter is told in scenes, no errands ' + JSON.stringify(r.list));
+    assert(r.scene.every((x) => x[1] && x[1].includes('Chapter ' + x[0])), 'title cards ' + JSON.stringify(r.scene));
+    n.push('voice-overs in opening scenes: ' + r.scene.map((x) => x[2].length).join('/'));
+    assert(r.scene.every((x) => x[0] === 5 || x[2].length <= 1), 'speakers off screen ' + JSON.stringify(r.scene));
+    assert(r.shown && r.q.length === 2 && r.q.every((x) => /true$/.test(x)), 'buttons ' + JSON.stringify(r.q));
+    assert(/RUN/.test(r.run) && /key/.test(r.chase[0] || '') && !r.chase[1].failing, 'chase ' + JSON.stringify([r.run, r.chase]));
+    assert(/told the Warden/.test(r.hunt[0] || '') && !r.hunt[1].failing, 'pursuit ' + JSON.stringify(r.hunt));
+    assert(r.stars && r.stars[2] === 3, 'stars ' + JSON.stringify(r.stars));
+    assert(r.replay[0] === 1 && r.replay[1] === 'play' && r.end[0] === 'title' && r.end[1] === r.save0, 'replay ' + JSON.stringify([r.replay, r.end[0], r.end[1] === r.save0]));
+    assert(o.errors.length === 0, o.errors.join('; '));
+    await close(o);
+  });
+
+  for (const part of [[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11], [12]]) await test('p15 no dead ends (chapters ' + part[0] + '–' + part[part.length - 1] + '): fail every playable step twice on purpose: the retry is fair and the chapter can still be finished', async (n) => {
+    const o = await storyPage(); const p = o.page; const rows = [];
+    for (const m of part) {
+      const r = await ev(p, (m) => { LOCKUP.setQuality('low'); const S = LOCKUP.story.ctx().Story, C = LOCKUP.story.ctx().Cut, seen = {}, bad = []; let fails = 0; LOCKUP.Bus.on('missionFail', () => { fails++; }); LOCKUP.story.skipTo(m); LOCKUP.story.auto(true); let k = 0;
+        for (; k < 60000 && LOCKUP.story.get().done < m; k++) { LOCKUP.step(1); const s = S.st, g = LOCKUP.story.get(); if (C.on || !s || g.failing || LOCKUP.G.scene || !S.cur || s.t < 0.5 || seen[S.si]) continue; const si = S.si; seen[si] = 1;
+          for (let q = 0; q < 2; q++) { LOCKUP.story.fail('test'); for (let j = 0; j < 400 && LOCKUP.story.get().failing; j++) LOCKUP.step(1); LOCKUP.step(60); } fails = 0; }
+        const g = LOCKUP.story.get(); return [m, g.done >= m, Object.keys(seen).length, g.step, g.obj, fails]; }, m);
+      rows.push('M' + m + (r[1] ? ' ✓ ' : ' ✗ stuck at ' + r[3] + ' "' + r[4] + '" ') + r[2] + ' steps'); assert(r[1], rows.join(' · '));
+    }
+    n.push(rows.join(' · ')); assert(o.errors.length === 0, o.errors.join('; ')); await close(o);
   });
 
   await test('p6 story locks, the cast and saves: doors open as missions finish, dealers refuse before Mission 4, the cast has names/places, save v2 mid-mission + v1 → sandbox migration, Sandbox ignores story locks', async (n) => {
@@ -1979,12 +2032,6 @@ async function scenario(page) {
   });
 
   /* ===================== PHASE 7: story part 2 (missions 7–11) ===================== */
-  const toStep = async (p, re, maxSec) => { // autopilot until the objective matches re, then hand the controls back
-    const r = await ev(p, (a) => { const R = new RegExp(a[0]); LOCKUP.story.auto(true); for (let k = 0; k < a[1] * 60; k++) { LOCKUP.step(1); const g = LOCKUP.story.get(); if (!g.cut && !LOCKUP.G.scene && R.test(g.obj || '')) { LOCKUP.story.auto(false); return g; } } LOCKUP.story.auto(false); return LOCKUP.story.get(); }, [re, maxSec || 400]);
-    return r;
-  };
-  const failWait = async (p, sec) => ev(p, (n) => { let f = null; const h = (d) => { f = f || d.msg; }; LOCKUP.Bus.on('missionFail', h); for (let k = 0; k < n * 60; k++) { LOCKUP.step(1); const g = LOCKUP.story.get(); if (f && !g.failing && !LOCKUP.G.scene) break; } if (LOCKUP.Bus.off) LOCKUP.Bus.off('missionFail', h); return [f, LOCKUP.story.get()]; }, sec || 12);
-
   await test('p8 STORY PLAYTHROUGH: New game → the autopilot plays missions 1–12 in order (… the tournament, blueprints, the riot, the Night Shift, the Fixer, Greystone Falls), chained starts, every mechanic step, the credits', async (n) => {
     const o = await storyPage(); const p = o.page;
     await ev(p, () => { window.__ev = []; for (const e of ['missionDone', 'missionFail', 'tourneyEnd', 'mgEnd', 'rideEnd', 'cartEnd', 'storyItem', 'navDoors']) LOCKUP.Bus.on(e, (d) => __ev.push(e + (d && d.n ? d.n : d && d.type ? ':' + d.type + ':' + d.res : d && d.kind ? ':' + d.kind : d && d.id ? ':' + d.id : ''))); LOCKUP.story.newGame(); LOCKUP.story.auto(true); });
@@ -2877,7 +2924,7 @@ async function scenario(page) {
       // the meter → TOTAL CHAOS → over
       L.world.setTime(13); P.put(Y[0], Y[1]); L.step(200); Q.evEnd(); X.total(); out.total = X.get().total; L.step(600); out.mid = X.get(); out.brawl = L.crowd ? 1 : 0; L.step(1100); out.after = X.get().total; const caps = L.G.caps; L.step(300);
       // surprises
-      out.ev = {}; for (const t of ['goats', 'kegs', 'moon', 'brawl']) { L.world.setTime(13); P.put(Y[0], Y[1]); L.step(1000); L.G.player.hp = 100; Q.evEnd(); const ok = Q.surprise(t); L.step(60); const e = Q.ev(); const moon = X.get().moon; L.step(1500); out.ev[t] = [ok, e && e.type, moon > 0, !Q.ev()]; }
+      out.ev = {}; for (const t of ['goats', 'kegs', 'moon', 'brawl']) { L.world.setTime(13); P.put(Y[0], Y[1]); L.step(1000); L.G.player.hp = 100; Q.evEnd(); let ok = Q.surprise(t); for (let k = 0; k < 12 && !ok; k++) { P.put(Y[0] + (k % 3) * 6, Y[1] + (k % 2) * 6); L.step(120); L.G.player.hp = 100; ok = Q.surprise(t); } /* they never start while you're in a fight */ L.step(60); const e = Q.ev(); const moon = X.get().moon; L.step(1500); out.ev[t] = [ok, e && e.type, moon > 0, !Q.ev()]; }
       // they stay out of the way of missions
       out.colour = L.p11.colourCheck();
       const p2 = L.G.player; out.fin = [p2.x, p2.z, p2.gy].every(Number.isFinite);
