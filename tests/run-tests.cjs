@@ -1739,7 +1739,7 @@ async function scenario(page) {
     const t = await open({ three: 'fake', device: dev }); const tp = t.page;
     await tp.evaluate(() => { LOCKUP.story.unlockSandbox(); LOCKUP.toTitle(); }); await tp.tap('#scr-title [data-act="sandbox"]'); await tp.waitForTimeout(300);
     const vis = await tp.$eval('#tb-inv', (b) => getComputedStyle(b).display !== 'none');
-    await tp.tap('#tb-inv'); const ts = await ev(tp, () => LOCKUP.G.screen);
+    if (!vis) await tp.tap('#morebtn'); await tp.tap('#tb-inv'); const ts = await ev(tp, () => LOCKUP.G.screen);
     n.push('iPad 🎒 visible ' + vis + ' → ' + ts);
     assert(vis && ts === 'inv', 'touch pockets button');
     assert(t.errors.length === 0, t.errors.join('; '));
@@ -2030,6 +2030,39 @@ async function scenario(page) {
     const o = await open({ three: 'fake' }); const p = o.page;
     const r = await ev(p, ([m, id, max]) => { LOCKUP.setManual(true); LOCKUP.world.finish(); const ph = []; let mv = 0; LOCKUP.Bus.on('bossPhase', (d) => { if (d.id === id) ph.push(d.ph); }); LOCKUP.Bus.on('bossMove', (d) => { if (d.id === id) mv++; }); LOCKUP.story.skipTo(m); LOCKUP.story.auto(true); let k = 0; for (; k < max && LOCKUP.story.get().done < m; k++) LOCKUP.step(1); return { ph, mv, k, done: LOCKUP.story.get().done, left: LOCKUP.G.inmates.filter((f) => f.boss).length }; }, [m, id, max]);
     n.push(JSON.stringify(r)); assert(r.done >= m && r.mv > 0 && r.ph[r.ph.length - 1] === 3, JSON.stringify(r)); assert(o.errors.length === 0, o.errors.join('; ')); await close(o);
+  });
+
+  for (const [w, h] of [[390, 844], [320, 667], [844, 390], [667, 320]]) await test('p17 phone ' + w + 'x' + h + ': always landscape, nothing overlaps, stick / sprint / buttons / ⋯ / map / scrolling follow the finger', async (n) => {
+    const o = await open({ three: 'fake', ctx: { viewport: { width: w, height: h }, hasTouch: true, isMobile: true } }); const p = o.page, up = h > w, L = Math.max(w, h), S = Math.min(w, h);
+    const at = (x, y) => (up ? [S - y, x] : [x, y]); // landscape spot → where that is on the glass
+    const cdp = await o.ctx.newCDPSession(p), T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((q) => { const a = at(q[0], q[1]); return { x: a[0], y: a[1], id: 1 }; }) });
+    const box = (q) => ev(p, ([q, up, S]) => { const e = document.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(), c = getComputedStyle(e); if (r.width < 2 || c.visibility === 'hidden' || c.opacity === '0') return null; return up ? [r.top, S - r.right, r.height, r.width] : [r.left, r.top, r.width, r.height]; }, [q, up, S]);
+    const tapOn = async (q) => { const b = await box(q); assert(b, q + ' not visible'); const a = at(b[0] + b[2] / 2, b[1] + b[3] / 2); await p.touchscreen.tap(a[0], a[1]); await p.waitForTimeout(220); };
+    const cv = await box('#game'); assert(cv && Math.abs(cv[2] - L) < 2 && Math.abs(cv[3] - S) < 2 && Math.abs(cv[0]) < 2 && Math.abs(cv[1]) < 2, 'not landscape ' + cv);
+    assert(await ev(p, () => LOCKUP.camera ? LOCKUP.camera.aspect > 1 : true), 'camera');
+    await ev(p, () => { window.__l = []; for (const k of ['pointerdown', 'pointercancel', 'click']) window.addEventListener(k, (e) => { __l.push(k + ':' + ((e.target.dataset && e.target.dataset.act) || e.target.tagName) + Math.round(e.clientX) + ',' + Math.round(e.clientY)); }, true); });
+    // a list scrolls with the finger, Back stays in view
+    await tapOn('#scr-title [data-act="controls"]'); await T('touchStart', [[L / 2, S * 0.7]]); for (let k = 1; k <= 8; k++) { await T('touchMove', [[L / 2, S * 0.7 - k * 15]]); await p.waitForTimeout(25); } await p.waitForTimeout(150); await T('touchEnd', []); await p.waitForTimeout(500); // a human swipe, not a fling
+    const sc = await ev(p, () => document.querySelector('#scr-controls .panel').scrollTop); assert(sc > 40, 'scroll ' + sc);
+    for (const id of ['controls', 'settings', 'chapters', 'look']) { if (id !== 'controls') await tapOn('#scr-title [data-act="' + id + '"]'); const q = '#scr-' + id + ' [data-act="back"]', b = await box(q); assert(b && b[1] >= 0 && b[1] + b[3] <= S + 1, id + ' Back off screen ' + b); await tapOn(q); const g = await ev(p, () => [LOCKUP.G.screen, window.__l]); assert(g[0] === 'title', id + ' back ' + JSON.stringify([g, b, await box(q)])); }
+    await ev(p, () => { LOCKUP.setManual(true); LOCKUP.world.finish(); LOCKUP.story.unlockSandbox(); LOCKUP.toTitle(); }); await tapOn('#scr-title [data-act="sandbox"]'); await steps(p, 10); await ev(p, () => LOCKUP.renderFrame(1 / 60, true));
+    const Q = ['#bars', '#minimap', '#morebtn', '#pausebtn', '#tb-punch', '#tb-block', '#tb-grab', '#tb-dodge', '#tb-jump', '#hint', '#target', '#tb-use', '#obj', '#ohint', '#sched'];
+    const clear = async (what) => { const B = []; for (const q of Q) { const b = await box(q); if (b) B.push([q, b]); } for (const [q, b] of B) assert(b[0] >= -1 && b[1] >= -1 && b[0] + b[2] <= L + 1 && b[1] + b[3] <= S + 1, what + ' off screen ' + q + b); const round = (q) => /^#tb-/.test(q);
+      for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) { const [q, a] = B[i], [r, b] = B[j]; const hit = round(q) && round(r) ? Math.hypot(a[0] + a[2] / 2 - b[0] - b[2] / 2, a[1] + a[3] / 2 - b[1] - b[3] / 2) < (a[2] + b[2]) / 2 - 3 : a[0] + 2 < b[0] + b[2] && b[0] + 2 < a[0] + a[2] && a[1] + 2 < b[1] + b[3] && b[1] + 2 < a[1] + a[3]; assert(!hit, what + ': ' + q + ' overlaps ' + r + ' ' + [a.map(Math.round), b.map(Math.round)].join(' | ')); } return B.length; };
+    n.push('free roam ' + (await clear('free roam')) + ' things on screen; list scrolled ' + sc);
+    // stick: right is right, up is forward; past the ring sprints; letting go stops
+    const R = Math.max(40, S * 0.1), inp = () => ev(p, () => { const t = LOCKUP.Input.touch; return [t.sx, t.sy, !!t.held.sprint]; });
+    await T('touchStart', [[120, S - 100]]); await T('touchMove', [[120 + R * 0.9, S - 100]]); const a = await inp(); assert(a[0] > 0.8 && Math.abs(a[1]) < 0.1 && !a[2], 'stick right ' + a);
+    await T('touchMove', [[120, S - 100 - R * 0.9]]); const b = await inp(); assert(b[1] > 0.8 && Math.abs(b[0]) < 0.1, 'stick up ' + b);
+    await T('touchMove', [[120, S - 100 - R * 1.6]]); const c = await inp(); assert(c[1] > 0.95 && c[2], 'sprint ' + c); await T('touchEnd', []); const d = await inp(); assert(!d[0] && !d[1] && !d[2], 'stop ' + d);
+    await T('touchStart', [[L * 0.6, S * 0.4]]); const y0 = await ev(p, () => LOCKUP.Input._cam.x); await T('touchMove', [[L * 0.6 + 30, S * 0.4]]); const y1 = await ev(p, () => LOCKUP.Input._cam.x); await T('touchEnd', []); assert(y1 - y0 > 20, 'camera drag ' + (y1 - y0));
+    const hits = await ev(p, () => { window.__a = []; const f = LOCKUP.Input.press; LOCKUP.Input.press = function (x) { __a.push(x); return f.apply(this, arguments); }; return 0; }); void hits;
+    for (const q of ['punch', 'block', 'grab', 'dodge', 'jump']) await tapOn('#tb-' + q); const acts = await ev(p, () => __a); assert(['punch', 'block', 'grab', 'dodge', 'jump'].every((x) => acts.includes(x)), 'buttons ' + acts);
+    assert(!(await box('#tb-inv')), 'bag shows before ⋯'); await tapOn('#morebtn'); for (const q of ['#tb-inv', '#tb-taunt', '#gangbtn', '#journalbtn']) assert(await box(q), q + ' missing from ⋯'); await tapOn('#tb-inv'); assert(await ev(p, () => LOCKUP.G.screen) === 'inv', 'bag');
+    await p.keyboard.press('Escape'); await tapOn('#minimap'); assert(await ev(p, () => LOCKUP.G.screen) === 'map', 'map'); await p.keyboard.press('Escape');
+    await ev(p, () => { LOCKUP.story.skipTo(1); LOCKUP.story.auto(true); for (let k = 0; k < 9000 && LOCKUP.story.get().type !== 'fight'; k++) LOCKUP.step(1); LOCKUP.story.auto(false); LOCKUP.step(30); LOCKUP.renderFrame(1 / 60, true); }); await p.waitForTimeout(80); n.push('mission fight ' + (await clear('mission')));
+    // turning the phone for real switches over and back
+    await ev(p, () => document.fullscreenElement && document.exitFullscreen()); await p.waitForTimeout(150); await p.setViewportSize({ width: h, height: w }); await p.waitForTimeout(200); assert(await ev(p, () => document.body.classList.contains('land')) === !up, 'turn'); assert(o.errors.length === 0, o.errors.join('; ')); await close(o);
   });
 
   await test('p6 story locks, the cast and saves: doors open as missions finish, dealers refuse before Mission 4, the cast has names/places, save v2 mid-mission + v1 → sandbox migration, Sandbox ignores story locks', async (n) => {

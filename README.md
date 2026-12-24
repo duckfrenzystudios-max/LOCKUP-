@@ -3,7 +3,9 @@
 Third-person prison brawler and escape game set on Greystone Island, for Chromebooks and iPads.
 One HTML file, three.js r128 from cdnjs, all art and audio generated in code.
 
-**Newest: voices, boss phases, My character.** Everyone mumbles in their own voice. Lugs, King Dez and Warden Voss have a special move and a comeback. Title screen → My character picks skin, hair, eyes, face, build and headband (the suit stays orange).
+**Newest: phones are always landscape.** Held upright, the game turns itself (Android also goes full screen). Phones show only the fight buttons; bag, gang, journal, taunt and schedule sit behind ⋯. Push the stick past its ring to sprint.
+
+**Voices, boss phases, My character.** Everyone mumbles in their own voice. Lugs, King Dez and Warden Voss have a special move and a comeback. Title screen → My character picks skin, hair, eyes, face, build and headband (the suit stays orange).
 
 **Movie missions.** The story is now 12 chapters of scenes, chases and fights (see below).
 
